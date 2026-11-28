@@ -50,9 +50,9 @@ class TodayCutoff(unittest.TestCase):
         self.assertEqual(AP.default_periods(self.Q, at(wed, 23, 30))["periods"], AP.default_periods(self.Q, at(wed, 9, 0))["periods"])
 
     def test_dated_questions_unchanged(self):
-        # 日にちを言われた質問(「今日」「今週末」)は今までどおり
+        # 日にちを言われた質問(「今日」「明日」)は今までどおり。「今週末」は返事 7(2026-11-29)で境目より後は今日を外す(ExplicitWeekendCutoff)
         self.assertEqual(AR.resolve_dates("今日の紅葉", at(SAT, 23, 30))[0], [[date(2026, 11, 28)]])
-        self.assertEqual(AR.resolve_dates("今週末の紅葉", at(SAT, 23, 30))[0], [[date(2026, 11, 28), date(2026, 11, 29)]])
+        self.assertEqual(AR.resolve_dates("今週末の紅葉", at(SAT, 23, 30))[0], [[date(2026, 11, 29)]])
         self.assertEqual(AR.resolve_dates("明日のおすすめ", at(SAT, 23, 30))[0], [[date(2026, 11, 29)]])
 
     def test_plan_words_two_weekends_from_tomorrow(self):
@@ -177,6 +177,171 @@ class TodayCutoffInBrief(unittest.TestCase):
         self.assertIn("2026-11-28", [d for p in doc["dates"]["periods"] for d in p])
         self.assertEqual(len(GB._today_lines(doc["dates"])), 1)
 
+
+class ExplicitWeekendCutoff(unittest.TestCase):
+    """返事 7: 「今週末」と言われた質問も、境目(dates_default.today_cutoff)より後なら今日を外す。「今日」「明日」は変えない。"""
+
+    def test_saturday_night_this_weekend_drops_today(self):
+        for q in ("今週末の紅葉", "週末に紅葉を見たい"):
+            g = AR.resolve_dates_info(q, at(SAT, 16, 0))
+            self.assertEqual(g["periods"], [[date(2026, 11, 29)]], q)
+            self.assertFalse(g["defaulted"])
+            self.assertFalse(g["weekend_over"])                     # 日曜が残っているので、最初の文は無い
+        self.assertEqual(AR.resolve_dates("今週末の紅葉", at(SAT, 15, 59))[0], [[date(2026, 11, 28), date(2026, 11, 29)]])
+
+    def test_sunday_night_this_weekend_goes_next(self):
+        g = AR.resolve_dates_info("今週末の紅葉", at(SUN, 16, 0))
+        self.assertEqual(g["periods"], [[date(2026, 12, 5), date(2026, 12, 6)]])
+        self.assertTrue(g["weekend_over"])
+        self.assertFalse(AR.resolve_dates_info("今週末の紅葉", at(SUN, 15, 59))["weekend_over"])
+
+    def test_today_tomorrow_and_next_weekend_unchanged(self):
+        self.assertEqual(AR.resolve_dates("今日の紅葉", at(SUN, 23, 0))[0], [[date(2026, 11, 29)]])
+        self.assertEqual(AR.resolve_dates("明日のおすすめ", at(SUN, 23, 0))[0], [[date(2026, 11, 30)]])
+        g = AR.resolve_dates_info("来週末の紅葉", at(SUN, 23, 0))
+        self.assertEqual(g["periods"], [[date(2026, 12, 5), date(2026, 12, 6)]])
+        self.assertFalse(g["weekend_over"])                         # 来週末と言われたのは、今週末が終わったからではない
+
+    def test_this_and_next_weekend_pair(self):
+        self.assertEqual(AR.resolve_dates("今週末と来週末の紅葉", at(SAT, 23, 30))[0],
+                         [[date(2026, 11, 29)], [date(2026, 12, 5), date(2026, 12, 6)]])
+        g = AR.resolve_dates_info("今週末と来週末の紅葉", at(SUN, 23, 30))
+        self.assertEqual(g["periods"], [[date(2026, 12, 5), date(2026, 12, 6)]])   # 同じ週末を 2 回にしない
+        self.assertTrue(g["weekend_over"])
+
+    def test_cutoff_off_keeps_old_behaviour(self):
+        from unittest import mock
+        with mock.patch.object(AP, "today_cutoff", lambda policy=None: None):
+            self.assertEqual(AR.resolve_dates("今週末の紅葉", at(SAT, 23, 30))[0], [[date(2026, 11, 28), date(2026, 11, 29)]])
+
+
+class WeekendOverOpening(unittest.TestCase):
+    """返事 6: 日曜の境目より後で次の週末で答えるとき、答えは「今週末の日中はもう終わるので、次の週末(12/5・12/6)で答えます。」で始まる。"""
+    LINE = "今週末の日中はもう終わるので、次の週末(12/5・12/6)で答えます。"
+
+    def test_flag_in_resolve(self):
+        q = "神奈川県で鳥や花が見られるところを教えて"
+        self.assertTrue(AR.resolve(q, at(SUN, 16, 0)).get("weekend_over"))
+        self.assertNotIn("weekend_over", AR.resolve(q, at(SUN, 15, 59)))
+        self.assertNotIn("weekend_over", AR.resolve(q, at(SAT, 23, 30)))
+
+    def test_line_from_dates(self):
+        from ikimonobiyori import guide_brief as GB
+        d = {"periods": [["2026-12-05", "2026-12-06"]], "weekend_over": True}
+        self.assertEqual(GB.weekend_over_line(d), self.LINE)
+        self.assertIsNone(GB.weekend_over_line({"periods": [["2026-12-05", "2026-12-06"]]}))
+
+    def test_brief_sunday_evening(self):
+        from ikimonobiyori import guide_brief as GB
+        doc = GB.build("神奈川県で鳥や花が見られるところを教えて", now=at(SUN, 16, 30))
+        self.assertTrue(doc["dates"].get("weekend_over"))
+        self.assertIn(self.LINE, GB.render_md(doc))
+        doc2 = GB.build("神奈川県で鳥や花が見られるところを教えて", now=at(SUN, 15, 0))
+        self.assertNotIn("weekend_over", doc2["dates"])
+        self.assertNotIn("もう終わる", GB.render_md(doc2))
+
+    def test_verify_puts_line_first(self):
+        from ikimonobiyori import guide_verify as GV
+        brief = {"dates": {"periods": [["2026-12-05", "2026-12-06"]], "weekend_over": True}}
+        self.assertTrue(GV.with_opening("試験の公園が候補です。", brief).startswith(self.LINE + chr(10)))
+        moved = GV.with_opening("試験の公園が候補です。" + chr(10) + self.LINE + chr(10) + "続き。", brief)
+        self.assertTrue(moved.startswith(self.LINE))
+        self.assertEqual(moved.count("もう終わる"), 1)                # 先頭に 1 回だけ
+        self.assertEqual(GV.with_opening("試験の公園が候補です。", {"dates": {"periods": [["2026-11-29"]]}}), "試験の公園が候補です。")
+
+    def test_check_output_starts_with_line(self):
+        from ikimonobiyori import guide_verify as GV
+        brief = {"question": "今週末の公園", "route": "knowledge", "facts": [], "cards": [], "candidates": [],
+                 "dates": {"today": "2026-11-29", "periods": [["2026-12-05", "2026-12-06"]], "weekend_over": True}}
+        r = GV.check("試験の公園は広い芝生があり、のんびり歩けます。" + chr(10), brief)
+        self.assertTrue(r["final_chat"].startswith(self.LINE), r["final_chat"])
+        self.assertTrue(r["final"].startswith(self.LINE))
+
+
+class SeasonalGroupTotal(unittest.TestCase):
+    """返事 2: 観察記録は地域の組(東京・神奈川)の合計。組の名前を書いた文は、合計と分かる書き方が要る。"""
+    ROW = {"id": "O001", "kind": "seasonal_obs", "category": "plants", "region": "東京・神奈川", "species": ["ツワブキ"], "flowering": [],
+           "content": "東京・神奈川・野生の植物(11/2〜11/22ごろ・過去5年(2021〜2025年)): ツワブキ(記録 27 件)"}
+
+    def codes(self, text, row=None):
+        from ikimonobiyori import guide_verify as GV
+        s = GV.sentences([text])[0]
+        return [e["code"] for e in GV.seasonal_obs_errors(s, [row or self.ROW], GV.cfg(), vocab={"ツワブキ"})]
+
+    def test_group_named_needs_total(self):
+        self.assertIn("seasonal_obs_group", self.codes("過去5年の観察記録では、この時期の東京・神奈川で、ツワブキの記録が多くなっています。[O001]"))
+        self.assertEqual(self.codes("過去5年の観察記録では、この時期の東京・神奈川の合計で、ツワブキの記録が多くなっています。[O001]"), [])
+        self.assertEqual(self.codes("東京・神奈川を合わせた過去5年の記録では、ツワブキが多くなっています。[O001]"), [])
+
+    def test_follow_up_without_group_name_passes(self):
+        self.assertEqual(self.codes("ツワブキは同じ時期によく見つかっています。[O001]"), [])
+
+    def test_single_prefecture_and_label(self):
+        from ikimonobiyori import seasonal_obs as SO
+        self.assertTrue(SO.is_group_total("東京・神奈川"))
+        self.assertTrue(SO.is_group_total("新潟・福島"))             # label
+        self.assertFalse(SO.is_group_total("静岡"))
+        row = dict(self.ROW, region="静岡")
+        self.assertEqual(self.codes("過去5年の観察記録では、この時期の静岡で、ツワブキの記録が多くなっています。[O001]", row), [])
+
+    def test_brief_note(self):
+        from ikimonobiyori import seasonal_obs as SO
+        B = SO.load_policy()["brief"]
+        self.assertIn("東京・神奈川の合計で", B["group_note"].format(region="東京・神奈川"))
+        from ikimonobiyori import guide_brief as GB
+        doc = GB.build("今の見頃のものを教えて", now=at(SAT, 9, 0))
+        md = GB.render_md(doc)
+        for g in dict.fromkeys(r.get("region") for r in doc.get("seasonal_obs") or []):
+            if SO.is_group_total(g):
+                self.assertIn(B["group_note"].format(region=g), md)
+
+
+class GeneralFactSources(unittest.TestCase):
+    """返事 5: 一般の知識・マナーの事実(知識カードの中身の「ガイドの目:」の行で、場所に結びつかないもの)の発行元は「知識の出典:」の行。"""
+
+    def setUp(self):
+        from ikimonobiyori import guide_brief as GB
+        self.c = GB.cfg()
+
+    def _f(self, i, content, src, url, place=None):
+        return {"id": i, "kind": "other", "place": place, "content": content, "source": src, "source_class": "official", "url": url,
+                "observed": None, "read_at": None}
+
+    def test_manners_fact_moves_to_knowledge_line(self):
+        from ikimonobiyori import guide_verify as GV
+        cur = {"id": "F001", "kind": "current", "place": "試験の野鳥公園", "content": "試験の野鳥公園: カモが増えた(11/27時点)",
+               "source": "試験の公園協会(作り物)", "source_class": "official", "url": "https://park-test.example.jp/",
+               "observed": "2026-11-27", "read_at": None}
+        man = self._f("F002", "ガイドの目: 試験市のガイドブックは、野鳥を静かに観察するよう求めている(試験市)", "試験市(作り物)",
+                      "https://city-test.example.jp/guide.pdf")
+        brief = {"candidates": [{"name": "試験の野鳥公園(試験区)"}], "facts": [cur, man]}
+        line = GV.short_sources([cur, man], self.c, brief)
+        first, last = line.splitlines()
+        self.assertIn("試験の公園協会(作り物)", first)
+        self.assertNotIn("試験市", first)
+        self.assertTrue(last.startswith("知識の出典: ") and "試験市(作り物)" in last, line)
+        self.assertIn("試験市(作り物)", GV.short_sources([cur, man], self.c).splitlines()[0])   # 資料を渡さないときは今までどおり
+
+    def test_place_tied_guide_fact_stays(self):
+        from ikimonobiyori import guide_verify as GV
+        tied = self._f("F003", "ガイドの目: 試験沼公園のビオトープでは、ヨシの湿地をつくっている(試験県)", "試験県(作り物)", "https://pref-test.example.jp/")
+        brief = {"candidates": [{"name": "県立試験沼公園(試験市)"}], "facts": [tied]}  # 「県立」と括弧を外した名前で照らす
+        self.assertEqual(GV.short_sources([tied], self.c, brief), "出典: 試験県(作り物)")
+
+    def test_place_fact_never_moves(self):
+        from ikimonobiyori import guide_verify as GV
+        f = self._f("F004", "ガイドの目: 野鳥を静かに観察する", "試験町(作り物)", "https://town-test.example.jp/", place="試験の森")
+        self.assertEqual(GV.short_sources([f], self.c, {"candidates": [], "facts": [f]}), "出典: 試験町(作り物)")
+        self.assertTrue(self.c["final"]["short"]["general_fact"]["enabled"])
+
+    def test_check_passes_brief(self):
+        from ikimonobiyori import guide_verify as GV
+        man = self._f("F002", "ガイドの目: 試験市のガイドブックは、野鳥を静かに観察するよう求めている(試験市)", "試験市(作り物)",
+                      "https://city-test.example.jp/guide.pdf")
+        brief = {"question": "q", "route": "knowledge", "facts": [man], "cards": [], "candidates": [],
+                 "dates": {"today": "2026-11-28", "periods": [["2026-11-28"]]}}
+        r = GV.check("野鳥は静かに観察します。[F002]" + chr(10), brief)
+        self.assertIn("知識の出典: 試験市(作り物)", r["final_chat"])
 
 if __name__ == "__main__":
     unittest.main()

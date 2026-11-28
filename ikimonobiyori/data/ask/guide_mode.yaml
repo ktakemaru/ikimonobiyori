@@ -191,6 +191,14 @@ final:
     # 「ほか○件」にまとめるのは知識カードの出典だけ(事実の発行元と観察記録の集計は省かない)。上限 max_items を超えても、知識の出典は knowledge_min 件まで出す
     knowledge_line: '知識の出典: {items}'
     knowledge_min: {value: 1, source: "指示書 conversation-fixes-20261129 1-7(仮の値。知識の出典の行を空にしない最小の件数)", provisional: true}
+    # 指示書 conversation-fixes-20261129 の返事 5(2026-11-29): 一般の知識・マナーの事実(東京の答えの「新潟市」の野鳥観察のガイドブック)の発行元は
+    # 「知識の出典:」の行に置く。決め方: 知識カードの中身の行(prefixes で始まる事実。今までの形の答えの「ガイドの目:」の行から作った事実)で、
+    # 事実に場所が無く(place が空)、資料の候補・事実の場所の名前を文に含まないもの。名前は括弧の中と name_prefixes(「県立」など)を外して照らす
+    general_fact:
+      enabled: true
+      prefixes: ["ガイドの目:"]          # data/knowledge/policy.yaml の line_prefix と同じ
+      name_prefixes: [県立, 都立, 府立, 道立, 市立, 区立, 町立, 村立, 国営, 国立]
+      min_name_chars: {value: 3, source: "仮の値(2 字の名前は別の語の一部と取り違えやすい。species_dictionary.min_len と同じ考え)", provisional: true}
 # 指示書 open-question-breadth 第4部 2(2026-11-28): 本文と出典の日付の食い違い(本文「いつの発信か分からない」・出典「11/9時点」)。
 # 出典は、発信の日付(observed)がある事実だけ「〜時点」、無い事実は読んだ日を「〜に確認」(final.card_note)。照合は文の側を見る。
 # 指示書 open-question-breadth 第4部 6(2026-11-28): 週末のおすすめの答えに天気の話が無かった。出かける日の答えの最後に 1 行(イキモノビヨリは天気を答えない)
@@ -213,6 +221,13 @@ today_line:
   required_routes: [plan, season_place, highlights_dated, species_dated, combo]
   ng_why: '対象の日に今日が入るのに、「今日({md}・{wd})」の書き方がない'
   ng_fix: '「今日({md}・{wd})」を入れる。状態の語(見頃・開花など)や事実の印の無い文に入れる(例: 「今日({md}・{wd})に出かけるなら、次の場所が候補です。」)'
+# 指示書 conversation-fixes-20261129 の返事 6・7(2026-11-29): 境目(data/ask/plan.yaml の dates_default.today_cutoff)より後で今週末が終わり、
+# 次の週末で答えるとき(日曜の夜の日付のない質問・「今週末」と言われた質問)は、答えの最初にこの文を置く。ask verify が本文の先頭に置く(本文の中の同じ文は外す)
+weekend_over:
+  enabled: true
+  line: "今週末の日中はもう終わるので、次の週末({dates})で答えます。"
+  date_sep: "・"
+  brief_line: "- 今週末の日中はもう終わった: 答えは「{line}」で始まる(ask verify が先頭に置くので、下書きには書かない)"
 # 指示書 open-question-breadth 第4部 4(2026-11-28): 冬桜(11月中旬〜12月初旬がいちばん良い時期)を 11/28 の答えの「これから」の節に入れた。
 upcoming_heading:
   enabled: true
@@ -657,7 +672,7 @@ current_status:
     max_searches_per_place: {value: 2, source: "指示書 current-status 第 4 部(聞かれた名所 1 つにつき検索 2 回・仮置き)", provisional: true}
     max_pages_per_place: {value: 4, source: "指示書 current-status 第 4 部(聞かれた名所 1 つにつきページ 4 枚・仮置き)", provisional: true}
     step_lines:
-      - '始める前に、利用者への予告を 1 行だけ出す: 「公式ページで広く調べてから答えます。3 分ほどかかります。」(CLAUDE.md の表の「広く調べて答える」。2026-11-28 の試し 9 回の実測。docs/wait-notice-timings.md)。'
+      - '始める前に、利用者への予告を 1 行だけ出す: 「公式ページで広く調べてから答えます。3 分ほどかかります。」(CLAUDE.md の表の「広く調べて答える(検索あり)」。2026-11-28 の実測 12 回。docs/wait-notice-timings.md)。検索・取得をせずに手元の情報(節「読み直したページ」の控えなど)だけで答えるときは、この予告ではなく「手元の情報で答えます。2 分ほどかかります。」(表の「手元の情報で答える(検索なし)」。1 回の実測)。'
       - '今年の現況(名所ごと): 検索の語は名所の名前・対象・今年の年だけ(個人情報・この環境の情報を入れない)。1 つの名所につき検索 {searches} 回・ページ {pages} 枚まで(WebSearch・WebFetch。検索の要約を事実にしない)。'
       - '読む順番: 現地の発信(観光協会・施設や索道の運営会社・自治体・ビジターセンター)を先に、次に紹介サイト。自動アクセスを断っているページ・ログインや有料の壁は読まず、人が開く URL として添える。'
       - '読んだら 1 件ずつ ask record --out-dir <データ置き場> --batch <JSON> で記録する(--out-dir は必須。state は原文・state_date は状態の日付・part はページが場所を分けて書いていればその言葉・url・publisher・source_class)。日付の無い状態は、読んだ日を状態の日付にしない(state_date を省く)。名所全体に 1 つの語だけの紹介サイトの表示は part なしで記録する。'
@@ -704,10 +719,10 @@ current_status:
       none: "- (手元に、この対象の日付つきの今年の現況はない)"
     step_lines:
       - '開いた質問(場所を名指ししていない): 検索 {searches} 回・ページの取得 {pages} 回まで(WebSearch・WebFetch)。検索の語は対象・季節・範囲・今年の年だけ(個人情報・この環境の情報を入れない)。WebSearch には blocked_domains に {blocked} を渡す(使わない出典。結果に出ても読まない)。'
-      - '始める前に、利用者への予告を 1 行だけ出す: 「公式ページで広く調べてから答えます。3 分ほどかかります。」(CLAUDE.md の表の「広く調べて答える」。2026-11-28 の試し 9 回の実測。docs/wait-notice-timings.md)。'
+      - '始める前に、利用者への予告を 1 行だけ出す: 「公式ページで広く調べてから答えます。3 分ほどかかります。」(CLAUDE.md の表の「広く調べて答える(検索あり)」。2026-11-28 の実測 12 回。docs/wait-notice-timings.md)。検索・取得をせずに手元の情報(節「読み直したページ」の控えなど)だけで答えるときは、この予告ではなく「手元の情報で答えます。2 分ほどかかります。」(表の「手元の情報で答える(検索なし)」。1 回の実測)。'
       - '目安: 上の節の手元の場所と合わせて、今年の現況を公式ページで確かめた場所が {target} か所以上になるまで、上限の中で探して読む(数を合わせるために確かさを下げない。届かなければ、読めた分で答える)。'
       - '1. 広く探す: 範囲全体(出発地から片道 250km 前後。近い所だけで終わらせない)で、「今その対象が見られそうな場所」の名前を集める。紹介サイト・観光協会の特集・まとめ記事は場所の名前を知るきっかけにだけ使う(そこに書かれた色づきの段階・見頃を事実にしない)。上の節の手元の場所も候補から外さない。'
-      - '2. 公式ページで確かめる: 候補ごとに運営者・自治体・観光協会・ビジターセンターのページを WebFetch で読む。中身が取れない応答(148 バイトなど)は読めた扱いにせず、別ページを 1 回だけ試す。それでも読めなければ読めなかったとして扱い、検索結果の抜き書きを公式の内容にしない。'
+      - '2. 公式ページで確かめる: 候補ごとに運営者・自治体・観光協会・ビジターセンターのページを WebFetch で読む。中身が取れない応答(148 バイトなど)は読めた扱いにせず、別ページを 1 回だけ試す(web-fetch のサブエージェントに頼んだときは、受け取りの文ではなく報告のメッセージを読む。受け取りの文の大きさ(約 148 バイト)は読めなかった印ではない)。それでも読めなければ読めなかったとして扱い、検索結果の抜き書きを公式の内容にしない。'
       - '3. 記録する(ask record --out-dir <データ置き場> --batch <JSON>): subject は必須(autumn_leaves・flowers・birds のどれか)。対象と日付が分かったもの → 1 件ずつ {{"subject", "name", "prefecture", "city", "kind", "state"(原文), "state_date", "url", "publisher", "source_class": "official"}}。月別の花の一覧(「10月」の欄に花の名前が載るだけで、見ごろの期間の記載がない)→ state も typical も入れず {{"name", "prefecture", "city", "kind", "listed_months": [10, 11](名前が載る月), "url", "publisher", "source_class": "official", "basis": "page"}}(「例年」にしない)。見ごろの期間が書かれた日付の無い公式ページ → state を入れず {{"name", "prefecture", "city", "kind", "typical"(書かれた月・時期), "url", "publisher", "source_class": "official", "basis": "page"}}(例年の目安。今年の現況にしない)。公式ページが見つからない・読めないもの → ask record-unverified --batch <JSON>(name・prefecture・city・theme・months)。url は公式サイトのページにする(公式ページが外部のブログの記事を載せているときも、記事の URL ではなく載せている公式ページ)。ページが場所を分けて書いていれば part(30 字まで)。'
       - '4. そのあと python -X utf8 -m ikimonobiyori.ask research searched --brief {id} --place "{where}"(新しい情報が取れなかったら --none <理由>)を実行し、同じ質問で ask brief を作り直す。Web が使えないときは調べずに --none <Web が使えない> を実行する。'
   verify:

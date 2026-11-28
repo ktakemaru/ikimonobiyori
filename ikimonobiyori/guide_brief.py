@@ -1780,7 +1780,19 @@ def _dates_block(cond, now):
     wk1 = S.next_weekend(now)
     wk2 = [wk1[-1] + timedelta(days=6), wk1[-1] + timedelta(days=7)]
     return {"today": now.date().isoformat(), "this_weekend": [d.isoformat() for d in wk1], "next_weekend": [d.isoformat() for d in wk2],
-            "periods": cond.get("periods"), "defaulted_date": cond.get("defaulted_date")}
+            "periods": cond.get("periods"), "defaulted_date": cond.get("defaulted_date"),
+            **({"weekend_over": True} if cond.get("weekend_over") else {})}   # 返事 6: 今週末が終わって次の週末で答える(あるときだけ)
+
+
+def weekend_over_line(d):
+    """指示書 conversation-fixes-20261129 の返事 6: 今週末が終わって次の週末で答えるときの、答えの最初の文(なければ None)。
+    日付は最初の期間(「次の週末(12/5・12/6)」)。"""
+    W = cfg().get("weekend_over") or {}
+    ps = [p for p in (d or {}).get("periods") or [] if p]
+    if not W.get("enabled") or not (d or {}).get("weekend_over") or not ps:
+        return None
+    ds = [date.fromisoformat(x) for x in ps[0]]
+    return W["line"].format(dates=W["date_sep"].join(f"{x.month}/{x.day}" for x in ds))
 
 
 def _plan_parts(plan, subject=None):
@@ -2793,6 +2805,7 @@ def render_md(doc):
     L += [f"- 今日: {d['today']} / 今週末: {'・'.join(d['this_weekend'])} / 来週末: {'・'.join(d['next_weekend'])}",
           f"- 対象の日: {' ; '.join('・'.join(p) for p in d.get('periods') or [])}" + ("(日付の指定なし・既定)" if d.get("defaulted_date") else ""),
           *_today_lines(d),
+          *([cfg()["weekend_over"]["brief_line"].format(line=weekend_over_line(d))] if weekend_over_line(d) else []),
           f"- 質問の型: {doc.get('intent')} / 経路: {doc.get('route')} / 範囲: {doc.get('scope')} {doc.get('region') or ''} {'・'.join(doc.get('areas') or [])}",
           f"- 出発地: {doc.get('origin')}", ""]
     am = doc.get("asked_mountain")
@@ -2825,6 +2838,8 @@ def render_md(doc):
         from . import seasonal_obs as SO
         B = SO.load_policy()["brief"]
         L += ["", B["heading"], "", f"({B['source_name']}。{B['note']})"]
+        L += [B["group_note"].format(region=g) for g in dict.fromkeys(r.get("region") for r in doc["seasonal_obs"])
+              if g and B.get("group_note") and SO.is_group_total(g)]     # 返事 2: 組の合計と分かる書き方
         L += [f"- [{r['id']}] {r['content']}" for r in doc["seasonal_obs"]]
     L += ["", "## 知識カード", ""]
     for k in doc["cards"]:

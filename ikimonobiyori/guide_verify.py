@@ -393,7 +393,11 @@ def seasonal_obs_errors(s, rows, c, vocab=None):
     errs = []
     if not any(w in text for w in V["required_words"]):
         errs.append(_err("seasonal_obs_not_past", s, "観察記録の文に「過去」「例年」「記録」の語がない",
-                         "「過去5年の観察記録では、この時期の○○で…の記録が多くなっています」のように、過去の記録の話として書く"))
+                         "「過去5年の観察記録では、この時期の○○の合計で…の記録が多くなっています」のように、過去の記録の話として書く"))
+    G = V.get("group_total") or {}
+    for g in dict.fromkeys(r.get("region") for r in obs):  # 返事 2: 組の名前を書いた文は、合計と分かる言い方
+        if G and g and g in text and SO.is_group_total(g) and not any(ph.format(region=g) in text for ph in G["phrases"]):
+            errs.append(_err("seasonal_obs_group", s, G["why"].format(region=g), G["fix"].format(region=g)))
     plain = text
     for w in V.get("period_words") or []:
         plain = plain.replace(w, "")
@@ -587,14 +591,46 @@ def _group_key(r, label):
     return _ledger_name(r.get("url")) or label
 
 
-def short_sources(cited, c):
+def _place_keys(brief, c):
+    """返事 5: 資料の候補・事実の場所の名前(括弧の中と「県立」などを外した形も)。"""
+    G = c["final"]["short"].get("general_fact") or {}
+    n = G.get("min_name_chars") or 0
+    n = n["value"] if isinstance(n, dict) else n
+    names = {r.get("name") for r in brief.get("candidates") or []} | {f.get("place") for f in brief.get("facts") or []}
+    out = set()
+    for x in names:
+        if not isinstance(x, str):
+            continue
+        base = re.sub(r"[(（][^)）]*[)）]", "", x).strip()
+        out |= {x, base}
+        for p in G.get("name_prefixes") or []:
+            if base.startswith(p):
+                out.add(base[len(p):])
+    return {x for x in out if x and len(x) >= n}
+
+
+def general_fact(r, keys, c):
+    """返事 5: 一般の知識・マナーの事実か(知識の出典の行に置く)。知識カードの中身の行(general_fact.prefixes)で、
+    場所が無く、資料の場所の名前(keys)を文に含まないもの。"""
+    G = c["final"]["short"].get("general_fact") or {}
+    t = (r.get("content") or "").strip()
+    if not G.get("enabled") or not str(r.get("id", "")).startswith("F") or r.get("place"):
+        return False
+    if not any(t.startswith(p) for p in G.get("prefixes") or []):
+        return False
+    return not any(k in t for k in keys)
+
+
+def short_sources(cited, c, brief=None):
     """段階85 第2部(本人の判断 B): 会話の答えの出典は、名前と日付だけ(URL を出さない)。同じ発行元は 1 つにまとめ、日付は新しいほう。
     公式でないものだけ「紹介サイト」と添える。URL つきの出典は ask source-urls と写真つきのページで見られる。
     指示書 conversation-fixes-20261129 1-7: 確かめた事実(現況・施設・安全など)の発行元は省かない。知識カードの出典は分けて最後の行
-    (「知識の出典: …」)に置き、上限を超えた分だけ「ほか○件」にまとめる。観察記録の集計は出典の行の最後(1 件)。"""
+    (「知識の出典: …」)に置き、上限を超えた分だけ「ほか○件」にまとめる。観察記録の集計は出典の行の最後(1 件)。
+    返事 5: brief を渡すと、一般の知識・マナーの事実(general_fact)の発行元も知識の出典の行に置く。"""
     f = c["final"]
     S = f["short"]
     groups, seen = {}, set()
+    keys = _place_keys(brief, c) if brief is not None else None   # 返事 5: 資料があるときだけ、一般の事実を知識の出典の行に
     for r in _prefer_dated(cited):
         key = r.get("url")
         if not key or key in seen:                       # URL のない出典は出さない(URL つきの出典と同じ範囲)
@@ -607,6 +643,8 @@ def short_sources(cited, c):
             gk = _group_key(r, name)
             if r["id"].startswith("K"):
                 iso, how, part = r.get("checked_on"), "card", "card"
+            elif keys is not None and general_fact(r, keys, c):
+                iso, how, part = (fact_date(r), "fact", "card") if fact_date(r) else (r.get("read_at"), "card", "card")
             elif fact_date(r):
                 iso, how, part = fact_date(r), "fact", "fact"
             else:
@@ -731,11 +769,12 @@ def check(draft, brief, c=None, env=None):
     by = {r["id"]: r for r in (brief.get("facts") or []) + (brief.get("seasonal_obs") or []) + (brief.get("cards") or [])}
     cited = [{**by[i], "_year": str(brief.get("now") or "")[:4]} for i in cited_ids if i in by]
     src = final_sources(cited, c)
+    body = with_opening(body, brief)                       # 返事 6: 今週末が終わって次の週末で答えるときは、最初の文を決まった文に
     wl = weather_line(brief, body, c)                       # 指示書 open-question-breadth 第4部 6: 出かける日の答えの最後に、天気の一言
     if wl:
         body = body.rstrip(NL) + NL + NL + wl + NL
     final = body.rstrip(NL) + NL + ((NL + c["final"]["sources_heading"] + NL + NL.join(src) + NL) if src else "")
-    short = short_sources(cited, c)                         # 段階85 第2部: 会話の答え(ask verify の出力)は名前と日付だけの出典
+    short = short_sources(cited, c, brief)                  # 段階85 第2部: 会話の答え(ask verify の出力)は名前と日付だけの出典
     chat = body.rstrip(NL) + NL + ((NL + short + NL) if short else "")
     warns = []
     n = len(body.strip())
@@ -1002,6 +1041,17 @@ def general_talk_errors(sents, brief, c):
     return [_err("too_many_general_talk", items[mx][0], G["ng_why"].format(n=len(items), max=mx), G["ng_fix"].format(max=mx))]
 
 
+def with_opening(text, brief):
+    """指示書 conversation-fixes-20261129 の返事 6: 資料に「今週末の日中はもう終わった」(dates.weekend_over)とあるとき、
+    答えの先頭に決まった文(guide_mode.yaml の weekend_over.line)を置く。本文の中にある同じ文は外す(先頭に 1 回だけ)。"""
+    line = GB.weekend_over_line((brief or {}).get("dates") or {})
+    if not line or not text:
+        return text
+    core = line.rstrip("。")
+    rest = re.sub(re.escape(core) + r"。?[ \t]*", "", text).lstrip(NL + " ")
+    return line + NL + NL + rest
+
+
 def today_errors(body, brief, c):
     """資料に「対象の日に今日が入っている」と出る(GB._today_lines)出かける日の答えは、「今日(月/日・曜日)」の書き方が要る。"""
     T = c.get("today_line") or {}
@@ -1105,7 +1155,7 @@ def run(draft, bid, *, now, env=None):
     if r["ok"]:
         status, text = "PASS", r["final_chat"]             # 段階85 第2部: URL つきの形(r["final"])はページと ask source-urls に
     elif rewrites >= c["rewrites"]["max"]:
-        status, text = "FALLBACK", (brief.get("fallback") or {}).get("text") or ""
+        status, text = "FALLBACK", with_opening((brief.get("fallback") or {}).get("text") or "", brief)   # 返事 6: 今までの形の答えにも最初の文
     else:
         status, text = "FAIL", None
     st["history"].append({"attempt": st["attempts"], "status": status, "errors": [e["code"] for e in r["errors"]]})
