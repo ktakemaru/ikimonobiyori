@@ -115,5 +115,49 @@ class PlacementAndDistance(unittest.TestCase):
         self.assertEqual(GV.distance_errors(sents, brief, c), [])
 
 
+class SourcesLine(unittest.TestCase):
+    """1-7: 同じ発行元は 1 回だけ。知識カードの出典は「知識の出典:」の行に分けて最後に置く。「ほか○件」に入るのは知識の出典だけ。"""
+
+    def setUp(self):
+        from ikimonobiyori import guide_brief as GB
+        self.c = GB.cfg()
+
+    def _fact(self, i, url, src, observed=None, kind="current"):
+        return {"id": i, "kind": kind, "url": url, "source": src, "source_class": "official", "observed": observed,
+                "read_at": "2026-11-28T09:00:00+09:00", "content": "作り物"}
+
+    def test_same_publisher_once(self):
+        from ikimonobiyori import guide_verify as GV
+        from unittest import mock
+        cited = [self._fact("F001", "https://garden-test.example.jp/news/1/", "公益財団法人試験の庭園保勝会(作り物)", "2026-11-28"),
+                 self._fact("F002", "https://garden-test.example.jp/", "試験の庭園(作り物)", kind="facility")]
+        with mock.patch.object(GV, "_ledger_name", lambda u: "公益財団法人試験の庭園保勝会(作り物)" if u and "garden-test" in u else None):
+            line = GV.short_sources(cited, self.c)
+        self.assertEqual(line.count("試験の庭園"), 1, line)
+        self.assertIn("公益財団法人試験の庭園保勝会(作り物)(11/28時点)", line)
+
+    def test_cards_in_their_own_last_line_and_facts_never_folded(self):
+        from ikimonobiyori import guide_verify as GV
+        cited = [{"id": "K001", "kind": "card", "url": "https://card-test.example.jp/", "source": "試験の省(作り物)", "checked_on": "2026-11-11"},
+                 {"id": "K002", "kind": "card", "url": "https://card2-test.example.jp/", "source": "試験の河川事務所(作り物)", "checked_on": "2026-11-11"}]
+        cited += [self._fact(f"F{i:03d}", f"https://f{i}-test.example.jp/", f"試験の園{i}(作り物)", "2026-11-2" + str(i % 9)) for i in range(1, 7)]
+        cited.append(self._fact("F099", "https://safe-test.example.jp/", "試験の管理会社(作り物)", kind="safety"))
+        line = GV.short_sources(cited, self.c)
+        first, last = line.splitlines()
+        self.assertTrue(first.startswith("出典: "))
+        self.assertTrue(last.startswith("知識の出典: "))
+        for i in range(1, 7):
+            self.assertIn(f"試験の園{i}(作り物)", first)
+        self.assertIn("試験の管理会社(作り物)", first)               # 日付の無い事実の発行元も省かない
+        self.assertNotIn("試験の省", first)
+        self.assertIn("試験の省(作り物)(11/11に確認)", last)
+        self.assertIn("ほか1件", last)                                  # 省いたのは知識の出典だけ
+
+    def test_no_cards_single_line(self):
+        from ikimonobiyori import guide_verify as GV
+        line = GV.short_sources([self._fact("F001", "https://f-test.example.jp/", "試験の園(作り物)", "2026-11-27")], self.c)
+        self.assertEqual(line, "出典: 試験の園(作り物)(11/27時点)")
+
+
 if __name__ == "__main__":
     unittest.main()

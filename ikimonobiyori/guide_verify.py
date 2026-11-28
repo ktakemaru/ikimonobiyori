@@ -581,9 +581,17 @@ def _source_label(r):
     return GM.source_name(r.get("url"), r.get("source")) or _ledger_name(r.get("url")) or _domain(r.get("url"))
 
 
+def _group_key(r, label):
+    """指示書 conversation-fixes-20261129 1-7: 同じ発行元を 1 つにまとめる鍵。URL から台帳・発行元の表の名前が分かればその名前
+    (「三溪園」と「公益財団法人三溪園保勝会」は同じ www.sankeien.or.jp)、分からなければ答えに出す名前。ホストだけでは まとめない(共用のホストがある)。"""
+    return _ledger_name(r.get("url")) or label
+
+
 def short_sources(cited, c):
-    """段階85 第2部(本人の判断 B): 会話の答えの出典は、名前と日付だけの 1 行(URL を出さない)。同じ発行元は 1 つにまとめ、日付は新しいほう。
-    公式でないものだけ「紹介サイト」と添える。URL つきの出典は ask source-urls と写真つきのページで見られる。"""
+    """段階85 第2部(本人の判断 B): 会話の答えの出典は、名前と日付だけ(URL を出さない)。同じ発行元は 1 つにまとめ、日付は新しいほう。
+    公式でないものだけ「紹介サイト」と添える。URL つきの出典は ask source-urls と写真つきのページで見られる。
+    指示書 conversation-fixes-20261129 1-7: 確かめた事実(現況・施設・安全など)の発行元は省かない。知識カードの出典は分けて最後の行
+    (「知識の出典: …」)に置き、上限を超えた分だけ「ほか○件」にまとめる。観察記録の集計は出典の行の最後(1 件)。"""
     f = c["final"]
     S = f["short"]
     groups, seen = {}, set()
@@ -593,38 +601,46 @@ def short_sources(cited, c):
             continue
         seen.add(key)
         if r.get("kind") == "seasonal_obs":
-            name, iso, how, off = S["seasonal_name"], None, None, True
+            name, gk, iso, how, off, part = S["seasonal_name"], S["seasonal_name"], None, None, True, "obs"
         else:
             name = _source_label(r)
+            gk = _group_key(r, name)
             if r["id"].startswith("K"):
-                iso, how = r.get("checked_on"), "card"
+                iso, how, part = r.get("checked_on"), "card", "card"
             elif fact_date(r):
-                iso, how = fact_date(r), "fact"
+                iso, how, part = fact_date(r), "fact", "fact"
             else:
-                iso, how = r.get("read_at"), "card"            # 指示書 open-question-breadth 第4部 2: 発信の日付が無い事実は、読んだ日を「〜に確認」で
-            dated = bool(fact_date(r)) and not r["id"].startswith("K")
+                iso, how, part = r.get("read_at"), "card", "fact"     # 指示書 open-question-breadth 第4部 2: 発信の日付が無い事実は、読んだ日を「〜に確認」で
             off = r.get("source_class") != "secondary"        # 紹介サイトと分かるもの(secondary)だけに添える(区分のない知識カードは添えない)
-        if r.get("kind") == "seasonal_obs":
-            dated = False
-        g = groups.setdefault(name, {"iso": None, "how": None, "official": off, "dated": False})
+        dated = part == "fact" and bool(fact_date(r))
+        g = groups.setdefault(gk, {"name": name, "iso": None, "how": None, "official": off, "dated": False, "part": part})
         g["official"] = g["official"] and off
         g["dated"] = g["dated"] or dated
+        if part == "fact" or (part == "card" and g["part"] == "obs"):   # 事実の発行元が知識カードにもあれば、事実の側に 1 回だけ
+            g["part"] = "fact" if part == "fact" else g["part"]
         if iso and (g["iso"] is None or (how == "fact" and g["how"] == "card") or (how == g["how"] and str(iso)[:10] > str(g["iso"])[:10])):
             if not (how == "card" and g["how"] == "fact"):
                 g["iso"], g["how"] = iso, how
-    parts, dated_parts = [], []
-    for name, g in groups.items():
+    parts = {"dated": [], "fact": [], "obs": [], "card": []}
+    for g in groups.values():
         md = _md(g["iso"])
         note = [S["not_official"]] if not g["official"] else []
         if md:
             note.append((S["fact_note"] if g["how"] == "fact" else S["card_note"]).format(date=md))
-        (dated_parts if g["dated"] else parts).append(name + ("(" + "・".join(note) + ")" if note else ""))
-    if not parts and not dated_parts:
+        txt = g["name"] + ("(" + "・".join(note) + ")" if note else "")
+        parts["dated" if g["dated"] else g["part"]].append(txt)
+    main = parts["dated"] + parts["fact"] + parts["obs"]   # 指示書 open-question-breadth 第4部 3: 本文に日付つきで書いた発行元を先に
+    cards = parts["card"]
+    if not main and not cards:
         return None
     mx = S["max_items"]["value"] if isinstance(S["max_items"], dict) else S["max_items"]
-    room = max(mx - len(dated_parts), 0)                   # 指示書 open-question-breadth 第4部 3: 本文に日付つきで書いた発行元は「ほか」にまとめない(先に並べる)
-    shown = dated_parts + parts[:room] + ([S["more"].format(n=len(parts) - room)] if len(parts) > room else [])
-    return S["line"].format(items="、".join(shown))
+    kmin = S["knowledge_min"]["value"] if isinstance(S.get("knowledge_min"), dict) else (S.get("knowledge_min") or 0)
+    room = max(mx - len(main), kmin)                       # 省くのは知識の出典だけ(事実の発行元・観察記録は省かない)
+    shown = cards[:room] + ([S["more"].format(n=len(cards) - room)] if len(cards) > room else [])
+    lines = [S["line"].format(items="、".join(main))] if main else []
+    if shown:
+        lines.append(S["knowledge_line"].format(items="、".join(shown)))
+    return NL.join(lines)
 
 
 def _ledger_name(url):

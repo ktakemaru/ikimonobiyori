@@ -187,6 +187,10 @@ final:
     seasonal_name: iNaturalist の観察記録(過去5年)
     max_items: {value: 6, source: "指示書 段階85 第2部 1(1〜2 行に収める)。理由: 6 件で 2 行ほど", provisional: true}
     more: 'ほか{n}件'
+    # 指示書 conversation-fixes-20261129 1-7(2026-11-29): 知識カードの出典は、確かめた事実の出典と分けて最後の行に置く。
+    # 「ほか○件」にまとめるのは知識カードの出典だけ(事実の発行元と観察記録の集計は省かない)。上限 max_items を超えても、知識の出典は knowledge_min 件まで出す
+    knowledge_line: '知識の出典: {items}'
+    knowledge_min: {value: 1, source: "指示書 conversation-fixes-20261129 1-7(仮の値。知識の出典の行を空にしない最小の件数)", provisional: true}
 # 指示書 open-question-breadth 第4部 2(2026-11-28): 本文と出典の日付の食い違い(本文「いつの発信か分からない」・出典「11/9時点」)。
 # 出典は、発信の日付(observed)がある事実だけ「〜時点」、無い事実は読んだ日を「〜に確認」(final.card_note)。照合は文の側を見る。
 # 指示書 open-question-breadth 第4部 6(2026-11-28): 週末のおすすめの答えに天気の話が無かった。出かける日の答えの最後に 1 行(イキモノビヨリは天気を答えない)
