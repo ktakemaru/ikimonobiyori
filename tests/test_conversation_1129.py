@@ -97,5 +97,23 @@ class WeatherLine(unittest.TestCase):
         self.assertEqual(GV.weather_line(brief, "試験の公園が候補です。", loose), self.c["weather_line"]["line"])
 
 
+class PlacementAndDistance(unittest.TestCase):
+    """1-6・1-8: 知識の説明の置き場所と、距離の起点の決まりが資料の決まりに入る。起点つきの距離は照合を通る。"""
+
+    def test_rules_in_brief(self):
+        from ikimonobiyori import guide_brief as GB
+        rules = " ".join(GB.cfg()["rules"])
+        self.assertIn("おすすめの直後に置かない", rules)
+        self.assertIn("「横浜から直線で約6km」", rules)
+
+    def test_origin_distance_passes(self):
+        from ikimonobiyori import guide_brief as GB
+        from ikimonobiyori import guide_verify as GV
+        c = GB.cfg()
+        brief = {"candidates": [{"name": "試験の庭園", "distance_text": "直線で約6km"}]}
+        sents = GV.sentences("試験の庭園(横浜から直線で約6km)と、試験の公園(直線で約22km)が候補です。", c)
+        self.assertEqual(GV.distance_errors(sents, brief, c), [])
+
+
 if __name__ == "__main__":
     unittest.main()
