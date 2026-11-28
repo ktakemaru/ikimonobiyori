@@ -150,7 +150,10 @@ class WeatherAndToday(unittest.TestCase):
 
     def test_weather_line(self):
         c = GB.cfg()
-        self.assertEqual(GV.weather_line({"route": "plan"}, "本文。", c), c["weather_line"]["line"])
+        # 指示書 conversation-fixes-20261129 1-4 で書き換え: 山と結びつく候補が無い答えには出さない。山の候補の名前が本文にあれば出す
+        self.assertIsNone(GV.weather_line({"route": "plan"}, "本文。", c))
+        mtn = {"route": "plan", "candidates": [{"name": "高尾山", "mountain_site_ref": "yamabiyori:m029"}]}
+        self.assertEqual(GV.weather_line(mtn, "高尾山の本文。", c), c["weather_line"]["line"])
         self.assertIsNone(GV.weather_line({"route": "knowledge"}, "本文。", c))
         self.assertIsNone(GV.weather_line({"route": "plan"}, "山の天気はヤマビヨリで確かめてください。", c))
 

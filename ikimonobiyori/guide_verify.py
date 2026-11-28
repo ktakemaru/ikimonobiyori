@@ -501,8 +501,42 @@ def upcoming_heading_errors(body, brief, c):
     return out
 
 
+def _base_names(name):
+    """名所・山の名前 → 本文で探す名前(全体と、「・」「(」・空白の前の部分)。"""
+    n = str(name or "").strip()
+    out = [n] if n else []
+    head = re.split(r"[・(（\s]", n, maxsplit=1)[0]
+    if head and head not in out:
+        out.append(head)
+    return out
+
+
+def mountain_names(brief):
+    """指示書 conversation-fixes-20261129 1-4: 資料の候補のうち、ヤマビヨリの山と結びつくもの(mountain_site_ref か mountain_site のある候補)の
+    名前と、その山の sites.yaml の名前(本文で探す名前)。結びつく候補が無ければ空。"""
+    try:
+        refs = {v: k for k, v in GB._place_index()["mountains"].items()}
+    except (OSError, KeyError, TypeError, ValueError):
+        refs = {}
+    out = []
+    for r in brief.get("candidates") or []:
+        ref = r.get("mountain_site_ref")
+        if not (ref or r.get("mountain_site")):
+            continue
+        for n in _base_names(r.get("name")) + _base_names(r.get("mountain_site")) + _base_names(refs.get(ref)):
+            if n not in out:
+                out.append(n)
+    am = brief.get("asked_mountain") or {}
+    for n in _base_names(am.get("name")):
+        if n not in out:
+            out.append(n)
+    return out
+
+
 def weather_line(brief, body, c):
-    """出かける日の答え(経路が weather_line.routes)の最後の 1 行。すでに本文にヤマビヨリの案内があれば足さない。イキモノビヨリ自身は天気を答えない。"""
+    """出かける日の答え(経路が weather_line.routes)の最後の 1 行。すでに本文にヤマビヨリの案内があれば足さない。イキモノビヨリ自身は天気を答えない。
+    指示書 conversation-fixes-20261129 1-4: 資料の候補にヤマビヨリの山と結びつくものが無いとき(公園・庭園だけ)は出さない。
+    weather_line.require_named(仮の形)なら、その山の名前が本文に出るときだけ出す。"""
     W = c.get("weather_line") or {}
     if not W.get("enabled") or (brief.get("route") or "") not in (W.get("routes") or []):
         return None
@@ -510,6 +544,12 @@ def weather_line(brief, body, c):
         return None
     if W.get("skip_off_season") and brief.get("off_season"):     # 本人の返事 2(2026-11-28): 時期の外の答え(どの名所の例年の時期にも対象の日が入らない)には付けない
         return None
+    if W.get("mountains_only"):
+        names = mountain_names(brief)
+        if not names:
+            return None
+        if W.get("require_named") and not any(n in (body or "") for n in names):
+            return None
     return W["line"]
 
 

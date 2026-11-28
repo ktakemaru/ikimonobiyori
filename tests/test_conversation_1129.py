@@ -60,5 +60,42 @@ class TodayCutoff(unittest.TestCase):
         self.assertEqual(g["periods"], [[date(2026, 11, 29)], [date(2026, 12, 5), date(2026, 12, 6)]])
 
 
+class WeatherLine(unittest.TestCase):
+    """1-4: 「天気はヤマビヨリで確かめてください」は、ヤマビヨリの山と結びつく候補があるときだけ。文は「山の天気は…」。"""
+
+    def setUp(self):
+        from ikimonobiyori import guide_brief as GB
+        self.c = GB.cfg()
+
+    def test_line_text(self):
+        self.assertEqual(self.c["weather_line"]["line"], "山の天気はヤマビヨリで確かめてください。")
+
+    def test_parks_only_no_line(self):
+        from ikimonobiyori import guide_verify as GV
+        brief = {"route": "plan", "candidates": [{"name": "試験の庭園", "mountain_site_ref": None}, {"name": "試験の公園"}]}
+        self.assertIsNone(GV.weather_line(brief, "試験の庭園と試験の公園が候補です。", self.c))
+
+    def test_takao_gets_line(self):
+        from ikimonobiyori import guide_verify as GV
+        brief = {"route": "plan", "candidates": [{"name": "試験の庭園"}, {"name": "高尾山", "mountain_site_ref": "yamabiyori:m029"}]}
+        self.assertEqual(GV.weather_line(brief, "高尾山の紅葉が見頃です。", self.c), "山の天気はヤマビヨリで確かめてください。")
+
+    def test_mountain_by_sites_name_and_species_site(self):
+        from ikimonobiyori import guide_verify as GV
+        # 候補の名前が長くても、山の名前(sites.yaml の「大山(伊勢原)」の括弧の前)で本文に出れば付く
+        b1 = {"route": "plan", "candidates": [{"name": "大山寺・大山阿夫利神社下社", "mountain_site_ref": "yamabiyori:m027"}]}
+        self.assertEqual(GV.weather_line(b1, "大山のケーブルカーの駅の近くです。", self.c), self.c["weather_line"]["line"])
+        b2 = {"route": "season_place", "candidates": [{"name": "試験の高原", "mountain_site": "試験山"}]}
+        self.assertEqual(GV.weather_line(b2, "試験の高原は例年の時期です。", self.c), self.c["weather_line"]["line"])
+
+    def test_mountain_candidate_not_in_answer(self):
+        from ikimonobiyori import guide_verify as GV
+        # 仮の形(require_named): 山の候補が資料にあっても、答えが公園だけなら付けない
+        brief = {"route": "plan", "candidates": [{"name": "試験の公園"}, {"name": "高尾山", "mountain_site_ref": "yamabiyori:m029"}]}
+        self.assertIsNone(GV.weather_line(brief, "試験の公園が候補です。", self.c))
+        loose = dict(self.c, weather_line=dict(self.c["weather_line"], require_named=False))
+        self.assertEqual(GV.weather_line(brief, "試験の公園が候補です。", loose), self.c["weather_line"]["line"])
+
+
 if __name__ == "__main__":
     unittest.main()

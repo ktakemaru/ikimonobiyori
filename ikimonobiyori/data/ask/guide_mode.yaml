@@ -193,7 +193,11 @@ final:
 weather_line:
   enabled: true
   routes: [plan, season_place, highlights_dated, species_dated, combo]
-  line: 天気はヤマビヨリで確かめてください。
+  # 指示書 conversation-fixes-20261129 1-4(2026-11-29): 公園・庭園だけの答えには出さない。資料の候補にヤマビヨリの山(mountain_site_ref・mountain_site)が
+  # あるときだけ、山の天気の 1 行にする。require_named(仮の形): その山の名前が本文に出るときだけ(false にすると、候補にあれば出す)
+  line: 山の天気はヤマビヨリで確かめてください。
+  mountains_only: true
+  require_named: true
   skip_words: [ヤマビヨリ]
   skip_off_season: true            # 本人の返事 2(2026-11-28): 種の名所と時期の答えで、対象の日がどの名所の例年の時期にも入らない(資料の off_season)ときは付けない
 # 指示書 open-question-breadth 第4部 7(2026-11-28): 土曜の朝に「週末」を聞かれたら、土曜は今日だと分かる書き方にする(開園時間に間に合うかの判断)
