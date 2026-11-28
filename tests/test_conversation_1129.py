@@ -159,5 +159,24 @@ class SourcesLine(unittest.TestCase):
         self.assertEqual(line, "出典: 試験の園(作り物)(11/27時点)")
 
 
+class TodayCutoffInBrief(unittest.TestCase):
+    """1-3: 資料(ask brief)でも、土曜 23:30 の日付のない質問は今日を対象の日に入れず、「今日」の行も出さない。"""
+
+    def test_brief_saturday_night(self):
+        from ikimonobiyori import guide_brief as GB
+        doc = GB.build("神奈川県で鳥や花が見られるところを教えて", now=at(SAT, 23, 30))
+        days = [d for p in doc["dates"]["periods"] for d in p]
+        self.assertTrue(doc["dates"]["defaulted_date"])
+        self.assertNotIn("2026-11-28", days)
+        self.assertIn("2026-11-29", days)
+        self.assertEqual(GB._today_lines(doc["dates"]), [])
+
+    def test_brief_saturday_afternoon_keeps_today(self):
+        from ikimonobiyori import guide_brief as GB
+        doc = GB.build("神奈川県で鳥や花が見られるところを教えて", now=at(SAT, 15, 59))
+        self.assertIn("2026-11-28", [d for p in doc["dates"]["periods"] for d in p])
+        self.assertEqual(len(GB._today_lines(doc["dates"])), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
