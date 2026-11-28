@@ -1,0 +1,64 @@
+"""2026-11-28 夜の会話で見つかった直し(指示書 conversation-fixes-20261129 第1部)。通信しない。材料はすべて作り物。"""
+import unittest
+from datetime import date, datetime, timedelta, timezone
+
+import helpers as H  # noqa: F401  (通信禁止)
+
+from ikimonobiyori import answer_plan as AP
+from ikimonobiyori import answer_run as AR
+
+JST = timezone(timedelta(hours=9))
+SAT = (2026, 11, 28)          # 土曜
+SUN = (2026, 11, 29)          # 日曜
+
+
+def at(ymd, h, m=0):
+    return datetime(*ymd, h, m, tzinfo=JST)
+
+
+class TodayCutoff(unittest.TestCase):
+    """1-3(決まり 4): 日付のない質問で、答える時刻が 16:00(仮の値)以降なら「今日」を候補にせず明日から数える。"""
+    Q = "神奈川県で鳥や花が見られるところを教えて"
+
+    def test_cutoff_is_in_the_policy(self):
+        self.assertEqual(AP.today_cutoff(), (16, 0))
+        v = AP.load_policy()["dates_default"]["today_cutoff"]
+        self.assertTrue(v["provisional"])
+
+    def test_saturday_1559_keeps_today(self):
+        g = AP.default_periods(self.Q, at(SAT, 15, 59))
+        self.assertTrue(g["defaulted"])
+        self.assertEqual(g["periods"], [[date(2026, 11, 28), date(2026, 11, 29)]])
+
+    def test_saturday_1600_starts_tomorrow(self):
+        g = AP.default_periods(self.Q, at(SAT, 16, 0))
+        self.assertEqual(g["periods"], [[date(2026, 11, 29)]])
+
+    def test_saturday_2330_starts_tomorrow(self):
+        periods, defaulted = AR.resolve_dates(self.Q, at(SAT, 23, 30))
+        self.assertTrue(defaulted)
+        self.assertEqual(periods, [[date(2026, 11, 29)]])
+        self.assertNotIn(date(2026, 11, 28), [d for p in periods for d in p])
+
+    def test_sunday_evening_goes_to_next_weekend(self):
+        g = AP.default_periods(self.Q, at(SUN, 16, 0))
+        self.assertEqual(g["periods"], [[date(2026, 12, 5), date(2026, 12, 6)]])
+        self.assertEqual(AP.default_periods(self.Q, at(SUN, 15, 59))["periods"], [[date(2026, 11, 29)]])
+
+    def test_weekday_evening_unchanged(self):
+        wed = (2026, 11, 25)
+        self.assertEqual(AP.default_periods(self.Q, at(wed, 23, 30))["periods"], AP.default_periods(self.Q, at(wed, 9, 0))["periods"])
+
+    def test_dated_questions_unchanged(self):
+        # 日にちを言われた質問(「今日」「今週末」)は今までどおり
+        self.assertEqual(AR.resolve_dates("今日の紅葉", at(SAT, 23, 30))[0], [[date(2026, 11, 28)]])
+        self.assertEqual(AR.resolve_dates("今週末の紅葉", at(SAT, 23, 30))[0], [[date(2026, 11, 28), date(2026, 11, 29)]])
+        self.assertEqual(AR.resolve_dates("明日のおすすめ", at(SAT, 23, 30))[0], [[date(2026, 11, 29)]])
+
+    def test_plan_words_two_weekends_from_tomorrow(self):
+        g = AP.default_periods("紅葉のおすすめを探しています", at(SAT, 23, 30))
+        self.assertEqual(g["periods"], [[date(2026, 11, 29)], [date(2026, 12, 5), date(2026, 12, 6)]])
+
+
+if __name__ == "__main__":
+    unittest.main()
