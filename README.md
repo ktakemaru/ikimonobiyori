@@ -1,6 +1,6 @@
 # イキモノビヨリ (ikimonobiyori)
 
-紅葉・花・野鳥・高山植物などの「今週末どこへ行くとよいか」「いつごろ・どこで見られるか」を、公開されている情報から下調べして答える、ネイチャーガイド役のツールです(版 0.2.0。変更の記録は [`CHANGELOG.md`](CHANGELOG.md))。
+紅葉・花・野鳥・高山植物などの「今週末どこへ行くとよいか」「いつごろ・どこで見られるか」を、公開されている情報から下調べして答える、ネイチャーガイド役のツールです(版 0.3.0。変更の記録は [`CHANGELOG.md`](CHANGELOG.md))。
 公式ページから読んだ今の様子、主催者の行事・観察会、iNaturalist の過去の観察記録の集計、気象庁の観測値から計算した平年の目安、出典つきの知識カードを、コードが「資料」にまとめ、Claude Code の会話(スキル `ikimono-weekend`)で AI がガイドとして答えを書き、コードが事実を照らしてから送ります。
 出発地は既定で横浜(東京・大宮など、質問で変えられます)で、地域の指定がなければ出発地から片道 250 km 前後の、登録済みの名所の全範囲から探します。
 個人・非商用の下調べのためのツールです。〇〇ビヨリ(ヤマビヨリ・ホシビヨリなど)の仲間で、共通の契約 `biyori-proposal/1`(提案)も出力します。
@@ -26,6 +26,11 @@
 - 今年の様子は、現地の公式な発信(自治体・観光協会・公園や施設の管理者・ビジターセンター)を主にします。公式でない情報や古い情報も、答えを止める理由にはせず、出所と日付を添えて確かさとして示します(現況の日付が対象の日より 7 日以上前なら「その後の発表は確かめられていません」と書きます)。
 - 古い年の記事・SNS の投稿は根拠にしません。気象会社の見頃予想(ウェザーニュース・tenki.jp・日本気象協会など)は、転載を含めて使いません。
 - 野鳥の位置は粗く丸め(既定は小数 1 桁)、正確な座標・観察者は保存も出力もしません。答えには観察のマナーを添えます。
+- 開いた質問(「明日なにかおすすめある?」など)では、毎回 Web を広く探してから、公式ページで裏を取って答えます。
+- 山や場所の名前を挙げた質問では、その場所の今年の現況を、場所ごと・出どころごとに並べて答えます。利用者が現地で確かめた記録も使えます(日付と「公式の発表ではない」ことを添えます)。
+- 長い作業の前には、時間の目安を 1 行で伝えて、そのまま答えます。
+- 日にちを言われていない質問(「今週末」も)に 16:00(仮の値)以降に答えるときは、「今日」を候補にしません。日曜の 16:00 以降は、次の週末で答えると最初に断ります。
+- 「山の天気はヤマビヨリで確かめてください。」は、ヤマビヨリの山(高尾山・大山など)を書いた答えにだけ付きます。
 
 ## 仕組みの概要
 
@@ -57,7 +62,7 @@
 
 ### 出典
 
-- 会話の答えの出典は、名前と日付だけの 1 行です(例: 「出典: 日光市観光協会(11/14時点)、長瀞町観光協会(11/9時点)、高尾ビジターセンター(11/6時点)」。紹介サイトと分かるものだけ「紹介サイト」と添え、多いときは「ほか○件」)。
+- 会話の答えの出典は、名前と日付だけの 1 行です(例: 「出典: 日光市観光協会(11/14時点)、長瀞町観光協会(11/9時点)、高尾ビジターセンター(11/6時点)」。同じ発行元は 1 回だけ書き、紹介サイトと分かるものだけ「紹介サイト」と添えます)。知識カード・一般の知識の出典は、続く「知識の出典:」の行に分けます(多いときに「ほか○件」とまとめるのは、この行だけです)。
 - URL つきの出典は、`python -X utf8 -m ikimonobiyori.ask source-urls` が直前の答えから出します(「出典を見せて」「URL を教えて」と言われたとき)。写真つきのページには URL つきの出典が入ります。
 
 ### 写真と写真つきのページ
@@ -198,7 +203,7 @@ python -X utf8 -m ikimonobiyori.regress          # 回帰テスト(実際の質�
 ## ファイル構成
 
 - `ikimonobiyori/` パッケージ
-  - ガイドの形: `guide_brief.py`(資料)・`guide_verify.py`(照らす)・`guide_materials.py`(種の名所・距離・出典の名前)・`guide_narrative.py`(語りの材料)・`guide_answer_page.py`(写真つきのページ・ページの案内)・`auto_refresh.py`(現況の自動の読み直し)・`research.py`(その場で調べる)・`seasonal_obs.py`(例年この時期の観察記録)・`sources_reply.py`(URL つきの出典)・`stop_hook.py`・`final_check.py`(送る前の検査)・`audit.py`(取りこぼしの点検)・`gaps.py`(足りなかったことの記録)・`species_alias.py`(種の名前の読み替え)
+  - ガイドの形: `guide_brief.py`(資料)・`guide_verify.py`(照らす)・`guide_materials.py`(種の名所・距離・出典の名前)・`guide_narrative.py`(語りの材料)・`guide_answer_page.py`(写真つきのページ・ページの案内)・`auto_refresh.py`・`brief_refresh.py`(現況の自動の読み直しと、その対象の選び方)・`current_status.py`(聞かれた名所の今年の現況を場所ごと・出どころごとに並べる)・`pending_sources.py`(見つけた公式ページを覚えて最初に読む)・`research.py`(その場で調べる)・`seasonal_obs.py`(例年この時期の観察記録)・`sources_reply.py`(URL つきの出典)・`stop_hook.py`・`final_check.py`(送る前の検査)・`audit.py`(取りこぼしの点検)・`gaps.py`(足りなかったことの記録)・`species_alias.py`(種の名前の読み替え)
   - 骨組みの形と共通の材料: `ask.py`(質問に答える手順の CLI)・`answer_run.py`(一発の答え)・`answer_plan.py`(計画)・`skeleton.py`(骨組み)・`polish.py`・`ask_verify.py`(整えの一致検査・答えの検査)・`observations.py`(読んだ事実の記録と答えの材料)・`page_cache.py`(読んだ時刻)・`season_place.py`(種の名所と例年の時期)・`highlights.py`(場所の見どころ)・`knowledge.py`(知識カード)・`visitor_centers.py`・`facility_events.py`・`festivals.py`(施設の発信・行事・まつり)・`jma_normals.py`(平年の目安)・`warm.py`(今日の準備)
   - ガイド型・写真: `guide.py`(ガイドの名所・写真の取得)・`guide_page.py`・`guide_photos.py`・`photo_pool.py`(写真と点検)・`wildflower.py`・`wildflower_species.py`・`wildflower_page.py`(野草・高山植物)
   - 計算による提案: `engine.py`(依頼 + 入力 + プロファイル → 提案)・`methods/`(手法)・`fetch/`(パーサー・キャッシュ・取得層。`status_pages.py` は日光市観光協会・箱根町観光協会のページを決まった形で読む)・`compose.py`(紅葉と野鳥の部品の合成)・`main.py`(CLI)
@@ -215,6 +220,9 @@ python -X utf8 -m ikimonobiyori.regress          # 回帰テスト(実際の質�
   - [`docs/proposal-mapping.md`](docs/proposal-mapping.md) 記録から提案 `biyori-proposal/1` への対応
   - [`docs/validation-plan.md`](docs/validation-plan.md)・[`docs/stage14-result.md`](docs/stage14-result.md) 紅葉の答え合わせの計画と結果
   - [`docs/how-to-add-spot.md`](docs/how-to-add-spot.md) 名所の足し方
+  - [`docs/structure.md`](docs/structure.md) モジュールごとの説明(CLAUDE.md・AGENTS.md の「構成」から移したもの)
+  - [`docs/concierge-brief-fields.md`](docs/concierge-brief-fields.md) 資料のコンシェル向けの項目の一覧
+  - [`docs/wait-notice-timings.md`](docs/wait-notice-timings.md) 長い作業の前に伝える時間の目安の出どころ
 - `tests/` テスト。`tests/fixtures/` は合成データ・Open-Meteo の記録・ゴールデン(`golden/`)、`tests/contract/` は契約の写し
 - `tools/slow_tests.py` テストの所要時間の計測
 
