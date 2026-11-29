@@ -147,14 +147,14 @@ class BriefAndVerify(unittest.TestCase):
         return [e["code"] for e in GV.seasonal_obs_errors(s, [self.ROW], GV.cfg(), vocab={"ツワブキ", "ノコンギク", "ヒヨドリ"})]
 
     def test_good_sentence(self):
-        self.assertEqual(self._check("過去5年の観察記録では、この時期の東京・神奈川で、ツワブキの記録が多くなっています。[O001]"), [])
+        self.assertEqual(self._check("過去5年の観察記録では、この時期の東京・神奈川の合計で、ツワブキの記録が多くなっています。[O001]"), [])   # 返事 2(2026-11-29): 組の名前は合計と分かる書き方
 
     def test_now_assertion_and_missing_past_word(self):
         self.assertIn("seasonal_obs_now", self._check("今、ツワブキが咲いています。過去の記録です。[O001]"))
         self.assertIn("seasonal_obs_not_past", self._check("この時期はツワブキが目立ちます。[O001]"))
 
     def test_period_words_are_not_now(self):
-        self.assertEqual(self._check("過去5年の観察記録では、今の時期の東京・神奈川で、ツワブキの記録が多くなっています。[O001]"), [])
+        self.assertEqual(self._check("過去5年の観察記録では、今の時期の東京・神奈川の合計で、ツワブキの記録が多くなっています。[O001]"), [])   # 返事 2
         self.assertEqual(self._check("今の時期は、過去の記録ではツワブキが多く見られます。[O001]"), [])
         self.assertIn("seasonal_obs_now", self._check("今週末はツワブキが見られます。過去の記録です。[O001]"))
 

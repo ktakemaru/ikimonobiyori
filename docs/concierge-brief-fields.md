@@ -49,7 +49,7 @@
 | `refresh_pages` | 読み直しの対象のページ `{name, subject, url, publisher, source_class, kind, reason, current_date, last_read, covers}` | 配列 | 空の配列 |
 | `auto_refresh` | 読み直しの結果 `{pages: [{url, name, subject, result, detail, …}], elapsed_s, requests, refused}`。`result` は `code_read`・`unchanged`・`changed`・`failed`・`skipped` | オブジェクト | 読み直しの対象が無いとき・設定で切ったときは**項目ごと無い** |
 | `photos` | 写真の候補 | 配列 | 項目ごと無いことがある |
-| `rules` | 答えを書くときの決まりの文(`data/ask/guide_mode.yaml` の `rules`。今は 9 行) | 文字列の配列 | いつもある |
+| `rules` | 答えを書くときの決まりの文(`data/ask/guide_mode.yaml` の `rules`。2026-11-29 に 2 行(知識の説明の置き場所・距離の起点)を足して 12 行) | 文字列の配列 | いつもある |
 | `fallback` | 今までの形の答え `{text, stage, status}` | オブジェクト | `text` が空の文字列のことがある |
 
 ### 2.2 候補(`candidates` の 1 件)

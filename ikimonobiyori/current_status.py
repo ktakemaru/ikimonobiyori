@@ -356,10 +356,10 @@ def _searched_rows(env=None):
         return []
 
 
-def searched_for(question, place, now, env=None, c=None):
-    """同じ質問・同じ名所を research.once_hours の中に調べた印(最後のもの)。→ {at, found, reason?} か None。"""
+def searched_for(question, place, now, env=None, c=None, hours=None):
+    """同じ質問・同じ名所を research.once_hours(hours を渡せばその時間)の中に調べた印(最後のもの)。→ {at, found, reason?} か None。"""
     from . import guide_brief as GB
-    hours = (c or GB.cfg())["research"]["once_hours"]
+    hours = (c or GB.cfg())["research"]["once_hours"] if hours is None else hours
     hit = None
     for r in _searched_rows(env):
         if r.get("question") != question or r.get("place") != place:
@@ -371,6 +371,31 @@ def searched_for(question, place, now, env=None, c=None):
         if timedelta(0) <= now - at <= timedelta(hours=hours) or (at > now and (at - now) <= timedelta(hours=hours)):
             hit = {"at": r["at"], "found": r.get("found"), **({"reason": r["reason"]} if r.get("reason") else {})}
     return hit
+
+
+def open_once_hours(c=None):
+    """返事の反映2 の 5(本人の決定 2026-11-28「開いた質問でも毎回広く探す」): 開いた質問で「調べた印」を数える時間(時間の単位)。
+    同じ答えの流れ(調べる → 記録 → 資料の作り直し)の中だけで効かせる。値は guide_mode.yaml の current_status.open.once_minutes。"""
+    m = _v(open_cfg(c).get("once_minutes"))
+    if m is None:
+        from . import guide_brief as GB
+        return (c or GB.cfg())["research"]["once_hours"]
+    return float(m) / 60
+
+
+def searched_recently(question, now, env=None, hours=None, c=None):
+    """同じ質問を hours(既定は open_once_hours)の中に調べた印が、場所を問わず 1 つでもあるか(作り直した資料か)。"""
+    hours = open_once_hours(c) if hours is None else hours
+    for r in _searched_rows(env):
+        if r.get("question") != question:
+            continue
+        try:
+            at = datetime.fromisoformat(r["at"])
+        except (KeyError, ValueError):
+            continue
+        if timedelta(0) <= now - at <= timedelta(hours=hours) or (at > now and (at - now) <= timedelta(hours=hours)):
+            return True
+    return False
 
 
 def searched_by_brief(bid, env=None):

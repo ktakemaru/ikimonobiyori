@@ -746,16 +746,36 @@ def attach_region_parts(plan, facts_doc, policy=None):
 
 # ---- 日付の既定(段階58 第9部) ----
 
+def today_cutoff(policy=None):
+    """指示書 conversation-fixes-20261129 1-3(4 つのビヨリ共通の決まり 4): 日付のない質問で「今日」を候補にする最後の時刻。
+    → (時, 分) か None(設定が無いときは今までどおり今日を候補にする)。値は data/ask/plan.yaml の dates_default.today_cutoff。"""
+    v = ((policy or load_policy())["dates_default"].get("today_cutoff") or {}).get("value")
+    if not v:
+        return None
+    h, m = (int(x) for x in str(v).split(":"))
+    return h, m
+
+
+def counting_from(now, policy=None):
+    """日付のない質問で数え始める時点。境目の時刻(16:00。仮の値)以降なら明日の 0 時、それより前なら now のまま。"""
+    cut = today_cutoff(policy)
+    if cut is None or (now.hour, now.minute) < cut:
+        return now
+    t = now + timedelta(days=1)
+    return t.replace(hour=0, minute=0, second=0, microsecond=0)
+
+
 def default_periods(question, now, policy=None):
     """質問の文に日付の指定がないときの期間。→ {"periods": [[今週末], [来週末]] か [[今週末]], "defaulted": 真偽}。
-    指定があるときは defaulted=False(呼び出し側の日付を使う)。今日が土日なら今日と明日。計画段階の質問(「探しています」)は両方。"""
+    指定があるときは defaulted=False(呼び出し側の日付を使う)。今日が土日なら今日と明日。計画段階の質問(「探しています」)は両方。
+    答える時刻が境目(dates_default.today_cutoff。16:00 の仮の値)以降なら、明日から数える(土曜の夜は日曜だけ、日曜の夜は次の週末)。"""
     from . import sources as S
     pol = policy or load_policy()
     cfg = pol["dates_default"]
     q = question or ""
     if any(w in q for w in cfg["date_words"]) or any(re.search(p, q) for p in cfg.get("date_patterns") or []):
         return {"periods": None, "defaulted": False}
-    wk1 = S.next_weekend(now)
+    wk1 = S.next_weekend(counting_from(now, pol))
     if any(w in q for w in cfg["plan_words"]):
         wk2 = [wk1[-1] + timedelta(days=6), wk1[-1] + timedelta(days=7)]
         return {"periods": [wk1, wk2], "defaulted": True}

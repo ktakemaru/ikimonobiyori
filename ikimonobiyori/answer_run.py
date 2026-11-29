@@ -75,19 +75,33 @@ def month_weekend(q, today):
 
 def resolve_dates(question, now):
     """質問の文 → (期間の一覧 [[date, ...], ...], 日付の指定がなかったか)。期間が 2 つの質問(「今週末と来週末」)は 2 つ。"""
+    got = resolve_dates_info(question, now)
+    return got["periods"], got["defaulted"]
+
+
+def resolve_dates_info(question, now):
+    """resolve_dates の中身 → {periods, defaulted, weekend_over}。
+    指示書 conversation-fixes-20261129 の返事 7: 「今週末」(「週末」だけも同じ)と言われた質問も、答える時刻が境目(data/ask/plan.yaml の
+    dates_default.today_cutoff)以降なら今日を外す(土曜の夜は日曜だけ、日曜の夜は次の週末)。「今日」「明日」と言われた質問は変えない。
+    返事 6: 境目のために今週末が終わって次の週末で答えるとき weekend_over=True(答えの最初の文を ask verify が置く)。"""
     q = question or ""
     today = now.date()
     wk1 = S.next_weekend(now)
     wk2 = [wk1[-1] + timedelta(days=6), wk1[-1] + timedelta(days=7)]
+    wk1c = S.next_weekend(AP.counting_from(now))         # 境目より後なら明日から数えた今週末
+    over = wk1c[0] > wk1[-1]                            # 今週末がもう終わり、次の週末になった(日曜の境目より後)
+
+    def out(periods, defaulted, rolled=False):
+        return {"periods": periods, "defaulted": defaulted, "weekend_over": bool(rolled and over)}
     if "今週末" in q and "来週末" in q:
-        return [wk1, wk2], False
+        return out([wk1c, wk2] if wk1c != wk2 else [wk2], False, rolled=True)
     mw = month_weekend(q, today)                         # 段階85 第3部: 「2月の週末」「2月中旬の週末」は、その月の週末(今週末ではない)
     if mw:
-        return [mw], False
+        return out([mw], False)
     for word, ds in (("明後日", [today + timedelta(days=2)]), ("明日", [today + timedelta(days=1)]), ("今日", [today]),
-                     ("来週末", wk2), ("今週末", wk1), ("来週", _weekend_of(today + timedelta(days=7))), ("週末", wk1), ("今週", wk1)):
-        if word in q:
-            return [ds], False
+                     ("来週末", wk2), ("今週末", wk1c), ("来週", _weekend_of(today + timedelta(days=7))), ("週末", wk1c), ("今週", wk1)):
+        if word in q:                                    # 「週末」だけの質問も今週末と同じ(「今週」は週の話なので変えない)
+            return out([ds], False, rolled=(word in ("今週末", "週末")))
     m = re.search(r"(\d{4})-(\d{1,2})-(\d{1,2})", q)
     md = re.search(r"(?<!\d)(\d{1,2})\s*(?:/|月)\s*(\d{1,2})\s*日?", q)
     if m or md:
@@ -99,9 +113,9 @@ def resolve_dates(question, now):
         if got is not None:
             if not m and got < today - timedelta(days=60):          # 年のない日付は、近い先の日
                 got = date(y + 1, mo, d)
-            return [[got]], False
+            return out([[got]], False)
     dp = AP.default_periods(q, now)
-    return (dp["periods"] or [wk1]), True
+    return out(dp["periods"] or [wk1], True, rolled=True)
 
 
 def _theme_words():
@@ -170,7 +184,8 @@ def resolve(question, now, policy=None):
     from . import intent
     kind = intent.classify(question)
     subjects, guide_word, wild = resolve_topics(question, policy)
-    periods, defaulted = resolve_dates(question, now)
+    dinfo = resolve_dates_info(question, now)
+    periods, defaulted = dinfo["periods"], dinfo["defaulted"]
     origin = origins.choose(question)
     area_names = [n for n in AR.from_question(question) if AR.resolve(n)]
     region = None if area_names else resolve_region(question)
@@ -211,7 +226,8 @@ def resolve(question, now, policy=None):
         route = "plan"
     return {"question": question, "intent": kind, "route": route, "subjects": subjects or list(_default_subjects()), "guide_word": guide_word,
             "region": region, "area_names": area_names, "origin": origin["origin"], "origin_source": origin["source"],
-            "periods": [[d.isoformat() for d in ds] for ds in periods], "defaulted_date": defaulted, "refine": resolve_refine(question, policy)}
+            "periods": [[d.isoformat() for d in ds] for ds in periods], "defaulted_date": defaulted, "refine": resolve_refine(question, policy),
+            **({"weekend_over": True} if dinfo["weekend_over"] else {})}   # 返事 6: 今週末が終わって次の週末で答える(あるときだけ)
 
 
 def _attach_unverified(res, cond, env):

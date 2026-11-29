@@ -336,9 +336,10 @@ def _note_try(bid, now, env=None):
     _save_state(bid, st, env)
 
 
-def already_researched(question, now, env=None):
-    """段階82 第3部 4: この質問(読み替えたあとの文)で、research.once_hours 時間以内に一度調べたか(ask research fetch を 1 回以上)。"""
+def already_researched(question, now, env=None, hours=None):
+    """段階82 第3部 4: この質問(読み替えたあとの文)で、research.once_hours(hours を渡せばその時間)以内に一度調べたか(ask research fetch を 1 回以上)。"""
     R = cfg()
+    hours = R["once_hours"] if hours is None else hours
     d = rdir(env) / "questions"
     if not question or not d.exists():
         return False
@@ -348,7 +349,7 @@ def already_researched(question, now, env=None):
             at = datetime.fromisoformat(st.get("first_at") or st.get("tried_at") or "")
         except (OSError, ValueError, TypeError):
             continue
-        if st.get("question") == question and 0 <= (now - at).total_seconds() <= R["once_hours"] * 3600:
+        if st.get("question") == question and 0 <= (now - at).total_seconds() <= hours * 3600:
             return True
     return False
 

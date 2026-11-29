@@ -1780,7 +1780,19 @@ def _dates_block(cond, now):
     wk1 = S.next_weekend(now)
     wk2 = [wk1[-1] + timedelta(days=6), wk1[-1] + timedelta(days=7)]
     return {"today": now.date().isoformat(), "this_weekend": [d.isoformat() for d in wk1], "next_weekend": [d.isoformat() for d in wk2],
-            "periods": cond.get("periods"), "defaulted_date": cond.get("defaulted_date")}
+            "periods": cond.get("periods"), "defaulted_date": cond.get("defaulted_date"),
+            **({"weekend_over": True} if cond.get("weekend_over") else {})}   # 返事 6: 今週末が終わって次の週末で答える(あるときだけ)
+
+
+def weekend_over_line(d):
+    """指示書 conversation-fixes-20261129 の返事 6: 今週末が終わって次の週末で答えるときの、答えの最初の文(なければ None)。
+    日付は最初の期間(「次の週末(12/5・12/6)」)。"""
+    W = cfg().get("weekend_over") or {}
+    ps = [p for p in (d or {}).get("periods") or [] if p]
+    if not W.get("enabled") or not (d or {}).get("weekend_over") or not ps:
+        return None
+    ds = [date.fromisoformat(x) for x in ps[0]]
+    return W["line"].format(dates=W["date_sep"].join(f"{x.month}/{x.day}" for x in ds))
 
 
 def _plan_parts(plan, subject=None):
@@ -2096,10 +2108,12 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None):
         targets += CS.research_targets(cs_block, {**cond, "route": res.get("route") or cond.get("route")}, now, c)   # 第 4 部
         if not cs_block["places"] and CS.is_open(question, {**cond, "route": res.get("route") or cond.get("route")}, [], towns or q_areas, c):
             ob = CS.add_open_facts(F, question, cond, cands, now, env, c)   # 指示書 open-question-breadth 第 1 部: 開いた質問の手元の今年の現況と、広く探す対象
-            ob["searched"] = CS.searched_for(question, ob["where"], now, env, c)
+            open_hours = CS.open_once_hours(c)                # 返事の反映2 の 5: 開いた質問は毎回広く探す(調べた印は同じ答えの流れの中だけ数える)
+            ob["searched"] = CS.searched_for(question, ob["where"], now, env, c, hours=open_hours)
             cs_block["open"] = ob
             off = (res.get("route") or cond.get("route")) == "season_place" and bool((res.get("season_place") or {}).get("off_season"))
-            targets += [] if researched or off else CS.open_targets(ob, question, now, env, c)   # 段階82 第3部 4: 同じ質問で調べるのは 1 回だけ。本人の返事 4: 時期の外の種の質問は広く探さない
+            researched_open = RS.already_researched(question, now, env, hours=open_hours)
+            targets += [] if researched_open or off else CS.open_targets(ob, question, now, env, c)   # 段階82 第3部 4: 同じ質問で調べるのは 1 回だけ。本人の返事 4: 時期の外の種の質問は広く探さない
             for r in cands:
                 if "distance_text" not in r:                  # 足した候補にも、ほかの候補と同じ距離の語・地域の組
                     r.setdefault("group", _group_of(r.get("prefecture"), c))
@@ -2128,10 +2142,10 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None):
         "missing": _missing(question, res, cands, F.rows, cards, extra)
         + ([c["town_candidates"]["none_missing"].format(where=area_label or "・".join(towns))] if towns and not cands else [])
         + [c["species_traits"]["missing_line"].format(sp=sp) for sp in no_trait]
-        + ([c["research"]["done_line"]] if researched else [])
+        + ([c["research"]["done_line"]] if researched and not any(t.get("kind") == "open_breadth" for t in targets) else [])
         + (CS.missing_lines(cs_block, c) if cs_block else [])
         + [f"調べる: {t['why']}" for t in targets],
-        "research": {"targets": targets}, "refresh_pages": refresh_pages,
+        "research": {"targets": targets, "notice": answer_notice(question, targets, now, env, c)}, "refresh_pages": refresh_pages,
         **({"current_status": cs_block} if cs_block is not None else {}),
         **({"photos": fp} if (fp := form_photos(question, env)) else {}),
         "rules": list(c["rules"]),
@@ -2783,6 +2797,41 @@ def _fact_md(f):
     return f"- [{f['id']}] {f['kind_label']}: {f['content']}({src}{'・' + when if when else ''}){' ' + f['url'] if f.get('url') else ''}"
 
 
+def answer_notice(question, targets, now, env=None, c=None):
+    """返事の反映2 の 1・2: 利用者への予告の 1 行(質問ごとに 1 回。続けての質問も)。→ {kind: search / local / rebuilt, text}。
+    調べる対象があれば検索ありの文、無ければ手元の情報の文。同じ質問を少し前に調べた(作り直した資料)なら rebuilt(もう書かない)。"""
+    c = c or cfg()
+    N = c.get("notice") or {}
+    if not N.get("enabled"):
+        return None
+    from . import current_status as CS
+    if CS.searched_recently(question, now, env, c=c) or _researched_recently(question, now, env, c):
+        kind = "rebuilt"
+    elif targets:
+        kind = "search"
+    else:
+        kind = "local"
+    return {"kind": kind, "text": N["texts"].get(kind)}
+
+
+def _researched_recently(question, now, env, c):
+    from . import current_status as CS
+    from . import research as RS
+    return RS.already_researched(question, now, env, hours=CS.open_once_hours(c))
+
+
+def notice_md_line(doc, c=None):
+    """資料の Markdown の先頭の「予告」の行。"""
+    c = c or cfg()
+    N = c.get("notice") or {}
+    n = (doc.get("research") or {}).get("notice")
+    if not N.get("enabled") or not n:
+        return []
+    if n.get("kind") == "rebuilt":
+        return [N["rebuilt_line"]]
+    return [N["line"].format(text=n.get("text") or "")]
+
+
 def render_md(doc):
     L = [f"# ガイドの資料 {doc['id']}", "", f"- 質問: {doc['question']}"]
     if doc.get("species_renamed"):                       # 段階82 第1部: 種の名前の読み替え
@@ -2793,8 +2842,9 @@ def render_md(doc):
     L += [f"- 今日: {d['today']} / 今週末: {'・'.join(d['this_weekend'])} / 来週末: {'・'.join(d['next_weekend'])}",
           f"- 対象の日: {' ; '.join('・'.join(p) for p in d.get('periods') or [])}" + ("(日付の指定なし・既定)" if d.get("defaulted_date") else ""),
           *_today_lines(d),
+          *([cfg()["weekend_over"]["brief_line"].format(line=weekend_over_line(d))] if weekend_over_line(d) else []),
           f"- 質問の型: {doc.get('intent')} / 経路: {doc.get('route')} / 範囲: {doc.get('scope')} {doc.get('region') or ''} {'・'.join(doc.get('areas') or [])}",
-          f"- 出発地: {doc.get('origin')}", ""]
+          f"- 出発地: {doc.get('origin')}", *notice_md_line(doc), ""]
     am = doc.get("asked_mountain")
     if am:                                                # 2026-11-28: 聞かれた山の名所(候補の一覧・事実の一覧と同じ行を、そのまま先に並べる)
         A = cfg()["mountain_named_candidates"]["asked_section"]
@@ -2825,6 +2875,8 @@ def render_md(doc):
         from . import seasonal_obs as SO
         B = SO.load_policy()["brief"]
         L += ["", B["heading"], "", f"({B['source_name']}。{B['note']})"]
+        L += [B["group_note"].format(region=g) for g in dict.fromkeys(r.get("region") for r in doc["seasonal_obs"])
+              if g and B.get("group_note") and SO.is_group_total(g)]     # 返事 2: 組の合計と分かる書き方
         L += [f"- [{r['id']}] {r['content']}" for r in doc["seasonal_obs"]]
     L += ["", "## 知識カード", ""]
     for k in doc["cards"]:

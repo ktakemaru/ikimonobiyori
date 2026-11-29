@@ -393,7 +393,11 @@ def seasonal_obs_errors(s, rows, c, vocab=None):
     errs = []
     if not any(w in text for w in V["required_words"]):
         errs.append(_err("seasonal_obs_not_past", s, "観察記録の文に「過去」「例年」「記録」の語がない",
-                         "「過去5年の観察記録では、この時期の○○で…の記録が多くなっています」のように、過去の記録の話として書く"))
+                         "「過去5年の観察記録では、この時期の○○の合計で…の記録が多くなっています」のように、過去の記録の話として書く"))
+    G = V.get("group_total") or {}
+    for g in dict.fromkeys(r.get("region") for r in obs):  # 返事 2: 組の名前を書いた文は、合計と分かる言い方
+        if G and g and g in text and SO.is_group_total(g) and not any(ph.format(region=g) in text for ph in G["phrases"]):
+            errs.append(_err("seasonal_obs_group", s, G["why"].format(region=g), G["fix"].format(region=g)))
     plain = text
     for w in V.get("period_words") or []:
         plain = plain.replace(w, "")
@@ -501,8 +505,42 @@ def upcoming_heading_errors(body, brief, c):
     return out
 
 
+def _base_names(name):
+    """名所・山の名前 → 本文で探す名前(全体と、「・」「(」・空白の前の部分)。"""
+    n = str(name or "").strip()
+    out = [n] if n else []
+    head = re.split(r"[・(（\s]", n, maxsplit=1)[0]
+    if head and head not in out:
+        out.append(head)
+    return out
+
+
+def mountain_names(brief):
+    """指示書 conversation-fixes-20261129 1-4: 資料の候補のうち、ヤマビヨリの山と結びつくもの(mountain_site_ref か mountain_site のある候補)の
+    名前と、その山の sites.yaml の名前(本文で探す名前)。結びつく候補が無ければ空。"""
+    try:
+        refs = {v: k for k, v in GB._place_index()["mountains"].items()}
+    except (OSError, KeyError, TypeError, ValueError):
+        refs = {}
+    out = []
+    for r in brief.get("candidates") or []:
+        ref = r.get("mountain_site_ref")
+        if not (ref or r.get("mountain_site")):
+            continue
+        for n in _base_names(r.get("name")) + _base_names(r.get("mountain_site")) + _base_names(refs.get(ref)):
+            if n not in out:
+                out.append(n)
+    am = brief.get("asked_mountain") or {}
+    for n in _base_names(am.get("name")):
+        if n not in out:
+            out.append(n)
+    return out
+
+
 def weather_line(brief, body, c):
-    """出かける日の答え(経路が weather_line.routes)の最後の 1 行。すでに本文にヤマビヨリの案内があれば足さない。イキモノビヨリ自身は天気を答えない。"""
+    """出かける日の答え(経路が weather_line.routes)の最後の 1 行。すでに本文にヤマビヨリの案内があれば足さない。イキモノビヨリ自身は天気を答えない。
+    指示書 conversation-fixes-20261129 1-4: 資料の候補にヤマビヨリの山と結びつくものが無いとき(公園・庭園だけ)は出さない。
+    weather_line.require_named(仮の形)なら、その山の名前が本文に出るときだけ出す。"""
     W = c.get("weather_line") or {}
     if not W.get("enabled") or (brief.get("route") or "") not in (W.get("routes") or []):
         return None
@@ -510,6 +548,12 @@ def weather_line(brief, body, c):
         return None
     if W.get("skip_off_season") and brief.get("off_season"):     # 本人の返事 2(2026-11-28): 時期の外の答え(どの名所の例年の時期にも対象の日が入らない)には付けない
         return None
+    if W.get("mountains_only"):
+        names = mountain_names(brief)
+        if not names:
+            return None
+        if W.get("require_named") and not any(n in (body or "") for n in names):
+            return None
     return W["line"]
 
 
@@ -541,50 +585,100 @@ def _source_label(r):
     return GM.source_name(r.get("url"), r.get("source")) or _ledger_name(r.get("url")) or _domain(r.get("url"))
 
 
-def short_sources(cited, c):
-    """段階85 第2部(本人の判断 B): 会話の答えの出典は、名前と日付だけの 1 行(URL を出さない)。同じ発行元は 1 つにまとめ、日付は新しいほう。
-    公式でないものだけ「紹介サイト」と添える。URL つきの出典は ask source-urls と写真つきのページで見られる。"""
+def _group_key(r, label):
+    """指示書 conversation-fixes-20261129 1-7: 同じ発行元を 1 つにまとめる鍵。URL から台帳・発行元の表の名前が分かればその名前
+    (「三溪園」と「公益財団法人三溪園保勝会」は同じ www.sankeien.or.jp)、分からなければ答えに出す名前。ホストだけでは まとめない(共用のホストがある)。"""
+    return _ledger_name(r.get("url")) or label
+
+
+def _place_keys(brief, c):
+    """返事 5: 資料の候補・事実の場所の名前(括弧の中と「県立」などを外した形も)。"""
+    G = c["final"]["short"].get("general_fact") or {}
+    n = G.get("min_name_chars") or 0
+    n = n["value"] if isinstance(n, dict) else n
+    names = {r.get("name") for r in brief.get("candidates") or []} | {f.get("place") for f in brief.get("facts") or []}
+    out = set()
+    for x in names:
+        if not isinstance(x, str):
+            continue
+        base = re.sub(r"[(（][^)）]*[)）]", "", x).strip()
+        out |= {x, base}
+        for p in G.get("name_prefixes") or []:
+            if base.startswith(p):
+                out.add(base[len(p):])
+    return {x for x in out if x and len(x) >= n}
+
+
+def general_fact(r, keys, c):
+    """返事 5: 一般の知識・マナーの事実か(知識の出典の行に置く)。知識カードの中身の行(general_fact.prefixes)で、
+    場所が無く、資料の場所の名前(keys)を文に含まないもの。"""
+    G = c["final"]["short"].get("general_fact") or {}
+    t = (r.get("content") or "").strip()
+    if not G.get("enabled") or not str(r.get("id", "")).startswith("F") or r.get("place"):
+        return False
+    if not any(t.startswith(p) for p in G.get("prefixes") or []):
+        return False
+    return not any(k in t for k in keys)
+
+
+def short_sources(cited, c, brief=None):
+    """段階85 第2部(本人の判断 B): 会話の答えの出典は、名前と日付だけ(URL を出さない)。同じ発行元は 1 つにまとめ、日付は新しいほう。
+    公式でないものだけ「紹介サイト」と添える。URL つきの出典は ask source-urls と写真つきのページで見られる。
+    指示書 conversation-fixes-20261129 1-7: 確かめた事実(現況・施設・安全など)の発行元は省かない。知識カードの出典は分けて最後の行
+    (「知識の出典: …」)に置き、上限を超えた分だけ「ほか○件」にまとめる。観察記録の集計は出典の行の最後(1 件)。
+    返事 5: brief を渡すと、一般の知識・マナーの事実(general_fact)の発行元も知識の出典の行に置く。"""
     f = c["final"]
     S = f["short"]
     groups, seen = {}, set()
+    keys = _place_keys(brief, c) if brief is not None else None   # 返事 5: 資料があるときだけ、一般の事実を知識の出典の行に
     for r in _prefer_dated(cited):
         key = r.get("url")
         if not key or key in seen:                       # URL のない出典は出さない(URL つきの出典と同じ範囲)
             continue
         seen.add(key)
         if r.get("kind") == "seasonal_obs":
-            name, iso, how, off = S["seasonal_name"], None, None, True
+            name, gk, iso, how, off, part = S["seasonal_name"], S["seasonal_name"], None, None, True, "obs"
         else:
             name = _source_label(r)
+            gk = _group_key(r, name)
             if r["id"].startswith("K"):
-                iso, how = r.get("checked_on"), "card"
+                iso, how, part = r.get("checked_on"), "card", "card"
+            elif keys is not None and general_fact(r, keys, c):
+                iso, how, part = (fact_date(r), "fact", "card") if fact_date(r) else (r.get("read_at"), "card", "card")
             elif fact_date(r):
-                iso, how = fact_date(r), "fact"
+                iso, how, part = fact_date(r), "fact", "fact"
             else:
-                iso, how = r.get("read_at"), "card"            # 指示書 open-question-breadth 第4部 2: 発信の日付が無い事実は、読んだ日を「〜に確認」で
-            dated = bool(fact_date(r)) and not r["id"].startswith("K")
+                iso, how, part = r.get("read_at"), "card", "fact"     # 指示書 open-question-breadth 第4部 2: 発信の日付が無い事実は、読んだ日を「〜に確認」で
             off = r.get("source_class") != "secondary"        # 紹介サイトと分かるもの(secondary)だけに添える(区分のない知識カードは添えない)
-        if r.get("kind") == "seasonal_obs":
-            dated = False
-        g = groups.setdefault(name, {"iso": None, "how": None, "official": off, "dated": False})
+        dated = part == "fact" and bool(fact_date(r))
+        g = groups.setdefault(gk, {"name": name, "iso": None, "how": None, "official": off, "dated": False, "part": part})
         g["official"] = g["official"] and off
         g["dated"] = g["dated"] or dated
+        if part == "fact" or (part == "card" and g["part"] == "obs"):   # 事実の発行元が知識カードにもあれば、事実の側に 1 回だけ
+            g["part"] = "fact" if part == "fact" else g["part"]
         if iso and (g["iso"] is None or (how == "fact" and g["how"] == "card") or (how == g["how"] and str(iso)[:10] > str(g["iso"])[:10])):
             if not (how == "card" and g["how"] == "fact"):
                 g["iso"], g["how"] = iso, how
-    parts, dated_parts = [], []
-    for name, g in groups.items():
+    parts = {"dated": [], "fact": [], "obs": [], "card": []}
+    for g in groups.values():
         md = _md(g["iso"])
         note = [S["not_official"]] if not g["official"] else []
         if md:
             note.append((S["fact_note"] if g["how"] == "fact" else S["card_note"]).format(date=md))
-        (dated_parts if g["dated"] else parts).append(name + ("(" + "・".join(note) + ")" if note else ""))
-    if not parts and not dated_parts:
+        txt = g["name"] + ("(" + "・".join(note) + ")" if note else "")
+        parts["dated" if g["dated"] else g["part"]].append(txt)
+    main = parts["dated"] + parts["fact"] + parts["obs"]   # 指示書 open-question-breadth 第4部 3: 本文に日付つきで書いた発行元を先に
+    cards = parts["card"]
+    if not main and not cards:
         return None
     mx = S["max_items"]["value"] if isinstance(S["max_items"], dict) else S["max_items"]
-    room = max(mx - len(dated_parts), 0)                   # 指示書 open-question-breadth 第4部 3: 本文に日付つきで書いた発行元は「ほか」にまとめない(先に並べる)
-    shown = dated_parts + parts[:room] + ([S["more"].format(n=len(parts) - room)] if len(parts) > room else [])
-    return S["line"].format(items="、".join(shown))
+    kmin = S["knowledge_min"]["value"] if isinstance(S.get("knowledge_min"), dict) else (S.get("knowledge_min") or 0)
+    room = max(mx - len(main), kmin)                       # 省くのは知識の出典だけ(事実の発行元・観察記録は省かない)
+    shown = cards[:room] + ([S["more"].format(n=len(cards) - room)] if len(cards) > room else [])
+    lines = [S["line"].format(items="、".join(main))] if main else []
+    if shown:
+        lines.append(S["knowledge_line"].format(items="、".join(shown)))
+    return NL.join(lines)
 
 
 def _ledger_name(url):
@@ -671,15 +765,17 @@ def check(draft, brief, c=None, env=None):
     errs += general_talk_errors(sents, brief, c)           # 一般の話は上限まで(docs/guide-voice.md §1b)
     errs += today_errors(body, brief, c)                   # 聞かれた日に今日が入るときは「今日(月/日・曜日)」と書く
     errs += must_attach_errors(sents, body, brief, c)      # 今も有効な通行止め・閉鎖・復旧中の案内を、その場所の案内に添える
+    errs += place_line_errors(parsed, sents, brief, c)     # 返事の反映2 の 3・4: 場所の行に状態を書く・見られる根拠のない場所を一覧に入れない
     errs += CS.current_status_errors(sents, strip_markers(parsed["body"], c), brief, c, env, _err)
     by = {r["id"]: r for r in (brief.get("facts") or []) + (brief.get("seasonal_obs") or []) + (brief.get("cards") or [])}
     cited = [{**by[i], "_year": str(brief.get("now") or "")[:4]} for i in cited_ids if i in by]
     src = final_sources(cited, c)
+    body = with_opening(body, brief)                       # 返事 6: 今週末が終わって次の週末で答えるときは、最初の文を決まった文に
     wl = weather_line(brief, body, c)                       # 指示書 open-question-breadth 第4部 6: 出かける日の答えの最後に、天気の一言
     if wl:
         body = body.rstrip(NL) + NL + NL + wl + NL
     final = body.rstrip(NL) + NL + ((NL + c["final"]["sources_heading"] + NL + NL.join(src) + NL) if src else "")
-    short = short_sources(cited, c)                         # 段階85 第2部: 会話の答え(ask verify の出力)は名前と日付だけの出典
+    short = short_sources(cited, c, brief)                  # 段階85 第2部: 会話の答え(ask verify の出力)は名前と日付だけの出典
     chat = body.rstrip(NL) + NL + ((NL + short + NL) if short else "")
     warns = []
     n = len(body.strip())
@@ -946,6 +1042,17 @@ def general_talk_errors(sents, brief, c):
     return [_err("too_many_general_talk", items[mx][0], G["ng_why"].format(n=len(items), max=mx), G["ng_fix"].format(max=mx))]
 
 
+def with_opening(text, brief):
+    """指示書 conversation-fixes-20261129 の返事 6: 資料に「今週末の日中はもう終わった」(dates.weekend_over)とあるとき、
+    答えの先頭に決まった文(guide_mode.yaml の weekend_over.line)を置く。本文の中にある同じ文は外す(先頭に 1 回だけ)。"""
+    line = GB.weekend_over_line((brief or {}).get("dates") or {})
+    if not line or not text:
+        return text
+    core = line.rstrip("。")
+    rest = re.sub(re.escape(core) + r"。?[ \t]*", "", text).lstrip(NL + " ")
+    return line + NL + NL + rest
+
+
 def today_errors(body, brief, c):
     """資料に「対象の日に今日が入っている」と出る(GB._today_lines)出かける日の答えは、「今日(月/日・曜日)」の書き方が要る。"""
     T = c.get("today_line") or {}
@@ -973,6 +1080,78 @@ def must_attach_errors(sents, body, brief, c):
         if name and name in plain:
             out.append({"code": "safety_notice_missing", "line": 0, "sentence": "", "detail": M["ng_why"].format(place=f.get("place"), id=f["id"]),
                         "fix": M["ng_fix"].format(id=f["id"])})
+    return out
+
+
+# ---- 返事の反映2(2026-11-29)の 3・4: 場所の行 ----
+
+def _line_tokens(text, P, exclude=()):
+    ex = [e for e in exclude if e]
+    return [t for t in dict.fromkeys(re.findall(P["token_re"], text or "")) if not any(t in e for e in ex)]
+
+
+def place_line_errors(parsed, sents, brief, c):
+    """場所の行(「- **名前**」の行)の照らし。
+    3: 今年の現況の事実を印にした行には、その事実の状態を書く(日付と発行元だけの行にしない)。
+    4: 「注意」の見出しより前の場所の行には、見られる根拠の印が要る(安全・規制・施設の案内だけの行にしない)。"""
+    P = c.get("place_line") or {}
+    if not P.get("enabled"):
+        return []
+    facts = {f["id"]: f for f in (brief.get("facts") or []) + (brief.get("seasonal_obs") or [])}
+    cards = {k["id"]: k for k in brief.get("cards") or []}
+    know = {n for n, _p, _c in parsed.get("knowledge") or []}
+    line_re = re.compile(P["line_re"])
+    by_line = {}
+    for s in sents:
+        by_line.setdefault(s["line"], []).append(s)
+    out, caution = [], False
+    for ln, line in enumerate(parsed["body"], 1):
+        if line.lstrip().startswith("#"):
+            caution = any(w in line for w in P.get("caution_heading_words") or [])
+            continue
+        if not line_re.match(line) or ln not in by_line:
+            continue
+        ss = by_line[ln]
+        ids = list(dict.fromkeys(i for s in ss for i in s["ids"]))
+        clean = "".join(s["clean"] for s in ss)
+        m = re.search(r"\*\*(.+?)\*\*", line)
+        name = m.group(1).strip() if m else ""
+        first = ss[0]
+        have = set(GB.values(clean, c)["states"])
+        for i in ids:
+            f = facts.get(i)
+            if not f or f.get("kind") != "current":
+                continue
+            st = (f.get("values") or {}).get("states") or []
+            fs = (f.get("fields") or {}).get("state") or ""
+            if st:
+                same = [w for x in st for g in P.get("state_same") or [] if any(x.startswith(y) or y in x for y in g) for w in g]
+                ok = bool(set(st) & have) or any(w in clean for w in same)
+            else:
+                toks = _line_tokens(fs, P, (f.get("place"), (f.get("fields") or {}).get("part"), f.get("source"), name))
+                ok = not toks or any(t in clean for t in toks)
+            if not ok:
+                out.append(_err(P["state_code"], first, P["state_why"].format(id=i), P["state_fix"].format(state=(fs or f.get("content") or "")[:40])))
+        if caution or not ids or name in know:
+            continue
+        no_ev = set(P.get("no_evidence_kinds") or [])
+
+        def is_ev(f):
+            return f.get("kind") not in no_ev and not GB.has_any(P.get("no_evidence_words") or [], f.get("content") or "")
+
+        def evidence(i):
+            if i in cards:
+                k = cards[i]
+                return bool(k.get("where") or k.get("place"))
+            f = facts.get(i)
+            return f is not None and (i.startswith("O") or is_ev(f))
+        if not any(evidence(i) for i in ids):
+            from . import observations as O
+            key = O._key(re.sub(r"[(（].*$", "", name))
+            own = [f["id"] for f in facts.values() if is_ev(f) and not f["id"].startswith("O") and key
+                   and O._key(re.sub(r"[(（].*$", "", f.get("place") or "")) == key]
+            fix = P["evidence_fix"] + (P["evidence_own"].format(ids="・".join(own[:3])) if own and P.get("evidence_own") else "")
+            out.append(_err(P["evidence_code"], first, P["evidence_why"].format(name=name or line.strip()[:20]), fix))
     return out
 
 
@@ -1049,7 +1228,7 @@ def run(draft, bid, *, now, env=None):
     if r["ok"]:
         status, text = "PASS", r["final_chat"]             # 段階85 第2部: URL つきの形(r["final"])はページと ask source-urls に
     elif rewrites >= c["rewrites"]["max"]:
-        status, text = "FALLBACK", (brief.get("fallback") or {}).get("text") or ""
+        status, text = "FALLBACK", with_opening((brief.get("fallback") or {}).get("text") or "", brief)   # 返事 6: 今までの形の答えにも最初の文
     else:
         status, text = "FAIL", None
     st["history"].append({"attempt": st["attempts"], "status": status, "errors": [e["code"] for e in r["errors"]]})
@@ -1094,4 +1273,7 @@ def report(res):
         out.append(f"NG [{e['code']}] {where}{e['detail']}" + (f"\n   文: {e['sentence']}" if e.get("sentence") else "") + f"\n   直し方: {e['fix']}")
     for w in res.get("warnings") or []:
         out.append(f"注意: {w}")
+    note = (cfg().get("notice") or {}).get("fail_note")
+    if res.get("status") == "FAIL" and note:              # 返事の反映2 の 1: 直すあいだに利用者への文(「下書きを直しています」)を書かない
+        out.append(note)
     return NL.join(out) + NL

@@ -87,7 +87,9 @@ class OffSeason(Tmp):
     def test_in_season_keeps_weather(self):
         doc = GB.build("ツバキやサザンカが見られるところを教えて", now=NOW)
         self.assertFalse(doc["off_season"])
-        self.assertEqual(GV.weather_line(doc, "本文", GB.cfg()), GB.cfg()["weather_line"]["line"])
+        # 指示書 conversation-fixes-20261129 1-4 で書き換え: 天気の一言は山と結びつく候補が本文に出るときだけ。時期の中なら、その条件で付く
+        mtn = dict(doc, candidates=doc["candidates"] + [{"name": "高尾山", "mountain_site_ref": "yamabiyori:m029"}])
+        self.assertEqual(GV.weather_line(mtn, "高尾山の本文", GB.cfg()), GB.cfg()["weather_line"]["line"])
 
 
 def row(name, pref, url, lat=None, lon=None):

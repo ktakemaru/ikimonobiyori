@@ -70,6 +70,13 @@ def region_label(reg):
     return reg.get("label") or reg["name"]
 
 
+def is_group_total(name, p=None):
+    """指示書 conversation-fixes-20261129 の返事 2: 地域の組の名前(id・name・label)が、2 つ以上の都県の合計の組か。"""
+    p = p or load_policy()
+    reg = next((r for r in p["regions"] if name in (r["id"], r["name"], r.get("label"))), None)
+    return bool(reg) and len(reg.get("place_ids") or []) > 1
+
+
 def _cat(cid, p):
     return next(c for c in p["categories"] if c["id"] == cid)
 
