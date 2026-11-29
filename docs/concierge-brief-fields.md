@@ -148,6 +148,8 @@
 | `read_at` | 読んだ時刻 | 文字列 | `null` |
 | `fields` | 状態の語の原文・年など | オブジェクト | 項目ごと無い |
 
+- 承認済みのビジターセンターの発信の事実(「○○ビジターセンターは、11/27時点で『…』と発信しています。」など)は、2026-11-30 から `observed` に施設の記録の年つきの日付が、`place` に施設の場所の語(`data/ask/plan.yaml` の `skeleton.visitor_center_places`)のうち候補の名前と同じものが入る(項目は足していない。それまでは、今までの形の答えの行から事実になったとき両方 `null` だった)。候補の名前と同じ語が無ければ `place` は `null` のまま。事実の文と候補の `current_state`・`current_date` は変わらない(段で分かれた状態を 1 つの語にまとめないため、候補の現況は名所の記録のまま。新しい発信は事実の側にだけある)。
+
 ### 2.4 知識カード(`cards` の 1 件。`guide_brief._card_row`)
 
 `id`・`title`・`category`・`place`・`link`・`narrative`・`where`・`facts`(文の配列)・`months`・`confidence`・★ `source`・★ `url`・`checked_on`・`source_class`・`values`。
