@@ -29,16 +29,8 @@ Claude Code と Codex は同じ規則に従う(`CLAUDE.md` と `AGENTS.md` は�
 11. 推測で補わず、止めて報告する(API の応答の形が想定と違うときは `ParseError` で止め、読めなかった応答を保存する)。
 
 ## 構成
-- `ikimonobiyori/engine.py` 依頼 + 入力 + プロファイル → 提案。`methods/` は純粋な手法、`fetch/` はパーサー(通信しない)・キャッシュ・取得層(`live.py` 紅葉、`birds_live.py` 野鳥)、`compose.py` は紅葉と野鳥の部品を 1 つの提案に合成、`main.py` が CLI。
-- `ikimonobiyori/paths.py` がファイルの場所を 1 か所で決める。`livegate.py` は実通信の許可の判定(biyori-hub の `hub/livegate.py` と同じ判定として作った。両方を比べるテストはハブ側にあった)。
+- モジュール(`engine.py`・`sources.py`・`ask.py`・`guide_brief.py` など)の説明と設計の記録の場所は `docs/structure.md`(段階77・2026-11-29 に字数のために移した。内容は同じ)。
 - 対象を足すとき: プロファイルを足す(スキーマ `ikimonobiyori/schemas/ikimono-profile.schema.json` に通る)。骨組み(`status: skeleton`)は `not_applicable: profile_skeleton` を返す。実装済みにするには手法とテストが要る。
-- `ikimonobiyori/sources.py` 現況の情報源の台帳(`data/sources/<対象>.yaml`)の検査・状態の書き方の対応・候補の絞り込み(地域 `data/regions.yaml`・名所の `tags`)・読んだ結果の記録(`IKIMONOBIYORI_DATA_DIR` の下の `status_log/`)・答えの材料(`summary`)。段階の並びはプロファイルの `stages`。段階15・16。
-- 名所の座標・提案・地域の花の答え・紹介サイト由来の値の監査のモジュール(`fetch/spot_coords.py`・`proposals.py`・`regional.py`・`catalog_audit.py`)の説明は `docs/structure.md`(段階77 で移した。内容は同じ)。
-- `ikimonobiyori/observations.py` Web から読んだ事実の記録(`record`)・取りに行く対象(`plan`)・地域の質問の答えの材料(`facts`)(段階34。通信しない)。値と語は `ikimonobiyori/data/observations/policy.yaml`、名所は `spots.yaml`。
-- `ikimonobiyori/ask.py` 生き物の質問に答える手順(段階37。`python -X utf8 -m ikimonobiyori.ask prepare|inat-refresh|record|facts|verify`。biyori-hub の `concierge_skill/ask.py` から移した)。`ikimonobiyori/ask_verify.py` は答えの文章の検査器(ハブの `verify_text.py` から移した。語は `data/ask/policy.yaml`、評価表は `docs/ask-rubric.md`)。`ikimonobiyori/migrate_data.py` は記録の置き場所を 1 か所にまとめる 1 回だけの移行。
-- `ikimonobiyori/fetch/status_pages.py` 台帳で `reader: code` の情報源(日光市観光協会・箱根町観光協会)だけを、決まった形で読むコード(段階16 A-4。計測フックの下・許可ホスト `live.allowed_hosts_by_subject.autumn_leaves_status`・robots.txt を先に読む・本文を保存しない)。ほかの情報源はエージェントが読む。
-- `ikimonobiyori/guide_brief.py`・`guide_verify.py` 「ガイドが書き、コードが裏を取る」形(段階75〜77。`ask brief`・`ask verify <下書き> --brief <id>`)。**段階77 から既定**(`data/ask/guide_mode.yaml` の `answer_form: guide`。`classic` で今までの形に戻る)。手順は `docs/guide-mode.md`、書き方は `docs/guide-voice.md`。
-- 設計の記録: `docs/ikimonobiyori-research.md`(調査と出典)、`docs/ikimonobiyori-mapping.md`(対応表)、`docs/ikimonobiyori-validation-plan.md`(検証計画)。biyori-hub の中にあったときの記述が残る。
 
 ## 生き物の見頃・おすすめ(対象によらない手順)
 Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内容。`tests/test_sources.py` が一致を検査する)。見頃は現地の公式な現況を主にし、計算(v0 の気温判定・暦)は現況がない名所の補助の推定にとどめる(`docs/design.md` §0)。
@@ -114,7 +106,7 @@ Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内�
 ## ビヨリコンシェルとの関係
 - biyori-hub は開発を中止した(2026-11-15)。役割はビヨリコンシェルに移った。コンシェルはこのリポジトリを取り込まず、手元の版を呼ぶ(入口は `ask brief` と `guide wildflower`)。読むのは資料で、仕上げた文ではない。イキモノビヨリは単体で動く(コンシェルが無くても答えられる)。
 - 資料の JSON には、コンシェル向けに候補の `place_id`・`lat`・`lon`・`coord_source`・`coord_precision`(座標の細かさ)・`mountain_site_ref`(山の地点) と `generator`(版・commit・作った時刻)がある(2026-11-27)。カタログなどにある値を写すだけで、無ければ `null`。Markdown・`rules` には出さず、答えに書かない(`docs/concierge-brief-fields.md`)。
-- hub のために作って残しているもの: `biyori-proposal/1` の出力と `tests/contract/`(絶対ルール 4 とテストが形を守る)、`livegate.py` と計測フックの前提(実通信の決まりを緩めない)、`config.yaml` の `live.user_agent` の値(動きなので変えていない)。使っていないもの: ハブの manifest(`phenology_labels`・`stage_order`・`ttl_s` の写し)と、ハブ側の統合のテスト・iNaturalist の実際の応答の記録。
+- hub のために作って残しているもの・使っていないものの一覧は `docs/structure.md`。
 - プロファイルの `phenology_labels`・`stage_order`、`config.yaml` の有効期間、提案の `id`・`phenology_stage` の値・`details.component`・`diagnostics` の項目を変えるときは、必ず事前にユーザーに報告する(以前はハブの manifest・窓口・検査器が読んでいた)。
 
 ## 長い作業の前に伝える
