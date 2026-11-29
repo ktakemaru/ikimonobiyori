@@ -765,6 +765,7 @@ def check(draft, brief, c=None, env=None):
     errs += general_talk_errors(sents, brief, c)           # 一般の話は上限まで(docs/guide-voice.md §1b)
     errs += today_errors(body, brief, c)                   # 聞かれた日に今日が入るときは「今日(月/日・曜日)」と書く
     errs += must_attach_errors(sents, body, brief, c)      # 今も有効な通行止め・閉鎖・復旧中の案内を、その場所の案内に添える
+    errs += place_line_errors(parsed, sents, brief, c)     # 返事の反映2 の 3・4: 場所の行に状態を書く・見られる根拠のない場所を一覧に入れない
     errs += CS.current_status_errors(sents, strip_markers(parsed["body"], c), brief, c, env, _err)
     by = {r["id"]: r for r in (brief.get("facts") or []) + (brief.get("seasonal_obs") or []) + (brief.get("cards") or [])}
     cited = [{**by[i], "_year": str(brief.get("now") or "")[:4]} for i in cited_ids if i in by]
@@ -1082,6 +1083,78 @@ def must_attach_errors(sents, body, brief, c):
     return out
 
 
+# ---- 返事の反映2(2026-11-29)の 3・4: 場所の行 ----
+
+def _line_tokens(text, P, exclude=()):
+    ex = [e for e in exclude if e]
+    return [t for t in dict.fromkeys(re.findall(P["token_re"], text or "")) if not any(t in e for e in ex)]
+
+
+def place_line_errors(parsed, sents, brief, c):
+    """場所の行(「- **名前**」の行)の照らし。
+    3: 今年の現況の事実を印にした行には、その事実の状態を書く(日付と発行元だけの行にしない)。
+    4: 「注意」の見出しより前の場所の行には、見られる根拠の印が要る(安全・規制・施設の案内だけの行にしない)。"""
+    P = c.get("place_line") or {}
+    if not P.get("enabled"):
+        return []
+    facts = {f["id"]: f for f in (brief.get("facts") or []) + (brief.get("seasonal_obs") or [])}
+    cards = {k["id"]: k for k in brief.get("cards") or []}
+    know = {n for n, _p, _c in parsed.get("knowledge") or []}
+    line_re = re.compile(P["line_re"])
+    by_line = {}
+    for s in sents:
+        by_line.setdefault(s["line"], []).append(s)
+    out, caution = [], False
+    for ln, line in enumerate(parsed["body"], 1):
+        if line.lstrip().startswith("#"):
+            caution = any(w in line for w in P.get("caution_heading_words") or [])
+            continue
+        if not line_re.match(line) or ln not in by_line:
+            continue
+        ss = by_line[ln]
+        ids = list(dict.fromkeys(i for s in ss for i in s["ids"]))
+        clean = "".join(s["clean"] for s in ss)
+        m = re.search(r"\*\*(.+?)\*\*", line)
+        name = m.group(1).strip() if m else ""
+        first = ss[0]
+        have = set(GB.values(clean, c)["states"])
+        for i in ids:
+            f = facts.get(i)
+            if not f or f.get("kind") != "current":
+                continue
+            st = (f.get("values") or {}).get("states") or []
+            fs = (f.get("fields") or {}).get("state") or ""
+            if st:
+                same = [w for x in st for g in P.get("state_same") or [] if any(x.startswith(y) or y in x for y in g) for w in g]
+                ok = bool(set(st) & have) or any(w in clean for w in same)
+            else:
+                toks = _line_tokens(fs, P, (f.get("place"), (f.get("fields") or {}).get("part"), f.get("source"), name))
+                ok = not toks or any(t in clean for t in toks)
+            if not ok:
+                out.append(_err(P["state_code"], first, P["state_why"].format(id=i), P["state_fix"].format(state=(fs or f.get("content") or "")[:40])))
+        if caution or not ids or name in know:
+            continue
+        no_ev = set(P.get("no_evidence_kinds") or [])
+
+        def is_ev(f):
+            return f.get("kind") not in no_ev and not GB.has_any(P.get("no_evidence_words") or [], f.get("content") or "")
+
+        def evidence(i):
+            if i in cards:
+                k = cards[i]
+                return bool(k.get("where") or k.get("place"))
+            f = facts.get(i)
+            return f is not None and (i.startswith("O") or is_ev(f))
+        if not any(evidence(i) for i in ids):
+            from . import observations as O
+            key = O._key(re.sub(r"[(（].*$", "", name))
+            own = [f["id"] for f in facts.values() if is_ev(f) and not f["id"].startswith("O") and key
+                   and O._key(re.sub(r"[(（].*$", "", f.get("place") or "")) == key]
+            fix = P["evidence_fix"] + (P["evidence_own"].format(ids="・".join(own[:3])) if own and P.get("evidence_own") else "")
+            out.append(_err(P["evidence_code"], first, P["evidence_why"].format(name=name or line.strip()[:20]), fix))
+    return out
+
+
 # ---- 書き直しの回数・記録・最終の文 ----
 
 def _state_path(bid, env=None):
@@ -1200,4 +1273,7 @@ def report(res):
         out.append(f"NG [{e['code']}] {where}{e['detail']}" + (f"\n   文: {e['sentence']}" if e.get("sentence") else "") + f"\n   直し方: {e['fix']}")
     for w in res.get("warnings") or []:
         out.append(f"注意: {w}")
+    note = (cfg().get("notice") or {}).get("fail_note")
+    if res.get("status") == "FAIL" and note:              # 返事の反映2 の 1: 直すあいだに利用者への文(「下書きを直しています」)を書かない
+        out.append(note)
     return NL.join(out) + NL
