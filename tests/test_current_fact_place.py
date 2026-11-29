@@ -17,6 +17,15 @@ LINE = f"高尾ビジターセンターは、11/27時点で「{STATE}」と発�
 
 class NewVcFactGetsPlace(unittest.TestCase):
     def setUp(self):
+        import os
+        import shutil
+        import tempfile
+        from unittest import mock
+        d = tempfile.mkdtemp(prefix="ikimono-test-vc-")          # 施設の記録を、ほかのテストと分けた置き場に書く(同じ施設の記録がほかのテストの前提を変えないように)
+        self.addCleanup(shutil.rmtree, d, True)
+        patch = mock.patch.dict(os.environ, {"IKIMONOBIYORI_DATA_DIR": d})
+        patch.start()
+        self.addCleanup(patch.stop)
         from ikimonobiyori import visitor_centers as VC
         VC.record_reports([
             {"center": "takao-vc", "date": "2026-11-06", "state": "色づき始め", "url": "https://takaovc.ces-net.jp/?p=7758"},
