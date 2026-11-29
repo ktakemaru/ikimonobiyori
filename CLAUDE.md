@@ -48,7 +48,7 @@ Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内�
 
 ### 0. 答えの形(段階77。既定は新しい形。戻し方は `docs/guide-mode.md` の先頭)
 - 生き物・お出かけの質問は `python -X utf8 -m ikimonobiyori.ask brief "<質問の文>"` で資料を作り、資料と `docs/guide-voice.md` だけで下書きを書き(Web 検索・ほかのコマンドで事実を足さない)、`ask verify <下書き> --brief <id>` の標準出力を**一字一句そのまま**送る。不合格は 2 回まで書き直し、3 回目に出る答え(今までの形の答え)を送る。続けて聞く質問は `--prev <前の資料の id>`。
-- **最終メッセージは、道具の標準出力をそのまま貼る。1文字も足さない**(`ask verify`・`ask page-reply`・`ask source-urls`。合格したら、ほかのコマンドを実行せずに貼る)。前置き・途中の実況(「お送りします」「確かめています」など)・英語のメモは書かない。合間に書けるのは時間つきの予告 1 行だけ(段階78・81・85。AGENTS.md「長い作業の前に伝える」)。
+- **最終メッセージは、道具の標準出力をそのまま貼る。1文字も足さない**(`ask verify`・`ask page-reply`・`ask source-urls`。合格したら、ほかのコマンドを実行せずに貼る)。前置き・途中の実況(「お送りします」「確かめています」など)・英語のメモは書かない。合間に書けるのは質問ごとの予告 1 行だけ(段階78・81・85。AGENTS.md「長い作業の前に伝える」)。
 - 出典は名前と日付だけ(段階85)。「出典を見せて」「URL を教えて」は `ask source-urls` の出力をそのまま送る(URL を書き写さない)。
 - **ページ・Artifact を頼まれたとき**(「artifactにして」など。段階81 の続き): 下書きが合格したら `ask page` → Artifact で公開 → `python -X utf8 -m ikimonobiyori.ask page-reply --url <公開したリンク>` の出力を**一字一句そのまま**送る(公開できなければ `--url` を省く)。答えの全文は会話に出さない(ページの中にある)。
 - 写真の指摘は `docs/guide-mode.md` の手順(段階82)。
@@ -118,9 +118,9 @@ Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内�
 - プロファイルの `phenology_labels`・`stage_order`、`config.yaml` の有効期間、提案の `id`・`phenology_stage` の値・`details.component`・`diagnostics` の項目を変えるときは、必ず事前にユーザーに報告する(以前はハブの manifest・窓口・検査器が読んでいた)。
 
 ## 長い作業の前に伝える
-4 つのビヨリ共通の答え方(正本はコンシェルの `docs/wait-notice.md` §7。手本は `docs/wait-notice-timings.md`):
-1. 30 秒以上(仮の値)かかる作業の前に、何をするかと目安を 1 行で伝え、許可を待たずに実行する(最初の長いコマンドの前に 1 回。目安は下の表。無ければ「時間の目安はまだ測っていません」)。
-2. 途中の実況・前置きを書かない(書いてよいのは予告 1 行だけ)。
+4 つのビヨリ共通(正本はコンシェルの `docs/wait-notice.md` §7。手本は `docs/wait-notice-timings.md`):
+1. 30 秒以上(仮の値)かかる作業の前に、何をするかと目安を 1 行で伝え、許可を待たずに実行する(質問ごとに 1 回。文は資料の「予告」の行。目安は下の表。無ければ「時間の目安はまだ測っていません」)。
+2. 途中の実況・前置きを書かない(照合の不合格のあとも)。
 3. 答えに内部の事情(コマンド・引数・ブランチ・検査・道具の名前)を書かない。
 4. 日付のない質問と「今週末」は 16:00(仮の値。`data/ask/plan.yaml` の `today_cutoff`)以降なら明日から数える。
 
@@ -128,7 +128,7 @@ Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内�
 |---|---|---|---|
 | 資料を作る | `ask brief` | 読み直しあり 23.6 秒・なしは未計測 | 11/28・1 回 |
 | 広く調べて答える(検索あり) | 検索〜`ask verify` | 約 3 分(2:09〜3:13) | 11/28・12 回 |
-| 手元の情報で答える(検索なし) | `ask brief`〜`ask verify` | 約 2 分(1:37) | 11/28・1 回 |
+| 手元の情報で答える(検索なし) | `ask brief`〜`ask verify` | 約 1 分半(1:07〜1:37) | 11/28〜29・4 回 |
 | 山の花暦 | `guide wildflower --json` | 0.9〜1.2 秒 | 11/27・6 回 |
 | 全テスト(1 回で) | `unittest discover -s tests` | 約 15 分 | 11/29・1 回 |
 
