@@ -178,15 +178,15 @@ def resolve_refine(question, policy=None):
     return next((k for k in sorted(words, key=len, reverse=True) if k in (question or "")), None)
 
 
-def resolve(question, now, policy=None):
-    """質問の文 → 答えの条件(経路・対象・地域・出発地・期間など)。"""
+def resolve(question, now, policy=None, origin=None):
+    """質問の文 → 答えの条件(経路・対象・地域・出発地・期間など)。origin: 引数の出発地(ask brief --origin。省くと質問の文から)。"""
     from . import areas as AR
     from . import intent
     kind = intent.classify(question)
     subjects, guide_word, wild = resolve_topics(question, policy)
     dinfo = resolve_dates_info(question, now)
     periods, defaulted = dinfo["periods"], dinfo["defaulted"]
-    origin = origins.choose(question)
+    origin = origins.choose(question, arg=origin)
     area_names = [n for n in AR.from_question(question) if AR.resolve(n)]
     region = None if area_names else resolve_region(question)
     c = cfg(policy)
@@ -362,7 +362,7 @@ def _log_path(env=None):
     return data_path("logs/answers.jsonl", env)
 
 
-def run(question, *, now=None, env=None, workdir=None, polished=None, obs_kw=None, clock=None, policy=None, quiet=False):
+def run(question, *, now=None, env=None, workdir=None, polished=None, obs_kw=None, clock=None, policy=None, quiet=False, origin=None):
     """質問の文 → Result(text・status・stage・route・errors・warnings・removed・elapsed_s・refresh_pages・workdir など)。
     quiet=True(段階75 ガイドの資料): 答えの記録・直前の答え・読むページの固定・写真つきページの覚えを残さない(答えそのものは同じ)。"""
     from . import ask
@@ -374,7 +374,7 @@ def run(question, *, now=None, env=None, workdir=None, polished=None, obs_kw=Non
     if workdir is None:                                  # 質問ごとに別の作業フォルダ(同じ秒・同じ --now の質問で記録を混ぜない)
         import uuid
         workdir = data_path(ask.load_policy()["work_dir"], env) / (datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:6])
-    cond = resolve(question, now, pol)
+    cond = resolve(question, now, pol, origin)
     res = Result(question=question, route=cond["route"], cond=cond, workdir=str(workdir), status=STATUS_PASS, stage=None, errors=[], warnings=[],
                  removed=[], refresh_pages=[], needs_research=False, research_targets=[])
     if quiet:

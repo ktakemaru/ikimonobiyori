@@ -8,7 +8,7 @@
 
 | 入口 | 標準出力 | 書き込み | 通信 |
 |---|---|---|---|
-| `python -X utf8 -m ikimonobiyori.ask brief "<質問>" [--now <ISO 8601>] [--prev <前の資料の id>]` | 3 行だけ: 資料の id・JSON のパス・Markdown のパス。資料の中身は JSON のファイルを読む | `IKIMONOBIYORI_DATA_DIR` の下の `briefs/<id>.json`・`<id>.md`・作業フォルダ `briefs/<id>.work/`(同じ id は上書き) | する: 候補の有効期間切れの現況のページを読み直す(1 問 5 ページ・25 秒・12 リクエストまで。`data/ask/guide_mode.yaml` の `auto_refresh`)。記録が変わったら資料をもう 1 回作る |
+| `python -X utf8 -m ikimonobiyori.ask brief "<質問>" [--now <ISO 8601>] [--prev <前の資料の id>] [--origin <出発地>] [--no-refresh]` | 3 行だけ: 資料の id・JSON のパス・Markdown のパス。資料の中身は JSON のファイルを読む | `IKIMONOBIYORI_DATA_DIR` の下の `briefs/<id>.json`・`<id>.md`・作業フォルダ `briefs/<id>.work/`(同じ id は上書き) | する: 候補の有効期間切れの現況のページを読み直す(1 問 5 ページ・25 秒・12 リクエストまで。`data/ask/guide_mode.yaml` の `auto_refresh`)。記録が変わったら資料をもう 1 回作る |
 | `python -X utf8 -m ikimonobiyori.guide wildflower --site mNNN --month <月> --json` | JSON(スキーマ `ikimono-wildflower/1`) | しない(2026-11-27 に一時のデータ置き場で実行し、何も作られないことを確かめた) | しない(コードの説明と 2026-11-27 の実行で確かめた) |
 
 - 資料の id は `b<YYYYMMDD>-<質問・now・prev の sha1 の先頭 8 文字>`(`guide_brief.brief_id`)。同じ質問・同じ `--now`・同じ `--prev` なら同じ id。
@@ -35,7 +35,7 @@
 | `scope` | 範囲の決め方(`region`・`areas`・`no_origin`・`default` など) | 文字列 | いつもある |
 | `region`・`areas` | 質問の地域・エリアの名前 | 文字列・配列 | `null`・空の配列 |
 | `subjects` | 対象(例 `autumn_leaves`) | 配列 | 空の配列のことがある |
-| ★ `origin`・`origin_source` | 出発地と、その決め方(`default` は既定の横浜) | 文字列 | — |
+| ★ `origin`・`origin_source` | 出発地と、その決め方(`default` は既定の横浜・`question` は質問の文の「○○から」・`follow_up` は前の質問から・`unknown` は表に無い地名で既定に戻した・`argument` は引数 `--origin`(2026-12-01)) | 文字列 | — |
 | `asked_mountain` | 聞かれた山の名所(2026-11-28)。`{site_ref, name, candidates: [{name, outlook, facts}]}`。`site_ref` は質問に挙げた山(`data/sites.yaml` の名前か括弧の前の部分)の `yamabiyori:mNNN`、`name` は `sites.yaml` の名前のまま。`candidates` は、その山の名所で資料の候補にあるもの(足した候補と、もとから候補にあったもの)の候補の `name`・`outlook` と、その候補の事実(`facts` の `place` が候補の名前のもの)の `id`。新しい値は作らず、候補と事実に今ある値を指すだけ。入るのは、山の名前から候補を足した(`added_by: mountain_name`)資料だけ。資料の Markdown では、候補の一覧より前に「聞かれた山の名所」の節になる(候補の行・事実の行をそのまま並べる) | オブジェクト | `null`(山の名前の入らない質問・足した候補が無い質問。高尾山のようにもとから候補にあって足さなかった山も `null`。`mountain_named_candidates` の `enabled: false` でも `null`) |
 | ★ `candidates` | 候補(2.2) | 配列 | 空の配列 |
 | `candidates_note` | 候補の選び方の 1 文(例「横浜からの距離で選びました。」) | 文字列 | `null` |
@@ -287,7 +287,7 @@
 
 1. ~~候補に座標と山の地点との結びつき(今の `mountain_site_ref`)が無い~~ → 2026-11-27 に足した(2.2)。ただし座標があるのは順位つきの候補の一部だけ(8 つの資料で 95 件中 65 件。2 回目の作業のあと)で、`mountain_site_ref` は結びつきのデータがある名所と種の名所の一部だけ。`null` の候補は、名前・都県・市区町村・出発地からの距離しか使えない。
 2. ~~資料に commit・版・作った時刻が無い~~ → 2026-11-27 に `generator` を足した(2.7)。
-3. **`ask brief` は通信する**(読み直し。1 問 25 秒まで。記録が変われば資料をもう 1 回作る)。読み直しを切る引数は無い。通信を禁じたとき(`BIYORI_UNDER_TEST=1` など)は読み直さず、`auto_refresh.refused` に理由を入れ、そのページを「読み直せませんでした」として `missing` に足す(`auto_refresh.run`・`attach_refresh` のコードから。実行では確かめていない)。時間は今の版では未計測(前の版の値は `docs/wait-notice-timings.md` に参考として置いた)。
+3. **`ask brief` は通信する**(読み直し。1 問 25 秒まで。記録が変われば資料をもう 1 回作る)。読み直しを切る引数 `--no-refresh` を 2026-12-01 に足した(下の 7 章)。通信を禁じたとき(`BIYORI_UNDER_TEST=1` など)は読み直さず、`auto_refresh.refused` に理由を入れ、そのページを「読み直せませんでした」として `missing` に足す(`auto_refresh.run`・`attach_refresh` のコードから。実行では確かめていない)。時間は今の版では未計測(前の版の値は `docs/wait-notice-timings.md` に参考として置いた)。
 4. **`ask brief` の標準出力は JSON ではない**(id とパスの 3 行)。コンシェルは 2 行目のパスの JSON を読むことになる。
 5. **書き込み先**: 資料は `IKIMONOBIYORI_DATA_DIR`(未設定なら Windows は `%LOCALAPPDATA%\ikimonobiyori`)の `briefs/` に溜まる。古い資料を消す仕組みがあるかは確かめていない。コンシェルが別の `IKIMONOBIYORI_DATA_DIR` を渡すと、単体で使っている記録(現況・知識カード・観察記録)が見えなくなる。
 6. **同じ質問・同じ `--now` は同じ id で上書き**される。読み直しで記録が変わると、同じ id でも中身が変わる(コンシェルの受け入れ条件の「イキモノビヨリの現況の読み直しで変わる部分は除く」に当たる)。
@@ -295,3 +295,10 @@
 8. **`fallback.text` は今までの形の仕上げた文**。コンシェルの 6.4 章は仕上げた文をつながない形なので、使わない側に当たる。
 9. ~~資料の JSON Schema が無い~~ → 2026-11-27 に足した(足した項目といちばん上の必須の項目だけ。ほかの項目の変化は見つけられない)。
 10. 花暦は通信しない・書き込まない・約 1 秒。困る点は見つけていない。
+
+## 7. 出発地の引数と、読み直しを切る引数(2026-12-01)
+
+- `--origin <出発地>`: 出発地を引数で渡す。名前の表は質問の文から取り出すときと同じ(横浜・東京・`data/ask/origins.yaml`・`data/guide/places.yaml`・`ask origin --add` で足した手元のキャッシュ。別名は表の名前になる。例「相模原市」→「相模原」)。質問の文に「○○から」があっても引数を先に使う。資料の `origin` はその名前、`origin_source` は `argument`。候補の距離・範囲(250km)・`candidates_note`(「○○からの距離で選びました。」)・決まりの文(「範囲は○○から片道250km前後。…」「距離は、最初に書く所だけ出発地を付ける(「○○から直線で約6km」)。…」)がその出発地になる。資料の id は引数の出発地も入れて計算する(省いたときは今までと同じ id)。**表に無い名前は推測で座標を作らず、終了コード 2**(標準エラーに理由。資料を作らない)。
+- `--no-refresh`: 候補の現況のページを読み直さない(通信の入口を呼ばない)。`auto_refresh` は通信しないとき(`BIYORI_UNDER_TEST=1` など)と同じ形で、`refused` が「--no-refresh の引数で読み直しを切った」、各ページの `detail` が「通信しない(--no-refresh の引数で読み直しを切った)」。読み直さなかったページは、今までどおり「…を読み直せませんでした(○/○時点の記録のまま)」として `missing` に入る。
+- どちらも省いたら、今までと 1 バイトも同じ資料(`generator` の時刻・commit を除く。写しのデータ置き場・同じ `--now` で確かめた)。
+- 質問の文の出発地(`origin_source: question`)のときの決まりの文は、今までどおり「範囲は横浜から…」のまま(変えていない)。

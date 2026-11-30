@@ -201,8 +201,9 @@ def _getter(env=None):
     return (lambda u: sg.get_bytes(u, _v(C["max_bytes"]))), sg.close
 
 
-def run(targets, *, now, env=None, http_get=None, clock=time.monotonic, sleep=time.sleep):
+def run(targets, *, now, env=None, http_get=None, clock=time.monotonic, sleep=time.sleep, refuse=None):
     """読み直す。targets: [{url, name, subject, kind, publisher, current_date, last_read}](順位の高いものから)。
+    refuse(ask brief --no-refresh。2026-12-01): 読み直さない理由。渡すと通信の入口(取得・通信の許可の判定)を呼ばず、通信しないときと同じ形で返す。
     → {pages: [{url, name, subject, result(code_read/unchanged/changed/failed/skipped), detail, text_path?, written?}], elapsed_s, requests}"""
     from . import netbudget as NB
     from . import observations as O
@@ -215,8 +216,8 @@ def run(targets, *, now, env=None, http_get=None, clock=time.monotonic, sleep=ti
     out = {"pages": [], "elapsed_s": 0.0, "requests": 0, "refused": None}
     if not targets:
         return out
-    if http_get is None:
-        ref = NB.refusal(env)
+    if refuse or http_get is None:
+        ref = refuse or NB.refusal(env)
         if ref:
             out["refused"] = ref
             for t in targets[: _v(C["max_pages"])]:

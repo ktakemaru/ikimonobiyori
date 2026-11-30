@@ -97,11 +97,28 @@ def is_default_table(name, policy_origins=("横浜", "東京")):
     return name in policy_origins
 
 
-def choose(question=None, follow_up=False, last_origin=None, env=None):
-    """使う出発地と、答えに書く 1 文。→ {origin, line, source: question / follow_up / default / unknown}。
-    追質問のときだけ前の出発地を引き継ぐ。新しい質問で指定がなければ既定に戻す。"""
+def from_argument(name, env=None):
+    """引数で渡された出発地(ask brief --origin。2026-12-01)→ 表の名前か None(表に無い名前は推測しない)。
+    語彙は質問の文から取り出すときと同じ(横浜・東京・data/ask/origins.yaml・data/guide/places.yaml・手元のキャッシュ)。"""
+    if not name:
+        return None
+    if name in ("横浜", "東京"):
+        return name
+    row = lookup(name, env)
+    return row["name"] if row else None
+
+
+def choose(question=None, follow_up=False, last_origin=None, env=None, arg=None):
+    """使う出発地と、答えに書く 1 文。→ {origin, line, source: argument / question / follow_up / default / unknown}。
+    追質問のときだけ前の出発地を引き継ぐ。新しい質問で指定がなければ既定に戻す。
+    arg(ask brief --origin。2026-12-01): 引数の出発地を、質問の文の出発地より先に使う(source: argument)。表に無い名前は ValueError(推測しない)。"""
     L = load()["lines"]
     dflt = default_name()
+    if arg:
+        name = from_argument(arg, env)
+        if name is None:
+            raise ValueError(f"出発地「{arg}」は出発地の表にありません")
+        return {"origin": name, "line": L["named"].format(origin=name), "source": "argument"}
     name = extract(question)
     known = {"横浜", "東京"}
     if name:

@@ -963,6 +963,8 @@ def main(argv=None, http_get=None):
     p.add_argument("--question")
     p.add_argument("--prev", help="続けて聞く質問: 前の質問の資料の id")
     p.add_argument("--now")
+    p.add_argument("--origin", help="出発地(質問の文から取り出すときと同じ表の名前: 横浜・東京・data/ask/origins.yaml など)。省くと質問の文から(無ければ横浜)。表に無い名前は終了コード 2(2026-12-01)")
+    p.add_argument("--no-refresh", action="store_true", help="候補の現況のページを読み直さない(通信しない)。資料の auto_refresh.refused に、引数で切ったことが入る(2026-12-01)")
     p.add_argument("--out-dir", help=argparse.SUPPRESS)
     p = sub.add_parser("research", help="段階78 第4部: その場で調べる。fetch <URL> --brief <id>(公式ページの本文を読む。1 つの質問で 3 ページ・2 分まで)|record --brief <id> --file <JSON>|list")
     p.add_argument("action", choices=["fetch", "record", "list", "searched", "pending", "seen"])   # pending・seen: 指示書 open-question-breadth の続き 第1部(見つけた公式ページの一覧に残す・一覧のページを読めた印)
@@ -1248,7 +1250,10 @@ def main(argv=None, http_get=None):
         if not q:
             print("質問の文がありません", file=sys.stderr)
             return 2
-        doc = GB.build_refreshed(q, now=now or _clock(), prev=a.prev)     # 段階85 第1部: 候補の現況のページを読み直してから
+        if a.origin is not None and origins.from_argument(a.origin) is None:      # 2026-12-01: 表に無い出発地は推測しない(資料を作らない)
+            print(f"出発地「{a.origin}」は出発地の表にありません(横浜・東京・data/ask/origins.yaml・data/guide/places.yaml・ask origin --add で足した所)", file=sys.stderr)
+            return 2
+        doc = GB.build_refreshed(q, now=now or _clock(), prev=a.prev, origin=a.origin or None, no_refresh=a.no_refresh)     # 段階85 第1部: 候補の現況のページを読み直してから
         jp, mp = GB.save(doc)
         print(doc["id"])
         print(jp)

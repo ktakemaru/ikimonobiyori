@@ -581,6 +581,8 @@ auto_refresh:
   dir: auto_refresh                  # データ置き場の下(変わったページの本文の控え。次の読み直しで上書き)
   lines:
     failed: "{name}の公式の現況({publisher})を読み直せませんでした({md}時点の記録のまま)"
+    # ask brief --no-refresh(2026-12-01): 読み直さなかった理由(auto_refresh.refused と、ページごとの detail「通信しない(…)」に入る)
+    no_refresh: "--no-refresh の引数で読み直しを切った"
     heading: "## 読み直したページ(前回の記録から内容が変わった公式の現況)"
     note: "下の本文の控えで、名所ごとの今の状態と日付を確かめ、ask record --batch <JSON> で記録してから、同じ質問で ask brief を作り直す(本文にない状態を書かない。Web を使わない)。記録する事実が無いページは ask warm --mark <URL> で読んだ印だけを残す。"
     notice_note: "  控えに通行止め・閉鎖・復旧中などの案内があり、今も有効なら、必ず ask record に {\"name\", \"notice\": \"自分の言葉で短く(80 字まで)\", \"state_date\": \"案内の日付\", \"url\", \"publisher\", \"source_class\": \"official\", \"basis\": \"page\"} で記録する。解除の案内が出ていたら、notice に「解除」の語を入れて記録する。花を場所ごとに記録するとき(part)は、花の名前を kind に入れる。"
