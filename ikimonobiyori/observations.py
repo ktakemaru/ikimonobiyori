@@ -1180,6 +1180,19 @@ def basis_date(rec):
     return date.fromisoformat(max(rec["read_at"], rec.get("last_confirmed_at") or "")[:10])   # 段階37: 読み直して同じ事実なら、最後に確かめた日
 
 
+def recent_enough(rec, first, policy):
+    """今の状態にしてよい記録か: 新しさの基準の日が、対象の日のはじめの日より freshness.current_max_years 年以上前(ちょうど同じ月日を含む)でない。
+    利用者の決定 2026-11-30(返事 6 ア)。2/29 は 2/28 に読み替える。"""
+    years = _v((policy.get("freshness") or {}).get("current_max_years"))
+    if not years:
+        return True
+    try:
+        limit = first.replace(year=first.year - years)
+    except ValueError:
+        limit = first.replace(year=first.year - years, day=28)
+    return basis_date(rec) > limit
+
+
 def freshness(rec, today, subject, policy):
     if rec is None:
         return {"class": "none", "label": policy["freshness"]["labels"]["none"], "age_days": None}
@@ -2158,7 +2171,7 @@ def ended_kinds(c, rows, subject):
 def fact_for(c, rows, dates, today, subject, policy, origin, cat_pol, wide=False):
     d = dates[0]
     state_rows, ended = ended_kinds(c, rows, subject)
-    cur = best_record(state_rows)
+    cur = best_record([r for r in state_rows if recent_enough(r, d, policy)])     # 古すぎる記録は今の状態にしない(記録は残す)
     fr = freshness(cur, today, subject, policy)
     listed_events, rec_events = latest_events(list(c.get("events") or []), rows)
     c = {**c, "events": listed_events}

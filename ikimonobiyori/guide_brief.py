@@ -2246,11 +2246,29 @@ def _vc_facts(F, question, cands, now, env, c):
         old = [f for f in F.rows if f["kind"] == "current" and same(f) and fact_day(f) and fact_day(f) < r["date"]]
         for f in old:
             F.rows.remove(f)
-        if any(f["kind"] == "current" and same(f) and fact_day(f) == r["date"] for f in F.rows):
-            continue                                      # 同じ日の発信がもう資料にある
+        same_day = [f for f in F.rows if f["kind"] == "current" and same(f) and fact_day(f) == r["date"]]
+        if same_day:                                      # 同じ日の発信がもう資料にある
+            _link_vc_fact(same_day, r, places.get(r["center"]) or [], cands)
+            continue
         place = next((w for w in places.get(r["center"]) or [] if w in words), None)
         F.add("current", r["line"], place=place, source=r["name"], url=r["url"], source_class="official", observed=r["date"])
         _ = new_md
+
+
+def _link_vc_fact(rows, r, place_words, cands):
+    """2026-11-30(指示書 biyori-stage4-followup 2-1。I7): 施設の発信が、今までの形の答えの行(「○○は、11/27時点で『…』と発信しています。」)から
+    先に事実になっていると、その事実は place・observed が null のまま残る(_line_facts は行の文しか持たない)。同じ施設・同じ日・状態の語が
+    文にある事実に、記録の年つきの日付(observed)と、施設の場所の語のうち候補の名前と同じもの(place)を入れる。値がある項目は変えない。
+    文・id・候補の現況は変えない(段で分かれた状態を 1 つの語にまとめない)。"""
+    names = {str(x.get("name") or "") for x in cands}
+    place = next((w for w in place_words if w in names), None)
+    for f in rows:
+        if r.get("state") and r["state"] not in (f.get("content") or ""):
+            continue
+        if not f.get("observed"):
+            f["observed"] = r["date"]
+        if not f.get("place") and place:
+            f["place"] = place
 
 
 def _vc_targets(rows, order, now, env, seen=()):
