@@ -126,6 +126,19 @@ class Origin(_DataDir):
         for d in (self.tokyo, self.sagami):
             self.assertTrue(all((r.get("distance_km") or 0) <= 250 for r in d["candidates"]))
 
+    def test_range_is_measured_from_the_origin(self):
+        from ikimonobiyori import catalog as CM
+        pol, pt = CM.load_policy(), {"lat": 34.71, "lon": 137.73}          # 浜松の近く: 横浜から約 190km・宇都宮から約 280km
+        self.assertEqual(CM.range_from(pol, pt, "横浜")["status"], "in_range")
+        self.assertEqual(CM.range_from(pol, pt, "宇都宮")["status"], "out_of_range")
+        far = GB.build(Q, now=NOW, origin="宇都宮")
+        self.assertEqual((far["origin"], far["origin_source"]), ("宇都宮", "argument"))
+        self.assertIn("範囲は宇都宮から片道250km前後。範囲の外の場所を書かない。", far["rules"])
+        self.assertTrue(all((r.get("distance_km") or 0) <= 250 for r in far["candidates"]))
+        q = GB.build("宇都宮から" + Q, now=NOW)                               # 質問の文の出発地と同じ候補・距離
+        self.assertEqual([(r["name"], r.get("distance_km")) for r in q["candidates"]],
+                         [(r["name"], r.get("distance_km")) for r in far["candidates"]])
+
     def test_same_as_the_origin_in_the_question(self):
         q = GB.build("相模原から" + Q, now=NOW)
         self.assertEqual(q["origin_source"], "question")

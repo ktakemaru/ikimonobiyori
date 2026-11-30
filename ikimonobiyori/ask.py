@@ -964,7 +964,7 @@ def main(argv=None, http_get=None):
     p.add_argument("--prev", help="続けて聞く質問: 前の質問の資料の id")
     p.add_argument("--now")
     p.add_argument("--origin", help="出発地(質問の文から取り出すときと同じ表の名前: 横浜・東京・data/ask/origins.yaml など)。省くと質問の文から(無ければ横浜)。表に無い名前は終了コード 2(2026-12-01)")
-    p.add_argument("--no-refresh", action="store_true", help="候補の現況のページを読み直さない(通信しない)。資料の auto_refresh.refused に、引数で切ったことが入る(2026-12-01)")
+    p.add_argument("--no-refresh", action="store_true", help="候補の現況のページを読み直さない(この読み直しの通信をしない。ほかの取得の扱いは変えていない)。資料の auto_refresh.refused に、引数で切ったことが入る(2026-12-01)")
     p.add_argument("--out-dir", help=argparse.SUPPRESS)
     p = sub.add_parser("research", help="段階78 第4部: その場で調べる。fetch <URL> --brief <id>(公式ページの本文を読む。1 つの質問で 3 ページ・2 分まで)|record --brief <id> --file <JSON>|list")
     p.add_argument("action", choices=["fetch", "record", "list", "searched", "pending", "seen"])   # pending・seen: 指示書 open-question-breadth の続き 第1部(見つけた公式ページの一覧に残す・一覧のページを読めた印)
