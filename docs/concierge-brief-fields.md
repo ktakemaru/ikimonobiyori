@@ -171,7 +171,7 @@
 | 項目 | 中身 |
 |---|---|
 | `generator.name` | `ikimonobiyori` |
-| `generator.version` | 版(`ikimonobiyori/__init__.py` の `__version__`。今は 0.3.0) |
+| `generator.version` | 版(`ikimonobiyori/__init__.py` の `__version__`。今は 0.4.0) |
 | `generator.commit` | パッケージのあるリポジトリの commit(40 桁)。git が無い・読めない・パッケージがリポジトリの直下にない(実行用のコピーなど)ときは `null` |
 | `generator.dirty` | 追跡中のファイルに未 commit の変更があるか(`git status --porcelain --untracked-files=no`)。分からなければ `null` |
 | `generator.generated_at` | 実際に作った時刻(パソコンの時計。オフセットつき)。`now` とは別 |
