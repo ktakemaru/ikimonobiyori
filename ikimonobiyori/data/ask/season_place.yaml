@@ -202,7 +202,7 @@ guide_page:
     # 文頭の地名らしい語(漢字・カタカナ 2〜8 字)と、その後ろの助詞。日付の語・テーマの語なら場所にしない
     lead_place_re: '^([一-龥々ァ-ヶー]{2,8}?)(?:には|で|の|に)'
     # 出発地(資料の origin_source がこの値のときだけ「○○から」を題に付ける)
-    origin_sources: [question]
+    origin_sources: [question, argument]   # argument: ask brief --origin(2026-12-01)
     origin_fmt: "{origin}から"
     # 「見られる」の質問は「<場所>で見られる<テーマ>」「今見られる<テーマ>」
     seen_words: [見られる, 見られ]

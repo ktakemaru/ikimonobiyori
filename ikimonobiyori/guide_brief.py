@@ -1917,8 +1917,9 @@ def _missing(question, res, cands, facts, cards, extra):
     return out
 
 
-def brief_id(question, now, prev=None):
-    h = hashlib.sha1(json.dumps([question, now.isoformat(), prev or ""], ensure_ascii=False).encode("utf-8")).hexdigest()[:8]
+def brief_id(question, now, prev=None, origin=None):
+    key = [question, now.isoformat(), prev or ""] + ([origin] if origin else [])      # 引数の出発地(2026-12-01)は、あるときだけ(無ければ今までと同じ id)
+    h = hashlib.sha1(json.dumps(key, ensure_ascii=False).encode("utf-8")).hexdigest()[:8]
     return f"b{now.strftime('%Y%m%d')}-{h}"
 
 
@@ -1930,11 +1931,14 @@ def load(bid, env=None):
     return json.loads((brief_dir(env) / f"{bid}.json").read_text(encoding="utf-8"))
 
 
-def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None):
-    """質問の文 → 資料(dict)。今の ask answer と同じ材料・同じ計画を、記録を残さずに(quiet)作る。"""
+def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin=None):
+    """質問の文 → 資料(dict)。今の ask answer と同じ材料・同じ計画を、記録を残さずに(quiet)作る。
+    origin: 引数の出発地(ask brief --origin。2026-12-01)。省くと今までどおり質問の文から決める。表に無い名前は ValueError。"""
     from . import answer_run as AR
+    from . import origins
     c = cfg()
-    bid = brief_id(question, now, prev)
+    origin = origins.argument_or_none(origin)            # 既定(横浜)と同じ名前は、省いたのと同じ資料(id も。2026-12-01 返事 3 イ)
+    bid = brief_id(question, now, prev, origin)
     from . import species_alias
     asked = question
     question, renamed = species_alias.normalize(question)   # 段階82 第1部: 資料・題・答えは認識した種の名前(カタカナ)で
@@ -1944,7 +1948,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None):
     from . import answer_plan as AP
     tok = AP.GUIDE_RANK.set(True)                        # 続き 第2部: ガイドの資料の順位だけ、日付の無い現況を例年の目安と同じに数える
     try:
-        res = AR.run(question, now=now, env=env, workdir=work, quiet=True, clock=clock, obs_kw=obs_kw)
+        res = AR.run(question, now=now, env=env, workdir=work, quiet=True, clock=clock, obs_kw=obs_kw, origin=origin)
     finally:
         AP.GUIDE_RANK.reset(tok)
     cond = res.get("cond") or {}
@@ -2148,10 +2152,25 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None):
         "research": {"targets": targets, "notice": answer_notice(question, targets, now, env, c)}, "refresh_pages": refresh_pages,
         **({"current_status": cs_block} if cs_block is not None else {}),
         **({"photos": fp} if (fp := form_photos(question, env)) else {}),
-        "rules": list(c["rules"]),
+        "rules": _rules_for(c, cond),
         "fallback": {"text": res.get("text") or "", "stage": res.get("stage"), "status": res.get("status")},
     }
     return doc
+
+
+RULES_ORIGIN_SOURCES = ("argument", "question", "follow_up")
+
+
+def _rules_for(c, cond):
+    """資料の決まり。出発地が既定と違うとき、範囲・距離の決まりの「横浜から」をその出発地にする。
+    引数(origin_source: argument。2026-12-01)と、質問の文・追質問の出発地(question・follow_up。2026-12-01 返事 2 イ)。
+    表に無い地名で既定に戻したとき(unknown)と既定(default)は今までどおり。"""
+    rules = list(c["rules"])
+    from . import origins
+    o, dflt = cond.get("origin"), origins.default_name()
+    if cond.get("origin_source") not in RULES_ORIGIN_SOURCES or not o or o == dflt:
+        return rules
+    return [r.replace(f"{dflt}から", f"{o}から") for r in rules]
 
 
 def _pref_short(p):
@@ -2437,17 +2456,21 @@ def attach_refresh(doc, result, c=None):
     return doc
 
 
-def build_refreshed(question, *, now, env=None, prev=None, http_get=None, clock=None, sleep=None):
-    """段階85 第1部: 資料を作り、資料に入る候補の現況のページを読み直す(有効期間切れ・上限つき)。記録が変わったら作り直す。"""
+def build_refreshed(question, *, now, env=None, prev=None, http_get=None, clock=None, sleep=None, origin=None, no_refresh=False):
+    """段階85 第1部: 資料を作り、資料に入る候補の現況のページを読み直す(有効期間切れ・上限つき)。記録が変わったら作り直す。
+    no_refresh(ask brief --no-refresh。2026-12-01): 読み直さない(通信の入口を呼ばない)。auto_refresh は通信しないときと同じ形で、
+    refused に引数で切ったことを入れる。origin: 引数の出発地(build と同じ)。"""
     from . import auto_refresh as AU
     c = cfg()
-    doc = build(question, now=now, env=env, prev=prev)
+    doc = build(question, now=now, env=env, prev=prev, origin=origin)
     if not (c.get("auto_refresh") or {}).get("enabled") or not doc.get("refresh_pages"):
         return doc
     kw = {k: v for k, v in (("clock", clock), ("sleep", sleep)) if v is not None}
+    if no_refresh:
+        kw["refuse"] = c["auto_refresh"]["lines"]["no_refresh"]
     res = AU.run(doc["refresh_pages"], now=now, env=env, http_get=http_get, **kw)
     if AU.needs_rebuild(res):
-        doc = build(question, now=now, env=env, prev=prev)
+        doc = build(question, now=now, env=env, prev=prev, origin=origin)
     return attach_refresh(doc, res, c)
 
 
