@@ -29,6 +29,7 @@ Claude Code と Codex は同じ規則に従う(`CLAUDE.md` と `AGENTS.md` は�
 11. 推測で補わず、止めて報告する(API の応答の形が想定と違うときは `ParseError` で止め、読めなかった応答を保存する)。
 
 ## 構成
+- セットアップの確認(通信しない): `python -X utf8 tools/check_setup.py`(Python の版・ライブラリ・要るファイル・データ置き場に書けるか・フックの設定。終了コード 0 = 直す項目なし)。
 - モジュール(`engine.py`・`sources.py`・`ask.py`・`guide_brief.py` など)の説明と設計の記録の場所は `docs/structure.md`(段階77・2026-11-29 に字数のために移した。内容は同じ)。
 - 対象を足すとき: プロファイルを足す(スキーマ `ikimonobiyori/schemas/ikimono-profile.schema.json` に通る)。骨組み(`status: skeleton`)は `not_applicable: profile_skeleton` を返す。実装済みにするには手法とテストが要る。
 
@@ -105,6 +106,7 @@ Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内�
 <!-- ikimono-weekend:end -->
 
 ## ビヨリコンシェルとの関係
+- シリーズ共通の開発方針は biyori-concierge の `docs/series-principles.md`。
 - biyori-hub は開発を中止した(2026-11-15)。役割はビヨリコンシェルに移った。コンシェルはこのリポジトリを取り込まず、手元の版を呼ぶ(入口は `ask brief` と `guide wildflower`)。読むのは資料で、仕上げた文ではない。イキモノビヨリは単体で動く(コンシェルが無くても答えられる)。
 - 資料の JSON には、コンシェル向けに候補の `place_id`・`lat`・`lon`・`coord_source`・`coord_precision`(座標の細かさ)・`mountain_site_ref`(山の地点) と `generator`(版・commit・作った時刻)がある(2026-11-27)。カタログなどにある値を写すだけで、無ければ `null`。Markdown・`rules` には出さず、答えに書かない(`docs/concierge-brief-fields.md`)。
 - hub のために作って残しているもの・使っていないものの一覧は `docs/structure.md`。

@@ -9,6 +9,8 @@
 
 図の中の「おでかけモデルコース」は今後の予定で、まだありません。
 
+目次: [何ができるか](#何ができるか) / [仕組みの概要](#仕組みの概要) / [データの出どころと利用条件](#データの出どころと利用条件) / [情報源の承認](#情報源の承認) / [使い方](#使い方) / [Codexで試す](#codexで試す) / [ビヨリコンシェルとの関係](#ビヨリコンシェルとの関係) / [テストと CI](#テストと-ci) / [ファイル構成](#ファイル構成) / [ライセンス](#ライセンス)
+
 ## 何ができるか
 
 | 質問の例 | 答えの内容 |
@@ -118,6 +120,7 @@ Python 3.13 で確認しています。依存は `requirements.txt`(PyYAML・jso
 
 ```
 python -m pip install -r requirements.txt
+python -X utf8 tools/check_setup.py      # セットアップの確認(通信しない。Python の版・ライブラリ・要るファイル・データ置き場に書けるか・フックの設定)
 ```
 
 ### 会話で使う
@@ -170,6 +173,23 @@ python -X utf8 ikimonobiyori/main.py --request REQ.json --cache-only --now 2026-
 
 - 直接のコマンド(`guide photos-*`・`seasonal_obs fetch`・`seasonal_obs taxa` など)は `BIYORI_ALLOW_LIVE=1`・`--live`・`--max-requests` が要ります。
 - `BIYORI_UNDER_TEST=1`(テスト中)なら、実通信は常に拒否します。
+
+## Codexで試す
+
+ChatGPT アプリの Codex で、コマンドを自分で打たずに試せます。事前に、Git と Python 3.13 を入れておいてください。
+
+1. Windows PC に ChatGPT アプリをインストールして、サインインする。
+2. Codex に切り替えて、「ファイル → フォルダを開く → 新しいフォルダ」で、ikimonobiyori フォルダ(プロジェクト)を作る。
+3. チャット欄で、Codex に次のように指示する。
+
+> https://github.com/ktakemaru/ikimonobiyori.git をこのフォルダに clone して、AGENTS.md の手順どおりにセットアップし、通信しない確認(`python -X utf8 tools/check_setup.py` と、関係するテスト `python -X utf8 -m unittest discover -s tests -p test_codex_hook.py`)まで実行してください。
+
+通信や承認を求められたら、内容を確認してから許可してください(ライブラリの導入 `pip install -r requirements.txt` は PyPI へ、質問への答えでは公式ページの読み直しと iNaturalist への通信があります)。全テストは約 15 分かかるので、最初の確認には使わないでください。
+
+- **送る前の検査のフックを承認する**: このリポジトリには Codex 用のフック(`.codex/hooks.json`)があります。Codex は、プロジェクトを信頼し、フックの中身を確かめて承認するまで動かしません(デスクトップアプリは入力欄の「Review hooks」か設定の Hooks、CLI は `/hooks`)。最初に 1 回、中身(`.codex/hooks/` の 2 つの入口を `python` で動かすだけ)を確かめて承認してください。**フックが変わると承認し直すまで飛ばされる**ので、リポジトリを更新したあとはもう一度確かめてください。くわしくは「[送る前の検査](#送る前の検査)」。
+- **フックが動かないとき**(承認していない・動かない環境): [`docs/guide-mode.md`](docs/guide-mode.md) §4.1 の「貼るだけで使える依頼文」を使って頼んでください(手順は同じで、照合を飛ばさないことをエージェントが自分で守ります)。
+- 共通のルールは `AGENTS.md` にまとまっています(Codex は `AGENTS.md` を、Claude Code は同じ内容の `CLAUDE.md` を読みます)。
+- 書き込み先(データ置き場)は、`IKIMONOBIYORI_DATA_DIR` を設定しなければ利用者ごとの既定の場所(Windows は `%LOCALAPPDATA%\ikimonobiyori`)です。`tools/check_setup.py` が場所と書き込めるかを表示します。
 
 ## ビヨリコンシェルとの関係
 
