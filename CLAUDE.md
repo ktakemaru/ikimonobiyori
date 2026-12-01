@@ -39,7 +39,7 @@ Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内�
 今有効な決まりの一覧(段階63b。経緯は `docs/rules-history.md`。食い違うときはこの一覧に従う)。
 
 ### 0. 答えの形(段階77。既定は新しい形。戻し方は `docs/guide-mode.md` の先頭)
-- 生き物・お出かけの質問は `python -X utf8 -m ikimonobiyori.ask brief "<質問の文>"` で資料を作り、資料と `docs/guide-voice.md` だけで下書きを書き(Web 検索・ほかのコマンドで事実を足さない)、`ask verify <下書き> --brief <id>` の標準出力を**一字一句そのまま**送る。不合格は 2 回まで書き直し、3 回目に出る答え(今までの形の答え)を送る。続けて聞く質問は `--prev <前の資料の id>`。出発地は `--origin <出発地>`(表の名前か「緯度,経度」。横浜は省いたのと同じ。表に無い名前は終了コード 2)、読み直しを切るのは `--no-refresh`(どちらも省けば今までどおり。2026-12-01)。
+- 生き物・お出かけの質問は `python -X utf8 -m ikimonobiyori.ask brief "<質問の文>"` で資料を作り、資料と `docs/guide-voice.md` だけで下書きを書き(Web 検索・ほかのコマンドで事実を足さない)、`ask verify <下書き> --brief <id>` の標準出力を**一字一句そのまま**送る。不合格は 2 回まで書き直し、3 回目に出る答え(今までの形の答え)を送る。続けて聞く質問は `--prev <前の資料の id>`。
 - **最終メッセージは、道具の標準出力をそのまま貼る。1文字も足さない**(`ask verify`・`ask page-reply`・`ask source-urls`。合格したら、ほかのコマンドを実行せずに貼る)。前置き・途中の実況(「お送りします」「確かめています」など)・英語のメモは書かない。合間に書けるのは質問ごとの予告 1 行だけ(段階78・81・85。AGENTS.md「長い作業の前に伝える」)。
 - 出典は名前と日付だけ(段階85)。「出典を見せて」「URL を教えて」は `ask source-urls` の出力をそのまま送る(URL を書き写さない)。
 - **ページ・Artifact を頼まれたとき**(「artifactにして」など。段階81 の続き): 下書きが合格したら `ask page` → Artifact で公開 → `python -X utf8 -m ikimonobiyori.ask page-reply --url <公開したリンク>` の出力を**一字一句そのまま**送る(公開できなければ `--url` を省く)。答えの全文は会話に出さない(ページの中にある)。
@@ -107,6 +107,7 @@ Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内�
 - biyori-hub は開発を中止した(2026-11-15)。役割はビヨリコンシェルに移った。コンシェルはこのリポジトリを取り込まず、手元の版を呼ぶ(入口は `ask brief` と `guide wildflower`)。読むのは資料で、仕上げた文ではない。イキモノビヨリは単体で動く(コンシェルが無くても答えられる)。
 - 資料の JSON には、コンシェル向けに候補の `place_id`・`lat`・`lon`・`coord_source`・`coord_precision`(座標の細かさ)・`mountain_site_ref`(山の地点) と `generator`(版・commit・作った時刻)がある(2026-11-27)。カタログなどにある値を写すだけで、無ければ `null`。Markdown・`rules` には出さず、答えに書かない(`docs/concierge-brief-fields.md`)。
 - hub のために作って残しているもの・使っていないものの一覧は `docs/structure.md`。
+- コンシェルが渡す `ask brief` の引数: 出発地 `--origin <出発地>`(表の名前か「緯度,経度」。横浜は省いたのと同じ。表に無い名前は終了コード 2)・読み直しを切る `--no-refresh`(どちらも省けば今までどおり。2026-12-01。くわしくは `docs/concierge-brief-fields.md` 7 章)。
 - プロファイルの `phenology_labels`・`stage_order`、`config.yaml` の有効期間、提案の `id`・`phenology_stage` の値・`details.component`・`diagnostics` の項目を変えるときは、必ず事前にユーザーに報告する(以前はハブの manifest・窓口・検査器が読んでいた)。
 
 ## 長い作業の前に伝える
