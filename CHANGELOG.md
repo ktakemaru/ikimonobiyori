@@ -2,6 +2,8 @@
 
 ## 未公開
 
+- 送る前の検査を Codex でも同じに強制するフックを足しました(2026-12-02。指示書 biyori-day-20261202 第1部。利用者の決定「イキモノビヨリの照合は単体・Codex でも Claude Code と同等にする」)。`.codex/hooks.json`(UserPromptSubmit・Stop)→ `.codex/hooks/*.py` → `ikimonobiyori/codex_hook.py`。止める条件・理由の文・止める回数の上限は Claude Code と同じ `stop_hook.py` を使い、止めるときの出力は Codex の形(`{"decision": "block", "reason"}`)です。この回の利用者の文はフックがデータ置き場(`logs/codex_prompts.json`)に残し、使ったコマンドは `ask`・`guide` が入口で残す呼び出しの記録(`logs/ask_calls.jsonl`。新しい `ikimonobiyori/call_log.py`。出力・終了コードは変えない)から読みます。会話の記録(`transcript_path`)は、利用者の文の記録が無いときだけ読みます(形が約束されていないため)。Claude Code のフックの判定・出力・テストは変えていません。Codex では最初に 1 回、フックの中身を確かめて承認する手順が要ります。`docs/guide-mode.md` §4 を「フックがある環境」と「フックが動かない環境」に分け、README・`docs/operations.md` に Codex の入口を書きました。
+
 ## 0.4.0(2026-12-01。`ask brief` の出発地の引数・読み直しを切る引数・施設の発信と名所の結びつき・古い記録を今の状態にしない)
 
 ビヨリコンシェルが読む資料(`ask brief`)に関わる追加と直しの版です。出発地を引数で渡せるようにし(`--origin`。表の名前か「緯度,経度」)、読み直しを切れるようにしました(`--no-refresh`)。どちらも省けば今までと同じ資料です(`--origin 横浜` も省いたのと同じ)。質問の文の「○○から」でも、決まりの文の出発地がその地名になります。

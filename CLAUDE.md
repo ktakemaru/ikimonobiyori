@@ -34,6 +34,7 @@ Claude Code と Codex は同じ規則に従う(`CLAUDE.md` と `AGENTS.md` は�
 
 ## 生き物の見頃・おすすめ(対象によらない手順)
 Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内容。`tests/test_sources.py` が一致を検査する)。見頃は現地の公式な現況を主にし、計算(v0 の気温判定・暦)は現況がない名所の補助の推定にとどめる(`docs/design.md` §0)。
+送る前の検査は、Claude Code では Stop フック、Codex では `.codex/hooks.json` のフック(同じ判定。最初に利用者の承認が要る)。フックが動かない環境は `docs/guide-mode.md` §4 の手順を守る(2026-12-02。`docs/operations.md`)。
 
 <!-- ikimono-weekend:begin -->
 今有効な決まりの一覧(段階63b。経緯は `docs/rules-history.md`。食い違うときはこの一覧に従う)。

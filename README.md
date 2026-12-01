@@ -74,7 +74,10 @@
 ### 送る前の検査
 
 - **Claude Code**: Stop フック(`.claude/settings.json` → `.claude/hooks/stop_check.py` → `ikimonobiyori/stop_hook.py`)が、送る前の検査を強制します。`ask verify` を通していない答え・`ask verify` の出した文と違う文(前置きや作業の説明を足したものを含む)・道具を使わない生き物の答え・手で書き写した出典の URL は、送る前に止めて手順を案内します。ページの案内(`ask page-reply`)・出典の一覧(`ask source-urls`)・写真を直したあとの文(`ask photo-reply`)は、その出力と一致するときだけ通します(空白・改行・リンクの書き方の違いは見ません)。
-- **フックのない環境**(Codex・ほかのエージェント): [`docs/guide-mode.md`](docs/guide-mode.md) §4 の手順を守ります(貼るだけで使える依頼文もあります)。
+- **Codex(フックあり)**: プロジェクトのフック(`.codex/hooks.json` → `.codex/hooks/prompt_record.py`・`.codex/hooks/stop_check.py` → `ikimonobiyori/codex_hook.py`)が、Claude Code と同じ条件で止めます(判定は同じ `ikimonobiyori/stop_hook.py`)。利用者の文はフック(UserPromptSubmit)がデータ置き場に残し、使ったコマンドは `ask`・`guide` 自身がデータ置き場に残す記録から読みます(会話の記録の形に頼りません。くわしくは [`docs/operations.md`](docs/operations.md)「送る前の検査」)。
+  - **最初に 1 回、フックの中身を確かめて承認します**(Codex はプロジェクトを信頼し、フックを承認するまで動かしません。CLI は `/hooks`、デスクトップアプリは入力欄の「Review hooks」か設定の Hooks)。**フックが変わると、承認し直すまで飛ばされます**(このリポジトリを更新したあとは、もう一度確かめて承認してください)。
+  - 違い: 検索だけして記録しなかった回・`ask` 以外の道具だけを使った回は、Claude Code より厳しく止めることがあります(同じ回で 2 回まで)。
+- **フックが動かない環境**(承認していない Codex・ほかのエージェント): [`docs/guide-mode.md`](docs/guide-mode.md) §4 の手順を守ります(貼るだけで使える依頼文もあります)。
 - 答えの手順の全体は [`CLAUDE.md`](CLAUDE.md)(Codex 向けは同じ内容の [`AGENTS.md`](AGENTS.md))と、スキル [`.claude/skills/ikimono-weekend/SKILL.md`](.claude/skills/ikimono-weekend/SKILL.md) にあります。
 
 ### 計算による判定(v0)と契約
@@ -211,7 +214,7 @@ python -X utf8 -m ikimonobiyori.regress          # 回帰テスト(実際の質�
 - `.claude/` Claude Code のスキル(`skills/ikimono-weekend/`)と Stop フック(`settings.json`・`hooks/stop_check.py`)
 - `data/jma_phenology/` 気象庁 生物季節観測の累年値の CSV(取得したままのもの)と、並べ替えた `normalized.csv`。紅葉の答え合わせに使う([`data/jma_phenology/README.md`](data/jma_phenology/README.md))
 - `docs/` 設計と調査の記録(段階ごとの指示書・報告書を含む。biyori-hub の中にあったときの記述が残ります)
-  - [`docs/guide-mode.md`](docs/guide-mode.md) ガイドの形の手順(Claude Code・フックのない環境・その場で調べる・写真の指摘)
+  - [`docs/guide-mode.md`](docs/guide-mode.md) ガイドの形の手順(Claude Code・Codex のフック・フックが動かない環境・その場で調べる・写真の指摘)
   - [`docs/guide-voice.md`](docs/guide-voice.md) ガイドの書き方(確かさの 3 段・印・語りの材料)
   - [`docs/design.md`](docs/design.md) 設計(役割の分担・時期の型・対象別の仕様・名所カタログ・検証方針)
   - [`docs/data-sources.md`](docs/data-sources.md) データ源ごとの使いみち・取り方・利用条件・出典表示

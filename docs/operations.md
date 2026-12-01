@@ -152,6 +152,24 @@ Claude Code では、エージェントが応答を終えるときに `.claude/s
 - テスト: `tests/test_stage72_hook.py`(合成の応答と合成の会話の記録)。
 - 手で試す: `echo '{"session_id":"x","transcript_path":"<記録>.jsonl","last_assistant_message":"調べますか?"}' | python -X utf8 .claude/hooks/stop_check.py`
 
+### Codex の入口(2026-12-02 指示書 第1部)
+
+Codex(OpenAI)のフックでも、同じ条件で止める。止める条件の語と値・理由の文・止める回数の上限(`max_blocks_per_turn`)・止めない回は Claude Code と共通(`stop_hook.decide` / `stop_hook.run_turn`)。Codex だけに要る値は `final_check.yaml` の `stop_hook.codex` と `stop_hook.call_log`。
+
+- 入口: `.codex/hooks.json`(プロジェクトのフック)→ UserPromptSubmit は `.codex/hooks/prompt_record.py`、Stop は `.codex/hooks/stop_check.py` → 本体 `ikimonobiyori/codex_hook.py`。フックのコマンドは、作業フォルダから上へ `.codex/hooks/` の入口を探して実行する短い `python -X utf8 -c` の文(Codex はプロジェクトの場所の環境変数を渡さず、作業フォルダがリポジトリの下のフォルダのこともあるため。見つからなければ何もせず終了コード 0。Codex は終了コード 2 を「止める」と読むので、入口のファイルが無いときに Python が 2 で終わる形にしない)。Windows は `commandWindows`(`python`)、ほかは `command`(`python3`)。
+- 出力: 止めるときは `{"decision": "block", "reason": "…"}` だけを標準出力に書く(`stop_hook.codex.output: block`。Claude Code の `output: feedback` の形は使わない)。通すときは何も書かない。UserPromptSubmit は何も書かない(書いた文は Codex が文脈に足すため)。どんな失敗でも終了コード 0。
+- **判定の方法: (イ) を先に、(ア) は控え**。
+  - (イ) 記録に頼らない: UserPromptSubmit のフックが、この回の利用者の文と時刻を `logs/codex_prompts.json`(データ置き場。`prompt_keep` 回まで)に残す。フックの理由の文(`reason_marker` を含む文)・Codex が足す環境の文は残さない。`ask`・`guide` は入口(`python -m ikimonobiyori.ask …`)で、呼び出しを 1 行ずつ `logs/ask_calls.jsonl`(時計の時刻・引数・終了コード・標準エラーに出た「調べる:」などの印。`call_log.keep` 行まで)に残す(`ikimonobiyori/call_log.py`。出力と終了コードは変えない)。Stop のフックは、同じセッション(同じ `turn_id` があればそれ)の利用者の文の時刻のあとの呼び出しを、道具の呼び出しとして並べて判定する。送る文が合格した文・ページの案内の文・出典の文と同じかは、Claude Code と同じくデータ置き場で確かめる。
+  - (ア) 会話の記録: 利用者の文の記録が無いときだけ、`transcript_path` を Codex の記録の形(`response_item` の行。利用者の文・`custom_tool_call`/`function_call` と結果・検索)として読む。形は Codex の文書で「安定した約束ではない」とされている。手元の記録は圧縮(`.jsonl.zst`)で、圧縮を解くライブラリは使ってよい一覧に無いので読まない。読めなければ通す。
+  - 選んだ理由: Codex の文書(https://learn.chatgpt.com/docs/hooks.md、2026-12-02 に読んだ)が会話の記録の形を約束していない。`turn_id`・`prompt`(UserPromptSubmit)・`last_assistant_message`(Stop)は文書にある入力。
+- Claude Code との違い(近い。どちらも厳しい側):
+  - 検索・取得(WebSearch・WebFetch)はデータ置き場に残らないので、(イ) では「調べた」に数えない。`ask record`・`guide record-candidate` などの記録が要る。
+  - 生きものの語のある利用者の文で、`ask`・`guide` 以外の道具だけを使った回は、(イ) では「道具を使わずに答えた」に見えて止める。
+  - 同じデータ置き場を同時に使う別のセッションの `ask` の呼び出しも、時刻が後なら数える(セッションを見分ける名前がコマンドに渡らないため)。
+- Codex の実物では確かめていない: 会話の記録の今の形・アプリ(デスクトップ・IDE の拡張)で Stop・UserPromptSubmit のフックが動くか・`commandWindows` を動かすシェル・承認の手間・止め直しが 1 回の答えで使う時間と回数。
+- テスト: `tests/test_codex_hook.py`(同じ場合を Claude Code の形・Codex の形 (イ)(会話の記録なし)・(ア)(合成の Codex の記録)で作り、同じ判定になることを確かめる。`.codex/hooks.json` の形と、入口を子プロセスで動かす確かめも)。
+- 手で試す(データ置き場は写しにする): `echo '{"session_id":"x","turn_id":"t","prompt":"今週末の紅葉は?"}' | python -X utf8 .codex/hooks/prompt_record.py` のあと `echo '{"session_id":"x","turn_id":"t","transcript_path":null,"last_assistant_message":"紅葉は見頃です。"}' | python -X utf8 .codex/hooks/stop_check.py`
+
 ## 一般に知られた名所を「未確認」として添える(段階72 第5部。本人の判断 1。2026-11-10)
 
 - 記録: `python -X utf8 -m ikimonobiyori.ask record-unverified --batch u.json`(1 件: `name`・`prefecture` は必須、`city`・`theme`(梅・紅葉など)・`months`(月の数の一覧)は任意)。これ以外の項目(電話・日付・料金・本数など)と、名前に細かい事実らしい書き方があるものは受け付けない。都県が範囲の外(愛知県など)、一部だけが範囲の都県(福島県・新潟県・岐阜県)で範囲の内と確かめられる市町村がないものも受け付けない。置き場所はデータ置き場の `unverified/spots.jsonl`。

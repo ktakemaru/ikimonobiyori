@@ -1,0 +1,29 @@
+{
+  "description": "イキモノビヨリの送る前の検査(Claude Code の .claude/settings.json の Stop フックと同じ判定)。docs/operations.md「送る前の検査(Stop フック)」",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -X utf8 -c \"import runpy,pathlib;d=pathlib.Path.cwd();f=[x/'.codex/hooks/prompt_record.py' for x in (d,*d.parents) if (x/'.codex/hooks/prompt_record.py').is_file()];f and runpy.run_path(str(f[0]),run_name='__main__')\"",
+            "commandWindows": "python -X utf8 -c \"import runpy,pathlib;d=pathlib.Path.cwd();f=[x/'.codex/hooks/prompt_record.py' for x in (d,*d.parents) if (x/'.codex/hooks/prompt_record.py').is_file()];f and runpy.run_path(str(f[0]),run_name='__main__')\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -X utf8 -c \"import runpy,pathlib;d=pathlib.Path.cwd();f=[x/'.codex/hooks/stop_check.py' for x in (d,*d.parents) if (x/'.codex/hooks/stop_check.py').is_file()];f and runpy.run_path(str(f[0]),run_name='__main__')\"",
+            "commandWindows": "python -X utf8 -c \"import runpy,pathlib;d=pathlib.Path.cwd();f=[x/'.codex/hooks/stop_check.py' for x in (d,*d.parents) if (x/'.codex/hooks/stop_check.py').is_file()];f and runpy.run_path(str(f[0]),run_name='__main__')\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
