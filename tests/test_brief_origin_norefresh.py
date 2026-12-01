@@ -162,5 +162,84 @@ class Origin(_DataDir):
         self.assertEqual(origins.from_argument("横浜"), "横浜")
 
 
+class FollowupReplies(_DataDir):
+    """docs/day-20261201-report.md の「決めてほしいこと」への返事(2026-12-01)。
+    2 イ: 質問の文の出発地でも、決まりの文の「横浜から」をその出発地にする。
+    3 イ: --origin に既定(横浜)と同じ名前を渡したら、省いたのと同じ資料(id も)。
+    9 イ: --origin に「緯度,経度」も受ける(その実行の中だけ。手元のキャッシュに書かない)。"""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.plain = GB.build(Q, now=NOW)
+        cls.sagami = GB.build(Q, now=NOW, origin="相模原")
+
+    def test_question_origin_changes_the_rules(self):                       # 2 イ
+        d = GB.build("相模原から" + Q, now=NOW)
+        self.assertEqual((d["origin"], d["origin_source"]), ("相模原", "question"))
+        self.assertIn("範囲は相模原から片道250km前後。範囲の外の場所を書かない。", d["rules"])
+        self.assertFalse([r for r in d["rules"] if "横浜から" in r])
+        self.assertEqual(d["rules"], self.sagami["rules"])                  # 引数のときと同じ決まり
+
+    def test_default_and_unknown_keep_the_rules(self):                      # 2 イ: 既定・表に無い地名(既定に戻す)は今までどおり
+        self.assertEqual(self.plain["rules"], list(GB.cfg()["rules"]))
+        u = GB.build("ほげほげ村から" + Q, now=NOW)
+        self.assertEqual(u["origin_source"], "unknown")
+        self.assertEqual(u["rules"], list(GB.cfg()["rules"]))
+        f = GB._rules_for(GB.cfg(), {"origin": "相模原", "origin_source": "follow_up"})
+        self.assertIn("範囲は相模原から片道250km前後。範囲の外の場所を書かない。", f)
+
+    def test_default_name_is_the_same_as_omitted(self):                     # 3 イ
+        for name in ("横浜", "横浜市"):
+            with self.subTest(name):
+                d = GB.build(Q, now=NOW, origin=name)
+                self.assertEqual(json.dumps(d, ensure_ascii=False, sort_keys=True), json.dumps(self.plain, ensure_ascii=False, sort_keys=True))
+        self.assertIsNone(origins.argument_or_none("横浜"))
+        self.assertEqual(origins.argument_or_none("東京"), "東京")
+        self.assertEqual(origins.argument_or_none("ほげほげ村"), "ほげほげ村")    # 表に無い名前は choose がエラーにする
+
+    def test_default_name_in_the_cli(self):                                 # 3 イ: CLI でも省いたのと同じ引数で build_refreshed を呼ぶ
+        seen = {}
+
+        def fake(q, **kw):
+            seen.update(kw)
+            return {"id": "b-x"}
+        with mock.patch.object(GB, "build_refreshed", fake), mock.patch.object(GB, "save", lambda d: ("j", "m")), redirect_stdout(io.StringIO()):
+            self.assertEqual(ask.main(["brief", Q, "--now", NOW.isoformat(), "--origin", "横浜"]), 0)
+        self.assertIsNone(seen["origin"])
+
+    def test_question_origin_wins_over_default_argument(self):              # 3 イ: 省いたのと同じなので、質問の文の出発地が使われる
+        d = GB.build("相模原から" + Q, now=NOW, origin="横浜")
+        self.assertEqual((d["origin"], d["origin_source"]), ("相模原", "question"))
+
+    def test_coordinates(self):                                              # 9 イ
+        o = origins.lookup("相模原")
+        arg = f"{o['lat']},{o['lon']}"
+        d = GB.build(Q, now=NOW, origin=arg)
+        self.assertEqual((d["origin"], d["origin_source"]), (arg, "argument"))          # 名前は渡された書き方のまま(コンシェルの名前と同じ)
+        self.assertEqual(d["candidates_note"], f"{arg}からの距離で選びました。")
+        self.assertIn(f"範囲は{arg}から片道250km前後。範囲の外の場所を書かない。", d["rules"])
+        self.assertEqual([(r["name"], r.get("distance_km")) for r in d["candidates"] if r.get("distance_km") is not None],
+                         [(r["name"], r.get("distance_km")) for r in self.sagami["candidates"] if r.get("distance_km") is not None])
+        self.assertEqual([e.message for e in Draft202012Validator(SCHEMA).iter_errors(d)], [])
+        self.assertFalse((H.Path(self.tmp.name) / "ask" / "origins_cache.json").exists())     # 手元のキャッシュに書かない
+
+    def test_coordinate_forms(self):
+        self.assertEqual(origins.from_argument(" 35.68 , 139.77 "), "35.68,139.77")
+        self.assertEqual(origins.from_argument("35.68、139.77"), "35.68,139.77")
+        for bad in ("135.68,139.77", "35.68,239.77", "35.68", "北緯35度,東経139度", "35.68,139.77,10"):
+            with self.subTest(bad):
+                self.assertIsNone(origins.from_argument(bad))
+        err = io.StringIO()
+        with mock.patch.object(GB, "build_refreshed", _boom), redirect_stderr(err), redirect_stdout(io.StringIO()):
+            self.assertEqual(ask.main(["brief", Q, "--now", NOW.isoformat(), "--origin", "135.68,139.77"]), 2)
+
+    def test_other_commands_do_not_take_coordinates(self):                  # guide・sources・observations の --origin は今までどおり(別の実行では引けない)
+        from ikimonobiyori import catalog as CM
+        with mock.patch.dict(origins._ARG_COORDS, clear=True):
+            with self.assertRaises(ValueError):
+                CM.resolve_origin(CM.load_policy(), "35.68,139.77")
+
+
 if __name__ == "__main__":
     unittest.main()

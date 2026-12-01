@@ -15,6 +15,10 @@ ORIGINS_PATH = DATA_FILES_DIR / "ask" / "origins.yaml"
 PLACES_PATH = DATA_FILES_DIR / "guide" / "places.yaml"
 CACHE = "ask/origins_cache.json"
 _doc, _places = None, None
+# ask brief --origin で受けた「緯度,経度」の出発地(2026-12-01 返事 9 イ)。名前 → {name, lat, lon, prefecture: None}。
+# 実行の中だけ(手元のキャッシュに書かない)。ほかのコマンドの --origin(guide・sources・observations)は今までどおり表の名前だけ。
+_ARG_COORDS = {}
+COORDS_RE = re.compile(r"^(-?\d{1,3}(?:\.\d+)?)[,、](-?\d{1,3}(?:\.\d+)?)$")
 
 
 def load():
@@ -49,9 +53,12 @@ def add_to_cache(name, lat, lon, qid, prefecture=None, env=None):
 
 
 def lookup(name, env=None):
-    """出発地の名前 → {name, lat, lon, prefecture} か None(推測しない)。"""
+    """出発地の名前 → {name, lat, lon, prefecture} か None(推測しない)。
+    ask brief --origin で受けた「緯度,経度」(2026-12-01 返事 9 イ)は、その実行の中だけ引ける(_ARG_COORDS。保存しない)。"""
     if not name:
         return None
+    if name in _ARG_COORDS:
+        return _ARG_COORDS[name]
     for o in load()["origins"]:
         if name == o["name"] or name in (o.get("aliases") or []):
             return o
@@ -97,15 +104,39 @@ def is_default_table(name, policy_origins=("横浜", "東京")):
     return name in policy_origins
 
 
+def coords(text):
+    """「緯度,経度」の文字(空白を除く。「、」も「,」として読む)→ {name, lat, lon, prefecture: None} か None。
+    name は渡された数字の書き方のまま(コンシェルが渡す名前と同じにするため)。都道府県は推し量らない(None)。"""
+    m = COORDS_RE.match(re.sub(r"\s+", "", text or ""))
+    if not m:
+        return None
+    lat, lon = float(m.group(1)), float(m.group(2))
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return None
+    return {"name": f"{m.group(1)},{m.group(2)}", "lat": lat, "lon": lon, "prefecture": None, "qid": None}
+
+
 def from_argument(name, env=None):
     """引数で渡された出発地(ask brief --origin。2026-12-01)→ 表の名前か None(表に無い名前は推測しない)。
-    語彙は質問の文から取り出すときと同じ(横浜・東京・data/ask/origins.yaml・data/guide/places.yaml・手元のキャッシュ)。"""
+    語彙は質問の文から取り出すときと同じ(横浜・東京・data/ask/origins.yaml・data/guide/places.yaml・手元のキャッシュ)。
+    「緯度,経度」も受ける(返事 9 イ): その実行の中だけ lookup で引けるようにして、その名前を返す。"""
     if not name:
         return None
     if name in ("横浜", "東京"):
         return name
+    c = coords(name)
+    if c:
+        _ARG_COORDS[c["name"]] = c
+        return c["name"]
     row = lookup(name, env)
     return row["name"] if row else None
+
+
+def argument_or_none(name, env=None):
+    """引数の出発地のうち、既定(横浜)と同じものは省いたのと同じに扱う(返事 3 イ)→ 引数か None。表に無い名前はそのまま返す(choose がエラーにする)。"""
+    if name and from_argument(name, env) == default_name():
+        return None
+    return name or None
 
 
 def choose(question=None, follow_up=False, last_origin=None, env=None, arg=None):
