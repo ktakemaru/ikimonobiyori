@@ -63,8 +63,10 @@ class NextStepAndNotice(unittest.TestCase):
 
     def test_research_and_refresh(self):
         d = _doc(targets=[{"kind": "open_breadth"}, {"kind": "species_card"}], pages=[PAGE, dict(PAGE, url=URL + "2")], kind="search")
-        self.assertEqual(GB.next_step_line(d), "次にすること: 予告の前に: 読み直したページ 2 件を記録・調べる 2 件を調べて記録して資料を作り直す")
-        self.assertIn("「読み直したページ」・「調べる」", GB.notice_md_line(d)[0])
+        # 2026-12-03 利用者の決定(決めてほしいこと 3 のイ): 先に読み直したページだけを記録して作り直し、調べるは作り直した資料の予告のあと
+        self.assertEqual(GB.next_step_line(d), "次にすること: 予告の前に: 読み直したページ 2 件を記録して資料を作り直す(調べる 2 件は、作り直した資料で予告を出してから調べる)")
+        self.assertIn("節「読み直したページ」を記録して", GB.notice_md_line(d)[0])
+        self.assertIn("節「調べる」はまだ調べない", GB.notice_md_line(d)[0])
         self.assertNotIn("分ほどかかります", GB.notice_md_line(d)[0])
 
     def test_unchanged_pages_do_not_hold_the_notice(self):
@@ -74,10 +76,11 @@ class NextStepAndNotice(unittest.TestCase):
         self.assertIn("「手元の情報で答えます。1 分半ほどかかります。」", GB.notice_md_line(d)[0])
 
     def test_rebuilt_without_sections_gives_the_notice(self):
+        # 2026-12-03 利用者の決定 2: 調べたあとに作り直した資料ではじめて出す予告は「調べた結果をまとめて答えます。」(目安は手元の情報の値)
         d = _doc(kind="rebuilt")
-        self.assertEqual(GB.notice_text(d), "手元の情報で答えます。1 分半ほどかかります。")
+        self.assertEqual(GB.notice_text(d), "調べた結果をまとめて答えます。1 分半ほどかかります。")
         self.assertIn("調べたあとに作り直した資料", GB.notice_md_line(d)[0])
-        self.assertIn("予告「手元の情報で答えます。", GB.next_step_line(d))
+        self.assertIn("予告「調べた結果をまとめて答えます。1 分半ほどかかります。」", GB.next_step_line(d))
 
     def test_without_notice_plain_line(self):
         self.assertEqual(GB.next_step_line({"id": "b-x"}), "次にすること: 資料を最後まで読んで下書きを書く")

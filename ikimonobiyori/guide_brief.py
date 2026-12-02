@@ -2151,7 +2151,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
         + ([c["research"]["done_line"]] if researched and not any(t.get("kind") == "open_breadth" for t in targets) else [])
         + (CS.missing_lines(cs_block, c) if cs_block else [])
         + [f"調べる: {t['why']}" for t in targets],
-        "research": {"targets": targets, "notice": answer_notice(question, targets, now, env, c)}, "refresh_pages": refresh_pages,
+        "research": {"targets": targets, "notice": _with_given(answer_notice(question, targets, now, env, c), question, now, env, c, bid)}, "refresh_pages": refresh_pages,
         **({"current_status": cs_block} if cs_block is not None else {}),
         **({"photos": fp} if (fp := form_photos(question, env)) else {}),
         "rules": _rules_for(c, cond),
@@ -2874,7 +2874,7 @@ def _researched_recently(question, now, env, c):
 
 def pending_sections(doc):
     """予告の前に片づける節(2026-12-03 第1部): [("refresh", 読み直して変わったページの数), ("research", 調べる対象の数)]。
-    資料の Markdown にその節が出る条件(render_md)と同じ。"""
+    資料の Markdown にその節が出る条件(render_md)と同じ。予告を止めるのは「読み直したページ」があるときだけ(holds_notice)。"""
     from . import current_status as CS
     out = []
     n = len(CS.changed_pages(doc))
@@ -2886,31 +2886,107 @@ def pending_sections(doc):
     return out
 
 
+def holds_notice(doc):
+    """予告を止める節があるか(2026-12-03 利用者の決定 1): 「読み直したページ」があるときだけ。
+    「調べる」だけが残る資料では、検索の前に予告を出す(予告が早すぎた件の直しは「読み直したページ」で保つ)。"""
+    from . import current_status as CS
+    return bool(CS.changed_pages(doc))
+
+
+def _with_given(notice, question, now, env, c, bid):
+    """調べたあとに作り直した資料(kind: rebuilt)に、この答えの流れで予告をもう出したか(given)を添える。
+    予告は 1 つの質問で 1 回まで(コンシェルの docs/wait-notice.md 7 章 決まり 1・2 章 2)。数える時間は調べた印と同じ open_once_hours。"""
+    if notice and notice.get("kind") == "rebuilt":
+        notice = dict(notice, given=notice_given_before(question, now, env, c, bid))
+    return notice
+
+
+def research_mark_times(question, now, env=None, c=None):
+    """同じ質問の「調べた印」の時刻(open_once_hours の中。作り直しの資料 kind: rebuilt を決める印と同じ 2 つ):
+    ask research searched の印(current_status)と、ask research fetch で調べた質問(research の questions)。"""
+    from . import current_status as CS
+    from . import research as RS
+    win = timedelta(hours=CS.open_once_hours(c))
+    out = []
+    for r in CS._searched_rows(env):
+        if r.get("question") == question:
+            try:
+                out.append(datetime.fromisoformat(r["at"]))
+            except (KeyError, TypeError, ValueError):
+                pass
+    d = RS.rdir(env) / "questions"
+    for q in (d.glob("*.json") if d.exists() else []):
+        try:
+            st = json.loads(q.read_text(encoding="utf-8"))
+            if st.get("question") == question:
+                out.append(datetime.fromisoformat(st.get("first_at") or st.get("tried_at") or ""))
+        except (OSError, ValueError, TypeError):
+            continue
+    return sorted(t for t in out if abs(now - t) <= win)
+
+
+def notice_given_before(question, now, env=None, c=None, bid=None):
+    """この答えの流れで予告をもう出したか(2026-12-03 利用者の決定: 決めてほしいこと 1 のイ)。
+    数えるのは、最後の「調べた印」より前の、同じ質問の資料(open_once_hours の中。同じ id の資料は数えない)だけ。
+    印のあとに同じ質問の資料がもうある(調べたあとの作り直しを済ませた)なら、この資料は新しい質問として数え、予告を出す。"""
+    from . import current_status as CS
+    d = brief_dir(env)
+    marks = research_mark_times(question, now, env, c)
+    if not marks or not d.exists():
+        return False
+    past = [t for t in marks if t <= now]
+    mark = past[-1] if past else marks[-1]
+    lo = now - timedelta(hours=CS.open_once_hours(c))
+    before = after = False
+    for day in {now.date(), lo.date()}:
+        for p in d.glob(f"b{day.strftime('%Y%m%d')}-*.json"):
+            if p.stem == bid:
+                continue
+            try:
+                doc = json.loads(p.read_text(encoding="utf-8"))
+                t = datetime.fromisoformat(doc.get("now"))
+            except (OSError, ValueError, TypeError):
+                continue
+            if doc.get("question") != question or not (lo <= t <= now):
+                continue
+            if t > mark:
+                after = True
+            elif notice_text(doc, c):
+                before = True
+    return before and not after
+
+
 def notice_text(doc, c=None):
-    """この資料で出す予告の文(節が残っている資料・予告を切った設定では None)。"""
+    """この資料で出す予告の文(None: 出さない。「読み直したページ」が残っている資料・予告をもう出した作り直しの資料・予告を切った設定)。
+    2026-12-03 利用者の決定: 1「調べる」だけが残る資料は検索の前に検索ありの文 2 調べたあとに作り直した資料ではじめて出すときは rebuilt_text の文。"""
     c = c or cfg()
     N = c.get("notice") or {}
     n = (doc.get("research") or {}).get("notice")
-    if not N.get("enabled") or not n or pending_sections(doc):
+    if not N.get("enabled") or not n or holds_notice(doc):
         return None
     if n.get("kind") == "rebuilt":
+        if n.get("given"):
+            return None
+        if (doc.get("research") or {}).get("targets"):
+            return N["texts"]["search"]
         return N["texts"].get(N.get("rebuilt_text") or "local")
     return n.get("text") or ""
 
 
 def notice_md_line(doc, c=None):
-    """資料の Markdown の先頭の「予告」の行。2026-12-03 第1部: 「読み直したページ」「調べる」の節があるあいだは「まだ出さない」の行。"""
+    """資料の Markdown の先頭の「予告」の行。2026-12-03 第1部: 「読み直したページ」の節があるあいだは「まだ出さない」の行。"""
     c = c or cfg()
     N = c.get("notice") or {}
     n = (doc.get("research") or {}).get("notice")
     if not N.get("enabled") or not n:
         return []
-    pend = pending_sections(doc)
-    if pend:
-        return [N["pending_line"].format(sections="・".join(N["pending_names"][k] for k, _ in pend))]
+    if holds_notice(doc):                                 # 決めてほしいこと 3 のイ: 先に読み直したページだけを記録して作り直す(調べるは作り直した資料の予告のあと)
+        research = (doc.get("research") or {}).get("targets")
+        return [N["pending_line"] + (N["pending_research_note"] if research else "")]
+    t = notice_text(doc, c)
     if n.get("kind") == "rebuilt":
-        return [N["rebuilt_line"].format(text=notice_text(doc, c))]
-    return [N["line"].format(text=n.get("text") or "")]
+        return [N["rebuilt_line"].format(text=t)] if t else [N["given_line"]]
+    return [N["line"].format(text=t)]
 
 
 def next_step_line(doc, c=None):
@@ -2919,11 +2995,17 @@ def next_step_line(doc, c=None):
     S = (c.get("notice") or {}).get("next_step") or {}
     if not S:
         return None
-    pend = pending_sections(doc)
-    if pend:
-        return S["pending"].format(todo=S["todo_join"].join(S["todo_" + k].format(n=n) for k, n in pend))
+    if holds_notice(doc):
+        pend = dict(pending_sections(doc))
+        line = S["pending"].format(todo=S["todo_refresh"].format(n=pend["refresh"]))
+        return line + (S["pending_research"].format(n=pend["research"]) if pend.get("research") else "")
+    research = bool((doc.get("research") or {}).get("targets"))
     t = notice_text(doc, c)
-    return S["notice"].format(text=t) if t else S["plain"]
+    if t:
+        return S["notice_research" if research else "notice"].format(text=t)
+    if ((doc.get("research") or {}).get("notice") or {}).get("given") and (c.get("notice") or {}).get("enabled"):
+        return S["given_research" if research else "given"]
+    return S["plain"]
 
 
 def render_md(doc):
