@@ -27,6 +27,9 @@ def to_hiragana(s):
     return "".join(chr(ord(ch) - 0x60) if "ァ" <= ch <= "ヶ" else ch for ch in s or "")
 
 
+_PAREN = re.compile(r"(.+?)[(（][^()（）]+[)）]")
+
+
 @lru_cache(maxsize=1)
 def _sources():
     from . import season_place as SP
@@ -166,6 +169,13 @@ def word_groups():
     for w, n in alias_table().items():
         name = owner.get(n, n)
         groups.setdefault(name, set()).add(w)
+    # 2026-12-03(指示書 night-20261203 第2部 2): 括弧つきの名前(写真の表の和名「シモバシラ(氷の花)」)は、括弧の前の名前(「シモバシラ」)も
+    # 同じ種の書き方にする(カードの題・事実は括弧の前の名前で書かれる)。括弧の前の名前がほかの種の書き方なら足さない(「チングルマ(綿毛)」)
+    taken = {w for k, ws in groups.items() for w in ws if not _PAREN.fullmatch(k)}
+    for name in [k for k in groups if _PAREN.fullmatch(k)]:
+        base = _PAREN.fullmatch(name).group(1)
+        if base not in taken:
+            groups[name].add(base)
     return {k: frozenset(v) for k, v in groups.items()}
 
 

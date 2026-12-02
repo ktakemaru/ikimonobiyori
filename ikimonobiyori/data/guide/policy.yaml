@@ -182,6 +182,21 @@ words:
   ツバキ: {themes: [花], kinds: [ツバキ]}
   椿: {themes: [花], kinds: [ツバキ]}
   バラ: {themes: [花], kinds: [バラ]}
+  # 2026-12-03(指示書 night-20261203 第2部 1): 花の名所カタログ(data/catalog/flowers.yaml・data/guide/catalog.yaml・candidates.yaml)の種で、
+  #   この表に無いため対象(花)が決まらなかったもの(「福寿草はどこで見られる?」が紅葉・花・野鳥の 3 つになった)。梅・ロウバイと同じ形で足す。
+  #   桜の仲間(ソメイヨシノ)・ホタル(ゲンジボタル)・1 字の「菊」(地名「菊名」に当たる)・コキア(葉の色づき)は足していない(報告)
+  福寿草: {themes: [花], kinds: [福寿草]}
+  フクジュソウ: {themes: [花], kinds: [福寿草]}
+  ふくじゅそう: {themes: [花], kinds: [福寿草]}
+  カタクリ: {themes: [花], kinds: [カタクリ]}
+  エビネ: {themes: [花], kinds: [エビネ]}
+  チューリップ: {themes: [花], kinds: [チューリップ]}
+  ニッコウキスゲ: {themes: [花], kinds: [ニッコウキスゲ]}
+  つつじ: {themes: [花], kinds: [ツツジ]}
+  百日草: {themes: [花], kinds: [百日草]}
+  キンセンカ: {themes: [花], kinds: [キンセンカ]}
+  フクシア: {themes: [花], kinds: [フクシア]}
+  ベゴニア: {themes: [花], kinds: [ベゴニア]}
   紅葉: {themes: [紅葉]}
 
 # 候補の記録(record-candidate)の項目。本文を写さないための長さの上限(仮置き。data/sources/policy.yaml の record と同じ考え方)
