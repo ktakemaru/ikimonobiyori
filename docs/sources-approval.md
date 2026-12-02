@@ -10,7 +10,7 @@
 | 施設（visitor_centers/centers.yaml） | 14 | 17 | 0 |
 | 現況の情報源（sources/） | 55 | 33 | 3 |
 | 行事・展示（facility_events/events.yaml） | 1 | 0 | 0 |
-| 名所カタログ（catalog/） | 139 | 14 | 2 |
+| 名所カタログ（catalog/） | 138 | 14 | 2 |
 
 ## 推奨の基準
 - **承認してよい**: 公式・範囲内・転載禁止の明示がなく、最新の更新日が近く、状態や種名が読める。
@@ -192,7 +192,7 @@
 |---|---|---|
 | 神奈川県立生命の星・地球博物館（kanagawa-museum） | user（2026-11-08） | https://nh.kanagawa-museum.jp/event/ |
 
-### 2-D. 名所カタログ（承認済み 139件。うち本人の承認 18件を列挙）
+### 2-D. 名所カタログ（承認済み 138件。うち本人の承認 17件を列挙）
 
 | 台帳 | 名所（id） | 承認した日 |
 |---|---|---|
@@ -213,7 +213,6 @@
 | catalog/wintering_birds.yaml | 安曇野(犀川白鳥湖・御宝田遊水池)（hakucho-0002） | 2026-10-23 |
 | catalog/wintering_birds.yaml | 多々良沼(館林市)（hakucho-0003） | 2026-10-23 |
 | catalog/wintering_birds.yaml | 白鳥の郷公苑(三条市)（hakucho-0005） | 2026-10-23 |
-| catalog/wintering_birds.yaml | 本埜白鳥の郷(印西市)（hakucho-0006） | 2026-12-02 |
 - catalog/autumn_leaves.yaml: 承認した人 claude_code_provisional が 17件
 - catalog/autumn_leaves.yaml: 承認した人 記入なし（段階19 以前の承認） が 20件
 - catalog/birds.yaml: 承認した人 claude_code_provisional が 5件
