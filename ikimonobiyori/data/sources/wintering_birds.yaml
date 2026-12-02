@@ -3,22 +3,28 @@
 # 飛来数(羽数)から段階を決める閾値はない(出典がない)。段階は、公式の語が notation.map にあるときだけ(見た語だけ)。羽数は state に原文のまま残す。
 # 承認: 段階15 と同じ条件(公式・読めた・利用条件が要約や出典つきの事実の利用を禁じていない)を満たすものを Claude Code が仮承認した。
 #   段階16 の見直し(2026-10-23): 阿賀野市・安曇野市・館林市はユーザーの承認、三条市は pending、那珂市は却下(revoked)。
+#   2026-12-02: 印西市立本埜小学校(inzai-motono-hakucho)と三条市(sanjo-hakucho-hirai)を利用者が承認(指示書 swan-sources)。
 #   「著作権法上認められた引用などを除き無断で複製・転載できない」は、状態と更新日の短い事実を出典つきで示すだけなら当たらない、というユーザーの判断(段階15、2026-10-23)に合わせた。
 schema: ikimono-status-sources/1
 subject: wintering_birds
 sources:
-  # 段階58 第10部(2026-11-07): 白鳥の飛来状況の公式の発信を探した。確認できたのはこの 1 件(ページの中身は未読)。承認は本人が決める
+  # 段階58 第10部(2026-11-07): 白鳥の飛来状況の公式の発信を探した。確認できたのはこの 1 件。2026-12-02 に利用者が承認(指示書 swan-sources)
   - id: inzai-motono-hakucho
-    publisher: 印西市立本埜第二小学校(本埜白鳥の郷のページ)
+    publisher: 印西市立本埜小学校(本埜白鳥の郷のページ)
     publisher_kind: municipality
     url: "https://motono-e.inzai.ed.jp/hakucho"
     kind: status_page
     covers:
       - {name: 本埜白鳥の郷, label: "本埜白鳥の郷"}
-    notation: {style: word, map: {}, updated: per_page, note: "検索の要約で飛来状況のページとして確認した。書き方は未確認"}
-    readable: {status: unconfirmed, checked_on: "2026-11-07", note: "検索結果に出た。ページは未読"}
-    terms: {status: not_checked, note: "未確認"}
-    approval: {status: pending, reason: "指示書 段階58 第10部。承認は本人が決める"}
+    notation:
+      style: none
+      map: {}
+      updated: per_item
+      year_shown: true
+      note: "印西市立本埜小学校の公式ホームページの、本埜白鳥を守る会の情報をもとにしたブログの形(投稿ごとの題名・日時・本文)。投稿の日時は年つき(『2026年11月29日 10時30分』)。本文・題名の日付は全角で年なし(『１１月２９日（日）』)。羽数は『８６羽』『６７羽』『２００羽ぐらい』『五羽』など(漢数字もある)。2026-12-02 の読みで、今季は 11/4『今季初の白鳥の飛来』五羽、11/19 ６７羽、11/29 の投稿に『２３日（月）勤労感謝の日の「８６羽」が今のところの最大飛来数』。ページの語『今季初の白鳥の飛来』『最大飛来数』『旅立った』(北帰)は見たが、map には入れていない(段階の対応は利用者が決める)。羽数は原文のまま記録し、段階は推測しない"
+    readable: {status: ok, checked_on: "2026-12-02", robots: allows, observed_latest_update: "2026-11-29", note: "2026-12-02 に一覧のページ(3 ページ構成の 1 ページ目)を 1 回読んだ。いちばん新しい投稿は『2026年11月29日 10時30分』。robots.txt は User-agent: * に Disallow が 13 行(*blogs/blog_entries/ を含む)で、/hakucho は拒否されていない。個別の投稿のページ(blog_entries)は拒否されているので、たどらずに一覧だけを読む"}
+    terms: {status: no_prohibition_found, note: "利用条件のページなし・著作権の表示のみ(フッターに『copyright 2025 Motono Elementary school』。一覧の 1 ページ目に利用条件・著作権・免責・サイトポリシーへのリンクは見当たらなかった。2026-12-02)"}
+    approval: {status: approved, approved_by: user, approved_on: "2026-12-02", reason: "利用条件のページが無いことを知ったうえでの利用者の承認(2026-12-02)。使い方は、飛来の日付と羽数を出典つきで短く伝えるだけ。本人の指示による記入"}
   - id: agano-hyoko-monthly
     publisher: 阿賀野市(公園管理事務所)
     publisher_kind: municipality
@@ -99,7 +105,7 @@ sources:
       map: {}
       updated: per_item
       year_shown: false
-      note: "『飛来状況:<語や羽数>(M月D日現在)』の形で年がない。2026-10-23 の読みでは『数羽程度(3月8日現在)』(前のシーズン。ページの更新日 2026-03-09)。『参考:白鳥の平均飛来数』に旬ごとの平均(11月中旬 60 〜 1月下旬 380 〜 3月下旬 60)"
-    readable: {status: ok, checked_on: "2026-10-23", robots: no_file, observed_latest_update: "2026-03-09", note: "robots.txt は 404(なし)"}
-    terms: {status: no_prohibition_found, url: "https://www.city.sanjo.niigata.jp/soshiki/somubu/seisakusuishin/kohokocho/hp/8848.html", note: "ホームページ運営方針: 私的使用のための複製や引用などの場合を除き、無断で複製・転載・販売・貸与できない。さらに『御利用に当たってはあらかじめ三条市政策推進課広報広聴係までご連絡ください』とある(2026-10-23 の見直しのあと、ページを WebFetch で読んで確認。要約・自動取得の規定なし)。事実を出典つきで短く示すのは当たらない(段階15 のユーザーの判断に合わせた)"}
-    approval: {status: pending, reason: "利用条件に、利用の前に市へ連絡するよう求める一文がある。個人利用の道具のため、事前連絡はしない。公開を検討するときに利用条件を見直す(ユーザーの判断 2026-10-23)。読まずに、人が開く URL として扱う"}
+      note: "『飛来状況:<語や羽数>(M月D日現在)』の形で年がない(年はページの『更新日:YYYY年MM月DD日』で分かる)。2026-10-23 の読みでは『数羽程度(3月8日現在)』(前のシーズン。ページの更新日 2026-03-09)。2026-12-02 の読みでは『飛来状況:20羽程度(11月30日現在)』(更新日 2026年11月30日)。初飛来・最多などの段階の語はページになかった。『参考:白鳥の平均飛来数』に旬ごとの平均(11月中旬 60 〜 1月下旬 380 〜 3月下旬 60。『降雪状況により変化することがあります』)"
+    readable: {status: ok, checked_on: "2026-12-02", robots: no_file, observed_latest_update: "2026-11-30", note: "2026-12-02 に読み直した(前回 2026-10-23)。robots.txt は 404(なし)"}
+    terms: {status: no_prohibition_found, url: "https://www.city.sanjo.niigata.jp/soshiki/somubu/seisakusuishin/kohokocho/hp/8848.html", note: "ホームページ運営方針: 私的使用のための複製や引用などの場合を除き、無断で複製・転載・販売・貸与できない。さらに『御利用に当たってはあらかじめ三条市政策推進課広報広聴係までご連絡ください』とある(2026-10-23 の見直しのあと、ページを WebFetch で読んで確認。2026-12-02 に読み直して同じ文面だった。ページの更新日 2019-03-05。要約・自動取得の規定なし)。事実を出典つきで短く示すのは当たらない(段階15 のユーザーの判断に合わせた)"}
+    approval: {status: approved, approved_by: user, approved_on: "2026-12-02", reason: "利用者の承認(2026-12-02)。利用条件の『御利用に当たってはあらかじめ…ご連絡ください』の一文は前回(2026-10-23)の保留の理由で、文面は 2026-12-02 も同じ。本人の指示による記入"}

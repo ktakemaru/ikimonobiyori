@@ -596,7 +596,9 @@ class Part11OfficialCsv(unittest.TestCase):
         self.assertEqual((a["status"], a["approved_by"], a["approved_on"]), ("approved", "user", "2026-11-07"))
         self.assertIn("本人の指示による記入", a["reason"])
         wint = {s["id"]: s["approval"] for s in yaml.safe_load((ROOT / "ikimonobiyori/data/sources/wintering_birds.yaml").read_text(encoding="utf-8"))["sources"]}
-        self.assertEqual(wint["inzai-motono-hakucho"]["status"], "pending")
+        m = wint["inzai-motono-hakucho"]                                          # 利用者の承認(2026-12-02。指示書 swan-sources)
+        self.assertEqual((m["status"], m["approved_by"], m["approved_on"]), ("approved", "user", "2026-12-02"))
+        self.assertIn("本人の指示による記入", m["reason"])
         from ikimonobiyori import visitor_centers as VCm
         vc = {c["id"]: c["approval"]["status"] for c in VCm.load_centers()}
         for i in ("urabandai-vc", "kamikochi-vc", "picchio", "tanigawa-ic"):
