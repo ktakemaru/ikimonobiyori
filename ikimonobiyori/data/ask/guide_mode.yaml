@@ -733,6 +733,9 @@ current_status:
     enabled: true
   # 指示書 open-question-breadth 第 1 部(2026-11-28): 場所を名指ししない質問でも、手元の今年の現況を全部並べ、Web で広く探す。
   # 名指しの質問(上の research)は変えない。調べた印・照合(current_research_skipped)は同じ部品(--place に where を渡す)。
+  candidate_current:                # 2026-12-03(本人の指示): 開いた質問の経路の外でも、資料の候補に入っている名所の、聞かれた対象と同じ対象の手元の今年の現況を事実にする。新しさ・書き方は open と同じ(新しい値を作らない)。候補は足さない
+    enabled: true
+    routes: [species_dated]          # 対象にする経路(「今週末、ハクチョウが見られる場所は?」で、本埜白鳥の郷の 11/29 の公式の記録が資料に入らなかった)
   open:
     enabled: true
     routes: [plan, season_place]     # 開いた質問として扱う経路(仮置き。知識・見どころ・日付つきの種などは対象にしない)
