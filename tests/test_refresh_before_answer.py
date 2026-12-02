@@ -63,8 +63,10 @@ class NextStepAndNotice(unittest.TestCase):
 
     def test_research_and_refresh(self):
         d = _doc(targets=[{"kind": "open_breadth"}, {"kind": "species_card"}], pages=[PAGE, dict(PAGE, url=URL + "2")], kind="search")
-        self.assertEqual(GB.next_step_line(d), "次にすること: 予告の前に: 読み直したページ 2 件を記録・調べる 2 件を調べて記録して資料を作り直す")
-        self.assertIn("「読み直したページ」・「調べる」", GB.notice_md_line(d)[0])
+        # 2026-12-03 利用者の決定(決めてほしいこと 3 のイ): 先に読み直したページだけを記録して作り直し、調べるは作り直した資料の予告のあと
+        self.assertEqual(GB.next_step_line(d), "次にすること: 予告の前に: 読み直したページ 2 件を記録して資料を作り直す(調べる 2 件は、作り直した資料で予告を出してから調べる)")
+        self.assertIn("節「読み直したページ」を記録して", GB.notice_md_line(d)[0])
+        self.assertIn("節「調べる」はまだ調べない", GB.notice_md_line(d)[0])
         self.assertNotIn("分ほどかかります", GB.notice_md_line(d)[0])
 
     def test_unchanged_pages_do_not_hold_the_notice(self):

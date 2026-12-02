@@ -2901,13 +2901,43 @@ def _with_given(notice, question, now, env, c, bid):
     return notice
 
 
+def research_mark_times(question, now, env=None, c=None):
+    """同じ質問の「調べた印」の時刻(open_once_hours の中。作り直しの資料 kind: rebuilt を決める印と同じ 2 つ):
+    ask research searched の印(current_status)と、ask research fetch で調べた質問(research の questions)。"""
+    from . import current_status as CS
+    from . import research as RS
+    win = timedelta(hours=CS.open_once_hours(c))
+    out = []
+    for r in CS._searched_rows(env):
+        if r.get("question") == question:
+            try:
+                out.append(datetime.fromisoformat(r["at"]))
+            except (KeyError, TypeError, ValueError):
+                pass
+    d = RS.rdir(env) / "questions"
+    for q in (d.glob("*.json") if d.exists() else []):
+        try:
+            st = json.loads(q.read_text(encoding="utf-8"))
+            if st.get("question") == question:
+                out.append(datetime.fromisoformat(st.get("first_at") or st.get("tried_at") or ""))
+        except (OSError, ValueError, TypeError):
+            continue
+    return sorted(t for t in out if abs(now - t) <= win)
+
+
 def notice_given_before(question, now, env=None, c=None, bid=None):
-    """同じ質問の、この資料より前の資料(open_once_hours の中。同じ id の資料は数えない)の中に、予告の文を出した資料があるか。"""
+    """この答えの流れで予告をもう出したか(2026-12-03 利用者の決定: 決めてほしいこと 1 のイ)。
+    数えるのは、最後の「調べた印」より前の、同じ質問の資料(open_once_hours の中。同じ id の資料は数えない)だけ。
+    印のあとに同じ質問の資料がもうある(調べたあとの作り直しを済ませた)なら、この資料は新しい質問として数え、予告を出す。"""
     from . import current_status as CS
     d = brief_dir(env)
-    if not d.exists():
+    marks = research_mark_times(question, now, env, c)
+    if not marks or not d.exists():
         return False
+    past = [t for t in marks if t <= now]
+    mark = past[-1] if past else marks[-1]
     lo = now - timedelta(hours=CS.open_once_hours(c))
+    before = after = False
     for day in {now.date(), lo.date()}:
         for p in d.glob(f"b{day.strftime('%Y%m%d')}-*.json"):
             if p.stem == bid:
@@ -2917,9 +2947,13 @@ def notice_given_before(question, now, env=None, c=None, bid=None):
                 t = datetime.fromisoformat(doc.get("now"))
             except (OSError, ValueError, TypeError):
                 continue
-            if doc.get("question") == question and lo <= t <= now and notice_text(doc, c):
-                return True
-    return False
+            if doc.get("question") != question or not (lo <= t <= now):
+                continue
+            if t > mark:
+                after = True
+            elif notice_text(doc, c):
+                before = True
+    return before and not after
 
 
 def notice_text(doc, c=None):
@@ -2946,8 +2980,9 @@ def notice_md_line(doc, c=None):
     n = (doc.get("research") or {}).get("notice")
     if not N.get("enabled") or not n:
         return []
-    if holds_notice(doc):
-        return [N["pending_line"].format(sections="・".join(N["pending_names"][k] for k, _ in pending_sections(doc)))]
+    if holds_notice(doc):                                 # 決めてほしいこと 3 のイ: 先に読み直したページだけを記録して作り直す(調べるは作り直した資料の予告のあと)
+        research = (doc.get("research") or {}).get("targets")
+        return [N["pending_line"] + (N["pending_research_note"] if research else "")]
     t = notice_text(doc, c)
     if n.get("kind") == "rebuilt":
         return [N["rebuilt_line"].format(text=t)] if t else [N["given_line"]]
@@ -2961,7 +2996,9 @@ def next_step_line(doc, c=None):
     if not S:
         return None
     if holds_notice(doc):
-        return S["pending"].format(todo=S["todo_join"].join(S["todo_" + k].format(n=n) for k, n in pending_sections(doc)))
+        pend = dict(pending_sections(doc))
+        line = S["pending"].format(todo=S["todo_refresh"].format(n=pend["refresh"]))
+        return line + (S["pending_research"].format(n=pend["research"]) if pend.get("research") else "")
     research = bool((doc.get("research") or {}).get("targets"))
     t = notice_text(doc, c)
     if t:
