@@ -32,12 +32,18 @@ def targets(cands, **kw):
 class Reachable(unittest.TestCase):
     def test_every_approved_status_page_is_reachable_from_some_place(self):
         """承認済みの現況ページは、必ずどれかの候補から届く(台帳の covers を名所に結ぶ。実際の対象選びを通す)。"""
+        from ikimonobiyori import season_place as SP
         index, ledger = BR.place_index(), BR.ledger_pages()
         self.assertTrue(ledger)
+        # 資料の候補になる場所: 名所カタログ・観察の候補(place_index)と、ガイドのカタログの名所。資料の種の名所の行は
+        # season_place.gather が SP._guide_entries() から作り、候補の名前は名所の名前・subject はテーマ(台帳の covers の name で結ぶ。
+        # 本埜白鳥の郷。2026-12-03)
+        guide = [(e["name"], e.get("theme")) for e in SP._guide_entries()]
+        self.assertTrue(guide)                                                     # ガイドのカタログの名所が実際に数えられている
         reached = set()
-        for p in index:
-            if any(AU.url_key(x["url"]) not in reached for x in BR.pages_for([p["name"]], p["subject"], index=index, ledger=ledger)):
-                got = targets([cand(p["name"], 1, p["subject"])], max_pages=200)
+        for name, subject in [(p["name"], p["subject"]) for p in index] + guide:
+            if any(AU.url_key(x["url"]) not in reached for x in BR.pages_for([name], subject, index=index, ledger=ledger)):
+                got = targets([cand(name, 1, subject)], max_pages=200)
                 reached |= {AU.url_key(x["url"]) for x in got}
         self.assertEqual([s["id"] for s in ledger if AU.url_key(s["url"]) not in reached], [])
 
