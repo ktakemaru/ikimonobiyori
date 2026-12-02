@@ -74,10 +74,11 @@ class NextStepAndNotice(unittest.TestCase):
         self.assertIn("「手元の情報で答えます。1 分半ほどかかります。」", GB.notice_md_line(d)[0])
 
     def test_rebuilt_without_sections_gives_the_notice(self):
+        # 2026-12-03 利用者の決定 2: 調べたあとに作り直した資料ではじめて出す予告は「調べた結果をまとめて答えます。」(目安は手元の情報の値)
         d = _doc(kind="rebuilt")
-        self.assertEqual(GB.notice_text(d), "手元の情報で答えます。1 分半ほどかかります。")
+        self.assertEqual(GB.notice_text(d), "調べた結果をまとめて答えます。1 分半ほどかかります。")
         self.assertIn("調べたあとに作り直した資料", GB.notice_md_line(d)[0])
-        self.assertIn("予告「手元の情報で答えます。", GB.next_step_line(d))
+        self.assertIn("予告「調べた結果をまとめて答えます。1 分半ほどかかります。」", GB.next_step_line(d))
 
     def test_without_notice_plain_line(self):
         self.assertEqual(GB.next_step_line({"id": "b-x"}), "次にすること: 資料を最後まで読んで下書きを書く")
