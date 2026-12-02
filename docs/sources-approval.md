@@ -8,7 +8,7 @@
 | 台帳 | 承認済み | 承認待ち | 取り消し・引退 |
 |---|---|---|---|
 | 施設（visitor_centers/centers.yaml） | 14 | 17 | 0 |
-| 現況の情報源（sources/） | 55 | 33 | 3 |
+| 現況の情報源（sources/） | 54 | 34 | 3 |
 | 行事・展示（facility_events/events.yaml） | 1 | 0 | 0 |
 | 名所カタログ（catalog/） | 138 | 14 | 2 |
 
@@ -45,7 +45,7 @@
 | 田貫湖ふれあい自然塾 | 環境省(サイトの表記) | https://tanuki-ko.gr.jp/nature-season/ | 未確認 | html | 転載の記載なし。All Rights Reserved |  |  | **保留**: 自然情報の日付が未確認 |
 | 神奈川県立宮ヶ瀬ビジターセンター | 未確認(カードの出典の自然公園だより(2010年1月)は神奈川県公園協会のサイトに掲載) | なし(公式の施設ページを確認できなかった) | 未確認 | pdf | 規約のページなし(公式の施設ページが見つからない)。県の宮ケ瀬湖周辺施設の指定管理のページ(2026-03-27 更新)にも施設名がない | はい | カード2枚(シモバシラ)の事実と出典だけ | **保留**: 段階61 第8部で台帳に承認待ちで追加。公式サイトと現在の運営(2016年に閉館して改装されたとする報道がある。公式では未確認)を確かめられない |
 
-### 1-B. 現況の情報源の台帳（承認待ち 33件）
+### 1-B. 現況の情報源の台帳（承認待ち 34件）
 承認の有無にかかわらず読んで記録してよい（段階34。区分は『公式ではない』などで出る）。承認は、台帳上の『公式の現況』扱いにするかどうかの判断。
 
 | 台帳 | 情報源 | 発行元の種類 | 最新情報のページ | 形式 | 読めた状態（確認日） | 推奨と理由 |
@@ -83,6 +83,7 @@
 | secondary/autumn_leaves.yaml | 高尾ビジターセンター(発信元)・山と溪谷オンライン(掲載。紹介サイト)（yamakei-takao-visitor-center） | portal_media | 台帳に記載（山と溪谷オンラインの記事。ここには書かない） | reference_link | ok（2026-11-06） | **要判断**: 承認待ち(段階53 第3部)。利用規約を読んで利用者が承認するまで、答えの材料にしない |
 | secondary/autumn_leaves.yaml | 御岳ビジターセンター(発信元)・山と溪谷オンライン(掲載。紹介サイト)（yamakei-mitake-visitor-center） | portal_media | 台帳に記載（山と溪谷オンラインの記事。ここには書かない） | reference_link | ok（2026-11-06） | **要判断**: 承認待ち(段階53 第3部)。利用規約を読んで利用者が承認するまで、答えの材料にしない |
 | secondary/birds.yaml | バードリサーチ(特定非営利活動法人。参加者の投稿の集計。公式ではない)（bird-research-season-front） | portal_media | https://www.bird-research.jp/?page_id=2209 | reference_link | ok（2026-11-08） | **保留**: 承認待ち(段階61 第5部)。利用条件が確かめられず、投稿の集計なので、本人の判断まで答えの材料にしない |
+| wintering_birds.yaml | 三条市（sanjo-hakucho-hirai） | municipality | https://www.city.sanjo.niigata.jp/sanjonavi/see_do/nature/swan/2316.html | status_page | ok（2026-10-23） | **要判断**: 利用条件に、利用の前に市へ連絡するよう求める一文がある。個人利用の道具のため、事前連絡はしない。公開を検討するときに利用条件を見直す(ユーザーの判断 2026-10-23)。読まずに、人が開く URL として扱う |
 
 ### 1-D. 名所カタログの候補（status: candidate。14件）
 
@@ -126,7 +127,7 @@
 | 谷津干潟自然観察センター | yatsuhigata-nature-center | user（2026-11-07） | https://www.seibu-la.co.jp/yatsuhigata/blog/ | 転載禁止の明示なし。利用規約・サイトポリシー・著作権のリンクは確認できず（フッターは Copyright SEIBU Landscape のみ）。転載禁止の明示なし。robots.txt は /wp-admin/ のみ拒否で /yatsuhigata/ は許可 | **承認してよい**: 指定管理者の公式。『自然情報』に渡り鳥の観察記録。転載禁止の明示なし。最新は 10/13 で11月分はまだない |
 | 尾瀬沼・山ノ鼻ビジターセンター（尾瀬保護財団） | oze-fnd | user（2026-11-09） | https://oze-fnd.or.jp/archives/category/if/ | **無断転載を禁じます** | **要判断**: 事実のみの扱いでよいか |
 
-### 2-B. 現況の情報源の台帳（承認済み 55件）
+### 2-B. 現況の情報源の台帳（承認済み 54件）
 
 | 台帳 | 情報源（id） | 承認した人・日 | 最新情報のページ |
 |---|---|---|---|
@@ -184,7 +185,6 @@
 | wintering_birds.yaml | 阿賀野市(公園管理事務所)（agano-hyoko-monthly） | user（2026-10-23） | https://www.city.agano.niigata.jp/soshiki/koenkanrijimusho/2/2/index.html |
 | wintering_birds.yaml | 安曇野市(観光課)（azumino-hakucho-hirai） | user（2026-10-23） | https://www.city.azumino.nagano.jp/soshiki/32/10320.html |
 | wintering_birds.yaml | 館林市（tatebayashi-hakucho） | user（2026-10-23） | https://www.city.tatebayashi.gunma.jp/s025/kanko/020/070/020/20200104065000.html |
-| wintering_birds.yaml | 三条市（sanjo-hakucho-hirai） | user（2026-12-02） | https://www.city.sanjo.niigata.jp/sanjonavi/see_do/nature/swan/2316.html |
 
 ### 2-C. 行事・展示の台帳（承認済み 1件）
 

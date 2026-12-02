@@ -395,6 +395,9 @@ sources:
   yamakei-mitake-visitor-center:
     recommendation: '**要判断**: 承認待ち(段階53 第3部)。利用規約を読んで利用者が承認するまで、答えの材料にしない'
     read_state: ok（2026-11-06）
+  sanjo-hakucho-hirai:
+    recommendation: '**要判断**: 利用条件に、利用の前に市へ連絡するよう求める一文がある。個人利用の道具のため、事前連絡はしない。公開を検討するときに利用条件を見直す(ユーザーの判断 2026-10-23)。読まずに、人が開く URL として扱う'
+    read_state: ok（2026-10-23）
 # 段階65 第3部 4: 国営昭和記念公園の規約(2026-11-09 に読んだ。通信 2 回: robots.txt・/about/)
 showakinen: |-
   - 読んだページ(2026-11-09): https://www.showakinen-koen.jp/about/ の「掲載データ・写真について」と https://www.showakinen-koen.jp/robots.txt。別の利用規約・サイトポリシーのページはない(フッターは個人情報保護方針・リンク集・サイトマップだけ)。
