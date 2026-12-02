@@ -15,7 +15,8 @@ sources:
     url: "https://motono-e.inzai.ed.jp/hakucho"
     kind: status_page
     covers:
-      - {name: 本埜白鳥の郷, label: "本埜白鳥の郷"}
+      - {site: hakucho-0006, label: "本埜白鳥の郷"}
+      - {name: 本埜白鳥の郷, label: "本埜白鳥の郷"}   # ガイドのカタログ・観察地の目玉の名所(g-ec2d15e8d9)。名前が違う(カタログは「(印西市)」つき)ので名前でも結ぶ
     notation:
       style: none
       map: {}

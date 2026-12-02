@@ -96,3 +96,20 @@ entries:
     sources:
       - {url: "https://www.city.sanjo.niigata.jp/sanjonavi/see_do/nature/swan/2316.html", title: "三条市 白鳥飛来状況", checked_on: "2026-10-23"}
     note: "鳥インフルエンザ予防のため白鳥やカモに触らない(公式)"
+  # 2026-12-02(指示書 swan-sources): 情報源 inzai-motono-hakucho の利用者の承認に合わせて足した。名前はガイドのカタログ(g-ec2d15e8d9)・観察地の目玉(guide_mode.yaml)と同じ「本埜白鳥の郷」にした(名前で同じ名所として結びつく)
+  - id: hakucho-0006
+    name: 本埜白鳥の郷(印西市)
+    subjects: [wintering_birds]
+    timing_type: calendar
+    kind: point
+    point: {lat: 35.83, lon: 140.15, elevation_m: null}
+    location_precision: area_1km
+    official_status_url: "https://motono-e.inzai.ed.jp/hakucho"
+    status: approved
+    approved_by: user
+    approved_at: "2026-12-02"
+    tags: {prefecture: 千葉県, area: 印西, city: 印西市, terrain: [wetland], source: "Claude Code が付けた(推定。2026-12-02)"}
+    status_sources: [inzai-motono-hakucho]
+    sources:
+      - {url: "https://motono-e.inzai.ed.jp/hakucho", title: "印西市立本埜小学校 本埜白鳥の郷", checked_on: "2026-12-02"}
+    note: "例年の時期の文の記載は公式のページにない(2026-12-02 の一覧の 1 ページ目)。typical_window は書かない。種の名前も公式のページの本埜の投稿には見当たらず、species は書かない。座標は名所の位置ではなく印西市の代表点(data/guide/places.yaml の Wikidata の座標)を写した。数は本埜白鳥を守る会の情報をもとにした小学校のブログ(公式ページの記載)"
