@@ -958,7 +958,7 @@ def main(argv=None, http_get=None):
     p.add_argument("--place", action="store_true", help="場所の質問の答え(ask place の行で作った答え)。計画の照合と候補数の下限を当てない(段階60)")
     p.add_argument("--question", help="--generic のとき: 質問の文。意図が行事(観察会・講座・展示)なら、行事用の検査(台帳との照合。候補数の下限は当てない)")
     p.add_argument("--now", help="--generic --question の行事の検査: 行事の日付と比べる時刻(ISO 8601。省くと今日)")
-    p = sub.add_parser("brief", help="段階75: ガイドの資料(候補と順位・確かめた事実・知識カード・足りないもの・決まり)を作る。段階85: 候補の現況のページ(有効期間切れ)を最大 5 ページ・25 秒まで読み直す。標準出力は id とパスだけ")
+    p = sub.add_parser("brief", help="段階75: ガイドの資料(候補と順位・確かめた事実・知識カード・足りないもの・決まり)を作る。段階85: 候補の現況のページ(有効期間切れ)を最大 5 ページ・25 秒まで読み直す。標準出力は id とパスの 3 行と、4 行目に「次にすること」(2026-12-03)")
     p.add_argument("question_pos", nargs="?", metavar="question", help="質問の文")
     p.add_argument("--question")
     p.add_argument("--prev", help="続けて聞く質問: 前の質問の資料の id")
@@ -1259,6 +1259,9 @@ def main(argv=None, http_get=None):
         print(doc["id"])
         print(jp)
         print(mp)
+        step = GB.next_step_line(doc)                     # 2026-12-03 第1部 1: 4 行目「次にすること」(1〜3 行目は今までどおり)
+        if step:
+            print(step)
         return 0
     if a.step == "research":                             # 段階78 第4部
         from . import research as RS

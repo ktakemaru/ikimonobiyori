@@ -168,17 +168,19 @@ class Notice(unittest.TestCase):
         self.assertEqual(t["local"], "手元の情報で答えます。1 分半ほどかかります。")
 
     def test_search_notice_on_first_brief(self):
+        # 2026-12-03(予告が早すぎた件): 「調べる」の節がある資料では予告を出さない(作り直した資料で出す)。JSON の notice は今までどおり
         self.assertEqual(self.first["research"]["notice"]["kind"], "search")
+        self.assertEqual(self.first["research"]["notice"]["text"], "公式ページで広く調べてから答えます。3 分ほどかかります。")
         head = self.md["first"].split("## ")[0]
-        self.assertIn("- 予告(", head)                           # 資料の先頭(最初の節より前)
-        self.assertIn("「公式ページで広く調べてから答えます。3 分ほどかかります。」", head)
-        self.assertIn("「下書きを直しています」などを足さない", head)
+        self.assertIn("- 予告: まだ出さない。", head)              # 資料の先頭(最初の節より前)
+        self.assertIn("「調べる」", head)
+        self.assertNotIn("分ほどかかります", head)
 
     def test_followup_gets_notice(self):
         # 続けての質問(--prev)の資料にも、先頭に予告の行が出る(2026-11-29 の 2・3 問目は予告が無かった)
         self.assertTrue(self.know.get("previous"))
         self.assertIn(self.know["research"]["notice"]["kind"], ("search", "local"))
-        self.assertIn("- 予告(", self.md["know"].split("## ")[0])
+        self.assertIn("- 予告", self.md["know"].split("## ")[0])     # 2026-12-03: 節があれば「まだ出さない」の行(予告の行そのものは出る)
 
     def test_no_targets_gives_local_notice(self):
         with mock.patch.dict(os.environ, {"IKIMONOBIYORI_DATA_DIR": self.tmp.name + "/empty"}):
@@ -188,9 +190,14 @@ class Notice(unittest.TestCase):
         self.assertIn("「手元の情報で答えます。1 分半ほどかかります。」", GB.notice_md_line(doc)[0])
 
     def test_rebuilt_brief_says_already_given(self):
+        # 2026-12-03(予告が早すぎた件): 調べたあとに作り直した資料で、はじめて予告を出す(文は手元の情報のもの)
         self.assertEqual(self.rebuilt["research"]["notice"]["kind"], "rebuilt")
-        self.assertIn(GB.cfg()["notice"]["rebuilt_line"], self.md["rebuilt"])
-        self.assertNotIn("分ほどかかります", self.md["rebuilt"].split("## ")[0])
+        # この作り物の流れでは種の解説の「調べる」(species_card)が残るので、まだ出さない
+        self.assertIn("- 予告: まだ出さない。", self.md["rebuilt"].split("## ")[0])
+        doc = {"research": {"targets": [], "notice": self.rebuilt["research"]["notice"]}}
+        line = GB.notice_md_line(doc)[0]
+        self.assertIn("- 予告(利用者への文。この質問で 1 回だけ): 調べたあとに作り直した資料。", line)
+        self.assertIn("「手元の情報で答えます。1 分半ほどかかります。」", line)
 
 
 class OpenQuestionEveryTime(unittest.TestCase):
