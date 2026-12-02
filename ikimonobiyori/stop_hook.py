@@ -255,6 +255,12 @@ def run(payload, *, env=None, now=None):
     turn = read_turn(lines, c)
     if not turn["prompt"] and not lines:
         return None                                      # 記録が読めない: 通す
+    return run_turn(payload, turn, env=env, now=now)
+
+
+def run_turn(payload, turn, *, env=None, now=None):
+    """この回の {prompt, calls} が分かったあとの判定(止めた回数の上限・判定・回数の記録)。Claude Code と Codex(codex_hook.py)が共通に使う。"""
+    c = cfg()
     key = _key(payload, turn["prompt"])
     if blocks_so_far(key, env) >= c["max_blocks_per_turn"]:
         return None
