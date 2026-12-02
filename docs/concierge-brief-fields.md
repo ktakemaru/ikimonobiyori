@@ -8,7 +8,7 @@
 
 | 入口 | 標準出力 | 書き込み | 通信 |
 |---|---|---|---|
-| `python -X utf8 -m ikimonobiyori.ask brief "<質問>" [--now <ISO 8601>] [--prev <前の資料の id>] [--origin <出発地>] [--no-refresh]` | 3 行だけ: 資料の id・JSON のパス・Markdown のパス。資料の中身は JSON のファイルを読む | `IKIMONOBIYORI_DATA_DIR` の下の `briefs/<id>.json`・`<id>.md`・作業フォルダ `briefs/<id>.work/`(同じ id は上書き) | する: 候補の有効期間切れの現況のページを読み直す(1 問 5 ページ・25 秒・12 リクエストまで。`data/ask/guide_mode.yaml` の `auto_refresh`)。記録が変わったら資料をもう 1 回作る |
+| `python -X utf8 -m ikimonobiyori.ask brief "<質問>" [--now <ISO 8601>] [--prev <前の資料の id>] [--origin <出発地>] [--no-refresh]` | 資料の id・JSON のパス・Markdown のパスの 3 行(2026-12-03 から 4 行目に、エージェント向けの「次にすること」の 1 行。1〜3 行目は同じ)。資料の中身は JSON のファイルを読む | `IKIMONOBIYORI_DATA_DIR` の下の `briefs/<id>.json`・`<id>.md`・作業フォルダ `briefs/<id>.work/`(同じ id は上書き) | する: 候補の有効期間切れの現況のページを読み直す(1 問 5 ページ・25 秒・12 リクエストまで。`data/ask/guide_mode.yaml` の `auto_refresh`)。記録が変わったら資料をもう 1 回作る |
 | `python -X utf8 -m ikimonobiyori.guide wildflower --site mNNN --month <月> --json` | JSON(スキーマ `ikimono-wildflower/1`) | しない(2026-11-27 に一時のデータ置き場で実行し、何も作られないことを確かめた) | しない(コードの説明と 2026-11-27 の実行で確かめた) |
 
 - 資料の id は `b<YYYYMMDD>-<質問・now・prev の sha1 の先頭 8 文字>`(`guide_brief.brief_id`)。同じ質問・同じ `--now`・同じ `--prev` なら同じ id。`--origin` を渡したときだけ、出発地も sha1 に入れる(省いたときの id は今までと同じ。2026-12-01。既定の横浜を渡したときは省いたのと同じ id)。

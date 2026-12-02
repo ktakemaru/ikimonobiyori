@@ -2466,14 +2466,23 @@ def build_refreshed(question, *, now, env=None, prev=None, http_get=None, clock=
     c = cfg()
     doc = build(question, now=now, env=env, prev=prev, origin=origin)
     if not (c.get("auto_refresh") or {}).get("enabled") or not doc.get("refresh_pages"):
-        return doc
+        return _rebuilt_missing(doc, env, c)
     kw = {k: v for k, v in (("clock", clock), ("sleep", sleep)) if v is not None}
     if no_refresh:
         kw["refuse"] = c["auto_refresh"]["lines"]["no_refresh"]
     res = AU.run(doc["refresh_pages"], now=now, env=env, http_get=http_get, **kw)
     if AU.needs_rebuild(res):
         doc = build(question, now=now, env=env, prev=prev, origin=origin)
-    return attach_refresh(doc, res, c)
+    return _rebuilt_missing(attach_refresh(doc, res, c), env, c)
+
+
+def _rebuilt_missing(doc, env, c):
+    """2026-12-03 第1部 5: 前の資料で読み直して記録した URL が、作り直した資料の事実に 1 件も無ければ「足りないもの」に出す。"""
+    from . import current_status as CS
+    line = CS.rebuilt_missing(doc, env, c)
+    if line and line not in (doc.get("missing") or []):
+        doc["missing"] = list(doc.get("missing") or []) + [line]
+    return doc
 
 
 def _card_row(r, cid, link, c, where=None):
@@ -2863,16 +2872,58 @@ def _researched_recently(question, now, env, c):
     return RS.already_researched(question, now, env, hours=CS.open_once_hours(c))
 
 
+def pending_sections(doc):
+    """予告の前に片づける節(2026-12-03 第1部): [("refresh", 読み直して変わったページの数), ("research", 調べる対象の数)]。
+    資料の Markdown にその節が出る条件(render_md)と同じ。"""
+    from . import current_status as CS
+    out = []
+    n = len(CS.changed_pages(doc))
+    if n:
+        out.append(("refresh", n))
+    n = len((doc.get("research") or {}).get("targets") or [])
+    if n:
+        out.append(("research", n))
+    return out
+
+
+def notice_text(doc, c=None):
+    """この資料で出す予告の文(節が残っている資料・予告を切った設定では None)。"""
+    c = c or cfg()
+    N = c.get("notice") or {}
+    n = (doc.get("research") or {}).get("notice")
+    if not N.get("enabled") or not n or pending_sections(doc):
+        return None
+    if n.get("kind") == "rebuilt":
+        return N["texts"].get(N.get("rebuilt_text") or "local")
+    return n.get("text") or ""
+
+
 def notice_md_line(doc, c=None):
-    """資料の Markdown の先頭の「予告」の行。"""
+    """資料の Markdown の先頭の「予告」の行。2026-12-03 第1部: 「読み直したページ」「調べる」の節があるあいだは「まだ出さない」の行。"""
     c = c or cfg()
     N = c.get("notice") or {}
     n = (doc.get("research") or {}).get("notice")
     if not N.get("enabled") or not n:
         return []
+    pend = pending_sections(doc)
+    if pend:
+        return [N["pending_line"].format(sections="・".join(N["pending_names"][k] for k, _ in pend))]
     if n.get("kind") == "rebuilt":
-        return [N["rebuilt_line"]]
+        return [N["rebuilt_line"].format(text=notice_text(doc, c))]
     return [N["line"].format(text=n.get("text") or "")]
+
+
+def next_step_line(doc, c=None):
+    """ask brief の標準出力の 4 行目「次にすること」(2026-12-03 第1部 1)。"""
+    c = c or cfg()
+    S = (c.get("notice") or {}).get("next_step") or {}
+    if not S:
+        return None
+    pend = pending_sections(doc)
+    if pend:
+        return S["pending"].format(todo=S["todo_join"].join(S["todo_" + k].format(n=n) for k, n in pend))
+    t = notice_text(doc, c)
+    return S["notice"].format(text=t) if t else S["plain"]
 
 
 def render_md(doc):
@@ -2888,6 +2939,24 @@ def render_md(doc):
           *([cfg()["weekend_over"]["brief_line"].format(line=weekend_over_line(d))] if weekend_over_line(d) else []),
           f"- 質問の型: {doc.get('intent')} / 経路: {doc.get('route')} / 範囲: {doc.get('scope')} {doc.get('region') or ''} {'・'.join(doc.get('areas') or [])}",
           f"- 出発地: {doc.get('origin')}", *notice_md_line(doc), ""]
+    changed = [p for p in (doc.get("auto_refresh") or {}).get("pages") or [] if p.get("result") == "changed"]
+    if changed:                                           # 段階85 第1部: 読み直して内容が変わった公式の現況(2026-12-03 第1部 2: 候補と順位より前)
+        A = cfg()["auto_refresh"]["lines"]
+        if any(p.get("center") for p in changed):
+            L += [A["heading"], "", A["note"], A["vc_note"]]
+        else:
+            L += [A["heading"], "", A["note"]]
+        if A.get("notice_note"):
+            L.append(A["notice_note"])
+        for p in changed:
+            L.append(A["row"].format(name=p.get("name"), publisher=p.get("publisher") or "", url=p.get("url"),
+                                     md=_md(p.get("current_date")) if p.get("current_date") else "前回", text_path=p.get("text_path")))
+            if p.get("alt_text"):
+                L.append(A["alt_note"])
+        L.append("")
+    if (doc.get("research") or {}).get("targets"):        # 2026-12-03 第1部 2: 「調べる」も候補と順位より前
+        from . import research as RS
+        L += RS.lines_for(doc["id"], doc["research"]["targets"]) + [""]
     am = doc.get("asked_mountain")
     if am:                                                # 2026-11-28: 聞かれた山の名所(候補の一覧・事実の一覧と同じ行を、そのまま先に並べる)
         A = cfg()["mountain_named_candidates"]["asked_section"]
@@ -2934,23 +3003,6 @@ def render_md(doc):
         P = cfg()["form_photos"]
         L += ["", P["heading"], ""] + [P["line"].format(**p) for p in doc["photos"]]
     L += ["", "## 足りないもの", ""] + [f"- {x}" for x in doc["missing"] or ["(なし)"]]
-    changed = [p for p in (doc.get("auto_refresh") or {}).get("pages") or [] if p.get("result") == "changed"]
-    if changed:                                           # 段階85 第1部: 読み直して内容が変わった公式の現況
-        A = cfg()["auto_refresh"]["lines"]
-        if any(p.get("center") for p in changed):
-            L += ["", A["heading"], "", A["note"], A["vc_note"]]
-        else:
-            L += ["", A["heading"], "", A["note"]]
-        if A.get("notice_note"):
-            L.append(A["notice_note"])
-        for p in changed:
-            L.append(A["row"].format(name=p.get("name"), publisher=p.get("publisher") or "", url=p.get("url"),
-                                     md=_md(p.get("current_date")) if p.get("current_date") else "前回", text_path=p.get("text_path")))
-            if p.get("alt_text"):
-                L.append(A["alt_note"])
-    if (doc.get("research") or {}).get("targets"):
-        from . import research as RS
-        L += [""] + RS.lines_for(doc["id"], doc["research"]["targets"])
     L += ["", "## 決まり", ""] + [f"- {x}" for x in doc["rules"]]
     return NL.join(L) + NL
 

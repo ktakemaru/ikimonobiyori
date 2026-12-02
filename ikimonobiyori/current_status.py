@@ -526,6 +526,7 @@ def current_status_errors(sents, body, brief, c, env=None, err=None):
                     continue
                 out.append(err("refresh_not_recorded", None, f"「{pg['name']}」のページが読み直しで変わっているのに、記録が無い",
                                C["lines"]["refresh_fix"].format(id=bid, where=pl)))
+        out += previous_refresh_errors(brief, env, c, err)     # 2026-12-03 第1部 4: 作り直す前の資料の読み直したページ
     return out
 
 
@@ -595,6 +596,92 @@ def _recorded_urls(brief, env=None):
             except (KeyError, ValueError):
                 continue
     return out
+
+
+# ---- 読み直しを済ませてから答える(2026-12-03 予告が早すぎた件。指示書 night-20261203 第1部 4・5) ----
+# 「作り直した資料」= 同じ質問の、この資料より前の資料が open_once_hours(調べた印を数える窓と同じ。新しい値は作らない)の中にあるもの。
+
+def _brief_key(doc, path=None):
+    try:
+        t = datetime.fromisoformat(doc.get("now"))
+    except (TypeError, ValueError):
+        return None
+    try:
+        m = path.stat().st_mtime if path is not None else float("inf")
+    except OSError:
+        m = float("inf")
+    return (t, m)
+
+
+def previous_brief(brief, env=None, c=None):
+    """同じ質問の、この資料の直前の資料(無ければ None)。資料の id の日付で、この資料の日と前の日の資料だけを読む。"""
+    from . import guide_brief as GB
+    q, bid = brief.get("question"), brief.get("id")
+    d = GB.brief_dir(env)
+    mine = _brief_key(brief, d / f"{bid}.json" if bid else None)
+    if not q or mine is None or not d.exists():
+        return None
+    lo = mine[0] - timedelta(hours=open_once_hours(c))
+    best = None
+    for day in {mine[0].date(), (mine[0] - timedelta(days=1)).date(), lo.date()}:
+        for p in d.glob(f"b{day.strftime('%Y%m%d')}-*.json"):
+            if p.stem == bid:
+                continue
+            try:
+                doc = json.loads(p.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if doc.get("question") != q:
+                continue
+            k = _brief_key(doc, p)
+            if k is None or not (lo <= k[0] <= mine[0]) or not k < mine:
+                continue
+            if best is None or k > best[0]:
+                best = (k, doc)
+    return best[1] if best else None
+
+
+def changed_pages(doc):
+    """資料の「読み直したページ」(読み直して内容が変わった公式の現況)。"""
+    return [p for p in (doc.get("auto_refresh") or {}).get("pages") or [] if p.get("result") == "changed" and p.get("url")]
+
+
+def previous_refresh(brief, env=None, c=None):
+    """前の資料の「読み直したページ」のうち、前の資料の時刻より後に記録した URL と、記録していないページ。
+    → {prev: 前の資料の id, recorded: [URL], unrecorded: [page]}(前の資料が無い・読み直したページが無いときは None)。
+    記録の判定は _recorded_urls(照合の refresh_not_recorded と同じ)。記録する事実が無かったページは、今までどおり
+    ask research searched --brief <前の資料かこの資料> --place <名所> --none で印を残せば数えない。"""
+    prev = previous_brief(brief, env, c)
+    pages = changed_pages(prev) if prev else []
+    if not pages:
+        return None
+    rec = _recorded_urls(prev, env)
+    done = searched_by_brief(prev.get("id"), env) | (searched_by_brief(brief.get("id"), env) if brief.get("id") else set())
+    return {"prev": prev.get("id"),
+            "recorded": [p["url"] for p in pages if p["url"] in rec],
+            "unrecorded": [p for p in pages if p["url"] not in rec and p.get("name") not in done]}
+
+
+def previous_refresh_errors(brief, env, c, err):
+    """照合(4): 作り直した資料で答えたのに、前の資料の「読み直したページ」を記録していない。フックの無い環境でも ask verify で効く。"""
+    r = previous_refresh(brief, env, c)
+    if not r:
+        return []
+    L = cfg(c)["lines"]
+    return [err("refresh_not_recorded_before_rebuild", None, L["refresh_prev_why"].format(prev=r["prev"], name=p.get("name")),
+                L["refresh_prev_fix"].format(prev=r["prev"], where=p.get("name")))
+            for p in r["unrecorded"]]
+
+
+def rebuilt_missing(doc, env=None, c=None):
+    """足りないもの(5): 前の資料で読み直して記録した URL が、作り直した資料の事実に 1 件も入っていない。→ 文(無ければ None)。"""
+    r = previous_refresh(doc, env, c)
+    if not r or not r["recorded"]:
+        return None
+    if {f.get("url") for f in doc.get("facts") or []} & set(r["recorded"]):
+        return None
+    from . import guide_brief as GB
+    return (c or GB.cfg())["notice"]["rebuilt_missing"].format(prev=r["prev"], urls="・".join(r["recorded"]))
 
 
 # ---- 開いた質問(指示書 open-question-breadth 第 1 部。2026-11-28) ----
