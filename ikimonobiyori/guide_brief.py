@@ -2123,6 +2123,8 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
                     r.setdefault("group", _group_of(r.get("prefecture"), c))
                     km, label = GM.distance_text(r["name"], r.get("distance_km"), cond.get("origin"), prefecture=r.get("prefecture"), city=r.get("city"), c=c)
                     r["distance_km"], r["distance_text"] = km, label
+        elif not cs_block["places"]:
+            CS.add_candidate_facts(F, question, {**cond, "route": res.get("route") or cond.get("route")}, cands, now, env, c)   # 2026-12-03: 日付つきの種の質問でも、候補の名所の手元の今年の現況を事実に
         if any(t.get("kind") in ("open_breadth", "current_status") for t in targets):   # 指示書 open-question-breadth の続き 1-3: 見つけた公式ページの一覧から最初に読む
             from . import pending_sources as PS
             sp_names, sp_words = CS._open_species(question)

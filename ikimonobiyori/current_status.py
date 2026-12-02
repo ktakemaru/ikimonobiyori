@@ -737,13 +737,16 @@ def _legend_state(r, policy):
     return st
 
 
-def add_open_facts(F, question, cond, cands, now, env, c):
+def add_open_facts(F, question, cond, cands, now, env, c, only=None, grow=True):
     """手元の今年の現況を事実にし(同じ名所・同じ URL・同じ日付の事実が既にあれば指すだけ)、候補に無い名所は候補に足す。
-    → {where, what, species, known: [{name, fact, state_date, publisher, source_class}]}(新しい順)。"""
+    → {where, what, species, known: [{name, fact, state_date, publisher, source_class}]}(新しい順)。
+    only: 記録を絞る条件(記録 → 真偽)。grow=False: 候補を足さず、候補の中身も変えない(add_candidate_facts)。"""
     from . import observations as O
     OC = open_cfg(c)
     species, words = _open_species(question)
     recs = open_records(question, cond, now, env, c, species_words=words if species else None)
+    if only is not None:
+        recs = [r for r in recs if only(r)]
     known = []
     by_name = {O._key(n): r for r in cands for n in [r.get("name"), *(r.get("merged_from") or [])] if n}
     policy = O.load_policy()
@@ -760,7 +763,9 @@ def add_open_facts(F, question, cond, cands, now, env, c):
         if fr is None:
             continue
         cand = by_name.get(O._key(name))
-        if cand is None and r.get("part"):
+        if not grow:
+            pass                                          # 候補の名所の現況を事実にするだけ(候補・順位は計画のまま)
+        elif cand is None and r.get("part"):
             pass                                          # part のある記録だけの名所は、候補にしない(順位・候補の今年の現況に part の記録を使わない。指示書 current-status 第 2 部)
         elif cand is None:
             cand = {"subject": r["subject"], "rank": None, "name": name, "chosen": False, "basis": "current",
@@ -775,6 +780,8 @@ def add_open_facts(F, question, cond, cands, now, env, c):
     earlier = []                                           # 続き 第4部: 少し前の様子(同じ場所に 14 日以内の記録があれば出さない。候補・順位には使わない)
     recent_names = {O._key(r["_name"]) for r in recs}
     for r in open_records(question, cond, now, env, c, species_words=words if species else None, older=True):
+        if only is not None and not only(r):
+            continue
         if O._key(r["_name"]) in recent_names or len(earlier) >= _v(OC["max_known"]):
             continue
         label = r["_name"] + (f"({r['part']})" if r.get("part") else "")
@@ -786,6 +793,31 @@ def add_open_facts(F, question, cond, cands, now, env, c):
         recent_names.add(O._key(r["_name"]))
         earlier.append({"name": r["_name"], "fact": fr["id"], "state_date": r["_sd"], "publisher": fr.get("source")})
     return {"where": _open_where(cond, c), "what": _open_what(cond, species, c), "species": species, "known": known, "earlier": earlier}
+
+
+def candidate_routes(c=None):
+    """候補の名所の手元の現況を事実にする経路(guide_mode.yaml の current_status.candidate_current.routes)。"""
+    C = cfg(c).get("candidate_current") or {}
+    return list(C.get("routes") or []) if C.get("enabled") else []
+
+
+def add_candidate_facts(F, question, cond, cands, now, env, c):
+    """日付つきの種の質問(species_dated など。開いた質問の経路の外)で、資料の候補に入っている名所の、
+    聞かれた対象(cond.subjects)の手元の今年の現況を事実にする。候補は足さず、候補の中身も変えない。
+    新しさ・書き方の決まりは開いた質問と同じ(open_records・add_open_facts)。対象が決まっていない質問では何もしない。"""
+    from . import observations as O
+    subjects = set(cond.get("subjects") or [])
+    if not subjects or cond.get("route") not in candidate_routes(c):
+        return None
+    names = {O._key(n) for r in cands for n in [r.get("name"), *(r.get("merged_from") or [])] if n}
+    names.discard("")
+    if not names:
+        return None
+
+    def only(r):
+        return r.get("subject") in subjects and O._key(r.get("_name")) in names
+
+    return add_open_facts(F, question, cond, cands, now, env, c, only=only, grow=False)
 
 
 def open_targets(block, question, now, env=None, c=None):
