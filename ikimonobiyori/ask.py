@@ -1317,6 +1317,11 @@ def main(argv=None, http_get=None):
             if not a.place:
                 print("--place <名所> が要ります", file=sys.stderr)
                 return 2
+            if not a.none_reason:                        # 指示書 weekend-page-sections 第8部: 開いた質問は、手元の都県の外も探してから印を付ける
+                why = CS.open_breadth_unspread(a.brief, a.place)
+                if why:
+                    print(why, file=sys.stderr)
+                    return 2
             try:
                 _out(CS.note_searched(a.brief, a.place, found=not a.none_reason, reason=a.none_reason, now=now))
             except (OSError, ValueError) as ex:

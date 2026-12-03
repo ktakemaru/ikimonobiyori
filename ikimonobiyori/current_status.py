@@ -863,7 +863,8 @@ def add_open_facts(F, question, cond, cands, now, env, c, only=None, grow=True):
         elif not cand.get("current_state") and not r.get("part"):
             cand["current_state"] = r.get("state_norm") or r.get("state")
             cand["basis"] = "current"
-        known.append({"name": name, "fact": fr["id"], "state_date": r["_sd"], "publisher": fr.get("source"), "source_class": fr.get("source_class")})
+        known.append({"name": name, "fact": fr["id"], "state_date": r["_sd"], "publisher": fr.get("source"), "source_class": fr.get("source_class"),
+                      "prefecture": r.get("_pref") or (cand or {}).get("prefecture")})   # 第8部: 手元の現況のある都県
     earlier = []                                           # 続き 第4部: 少し前の様子(同じ場所に 14 日以内の記録があれば出さない。候補・順位には使わない)
     recent_names = {O._key(r["_name"]) for r in recs}
     for r in open_records(question, cond, now, env, c, species_words=words if species else None, older=True):
@@ -920,7 +921,81 @@ def open_targets(block, question, now, env=None, c=None):
              "search_words": OC["search_words"].format(where=where, what=what, year=now.year, month=now.month).strip(),
              "known": [k["name"] for k in block.get("known") or []],
              "max_searches": _v(OC["max_searches"]), "max_pages": _v(OC["max_pages"]),
-             "blocked_domains": open_blocked_domains()}]
+             "blocked_domains": open_blocked_domains(), **open_spread(block, c)}]
+
+
+def open_spread(block, c=None):
+    """指示書 weekend-page-sections 第8部(2026-12-04): 広く探す目安を、手元の現況のある都県の外で数えるための材料。
+    → {known_prefectures: [手元の今年の現況のある都県], todo_groups: [範囲の地域の組のうち、手元の現況が 1 つも無い組の名前]}"""
+    from . import guide_brief as GB
+    from . import coverage as CV
+    known = []
+    for k in block.get("known") or []:
+        p = k.get("prefecture")
+        if p and p not in known:
+            known.append(p)
+    try:
+        in_range = {p for p, _km in CV.range_prefectures()}
+    except (OSError, KeyError, TypeError, ValueError):
+        in_range = set()
+    todo = [g["name"] for g in GB.cfg().get("region_groups") or []
+            if any(p in in_range for p in g["prefectures"]) and not any(p in known for p in g["prefectures"])]
+    return {"known_prefectures": known, "todo_groups": todo}
+
+
+def open_breadth_unspread(bid, place, env=None, c=None):
+    """第8部: 開いた質問の「広く探す」に調べた印を付けてよいか。資料(bid)の広く探す対象(where が place)があり、
+    資料を作ったあとに記録した今年の現況・未確認の場所(ask record・ask record-unverified)に、手元の都県の外のものが 1 つも無ければ、
+    止める理由の文(エージェント向け)。そうでなければ None。"""
+    from . import guide_brief as GB
+    from .paths import data_path
+    try:
+        brief = GB.load(bid, env) or {}
+    except (OSError, ValueError, TypeError):
+        return None
+    t = next((x for x in (brief.get("research") or {}).get("targets") or [] if x.get("kind") == "open_breadth" and x.get("where") == place), None)
+    if not t:
+        return None
+    try:
+        since = datetime.fromisoformat(brief["now"])
+    except (KeyError, ValueError, TypeError):
+        return None
+    known = set(t.get("known_prefectures") or [])
+    seen = set()
+    rows = []
+    for f in sorted(data_path("observations", env).glob("*.jsonl")):
+        if "." in f.stem:                                  # 控え(flowers.before-stage83.jsonl など)は見ない
+            continue
+        rows += [(r, r.get("read_at")) for r in _jsonl(f)]
+    rows += [(r, r.get("recorded_at")) for r in _jsonl(data_path("unverified/spots.jsonl", env))]
+    for r, at in rows:
+        try:
+            if not at or datetime.fromisoformat(at) < since:
+                continue
+        except ValueError:
+            continue
+        if r.get("prefecture") and r["prefecture"] not in known:
+            seen.add(r["prefecture"])
+    if seen:
+        return None
+    OC = open_cfg(c)
+    return OC["spread_stop"].format(known="・".join(sorted(known)) or "-", todo="・".join(t.get("todo_groups") or []) or "-")
+
+
+def _jsonl(p):
+    out = []
+    try:
+        with open(p, encoding="utf-8") as fh:
+            for ln in fh:
+                ln = ln.strip()
+                if ln:
+                    try:
+                        out.append(json.loads(ln))
+                    except ValueError:
+                        continue
+    except OSError:
+        pass
+    return out
 
 
 def open_blocked_domains():
@@ -959,4 +1034,6 @@ def open_md_lines(doc, fact_md, c=None):
 def open_step_lines(bid, target, c=None):
     OC = open_cfg(c)
     return [x.format(id=bid, where=target["where"], searches=target["max_searches"], pages=target["max_pages"], target=_v(OC["target_confirmed"]),
-                     blocked="・".join(target.get("blocked_domains") or [])) for x in OC["step_lines"]]
+                     blocked="・".join(target.get("blocked_domains") or []),
+                     known="・".join(target.get("known_prefectures") or []) or "なし",
+                     todo="・".join(target.get("todo_groups") or []) or "なし") for x in OC["step_lines"]]
