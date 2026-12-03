@@ -1738,4 +1738,5 @@ def main(argv=None, http_get=None, http_bytes=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from .call_log import run_logged          # 2026-12-02: 呼び出しをデータ置き場に残す(Codex のフックの判定。出力・終了コードは変えない)
+    sys.exit(run_logged("ikimonobiyori.guide", main))

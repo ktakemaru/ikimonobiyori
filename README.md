@@ -9,6 +9,8 @@
 
 図の中の「おでかけモデルコース」は今後の予定で、まだありません。
 
+目次: [何ができるか](#何ができるか) / [仕組みの概要](#仕組みの概要) / [データの出どころと利用条件](#データの出どころと利用条件) / [情報源の承認](#情報源の承認) / [使い方](#使い方) / [Codexで試す](#codexで試す) / [ビヨリコンシェルとの関係](#ビヨリコンシェルとの関係) / [テストと CI](#テストと-ci) / [ファイル構成](#ファイル構成) / [ライセンス](#ライセンス)
+
 ## 何ができるか
 
 | 質問の例 | 答えの内容 |
@@ -74,7 +76,11 @@
 ### 送る前の検査
 
 - **Claude Code**: Stop フック(`.claude/settings.json` → `.claude/hooks/stop_check.py` → `ikimonobiyori/stop_hook.py`)が、送る前の検査を強制します。`ask verify` を通していない答え・`ask verify` の出した文と違う文(前置きや作業の説明を足したものを含む)・道具を使わない生き物の答え・手で書き写した出典の URL は、送る前に止めて手順を案内します。ページの案内(`ask page-reply`)・出典の一覧(`ask source-urls`)・写真を直したあとの文(`ask photo-reply`)は、その出力と一致するときだけ通します(空白・改行・リンクの書き方の違いは見ません)。
-- **フックのない環境**(Codex・ほかのエージェント): [`docs/guide-mode.md`](docs/guide-mode.md) §4 の手順を守ります(貼るだけで使える依頼文もあります)。
+- **Codex(フックあり)**: プロジェクトのフック(`.codex/hooks.json` → `.codex/hooks/prompt_record.py`・`.codex/hooks/stop_check.py` → `ikimonobiyori/codex_hook.py`)が、Claude Code と同じ条件で止めます(判定は同じ `ikimonobiyori/stop_hook.py`)。利用者の文はフック(UserPromptSubmit)がデータ置き場に残し、使ったコマンドは `ask`・`guide` 自身がデータ置き場に残す記録から読みます(会話の記録の形に頼りません。くわしくは [`docs/operations.md`](docs/operations.md)「送る前の検査」)。
+  - **最初に 1 回、フックの中身を確かめて承認します**(Codex はプロジェクトを信頼し、フックを承認するまで動かしません。CLI は `/hooks`、デスクトップアプリは入力欄の「Review hooks」か設定の Hooks)。**フックが変わると、承認し直すまで飛ばされます**(このリポジトリを更新したあとは、もう一度確かめて承認してください)。
+  - 違い: 検索だけして記録しなかった回・`ask` 以外の道具だけを使った回は、Claude Code より厳しく止めることがあります(同じ回で 2 回まで)。
+  - **Codex の実物では未確認です**(2026-12-03 時点。手元のテストは合成の入力だけで確かめています)。確かめていないのは、アプリ(デスクトップ・IDE の拡張)でフックが動くか・承認の手間・フックの `python` のコマンドが通るか・止め直しで使う試行の回数です。フックが動かないときも、[`docs/guide-mode.md`](docs/guide-mode.md) §4 の手順書どおりに進めれば、同じ照合(`ask verify`)を通せます。
+- **フックが動かない環境**(承認していない Codex・ほかのエージェント): [`docs/guide-mode.md`](docs/guide-mode.md) §4 の手順を守ります(貼るだけで使える依頼文もあります)。
 - 答えの手順の全体は [`CLAUDE.md`](CLAUDE.md)(Codex 向けは同じ内容の [`AGENTS.md`](AGENTS.md))と、スキル [`.claude/skills/ikimono-weekend/SKILL.md`](.claude/skills/ikimono-weekend/SKILL.md) にあります。
 
 ### 計算による判定(v0)と契約
@@ -115,6 +121,7 @@ Python 3.13 で確認しています。依存は `requirements.txt`(PyYAML・jso
 
 ```
 python -m pip install -r requirements.txt
+python -X utf8 tools/check_setup.py      # セットアップの確認(通信しない。Python の版・ライブラリ・要るファイル・データ置き場に書けるか・フックの設定)
 ```
 
 ### 会話で使う
@@ -168,6 +175,25 @@ python -X utf8 ikimonobiyori/main.py --request REQ.json --cache-only --now 2026-
 - 直接のコマンド(`guide photos-*`・`seasonal_obs fetch`・`seasonal_obs taxa` など)は `BIYORI_ALLOW_LIVE=1`・`--live`・`--max-requests` が要ります。
 - `BIYORI_UNDER_TEST=1`(テスト中)なら、実通信は常に拒否します。
 
+## Codexで試す
+
+ChatGPT アプリの Codex で、コマンドを自分で打たずに試せます。事前に、Git と Python 3.13 を入れておいてください。
+
+**Codex の実物では未確認です**(2026-12-03 時点。手元のテストは合成の入力だけで確かめています)。確かめていないのは、アプリ(デスクトップ・IDE の拡張)でフックが動くか・承認の手間・フックの `python` のコマンドが通るか・止め直しで使う試行の回数です。フックが動かないときも、[`docs/guide-mode.md`](docs/guide-mode.md) §4 の手順書どおりに進めれば、同じ照合(`ask verify`)を通せます。
+
+1. Windows PC に ChatGPT アプリをインストールして、サインインする。
+2. Codex に切り替えて、「ファイル → フォルダを開く → 新しいフォルダ」で、ikimonobiyori フォルダ(プロジェクト)を作る。
+3. チャット欄で、Codex に次のように指示する。
+
+> https://github.com/ktakemaru/ikimonobiyori.git をこのフォルダに clone して、AGENTS.md の手順どおりにセットアップし、通信しない確認(`python -X utf8 tools/check_setup.py` と、関係するテスト `python -X utf8 -m unittest discover -s tests -p test_codex_hook.py`)まで実行してください。
+
+通信や承認を求められたら、内容を確認してから許可してください(ライブラリの導入 `pip install -r requirements.txt` は PyPI へ、質問への答えでは公式ページの読み直しと iNaturalist への通信があります)。全テストは約 15 分かかるので、最初の確認には使わないでください。
+
+- **送る前の検査のフックを承認する**: このリポジトリには Codex 用のフック(`.codex/hooks.json`)があります。Codex は、プロジェクトを信頼し、フックの中身を確かめて承認するまで動かしません(デスクトップアプリは入力欄の「Review hooks」か設定の Hooks、CLI は `/hooks`)。最初に 1 回、中身(`.codex/hooks/` の 2 つの入口を `python` で動かすだけ)を確かめて承認してください。**フックが変わると承認し直すまで飛ばされる**ので、リポジトリを更新したあとはもう一度確かめてください。くわしくは「[送る前の検査](#送る前の検査)」。
+- **フックが動かないとき**(承認していない・動かない環境): [`docs/guide-mode.md`](docs/guide-mode.md) §4.1 の「貼るだけで使える依頼文」を使って頼んでください(手順は同じで、照合を飛ばさないことをエージェントが自分で守ります)。
+- 共通のルールは `AGENTS.md` にまとまっています(Codex は `AGENTS.md` を、Claude Code は同じ内容の `CLAUDE.md` を読みます)。
+- 書き込み先(データ置き場)は、`IKIMONOBIYORI_DATA_DIR` を設定しなければ利用者ごとの既定の場所(Windows は `%LOCALAPPDATA%\ikimonobiyori`)です。`tools/check_setup.py` が場所と書き込めるかを表示します。
+
 ## ビヨリコンシェルとの関係
 
 [biyori-hub](https://github.com/ktakemaru/biyori-hub) は 2026-11-15 に開発を中止しました。山・星・生き物を合わせて答える役割は、ビヨリコンシェル(biyori-concierge)に移りました。
@@ -211,7 +237,7 @@ python -X utf8 -m ikimonobiyori.regress          # 回帰テスト(実際の質�
 - `.claude/` Claude Code のスキル(`skills/ikimono-weekend/`)と Stop フック(`settings.json`・`hooks/stop_check.py`)
 - `data/jma_phenology/` 気象庁 生物季節観測の累年値の CSV(取得したままのもの)と、並べ替えた `normalized.csv`。紅葉の答え合わせに使う([`data/jma_phenology/README.md`](data/jma_phenology/README.md))
 - `docs/` 設計と調査の記録(段階ごとの指示書・報告書を含む。biyori-hub の中にあったときの記述が残ります)
-  - [`docs/guide-mode.md`](docs/guide-mode.md) ガイドの形の手順(Claude Code・フックのない環境・その場で調べる・写真の指摘)
+  - [`docs/guide-mode.md`](docs/guide-mode.md) ガイドの形の手順(Claude Code・Codex のフック・フックが動かない環境・その場で調べる・写真の指摘)
   - [`docs/guide-voice.md`](docs/guide-voice.md) ガイドの書き方(確かさの 3 段・印・語りの材料)
   - [`docs/design.md`](docs/design.md) 設計(役割の分担・時期の型・対象別の仕様・名所カタログ・検証方針)
   - [`docs/data-sources.md`](docs/data-sources.md) データ源ごとの使いみち・取り方・利用条件・出典表示
