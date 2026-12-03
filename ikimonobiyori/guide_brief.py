@@ -2863,7 +2863,17 @@ def answer_notice(question, targets, now, env=None, c=None):
         kind = "search"
     else:
         kind = "local"
-    return {"kind": kind, "text": N["texts"].get(kind)}
+    return {"kind": kind, "text": notice_texts(question, c).get(kind)}
+
+
+def notice_texts(question, c=None):
+    """指示書 weekend-page-sections 第7部(2026-12-04): 予告の文の表。写真つきのページ(Artifact)を頼んだ質問は、ページを作って公開する分の目安の文(notice.texts_page)。"""
+    c = c or cfg()
+    N = c.get("notice") or {}
+    q = (question or "").lower()
+    if any(w.lower() in q for w in N.get("page_words") or []):
+        return {**N["texts"], **(N.get("texts_page") or {})}
+    return N["texts"]
 
 
 def _researched_recently(question, now, env, c):
@@ -2967,9 +2977,10 @@ def notice_text(doc, c=None):
     if n.get("kind") == "rebuilt":
         if n.get("given"):
             return None
+        T = notice_texts(doc.get("question"), c)
         if (doc.get("research") or {}).get("targets"):
-            return N["texts"]["search"]
-        return N["texts"].get(N.get("rebuilt_text") or "local")
+            return T["search"]
+        return T.get(N.get("rebuilt_text") or "local")
     return n.get("text") or ""
 
 

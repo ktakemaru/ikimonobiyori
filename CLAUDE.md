@@ -125,6 +125,7 @@ Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内�
 | 資料を作る | `ask brief` | 読み直しあり 23.6 秒・なしは未計測 | 11/28・1 回 |
 | 広く調べて答える(検索あり) | 検索〜`ask verify` | 約 3 分(2:09〜3:13) | 11/28・12 回 |
 | 手元の情報で答える(検索なし) | `ask brief`〜`ask verify` | 約 1 分半(1:07〜1:37) | 11/28〜29・4 回 |
+| 写真つきページ(広く調べる) | `ask brief`〜`ask page-reply` | 8〜10 分(8:40・検索なしの回) | 12/4・1 回 |
 | 山の花暦 | `guide wildflower --json` | 0.9〜1.2 秒 | 11/27・6 回 |
 | 全テスト(1 回で) | `unittest discover -s tests` | 約 15 分 | 11/29・1 回 |
 
