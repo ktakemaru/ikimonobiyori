@@ -1080,6 +1080,11 @@ def main(argv=None, http_get=None):
                 _out(GAP.ensure_photos(GAP.species(g)))
                 return 0
             doc = GAP.make(g, _clock())
+            if not doc["check"]["ok"]:                   # 指示書 weekend-page-sections 第5部: 確かめに外れたページは公開しない
+                print(GAP.sec_cfg()["check"]["stop_line"], file=sys.stderr)
+                for e in doc["check"]["errors"]:
+                    print(f"- {e['code']}: {e['text']}", file=sys.stderr)
+                return 3
             print(doc["line"])
             if getattr(a, "open", False) and hasattr(os, "startfile"):
                 os.startfile(doc["path"])

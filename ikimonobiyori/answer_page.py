@@ -212,6 +212,8 @@ def build(doc, *, photo_for, photo_credit, csp, max_bytes, linkify=False):
     """→ (HTML, 検査用の文の一覧, 載せた種 [(種名, 写真あり)])。photo_for(和名) → (メタ, バイト列) か None。
     doc["markdown"] が真(ガイドの答え。段階81 の続き)なら、見出し・箇条を Markdown として読み、
     写真は種の名前が出る段落のすぐ後ろに置く(doc["species_words"] {種名: [文の中の語]})。どの段落にもない種の写真はまとめて本文の前。"""
+    if doc.get("markdown") and doc.get("sections_plan"):          # 指示書 weekend-page-sections 第2部: 総合ページは項目ごと
+        return _build_sections(doc, photo_for=photo_for, photo_credit=photo_credit, csp=csp, max_bytes=max_bytes)
     if doc.get("markdown"):
         return _build_md(doc, photo_for=photo_for, photo_credit=photo_credit, csp=csp, max_bytes=max_bytes)
     c = cfg()
@@ -296,6 +298,8 @@ def _build_md(doc, *, photo_for, photo_credit, csp, max_bytes):
     body = [f"<h1>{say(title)}</h1>"]
     top_cards = _cards_for(rest, photo_for, photo_credit, pool, say, shown, nophoto, over)
     inline = {i: _cards_for(ns, photo_for, photo_credit, pool, say, shown, nophoto, over) for i, ns in at.items()}
+    if doc.get("named") is not None:                            # 指示書 weekend-page-sections 第4部: 写真が取れなかった種の行は、本文に名前の出る種だけ
+        nophoto = [n for n in nophoto if n in set(doc["named"])]
     if top_cards or any(inline.values()) or nophoto or over:
         body.append(f'<p class="note">{say(c["photo_note"])}</p>')
     if top_cards:
@@ -312,6 +316,73 @@ def _build_md(doc, *, photo_for, photo_credit, csp, max_bytes):
     body.append(f'<p class="note">{say(c["footer"])}</p>')
     order = {n: k for k, n in enumerate(names)}
     shown.sort(key=lambda x: order.get(x[0], len(order)))
+    return _page(title, body, csp, pool), lines, shown
+
+
+def _build_sections(doc, *, photo_for, photo_credit, csp, max_bytes):
+    """指示書 weekend-page-sections 第2〜4部: 総合ページ。写真は、その種の名前が出る項目(見出しから次の見出しまで)の最後に置く。
+    先頭にまとめない。項目のどこにも名前の出ない種は載せない。写真が取れなかった種の行は、本文に名前の出る種だけ。
+    項目の中心の種(いちばん多く名前が出る種)の写真が無く、ほかの種の写真だけあるときは、そのことを項目に書く。"""
+    from . import guide_answer_page as GAP
+    c, S = cfg(), GAP.sec_cfg()
+    lines = []
+
+    def say(s):
+        lines.append(s)
+        return esc(s)
+    plan = doc["sections_plan"]
+    title = doc.get("title") or title_of(doc)
+    blocks = md_blocks(doc.get("text") or "")
+    cap = c["max_species"]
+    pool = PhotoPool(max_bytes)
+    shown, nophoto, over, used = [], [], [], 0
+    after = {}                                                  # 項目の最後の塊の番号 → その後ろに置く HTML
+    summary = []
+    for s in plan["sections"]:
+        if not s["blocks"]:
+            continue
+        names = []
+        for x in s["species"]:
+            if used >= cap:
+                over.append(x["name"])
+                shown.append((x["name"], False))
+                continue
+            used += 1
+            names.append(x["name"])
+        sec_shown = []
+        cards = _cards_for(names, photo_for, photo_credit, pool, say, sec_shown, nophoto, over)
+        shown += sec_shown
+        with_photo = [n for n, ok in sec_shown if ok]
+        parts = []
+        if cards:
+            parts.append('<ul class="birds">' + "".join(cards) + "</ul>")
+            kinds = {x["derived"] for x in s["species"] if x["name"] in with_photo}
+            if "fallback" in kinds:
+                parts.append(f'<p class="note">{say(S["fallback_note"])}</p>')
+            elif any(k for k in kinds):
+                parts.append(f'<p class="note">{say(S["derived_note"])}</p>')
+            center = s.get("center")
+            if center and center not in with_photo and with_photo:
+                parts.append(f'<p class="note">{say(S["substitute_note"].format(shown="・".join(with_photo), center=center))}</p>')
+        if parts:
+            after[s["blocks"][-1]] = "\n".join(parts)
+        summary.append({"heading": s["heading"], "photos": with_photo})
+    named = set(plan.get("named") or [])
+    nophoto = [n for n in nophoto if n in named]                # 第4部: 本文に名前の出る種だけ
+    over = [n for n in over if n in named]
+    body = [f"<h1>{say(title)}</h1>"]
+    if shown:
+        body.append(f'<p class="note">{say(c["photo_note"])}</p>')
+    if over:
+        body.append(f'<p class="note">{say(c["over_limit_names"].format(names="・".join(over)))}</p>')
+    if nophoto:
+        body.append(f'<p class="note">{say(c["no_photo_names"].format(names="・".join(nophoto)))}</p>')
+    for i, b in enumerate(blocks):
+        body.append(_block_html(b, say))
+        if after.get(i):
+            body.append(after[i])
+    body.append(f'<p class="note">{say(c["footer"])}</p>')
+    doc["_summary"] = {"sections": summary, "no_photo": nophoto}
     return _page(title, body, csp, pool), lines, shown
 
 

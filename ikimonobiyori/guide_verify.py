@@ -1172,7 +1172,7 @@ def last_guide_path(env=None):
     return data_path("logs/last_guide_answer.json", env)
 
 
-def remember_final(text, question, bid, now, env=None, full_text=None, sources_full=None):
+def remember_final(text, question, bid, now, env=None, full_text=None, sources_full=None, cited=None):
     """合格した最終の文を覚える(ask final-check と Stop フックが、この文と一致するときだけ受け入れる)。
     段階85 第2部: full_text は URL つきの出典の形(写真つきのページの材料)、sources_full は ask source-urls が出す URL つきの出典の行。"""
     from . import final_check as FC
@@ -1184,6 +1184,8 @@ def remember_final(text, question, bid, now, env=None, full_text=None, sources_f
         doc["full_text"] = full_text
     if sources_full is not None:
         doc["sources_full"] = list(sources_full)
+    if cited is not None:                                # 指示書 weekend-page-sections 第4・5部: ページの出典の確かめ(本文で使った事実・カードの印)
+        doc["cited"] = list(cited)
     p.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
@@ -1238,7 +1240,7 @@ def run(draft, bid, *, now, env=None):
     if status in ("PASS", "FALLBACK") and text:
         (GB.brief_dir(env) / f"{bid}.final.txt").write_text(text, encoding="utf-8")
         if status == "PASS":                             # 段階85 第2部: 写真つきのページと ask source-urls には URL つきの出典
-            remember_final(text, brief.get("question"), bid, now, env, full_text=r["final"], sources_full=r["sources_full"])
+            remember_final(text, brief.get("question"), bid, now, env, full_text=r["final"], sources_full=r["sources_full"], cited=r["cited"])
         else:
             remember_final(text, brief.get("question"), bid, now, env)
     if status == "PASS":                                 # 段階78 第5部: 足りなかったことの記録
