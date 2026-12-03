@@ -321,3 +321,66 @@ class VerifyRemembersCited(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PublishHook(Base):
+    """第5部: Claude Code の公開の前のフック(合成の入力。公開はしない)。"""
+
+    def decide(self, payload):
+        from ikimonobiyori import page_publish_hook as PH
+        return PH.decide(payload, self.env)
+
+    def test_page_made_by_ask_page_passes(self):
+        r, html = self.make()
+        self.assertTrue(r["check"]["ok"])
+        stop, _why = self.decide({"tool_name": "mcp__claude-artifacts__publish_files", "tool_input": {"files": [{"as": "index.html", "path": r["path"]}]}})
+        self.assertFalse(stop)
+        stop, _why = self.decide({"tool_name": "mcp__claude-artifacts__publish_version", "tool_input": {"content": html}})
+        self.assertFalse(stop)
+
+    def test_hand_edited_page_is_stopped(self):
+        _r, html = self.make()
+        stop, why = self.decide({"tool_name": "mcp__claude-artifacts__publish_version", "tool_input": {"content": html.replace("<h2>花</h2>", "<h2>花です</h2>")}})
+        self.assertTrue(stop)
+        self.assertIn("手で書き換えた", why)
+
+    def test_failed_page_is_stopped(self):
+        with mock.patch.object(GAP, "check_page", return_value={"ok": False, "errors": [{"code": "photo_outside", "text": "x"}]}):
+            r, _html = self.make()
+        stop, _why = self.decide({"tool_name": "mcp__claude-artifacts__publish_files", "tool_input": {"files": [{"as": "index.html", "path": r["path"]}]}})
+        self.assertTrue(stop)
+
+    def test_edit_version_of_page_parts_is_stopped_and_others_pass(self):
+        stop, _ = self.decide({"tool_name": "mcp__claude-artifacts__edit_version", "tool_input": {"edits": [{"old_text": '<ul class="birds"><li class="bird">', "new_text": ""}]}})
+        self.assertTrue(stop)
+        stop, _ = self.decide({"tool_name": "mcp__claude-artifacts__edit_version", "tool_input": {"edits": [{"old_text": "<p>a</p>", "new_text": "<p>b</p>"}]}})
+        self.assertFalse(stop)
+
+    def test_other_pages_and_bad_input_pass(self):
+        from ikimonobiyori import page_publish_hook as PH
+        import io
+        stop, _ = self.decide({"tool_name": "mcp__claude-artifacts__publish_version", "tool_input": {"content": "<!DOCTYPE html><p>別のページ</p>"}})
+        self.assertFalse(stop)
+        self.assertEqual(PH.main(io.StringIO("{not json"), self.env), 0)
+        self.assertEqual(PH.main(io.StringIO(json.dumps({"tool_name": "Bash", "tool_input": {}})), self.env), 0)
+
+
+class Procedure(unittest.TestCase):
+    """第5部・第6部: 手順書に、公開前の確かめと「作り直して」の決まりがある(CLAUDE.md・AGENTS.md・スキルは同じ文)。"""
+
+    def test_rules_are_written(self):
+        root = Path(__file__).resolve().parents[1]
+        for p in (root / "CLAUDE.md", root / "AGENTS.md", root / ".claude" / "skills" / "ikimono-weekend" / "SKILL.md"):
+            s = p.read_text(encoding="utf-8")
+            self.assertIn("終了コード 3 なら公開しない", s, p.name)
+            self.assertIn("ページを手で直さない", s, p.name)
+        g = (root / "docs" / "guide-mode.md").read_text(encoding="utf-8")
+        for needle in ("できたページ(HTML)を手で書き換えない", "何を変えたか", "page_publish_check.py", "最初の返事と同じ文はくり返さない"):
+            self.assertIn(needle, g)
+
+    def test_hook_is_configured(self):
+        root = Path(__file__).resolve().parents[1]
+        s = json.loads((root / ".claude" / "settings.json").read_text(encoding="utf-8"))
+        pre = s["hooks"]["PreToolUse"]
+        self.assertTrue(any("publish_files" in h["matcher"] and "edit_version" in h["matcher"] for h in pre))
+        self.assertTrue(any("page_publish_check.py" in x["command"] for h in pre for x in h["hooks"]))

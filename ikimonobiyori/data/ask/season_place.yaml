@@ -208,6 +208,11 @@ guide_page:
         source_not_used: "出典に、本文で使っていない出典があります: {url}"
         substitute_unsaid: "項目「{heading}」の中心の{center}と写真の種が違うのに、そのことが書かれていません"
       # ask page-reply: 確かめに外れたページ(公開しない)のときの文(利用者向け。作業の言葉を使わない)
+      # Claude Code の公開の前のフック(.claude/hooks/page_publish_check.py)が止めるときの理由(エージェント向け)
+      hook:
+        not_made: "このページは、ask page が最後に作ったページと中身が違います(手で書き換えたページは公開しない)。下書き・資料・設定を直して ask verify → ask page で作り直し、そのファイルを publish_files で公開してください。"
+        failed: "このページは公開前の確かめに外れています(公開しない)。下書き・資料・設定を直して作り直すか、ask page-reply(--url なし)の文を送ってください。"
+        hand_edit: "公開したページを手で書き換えないでください。下書き・資料・設定を直して ask verify → ask page で作り直し、同じ Artifact に publish_files で公開してください。"
       publish_refused: "確かめに外れたページは公開しない(--url を付けない。下書き・資料・設定を直して作り直すか、--url なしの文を送る)"
       failed_reply: "「{title}」のページは、写真の並びに確かめきれないところがあったので、公開していません。{reasons}\n{url}"
   # 文に種の名前がなく、名所の樹種も分からないとき(紅葉の答え)に載せる代表の種。花・野鳥は名前のない種を足さない

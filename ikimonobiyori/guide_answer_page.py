@@ -15,6 +15,7 @@ from .park_page import esc, link, safe_url
 
 URL_RE = re.compile(r"https?://[^\s<>\"]+")
 _HIRA = re.compile(r"[ぁ-ゖー]+")
+NL = chr(10)
 
 
 def cfg():
@@ -416,6 +417,8 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None):
             "derived": (plan or {}).get("derived") if plan is not None else {n: "record" for n, _ in sp_all if n not in named},
             "allowed_urls": sorted(allowed) if allowed is not None else None,
             "centers": {s["heading"]: s["center"] for s in (plan or {}).get("sections") or [] if s.get("center")}}
+    from .page_publish_hook import PAGE_MARK                       # 第5部: 公開の前のフックが、このページだと分かる印
+    html_text = html_text.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + NL + PAGE_MARK, 1)
     chk = check_page(html_text, info)                             # 第5部: 公開の前の自動の確かめ
     out = (guide_photos.page_dir(env) if env else guide_photos.page_dir()) / cfg()["file"].format(brief=doc.get("brief") or "x", date=now.date().isoformat())
     out.parent.mkdir(parents=True, exist_ok=True)
