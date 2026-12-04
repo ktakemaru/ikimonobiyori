@@ -910,7 +910,7 @@ def main(argv=None, http_get=None):
     p.add_argument("--out-dir", required=True)
     p.add_argument("--now")
     p = sub.add_parser("record", help="読んだ事実を記録する。利用者が現地で確認した記録は source_class: user(URL なし・state_date と state(言葉のまま)が要る・part・unseen は任意)")
-    p.add_argument("--out-dir", required=True)
+    p.add_argument("--out-dir", help="作業フォルダ(省くとデータ置き場 IKIMONOBIYORI_DATA_DIR。本人の決定 2026-12-04)")
     p.add_argument("--batch", required=True)
     p = sub.add_parser("photos", help="答えに載る種の写真のうち、手元にないものを取りに行く(段階38・57。上限の範囲)")
     p.add_argument("--out-dir", help="作業フォルダ(省くと直前の計画)")
@@ -1069,6 +1069,9 @@ def main(argv=None, http_get=None):
     p.add_argument("--out-dir", help="作業フォルダ(あれば、計画の案内を添える)")
     a = ap.parse_args(argv)
     pol = load_policy()
+    if a.step == "record" and not a.out_dir:       # 本人の決定 2026-12-04: record の --out-dir を省いたらデータ置き場に書く(エージェントが --out-dir 無しで 1 回失敗していた)
+        from .paths import data_dir
+        a.out_dir = str(data_dir())
     if getattr(a, "out_dir", None):                # 段階70 第2部: 相対パスはデータ置き場からの相対(リポジトリの中に作業フォルダを作らない)
         a.out_dir = str(work_path(a.out_dir))
     out_dir = getattr(a, "out_dir", None)          # origin・dates には作業フォルダがない
@@ -1080,6 +1083,11 @@ def main(argv=None, http_get=None):
                 _out(GAP.ensure_photos(GAP.species(g)))
                 return 0
             doc = GAP.make(g, _clock())
+            if not doc["check"]["ok"]:                   # 指示書 weekend-page-sections 第5部: 確かめに外れたページは公開しない
+                print(GAP.sec_cfg()["check"]["stop_line"], file=sys.stderr)
+                for e in doc["check"]["errors"]:
+                    print(f"- {e['code']}: {e['text']}", file=sys.stderr)
+                return 3
             print(doc["line"])
             if getattr(a, "open", False) and hasattr(os, "startfile"):
                 os.startfile(doc["path"])
@@ -1312,6 +1320,11 @@ def main(argv=None, http_get=None):
             if not a.place:
                 print("--place <名所> が要ります", file=sys.stderr)
                 return 2
+            if not a.none_reason:                        # 指示書 weekend-page-sections 第8部: 開いた質問は、手元の都県の外も探してから印を付ける
+                why = CS.open_breadth_unspread(a.brief, a.place)
+                if why:
+                    print(why, file=sys.stderr)
+                    return 2
             try:
                 _out(CS.note_searched(a.brief, a.place, found=not a.none_reason, reason=a.none_reason, now=now))
             except (OSError, ValueError) as ex:

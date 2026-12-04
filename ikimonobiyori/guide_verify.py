@@ -765,6 +765,7 @@ def check(draft, brief, c=None, env=None):
     errs += general_talk_errors(sents, brief, c)           # 一般の話は上限まで(docs/guide-voice.md §1b)
     errs += today_errors(body, brief, c)                   # 聞かれた日に今日が入るときは「今日(月/日・曜日)」と書く
     errs += must_attach_errors(sents, body, brief, c)      # 今も有効な通行止め・閉鎖・復旧中の案内を、その場所の案内に添える
+    errs += open_spread_errors(parsed, sents, brief, c)    # 指示書 weekend-page-sections 第8部の続き: 出発地の地域の外の今年の現況を使わない答えにしない
     errs += place_line_errors(parsed, sents, brief, c)     # 返事の反映2 の 3・4: 場所の行に状態を書く・見られる根拠のない場所を一覧に入れない
     errs += CS.current_status_errors(sents, strip_markers(parsed["body"], c), brief, c, env, _err)
     by = {r["id"]: r for r in (brief.get("facts") or []) + (brief.get("seasonal_obs") or []) + (brief.get("cards") or [])}
@@ -1090,6 +1091,52 @@ def _line_tokens(text, P, exclude=()):
     return [t for t in dict.fromkeys(re.findall(P["token_re"], text or "")) if not any(t in e for e in ex)]
 
 
+def open_spread_errors(parsed, sents, brief, c):
+    """第8部の続き(2026-12-04。本人の指示 A): 開いた質問で、手元に出発地の地域の組の外の今年の現況(資料の節「聞かれた対象の今年の現況」)があるのに、
+    場所の行(「注意」の見出しより前の「- **名前**」)が出発地の地域の組の場所だけなら止める(12-04 の試しで、千葉の本埜白鳥の郷の現況があっても神奈川・東京だけになった)。"""
+    from . import current_status as CS
+    from . import observations as O
+    from . import origins
+    S = (CS.open_cfg(c) or {}).get("spread_check") or {}
+    op = (brief.get("current_status") or {}).get("open") or {}
+    if not S.get("enabled") or not op.get("known"):
+        return []
+    home_pref = (origins.lookup(brief.get("origin") or "") or {}).get("prefecture")
+    home = CS.group_of(home_pref)
+    if not home:
+        return []
+    prefs = {}
+    for r in brief.get("candidates") or []:
+        if r.get("name") and r.get("prefecture"):
+            prefs[O._key(r["name"])] = r["prefecture"]
+    outside = [k["name"] for k in op["known"] if k.get("prefecture") and CS.group_of(k["prefecture"]) not in (home, None)]
+    if not outside:
+        return []
+    for k in op["known"]:
+        if k.get("prefecture"):
+            prefs.setdefault(O._key(k["name"]), k["prefecture"])
+    P = c.get("place_line") or {}
+    line_re = re.compile(P["line_re"])
+    caution, first = False, None
+    by_line = {}
+    for x in sents:
+        by_line.setdefault(x["line"], x)
+    for ln, line in enumerate(parsed["body"], 1):
+        if line.lstrip().startswith("#"):
+            caution = any(w in line for w in P.get("caution_heading_words") or [])
+            continue
+        if caution or not line_re.match(line):
+            continue
+        first = first or by_line.get(ln)
+        m = re.search(r"\*\*(.+?)\*\*", line)
+        name = O._key(re.sub(r"[(（].*$", "", m.group(1))) if m else ""
+        if CS.group_of(prefs.get(name)) not in (home, None):
+            return []
+    if first is None:
+        return []
+    return [_err(S["code"], first, S["why"].format(home=home, names="・".join(outside[:3])), S["fix"].format(names="・".join(outside[:3])))]
+
+
 def place_line_errors(parsed, sents, brief, c):
     """場所の行(「- **名前**」の行)の照らし。
     3: 今年の現況の事実を印にした行には、その事実の状態を書く(日付と発行元だけの行にしない)。
@@ -1172,7 +1219,7 @@ def last_guide_path(env=None):
     return data_path("logs/last_guide_answer.json", env)
 
 
-def remember_final(text, question, bid, now, env=None, full_text=None, sources_full=None):
+def remember_final(text, question, bid, now, env=None, full_text=None, sources_full=None, cited=None):
     """合格した最終の文を覚える(ask final-check と Stop フックが、この文と一致するときだけ受け入れる)。
     段階85 第2部: full_text は URL つきの出典の形(写真つきのページの材料)、sources_full は ask source-urls が出す URL つきの出典の行。"""
     from . import final_check as FC
@@ -1184,6 +1231,8 @@ def remember_final(text, question, bid, now, env=None, full_text=None, sources_f
         doc["full_text"] = full_text
     if sources_full is not None:
         doc["sources_full"] = list(sources_full)
+    if cited is not None:                                # 指示書 weekend-page-sections 第4・5部: ページの出典の確かめ(本文で使った事実・カードの印)
+        doc["cited"] = list(cited)
     p.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
@@ -1238,7 +1287,7 @@ def run(draft, bid, *, now, env=None):
     if status in ("PASS", "FALLBACK") and text:
         (GB.brief_dir(env) / f"{bid}.final.txt").write_text(text, encoding="utf-8")
         if status == "PASS":                             # 段階85 第2部: 写真つきのページと ask source-urls には URL つきの出典
-            remember_final(text, brief.get("question"), bid, now, env, full_text=r["final"], sources_full=r["sources_full"])
+            remember_final(text, brief.get("question"), bid, now, env, full_text=r["final"], sources_full=r["sources_full"], cited=r["cited"])
         else:
             remember_final(text, brief.get("question"), bid, now, env)
     if status == "PASS":                                 # 段階78 第5部: 足りなかったことの記録
