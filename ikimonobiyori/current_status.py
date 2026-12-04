@@ -839,6 +839,8 @@ def add_open_facts(F, question, cond, cands, now, env, c, only=None, grow=True):
     policy = O.load_policy()
     for r in recs[: _v(OC["max_known"])]:
         name = r["_name"]
+        if not r.get("_pref") and r.get("_city"):
+            r["_pref"] = O.prefecture_of_city(r["_city"])   # 第8部の続き(2026-12-04): 市町村だけの記録(本埜白鳥の郷・印西市)も都県で数える
         have = next((f for f in F.rows if f.get("kind") == "current" and O._key(f.get("place")) == O._key(name)
                      and (f.get("url") or None) == (r.get("url") or None) and (f.get("observed") or None) == r["_sd"]
                      and (r.get("state") or "") in (f.get("content") or "")), None)   # 状態の文も同じときだけ指す(同じ日に読み直した別の文を隠さない)
@@ -856,8 +858,8 @@ def add_open_facts(F, question, cond, cands, now, env, c, only=None, grow=True):
             pass                                          # part のある記録だけの名所は、候補にしない(順位・候補の今年の現況に part の記録を使わない。指示書 current-status 第 2 部)
         elif cand is None:
             cand = {"subject": r["subject"], "rank": None, "name": name, "chosen": False, "basis": "current",
-                    "current_state": r.get("state_norm") or r.get("state"), "prefecture": r.get("_pref"), "city": r.get("_city"),
-                    "reasons": [OC["lines"]["candidate_reason"]]}
+                    "current_state": r.get("state_norm") or r.get("state"), "current_date": r["_sd"], "prefecture": r.get("_pref"), "city": r.get("_city"),
+                    "group": group_of(r.get("_pref")), "reasons": [OC["lines"]["candidate_reason"]]}
             cands.append(cand)
             by_name[O._key(name)] = cand
         elif not cand.get("current_state") and not r.get("part"):
@@ -941,6 +943,12 @@ def open_spread(block, c=None):
     todo = [g["name"] for g in GB.cfg().get("region_groups") or []
             if any(p in in_range for p in g["prefectures"]) and not any(p in known for p in g["prefectures"])]
     return {"known_prefectures": known, "todo_groups": todo}
+
+
+def group_of(pref):
+    """都県 → 地域の組の名前(guide_mode.yaml の region_groups)。無ければ None。"""
+    from . import guide_brief as GB
+    return next((g["name"] for g in GB.cfg().get("region_groups") or [] if pref and pref in g["prefectures"]), None)
 
 
 def open_breadth_unspread(bid, place, env=None, c=None):

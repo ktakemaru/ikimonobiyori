@@ -2830,6 +2830,10 @@ def _loc(r):
 def _cand_md(r):
     """候補の 1 行(資料の Markdown の「候補と順位」と「聞かれた山の名所」で同じ文)。"""
     why = "、".join(x for x in [r.get("outlook"), r.get("phrase"), *(r.get("reasons") or [])] if x)
+    if r.get("rank") is None and r.get("basis") == "current":   # 第8部の続き: 手元の今年の現況から足した候補(開いた質問)を「例年の目安」と書かない
+        st = "・".join(x for x in (r.get("current_state"), _md(r["current_date"]) + "時点" if r.get("current_date") else "") if x)
+        return (f"- [{r.get('subject') or ''}・今年の現況あり・{r.get('group') or ''}] {r['name']}({_loc(r)} {_dist(r)})"
+                + (f"・{st}" if st else "") + "・" + "、".join(r.get("reasons") or []))
     if r.get("rank") is None:
         tag = "種の名所" if r.get("basis") == "species" else "季節の目玉" if r.get("basis") == "highlight" else "例年の目安"
         return (f"- [{tag}・{r.get('group') or ''}] {r['name']}({_loc(r)} {_dist(r)})"

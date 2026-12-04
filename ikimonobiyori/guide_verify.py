@@ -765,6 +765,7 @@ def check(draft, brief, c=None, env=None):
     errs += general_talk_errors(sents, brief, c)           # 一般の話は上限まで(docs/guide-voice.md §1b)
     errs += today_errors(body, brief, c)                   # 聞かれた日に今日が入るときは「今日(月/日・曜日)」と書く
     errs += must_attach_errors(sents, body, brief, c)      # 今も有効な通行止め・閉鎖・復旧中の案内を、その場所の案内に添える
+    errs += open_spread_errors(parsed, sents, brief, c)    # 指示書 weekend-page-sections 第8部の続き: 出発地の地域の外の今年の現況を使わない答えにしない
     errs += place_line_errors(parsed, sents, brief, c)     # 返事の反映2 の 3・4: 場所の行に状態を書く・見られる根拠のない場所を一覧に入れない
     errs += CS.current_status_errors(sents, strip_markers(parsed["body"], c), brief, c, env, _err)
     by = {r["id"]: r for r in (brief.get("facts") or []) + (brief.get("seasonal_obs") or []) + (brief.get("cards") or [])}
@@ -1088,6 +1089,52 @@ def must_attach_errors(sents, body, brief, c):
 def _line_tokens(text, P, exclude=()):
     ex = [e for e in exclude if e]
     return [t for t in dict.fromkeys(re.findall(P["token_re"], text or "")) if not any(t in e for e in ex)]
+
+
+def open_spread_errors(parsed, sents, brief, c):
+    """第8部の続き(2026-12-04。本人の指示 A): 開いた質問で、手元に出発地の地域の組の外の今年の現況(資料の節「聞かれた対象の今年の現況」)があるのに、
+    場所の行(「注意」の見出しより前の「- **名前**」)が出発地の地域の組の場所だけなら止める(12-04 の試しで、千葉の本埜白鳥の郷の現況があっても神奈川・東京だけになった)。"""
+    from . import current_status as CS
+    from . import observations as O
+    from . import origins
+    S = (CS.open_cfg(c) or {}).get("spread_check") or {}
+    op = (brief.get("current_status") or {}).get("open") or {}
+    if not S.get("enabled") or not op.get("known"):
+        return []
+    home_pref = (origins.lookup(brief.get("origin") or "") or {}).get("prefecture")
+    home = CS.group_of(home_pref)
+    if not home:
+        return []
+    prefs = {}
+    for r in brief.get("candidates") or []:
+        if r.get("name") and r.get("prefecture"):
+            prefs[O._key(r["name"])] = r["prefecture"]
+    outside = [k["name"] for k in op["known"] if k.get("prefecture") and CS.group_of(k["prefecture"]) not in (home, None)]
+    if not outside:
+        return []
+    for k in op["known"]:
+        if k.get("prefecture"):
+            prefs.setdefault(O._key(k["name"]), k["prefecture"])
+    P = c.get("place_line") or {}
+    line_re = re.compile(P["line_re"])
+    caution, first = False, None
+    by_line = {}
+    for x in sents:
+        by_line.setdefault(x["line"], x)
+    for ln, line in enumerate(parsed["body"], 1):
+        if line.lstrip().startswith("#"):
+            caution = any(w in line for w in P.get("caution_heading_words") or [])
+            continue
+        if caution or not line_re.match(line):
+            continue
+        first = first or by_line.get(ln)
+        m = re.search(r"\*\*(.+?)\*\*", line)
+        name = O._key(re.sub(r"[(（].*$", "", m.group(1))) if m else ""
+        if CS.group_of(prefs.get(name)) not in (home, None):
+            return []
+    if first is None:
+        return []
+    return [_err(S["code"], first, S["why"].format(home=home, names="・".join(outside[:3])), S["fix"].format(names="・".join(outside[:3])))]
 
 
 def place_line_errors(parsed, sents, brief, c):

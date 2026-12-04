@@ -791,6 +791,12 @@ current_status:
     target_confirmed: {value: 3, source: "指示書 open-question-breadth 5-2(今年の現況を公式で確かめた場所が 3 か所以上。2026-11-28 の試し 1 問目は検索 2 回・取得 3 回で止まった)", provisional: true}
     # 指示書 weekend-page-sections 第8部: 手元の都県の外の記録が 1 つも無いまま ask research searched を実行したときの文(エージェント向け。終了コード 2)
     spread_stop: "まだ手元の都県({known})の外を確かめていません。手元に今年の現況の無い地域({todo})を地域ごとに検索し、公式ページで確かめたものを ask record(公式ページが無ければ ask record-unverified)してから、もう一度実行してください。探しても見つからなかったときは --none <理由> を付けて実行してください。"
+    # 第8部の続き(2026-12-04。本人の指示 A): 手元に出発地の地域の組(region_groups)の外の今年の現況があるのに、場所の一覧が出発地の地域の組の場所だけの下書きを止める(照合)
+    spread_check:
+      enabled: true
+      code: open_spread_missing
+      why: "手元に{home}の外の今年の現況({names})があるのに、場所の一覧が{home}の場所だけです"
+      fix: "{names}のうち 1 か所以上を、今年の現況の印を付けて場所の一覧に入れる(遠い場所は距離と、現況の日付を同じ文に書く)"
     why: "「{where}」の{what}を広く探す(開いた質問)"
     search_words: "{what} {year}年{month}月 見頃 公式(都県の名前を変えて範囲全体で)"
     lines:

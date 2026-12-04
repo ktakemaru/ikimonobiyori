@@ -44,7 +44,7 @@ Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内�
 - 生き物・お出かけの質問は `python -X utf8 -m ikimonobiyori.ask brief "<質問の文>"` で資料を作り、資料と `docs/guide-voice.md` だけで下書きを書き(Web 検索・ほかのコマンドで事実を足さない)、`ask verify <下書き> --brief <id>` の標準出力を**一字一句そのまま**送る。不合格は 2 回まで書き直し、3 回目に出る答え(今までの形の答え)を送る。続けて聞く質問は `--prev <前の資料の id>`。
 - **最終メッセージは、道具の標準出力をそのまま貼る。1文字も足さない**(`ask verify`・`ask page-reply`・`ask source-urls`。合格したら、ほかのコマンドを実行せずに貼る)。前置き・途中の実況(「お送りします」「確かめています」など)・英語のメモは書かない。合間に書けるのは質問ごとの予告 1 行だけ(段階78・81・85。AGENTS.md「長い作業の前に伝える」)。
 - 出典は名前と日付だけ(段階85)。「出典を見せて」「URL を教えて」は `ask source-urls` の出力をそのまま送る(URL を書き写さない)。
-- **ページ・Artifact を頼まれたとき**(「artifactにして」など。段階81 の続き): 下書きが合格したら `ask page` → Artifact で公開 → `python -X utf8 -m ikimonobiyori.ask page-reply --url <公開したリンク>` の出力を**一字一句そのまま**送る(公開できなければ `--url` を省く)。答えの全文は会話に出さない。終了コード 3 なら公開しない。作り直し・写真の指摘は `docs/guide-mode.md`(ページを手で直さない)。
+- **ページ・Artifact を頼まれたとき**(段階81 の続き): 下書きが合格したら `ask page` → Artifact で公開 → `ask page-reply --url <公開したリンク>` の出力を**一字一句そのまま**送る(公開できなければ `--url` を省く)。答えの全文は会話に出さない。公開の前の確かめを必ず通す(終了コード 3 なら公開しない)。作り直し・写真の指摘は `docs/guide-mode.md`(ページを手で直さない)。
 - 資料に「調べる(資料が薄い)」の節があり Web が使えるときは、その節の手順で調べて記録し、資料を作り直す(段階78。名所と例年の時期は `ask research fetch`・`record`(1 問 3 ページ・2 分まで)。今年の現況は WebFetch で読み `ask record`・`ask research searched`。Web が使えなければ飛ばす。`docs/guide-mode.md` §5)。下書きは `docs/guide-voice.md` §1 の順番で、語りの材料を 1 点以上使う。
 - 今までの形(下の A〜E)が受け持つもの: `answer_form: classic` に戻したとき、単体の実行(`ask answer` を直接使う)、表にして比べる・写真つきのページ、新しい形の控え。新しい形の答えに「表にできます」などの案内を足さない。
 

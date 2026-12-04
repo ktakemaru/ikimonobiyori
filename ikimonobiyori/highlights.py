@@ -54,7 +54,13 @@ def places(question, cards=None):
             vocab.append((n, {"name": n, "terms": [n], "cities": [], "center": {"lat": s["lat"], "lon": s["lon"]}, "radius_km": c["site_radius_km"],
                               "site_id": s.get("id")}))
     rows = cards if cards is not None else K.load_shown()
+    from . import guide_brief as GB
+    G = GB.cfg()
+    topic = {w for t in G["card_themes"] for w in t["words"]} | set(G.get("general_place_words") or [])
     for r in rows:
+        pl = r.get("place") or ""
+        if pl in topic or pl.endswith(G.get("species_card_place_suffix") or "一般"):
+            continue                                       # 本人の承認 2026-12-04: 場所の欄が対象の語(紅葉)や「…一般」のカードは場所として扱わない
         for n in [r.get("place") or "", *(r.get("place_aliases") or [])]:
             if len(n) >= 2:
                 vocab.append((n, {"name": r.get("place"), "terms": [r.get("place"), *(r.get("place_aliases") or [])], "cities": [], "center": None, "radius_km": None}))

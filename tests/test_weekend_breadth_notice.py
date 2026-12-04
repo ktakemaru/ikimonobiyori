@@ -115,3 +115,59 @@ class Spread(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FollowUp1204(unittest.TestCase):
+    """本人の返事(2026-12-04): 紅葉の見どころの経路・出発地の地域の外の今年の現況・Codex の手順書。"""
+
+    def test_topic_cards_are_not_places(self):
+        from ikimonobiyori import highlights as HL
+        cards = [{"place": "紅葉", "place_aliases": ["モミジ"]}, {"place": "紅葉一般", "place_aliases": ["黄葉"]}, {"place": "試験高原", "place_aliases": []}]
+        self.assertEqual(HL.places("今週末の紅葉の見どころ", cards), [])
+        self.assertFalse(HL.is_place_dated("今週末の紅葉の見どころ", cards))
+        self.assertEqual([p["name"] for p in HL.places("今週末の試験高原の見どころ", cards)], ["試験高原"])
+
+    def test_group_of(self):
+        self.assertEqual(CS.group_of("千葉県"), "埼玉・千葉・茨城")
+        self.assertIsNone(CS.group_of(None))
+
+    def _brief(self, known):
+        return {"origin": "横浜", "question": "今週末の見どころ", "dates": {"today": "2026-12-04"}, "now": NOW.isoformat(),
+                "candidates": [{"name": "試験寺", "prefecture": "神奈川県"}, {"name": "試験沼", "prefecture": "千葉県"}],
+                "current_status": {"open": {"known": known}}, "facts": [], "cards": []}
+
+    def _errs(self, draft, brief):
+        from ikimonobiyori import guide_verify as GV
+        c = GV.cfg()
+        parsed = GV.parse_draft(draft, c)
+        return GV.open_spread_errors(parsed, GV.sentences(parsed["body"], c), brief, c)
+
+    def test_draft_with_only_home_places_is_stopped(self):
+        known = [{"name": "試験寺", "prefecture": "神奈川県"}, {"name": "試験沼", "prefecture": "千葉県"}]
+        e = self._errs("## 紅葉\n- **試験寺**: 見頃です。\n", self._brief(known))
+        self.assertEqual([x["code"] for x in e], ["open_spread_missing"])
+        self.assertIn("試験沼", e[0]["fix"])
+        self.assertEqual(self._errs("## 紅葉\n- **試験寺**: 見頃です。\n- **試験沼**: 白鳥が来ています。\n", self._brief(known)), [])
+
+    def test_no_outside_record_no_error(self):
+        known = [{"name": "試験寺", "prefecture": "神奈川県"}]
+        self.assertEqual(self._errs("## 紅葉\n- **試験寺**: 見頃です。\n", self._brief(known)), [])
+
+    def test_caution_lines_do_not_count(self):
+        known = [{"name": "試験寺", "prefecture": "神奈川県"}, {"name": "試験沼", "prefecture": "千葉県"}]
+        e = self._errs("## 紅葉\n- **試験寺**: 見頃です。\n\n## 注意\n- **試験沼**: 駐車場は混みます。\n", self._brief(known))
+        self.assertEqual([x["code"] for x in e], ["open_spread_missing"])
+
+    def test_unranked_current_candidate_is_not_labelled_typical(self):
+        line = GB._cand_md({"rank": None, "basis": "current", "subject": "birds", "name": "試験沼", "prefecture": "千葉県", "city": "印西市",
+                            "group": "埼玉・千葉・茨城", "current_state": "状態不明", "current_date": "2026-11-29", "distance_km": 63,
+                            "distance_text": "直線で約63km", "reasons": ["手元に今年の現況がある(開いた質問)"]})
+        self.assertIn("今年の現況あり・埼玉・千葉・茨城", line)
+        self.assertIn("11/29時点", line)
+        self.assertNotIn("例年の目安", line)
+
+    def test_codex_instruction(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parent.parent
+        for p in ("AGENTS.md", "CLAUDE.md"):
+            self.assertIn("公開の前の確かめを必ず通す", (root / p).read_text(encoding="utf-8"), p)

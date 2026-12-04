@@ -198,7 +198,8 @@ def is_sections_page(text, place_names=(), brief_subjects=None):
 
 def _mask(text, names):
     """名所の名前(長い順)を同じ長さの記号で隠す(「もみじ回廊」の「もみじ」を種として数えない)。"""
-    for n in sorted({n for n in names if n and len(n) >= cfg()["min_word_chars"]}, key=len, reverse=True):
+    k = cfg()["min_word_chars"]                            # 設定は 1 回だけ読む(名前ごとに読むと、1 回のページで数秒遅くなった)
+    for n in sorted({n for n in names if n and len(n) >= k and n in text}, key=len, reverse=True):
         text = text.replace(n, "\0" * len(n))
     return text
 
@@ -595,7 +596,8 @@ def page_summary(html_text, built=None, info=None):
 # ---- 段階81 の続き 5: ページの題(資料から決める。AI に書かせない) ----
 
 def _longest_in(text, names):
-    hits = [n for n in names if n and len(n) >= cfg()["min_word_chars"] and n in text]
+    k = cfg()["min_word_chars"]                            # 設定は 1 回だけ読む(同じ結果。名前ごとに読まない)
+    hits = [n for n in names if n and len(n) >= k and n in text]
     return max(hits, key=len) if hits else None
 
 
