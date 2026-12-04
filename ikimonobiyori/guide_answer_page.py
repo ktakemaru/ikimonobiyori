@@ -155,16 +155,17 @@ def sec_cfg():
     return cfg()["sections"]
 
 
-def heading_subject(heading):
-    """見出しの文 → 対象(autumn_leaves など)か None(長い語から見る)。"""
+def heading_subject(heading, place_names=()):
+    """見出しの文 → 対象(autumn_leaves など)か None(長い語から見る)。名所の名前(「本埜白鳥の郷」「紅葉台」)の中の語は数えない。"""
     hs = sec_cfg()["heading_subjects"]
+    h = _mask(heading or "", place_names)
     for w in sorted(hs, key=len, reverse=True):
-        if w in (heading or ""):
+        if w in h:
             return hs[w]
     return None
 
 
-def text_sections(text):
+def text_sections(text, place_names=()):
     """答えの文(出典の節より前)→ 項目の一覧 [{heading, subject, blocks: [塊の番号], text}](見出しの前の文は heading None)。
     塊の番号は answer_page.md_blocks(文全体)の番号。"""
     from . import answer_page as APG
@@ -174,7 +175,7 @@ def text_sections(text):
         if b["kind"] == "h2":
             if b["texts"][0] in stops:
                 break
-            out.append({"heading": b["texts"][0], "subject": heading_subject(b["texts"][0]), "blocks": [], "text": ""})
+            out.append({"heading": b["texts"][0], "subject": heading_subject(b["texts"][0], place_names), "blocks": [], "text": ""})
             continue
         if b["kind"] == "h3" and b["texts"][0] in stops:
             break
@@ -185,10 +186,14 @@ def text_sections(text):
     return out
 
 
-def is_sections_page(text):
-    """総合ページか: 対象の見出し(違う対象)が sections.min_subject_headings 以上。"""
-    subs = {s["subject"] for s in text_sections(text) if s["subject"]}
-    return len(subs) >= sec_cfg()["min_subject_headings"]
+def is_sections_page(text, place_names=(), brief_subjects=None):
+    """総合ページか: 対象の見出し(違う対象。名所の名前の中の語は数えない)が sections.min_subject_headings 以上で、
+    資料の対象(brief_subjects。分かるとき)も同じ数以上。"""
+    n = sec_cfg()["min_subject_headings"]
+    if brief_subjects is not None and len(brief_subjects) < n:
+        return False
+    subs = {s["subject"] for s in text_sections(text, place_names) if s["subject"]}
+    return len(subs) >= n
 
 
 def _mask(text, names):
@@ -244,16 +249,21 @@ def section_plan(doc, env=None):
     from .plan_page import species_of
     c = cfg()
     text = doc.get("text") or ""
-    if not is_sections_page(text):
-        return None
-    pp = ask.load_policy()["plan_page"]
     cands = _facts_candidates(doc.get("brief"), env)
-    words = _word_table(cands, env)
     place_names = {cand.get("name") for _sj, cand in cands} | set(ask.place_names())
     for _sj, cand in cands:
         place_names |= set(cand.get("aliases") or [])
+    try:
+        from . import guide_brief as GB
+        bsubs = (GB.load(doc.get("brief"), env) or {}).get("subjects") if doc.get("brief") else None
+    except (OSError, ValueError, TypeError):
+        bsubs = None
+    if not is_sections_page(text, place_names, bsubs):
+        return None
+    pp = ask.load_policy()["plan_page"]
+    words = _word_table(cands, env)
     secs, seen, all_words, derived_of = [], set(), {}, {}
-    for s in text_sections(text):
+    for s in text_sections(text, place_names):
         if s["heading"] is None:
             continue
         masked = _mask(s["text"], place_names)
@@ -682,9 +692,11 @@ def remember_page(doc, title, path, now, env=None, check=None, summary=None, sha
     prev = None
     try:
         old = json.loads(p.read_text(encoding="utf-8"))
-        if old.get("question") == doc.get("question") and (old.get("reply") or old.get("prev")):
+        from . import answer_page as APG                 # 前のページが有効期間(page.valid_hours)の中のときだけ(来週の同じ質問は作り直しではない)
+        fresh = timedelta(0) <= now - datetime.fromisoformat(old["saved_at"]) <= timedelta(hours=APG.cfg()["valid_hours"])
+        if fresh and old.get("question") == doc.get("question") and (old.get("reply") or old.get("prev")):
             prev = {"summary": old.get("summary"), "title": old.get("title"), "url": old.get("url")} if old.get("reply") else old.get("prev")
-    except (OSError, ValueError, TypeError):
+    except (OSError, ValueError, TypeError, KeyError):
         pass
     p.write_text(json.dumps({"saved_at": now.isoformat(), "brief": doc.get("brief"), "final_saved_at": doc.get("saved_at"),
                              "question": doc.get("question"), "title": title, "path": path, "reply": None, "check": check,

@@ -384,3 +384,42 @@ class Procedure(unittest.TestCase):
         pre = s["hooks"]["PreToolUse"]
         self.assertTrue(any("publish_files" in h["matcher"] and "edit_version" in h["matcher"] for h in pre))
         self.assertTrue(any("page_publish_check.py" in x["command"] for h in pre for x in h["hooks"]))
+
+
+class AdvisorFixes(Base):
+    """見出しの中の名所の名前で総合ページにしない・資料の対象が 1 つなら総合ページにしない・来週の同じ質問は作り直しではない・返事の文は送る検査に通る。"""
+
+    def test_place_names_in_headings_do_not_make_sections(self):
+        text = "はじめ。\n\n## 試験白鳥の郷\nコハクチョウが見られます。\n\n## 試験花ガーデン\nサザンカが咲いています。\n"
+        cands = {"birds": [{"name": "試験白鳥の郷"}], "flowers": [{"name": "試験花ガーデン"}]}
+        self.assertIsNone(GAP.section_plan(self.save(text=text, cands=cands), self.env))
+
+    def test_one_subject_brief_is_not_a_sections_page(self):
+        cands = {"birds": CANDS["birds"]}
+        self.assertIsNone(GAP.section_plan(self.save(cands=cands), self.env))
+
+    def test_same_question_next_week_is_not_a_rebuild(self):
+        self.make()
+        GAP.page_reply("https://claude.ai/artifact/AbC_12-x", NOW, self.env)
+        later = datetime.fromisoformat("2026-12-11T10:00:00+09:00")
+        self.save(saved="2026-12-11T09:00:00+09:00")
+        g = GAP.newest(later, self.env)
+        GAP.make(g, later, self.env, fetch=False)
+        t = GAP.page_reply("https://claude.ai/artifact/AbC_12-x", later, self.env)
+        self.assertIn("写真つきページです", t)
+        self.assertNotIn("作り直しました", t)
+
+    def test_new_reply_texts_pass_the_send_check(self):
+        from ikimonobiyori import final_check as FC
+        self.make()
+        GAP.page_reply("https://claude.ai/artifact/AbC_12-x", NOW, self.env)
+        self.make(text=TEXT.replace("温室でカリアンドラが開花中です。", ""), saved="2026-12-04T09:30:00+09:00")
+        t = GAP.page_reply("https://claude.ai/artifact/AbC_12-x", NOW, self.env)
+        self.assertEqual(FC.run(t, now=NOW, env=self.env)["text"], t + "\n")
+        with mock.patch.object(GAP, "check_page", return_value={"ok": False, "errors": [{"code": "photo_outside", "text": "イチョウの写真が、イチョウの名前の出ない項目「注意」にあります"}]}):
+            self.make(saved="2026-12-04T09:40:00+09:00")
+        f = GAP.page_reply(None, NOW, self.env)
+        self.assertEqual(FC.run(f, now=NOW, env=self.env)["text"], f + "\n")
+        for x in (t, f):
+            for w in ("検査", "資料", "記録", "コマンド", "合格"):
+                self.assertNotIn(w, x)
