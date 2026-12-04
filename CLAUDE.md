@@ -44,7 +44,7 @@ Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内�
 - 生き物・お出かけの質問は `python -X utf8 -m ikimonobiyori.ask brief "<質問の文>"` で資料を作り、資料と `docs/guide-voice.md` だけで下書きを書き(Web 検索・ほかのコマンドで事実を足さない)、`ask verify <下書き> --brief <id>` の標準出力を**一字一句そのまま**送る。不合格は 2 回まで書き直し、3 回目に出る答え(今までの形の答え)を送る。続けて聞く質問は `--prev <前の資料の id>`。
 - **最終メッセージは、道具の標準出力をそのまま貼る。1文字も足さない**(`ask verify`・`ask page-reply`・`ask source-urls`。合格したら、ほかのコマンドを実行せずに貼る)。前置き・途中の実況(「お送りします」「確かめています」など)・英語のメモは書かない。合間に書けるのは質問ごとの予告 1 行だけ(段階78・81・85。AGENTS.md「長い作業の前に伝える」)。
 - 出典は名前と日付だけ(段階85)。「出典を見せて」「URL を教えて」は `ask source-urls` の出力をそのまま送る(URL を書き写さない)。
-- **ページ・Artifact を頼まれたとき**(段階81 の続き): 下書きが合格したら `ask page` → Artifact で公開 → `ask page-reply --url <公開したリンク>` の出力を**一字一句そのまま**送る(公開できなければ `--url` を省く)。答えの全文は会話に出さない。公開の前の確かめを必ず通す(終了コード 3 なら公開しない)。作り直し・写真の指摘は `docs/guide-mode.md`(ページを手で直さない)。
+- **ページ・Artifact を頼まれたとき**: 下書きが合格したら `ask page` → Artifact で公開 → `ask page-reply --url <公開したリンク>` の出力を**一字一句そのまま**送る(公開できなければ `--url` を省く)。答えの全文は会話に出さない。公開の前の確かめを必ず通す(終了コード 3 なら公開しない)。作り直し・写真の指摘は `docs/guide-mode.md`(ページを手で直さない)。
 - 資料に「調べる(資料が薄い)」の節があり Web が使えるときは、その節の手順で調べて記録し、資料を作り直す(段階78。名所と例年の時期は `ask research fetch`・`record`(1 問 3 ページ・2 分まで)。今年の現況は WebFetch で読み `ask record`・`ask research searched`。Web が使えなければ飛ばす。`docs/guide-mode.md` §5)。下書きは `docs/guide-voice.md` §1 の順番で、語りの材料を 1 点以上使う。
 - 今までの形(下の A〜E)が受け持つもの: `answer_form: classic` に戻したとき、単体の実行(`ask answer` を直接使う)、表にして比べる・写真つきのページ、新しい形の控え。新しい形の答えに「表にできます」などの案内を足さない。
 
@@ -73,7 +73,7 @@ Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内�
 
 ### C. 読み方・記録(エージェントが公開ページを読むとき)
 - 公開ページの読み取り(WebSearch・WebFetch)は自由(利用者に確認しない)。1 回の質問で検索・取得は各 8 回が目安(必要なら理由を残して超えてよい)。個人情報・この環境の情報を URL・検索語に入れない。GET・公開ページだけ、同じホストへ 1 秒以上空ける。robots.txt や応答で自動アクセスを拒否されたら読まず、人が開く URL にする。ログイン・フォーム・有料壁は回避しない。WebFetch がなければ `web-fetch` のサブエージェント。
-- **記録を残す(必ず。答えの前に)**: `ask record --batch reads.json`(1 件: subject・spot か name+city・state の原文・state_date(_text)・typical・event・practical・notice・url・publisher・source_class)。読んだ時刻はコードが時計から入れる(`--read-at` は渡さない)。検索で見つけた事実も記録してから使う。場所の表記ゆれは `ask place-alias`。
+- **記録を残す(必ず。答えの前に)**: `ask record --batch reads.json`(`--out-dir` を省くとデータ置き場に書く。1 件: subject・spot か name+city・state の原文・state_date(_text)・typical・event・practical・notice・url・publisher・source_class)。読んだ時刻はコードが入れる(`--read-at` は渡さない)。検索で見つけた事実も記録してから使う。場所の表記ゆれは `ask place-alias`。
 - 個別のコマンド(デバッグ用): `ikimonobiyori.ask prepare` → `ikimonobiyori.ask record` → `ikimonobiyori.ask facts` → `ask plan`(plan の `sections` に従う。見出しは節が2つ以上のときだけ)→ `ask skeleton` → `ask polish-check` / `ikimonobiyori.ask verify`(`--reply`)。評価表は `docs/ask-rubric.md`。答えの組み立て(段階48): 結論が先、狙い別の節、今週末の見込みは根拠つき、読めなかった項目は「確認できていません」。
 
 ### D. ガイド型・野草・野鳥の現況

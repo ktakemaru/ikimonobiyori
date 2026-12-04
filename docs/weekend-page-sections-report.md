@@ -250,3 +250,9 @@ commit(第2〜6部): dbc39d9(コード)・49bdf93(写真の一覧と学名)・3a
 ### 追加の決めてほしいこと
 
 7. `ask record` の書き方: CLAUDE.md の C は `ask record --batch reads.json` だが、実際は `--out-dir <データ置き場>` が要る(エージェントが 1 回失敗してから気づく)。手順書の書き方を直すか、`--out-dir` を省いたらデータ置き場にするか。
+
+### 追加 7 の反映(本人の決定 2026-12-04)
+
+- `ask record` の `--out-dir` を省けるようにし、省いたらデータ置き場(`IKIMONOBIYORI_DATA_DIR`。未設定なら利用者ごとの既定)に書く。ほかのコマンドの `--out-dir` は変えていない。
+- CLAUDE.md・AGENTS.md・SKILL.md(同じ文)の記録の行に「`--out-dir` を省くとデータ置き場に書く」と添えた。SKILL.md の字数の上限(15000 バイト)のため、同じ節の「時計から」と「(段階81 の続き)」を省いた(意味は変わらない)。
+- テスト: `tests/test_weekend_breadth_notice.py` の `RecordOutDirDefault`。関係するテスト(test_weekend_breadth_notice・test_stage63b・test_sources・test_stage23・test_reading_steps・test_stage65・test_stage72_hook・test_codex_hook・test_codex_support・test_stage20_records・test_weekend_page_sections・test_stage81_page_reply)は `Ran 269 tests` / `OK`(と 20 件 OK)。全テストは今回は実行していない。

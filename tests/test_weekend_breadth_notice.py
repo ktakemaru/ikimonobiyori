@@ -171,3 +171,34 @@ class FollowUp1204(unittest.TestCase):
         root = Path(__file__).resolve().parent.parent
         for p in ("AGENTS.md", "CLAUDE.md"):
             self.assertIn("公開の前の確かめを必ず通す", (root / p).read_text(encoding="utf-8"), p)
+
+
+class RecordOutDirDefault(unittest.TestCase):
+    """本人の決定 2026-12-04: ask record の --out-dir を省いたらデータ置き場(IKIMONOBIYORI_DATA_DIR)に書く。"""
+
+    def test_record_without_out_dir_writes_to_the_data_dir(self):
+        from pathlib import Path
+        from ikimonobiyori import ask
+        with tempfile.TemporaryDirectory() as d:
+            env = {"IKIMONOBIYORI_DATA_DIR": d}
+            batch = Path(d) / "reads.json"
+            batch.write_text(json.dumps([{"subject": "autumn_leaves", "name": "試験の渓谷", "prefecture": "神奈川県", "city": "試験市",
+                                          "state": "見頃", "state_date": "2026-12-03", "url": "https://example.org/news",
+                                          "publisher": "試験市観光協会", "source_class": "official"}], ensure_ascii=False), encoding="utf-8")
+            seen = {}
+            real = ask.Flow
+
+            def spy(out_dir, **kw):
+                seen["out_dir"] = out_dir
+                return real(out_dir, **kw)
+            with mock.patch.dict("os.environ", env), mock.patch.object(ask, "Flow", side_effect=spy), \
+                 redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                code = ask.main(["record", "--batch", str(batch)])
+            self.assertEqual(code, 0)
+            self.assertEqual(Path(seen["out_dir"]), Path(d))
+
+    def test_instructions_say_so(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parent.parent
+        for p in ("AGENTS.md", "CLAUDE.md", ".claude/skills/ikimono-weekend/SKILL.md"):
+            self.assertIn("`--out-dir` を省くとデータ置き場に書く", (root / p).read_text(encoding="utf-8"), p)
