@@ -559,6 +559,61 @@ def _note_page(bid, url, now, env, cached=False, publisher=None):
     _save_state(bid, st, env)
 
 
+# ---- 読めなかった情報源(2026-12-07 夜の自動運転 第7部 7-2。決定 7) ----
+
+def unread_line(items):
+    """読めなかった情報源 → 答えの「## 注意」に書く決まった文(件数と対象の名前。URL は書かない)。無ければ None。"""
+    names = list(dict.fromkeys(x["target"] for x in items or [] if x.get("target")))
+    if not names:
+        return None
+    return cfg()["unread"]["line"].format(n=len(names), targets="・".join(names))
+
+
+def note_unread(bid, target, *, url=None, reason=None, env=None, now=None):
+    """読めなかった情報源(取得に失敗した・中身が読めなかったページ)を、この資料の調べた記録に残す(同じ対象は 1 件)。
+    → {unread: [{target, url, reason, at}], line}。通信しない。"""
+    target = (target or "").strip()
+    if not target:
+        raise ValueError("読めなかった対象の名前が要ります")
+    now = now or datetime.now().astimezone().replace(microsecond=0)
+    st = _load_state(bid, env)
+    st["question"] = st.get("question") or _brief_question(bid, env)
+    st.setdefault("tried_at", now.isoformat())
+    items = st.setdefault("unread", [])
+    if not any(x.get("target") == target for x in items):
+        items.append({"target": target, "url": url, "reason": reason, "at": now.isoformat()})
+    _save_state(bid, st, env)
+    return {"unread": items, "line": unread_line(items)}
+
+
+def unread_for(question, bid, now, env=None, hours=None):
+    """資料に入れる読めなかった情報源: この資料の番号の記録と、同じ質問で once_hours の中に調べた記録(調べたあとに作り直した資料のため)。
+    → {items, line} か None。"""
+    R = cfg()
+    hours = R["once_hours"] if hours is None else hours
+    d = rdir(env) / "questions"
+    items = []
+    if not d.exists():
+        return None
+    for p in sorted(d.glob("*.json")):
+        try:
+            st = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not st.get("unread"):
+            continue
+        same = p.stem == bid
+        if not same and question and st.get("question") == question:
+            try:
+                at = datetime.fromisoformat(st.get("first_at") or st.get("tried_at") or "")
+                same = 0 <= (now - at).total_seconds() <= hours * 3600
+            except (ValueError, TypeError):
+                same = False
+        if same:
+            items += [x for x in st["unread"] if x.get("target") not in {y.get("target") for y in items}]
+    return {"items": items, "line": unread_line(items)} if items else None
+
+
 # ---- 記録 ----
 
 def record(items, bid, *, question=None, env=None, now=None):

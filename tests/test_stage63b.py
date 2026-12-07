@@ -231,7 +231,7 @@ class SmallDocs(unittest.TestCase):
     """第4部・段階63a 第8部: 指示の文書は小さく、今有効な決まりの一覧。手順は ask answer を 1 回。"""
 
     def test_sizes(self):
-        self.assertLessEqual(len((ROOT / ".claude" / "skills" / "ikimono-weekend" / "SKILL.md").read_bytes()), 15000)
+        self.assertLessEqual(len((ROOT / ".claude" / "skills" / "ikimono-weekend" / "SKILL.md").read_bytes()), 15500)      # 2026-12-07 決定 13: 15,000 → 15,500
         self.assertLessEqual(len((ROOT / "CLAUDE.md").read_bytes()), 30000)
         self.assertLessEqual(len((ROOT / "AGENTS.md").read_bytes()), 30000)
 

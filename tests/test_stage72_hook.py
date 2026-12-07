@@ -191,7 +191,7 @@ class Settings(unittest.TestCase):
 
     def test_skill_size_limit(self):
         p = ROOT / ".claude" / "skills" / "ikimono-weekend" / "SKILL.md"
-        self.assertLessEqual(len(p.read_bytes()), 15000)
+        self.assertLessEqual(len(p.read_bytes()), 15500)      # 2026-12-07 決定 13: 15,000 → 15,500
 
 
 if __name__ == "__main__":

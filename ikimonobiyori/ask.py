@@ -967,10 +967,11 @@ def main(argv=None, http_get=None):
     p.add_argument("--no-refresh", action="store_true", help="候補の現況のページを読み直さない(この読み直しの通信をしない。ほかの取得の扱いは変えていない)。資料の auto_refresh.refused に、引数で切ったことが入る(2026-12-01)")
     p.add_argument("--out-dir", help=argparse.SUPPRESS)
     p = sub.add_parser("research", help="段階78 第4部: その場で調べる。fetch <URL> --brief <id>(公式ページの本文を読む。1 つの質問で 3 ページ・2 分まで)|record --brief <id> --file <JSON>|list")
-    p.add_argument("action", choices=["fetch", "record", "list", "searched", "pending", "seen"])   # pending・seen: 指示書 open-question-breadth の続き 第1部(見つけた公式ページの一覧に残す・一覧のページを読めた印)
+    p.add_argument("action", choices=["fetch", "record", "list", "searched", "pending", "seen", "unread"])   # unread: 読めなかった情報源を残す(2026-12-07 夜 第7部 7-2)   # pending・seen: 指示書 open-question-breadth の続き 第1部(見つけた公式ページの一覧に残す・一覧のページを読めた印)
     p.add_argument("url", nargs="?")
     p.add_argument("--place", help="searched: 今年の現況を調べた名所(資料の節「調べる」の名前。指示書 current-status 第 4・6 部)")
     p.add_argument("--none", dest="none_reason", help="searched: 新しい情報が取れなかったときの理由(短く)")
+    p.add_argument("--reason", dest="unread_reason", help="unread: 読めなかった理由(短く。答えには出さない)")
     p.add_argument("--publisher", help="fetch: 公式の一覧にないホスト(観光協会の独自ドメインなど)の発行元の名前。本文にその名前があるときだけ読む")
     p.add_argument("--brief")
     p.add_argument("--file")
@@ -1303,6 +1304,20 @@ def main(argv=None, http_get=None):
         if not a.brief:
             print("--brief <資料の id> が要ります", file=sys.stderr)
             return 2
+        if a.action == "unread":                         # 2026-12-07 夜 第7部 7-2: 読めなかった情報源(--place に対象の名前。URL は記録だけ)
+            if not a.place:
+                print("--place <読めなかった対象の名前> が要ります", file=sys.stderr)
+                return 2
+            r = RS.note_unread(a.brief, a.place, url=a.url, reason=a.unread_reason, now=now)
+            from . import guide_brief as GB
+            try:
+                doc = GB.load(a.brief)
+                doc["unread_sources"] = {"items": r["unread"], "line": r["line"]}
+                GB.save(doc)                              # 資料に決まった文を入れる(照合はこの文を確かめる)
+            except (OSError, ValueError):
+                pass
+            _out(r)
+            return 0
         if a.action == "fetch":
             if not a.url:
                 print("URL がありません", file=sys.stderr)

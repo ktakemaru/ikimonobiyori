@@ -824,6 +824,25 @@ def _legend_state(r, policy):
     return st
 
 
+def capped_records(recs, OC):
+    """手元の今年の現況の記録(新しい順)を上限で切る(2026-12-07 夜の自動運転 第7部 7-1)。
+    まず対象(紅葉・花・野鳥)ごとに max_known_by_subject の件数まで新しい順に取り、残りの枠(全体の上限 max_known まで)を
+    新しい順に埋める。対象が 1 つだけの質問は、今までどおり全体の上限まで入る。並びは元の新しい順のまま。"""
+    total = _v(OC["max_known"])
+    share = _v(OC.get("max_known_by_subject")) or {}
+    take, n = set(), {}
+    for i, r in enumerate(recs):
+        sj = r.get("subject")
+        if len(take) < total and n.get(sj, 0) < int(share.get(sj, 0)):
+            take.add(i)
+            n[sj] = n.get(sj, 0) + 1
+    for i, r in enumerate(recs):
+        if len(take) >= total:
+            break
+        take.add(i)
+    return [r for i, r in enumerate(recs) if i in take]
+
+
 def add_open_facts(F, question, cond, cands, now, env, c, only=None, grow=True):
     """手元の今年の現況を事実にし(同じ名所・同じ URL・同じ日付の事実が既にあれば指すだけ)、候補に無い名所は候補に足す。
     → {where, what, species, known: [{name, fact, state_date, publisher, source_class}]}(新しい順)。
@@ -837,7 +856,7 @@ def add_open_facts(F, question, cond, cands, now, env, c, only=None, grow=True):
     known = []
     by_name = {O._key(n): r for r in cands for n in [r.get("name"), *(r.get("merged_from") or [])] if n}
     policy = O.load_policy()
-    for r in recs[: _v(OC["max_known"])]:
+    for r in capped_records(recs, OC):                     # 2026-12-07 夜: 上限を対象ごとに分ける(紅葉の記録で野鳥が押し出されないように)
         name = r["_name"]
         if not r.get("_pref") and r.get("_city"):
             r["_pref"] = O.prefecture_of_city(r["_city"])   # 第8部の続き(2026-12-04): 市町村だけの記録(本埜白鳥の郷・印西市)も都県で数える
@@ -868,7 +887,7 @@ def add_open_facts(F, question, cond, cands, now, env, c, only=None, grow=True):
         known.append({"name": name, "fact": fr["id"], "state_date": r["_sd"], "publisher": fr.get("source"), "source_class": fr.get("source_class"),
                       "prefecture": r.get("_pref") or (cand or {}).get("prefecture")})   # 第8部: 手元の現況のある都県
     earlier = []                                           # 続き 第4部: 少し前の様子(同じ場所に 14 日以内の記録があれば出さない。候補・順位には使わない)
-    recent_names = {O._key(r["_name"]) for r in recs}
+    recent_names = {O._key(k["name"]) for k in known}      # 2026-12-07 夜: 実際に入れた分だけを除く(上限で切った記録の名所は、少し前の様子に出てよい)
     for r in open_records(question, cond, now, env, c, species_words=words if species else None, older=True):
         if only is not None and not only(r):
             continue

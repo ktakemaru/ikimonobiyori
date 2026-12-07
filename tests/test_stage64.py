@@ -322,7 +322,7 @@ class Part5RecordManners(unittest.TestCase):
         self.assertIn("**答えの本文は `ask answer` の出力だけ**", s)
         self.assertIn("名所の記録が足りません", s)
         self.assertIn("`basis: page`", s)
-        self.assertLessEqual(len(s.encode("utf-8")), 15000)
+        self.assertLessEqual(len(s.encode("utf-8")), 15500)      # 2026-12-07 決定 13: 15,000 → 15,500
 
     def test_season_place_uses_a_recorded_spot(self):
         import tempfile
