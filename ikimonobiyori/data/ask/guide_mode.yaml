@@ -786,6 +786,8 @@ current_status:
       later_unknown_words: [その後, 確かめられていません, 確かめていません, 確認できていません, 分かりません]
       fix: "「○月○日時点では見頃でした。その後の様子は確かめられていません」の形で、日付と、その後の様子が分からないことを同じ文に書く"
     max_known: {value: 20, source: "資料に並べる手元の今年の現況の数の上限(仮置き。2026-11-28 の写しで、花の開いた質問の日付つきの記録は 11 件)", provisional: true}
+    # 2026-12-07 夜: 対象ごとに先に取る件数(残りの枠は新しい順に埋める。合わせて max_known まで)。12/7 の写しで、紅葉の記録(14 日以内 43 件)が上限を埋め、本埜白鳥の郷(野鳥・11/29)が押し出された
+    max_known_by_subject: {value: {autumn_leaves: 8, flowers: 6, birds: 6}, source: "仮置き(2026-12-07 夜の自動運転)。12/7 の写しの 14 日以内の記録は 紅葉 43・花 13・野鳥 5 件", provisional: true}
     max_searches: {value: 8, source: "指示書 open-question-breadth 1-3(1 問あたり検索 8 回の初期値。第 5 部の試しで見直す)", provisional: true}
     max_pages: {value: 16, source: "指示書 open-question-breadth 1-3(1 問あたりページの取得 16 回の初期値。第 5 部の試しで見直す)", provisional: true}
     target_confirmed: {value: 3, source: "指示書 open-question-breadth 5-2(今年の現況を公式で確かめた場所が 3 か所以上。2026-11-28 の試し 1 問目は検索 2 回・取得 3 回で止まった)", provisional: true}
