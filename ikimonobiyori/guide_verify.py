@@ -768,6 +768,7 @@ def check(draft, brief, c=None, env=None):
     errs += open_spread_errors(parsed, sents, brief, c)    # 指示書 weekend-page-sections 第8部の続き: 出発地の地域の外の今年の現況を使わない答えにしない
     errs += place_line_errors(parsed, sents, brief, c)     # 返事の反映2 の 3・4: 場所の行に状態を書く・見られる根拠のない場所を一覧に入れない
     errs += CS.current_status_errors(sents, strip_markers(parsed["body"], c), brief, c, env, _err)
+    errs += unread_errors(body, brief, c)                  # 2026-12-07 夜 第7部 7-2: 読めなかった情報源の決まった文
     by = {r["id"]: r for r in (brief.get("facts") or []) + (brief.get("seasonal_obs") or []) + (brief.get("cards") or [])}
     cited = [{**by[i], "_year": str(brief.get("now") or "")[:4]} for i in cited_ids if i in by]
     src = final_sources(cited, c)
@@ -1065,6 +1066,19 @@ def today_errors(body, brief, c):
     if re.search(rf"今日\({re.escape(md)}[・･]{wd}\)", plain):
         return []
     return [{"code": "today_not_marked", "line": 0, "sentence": "", "detail": T["ng_why"].format(md=md, wd=wd), "fix": T["ng_fix"].format(md=md, wd=wd)}]
+
+
+def unread_errors(body, brief, c):
+    """資料に読めなかった情報源の決まった文(unread_sources.line。ask research unread で残したもの)があるのに、答えにその文が無い。"""
+    line = (brief.get("unread_sources") or {}).get("line")
+    if not line:
+        return []
+    flat = lambda s: re.sub(r"[\s*]", "", s or "")      # noqa: E731  空白・太字の記号は見ない
+    if flat(line) in flat(body):
+        return []
+    n = len((brief.get("unread_sources") or {}).get("items") or [])
+    return [{"code": "unread_sources_missing", "line": 0, "sentence": "", "detail": f"読めなかった情報源が {n} 件あるのに、その決まった文がない",
+             "fix": f"「## 注意」に「{line}」をそのまま書く"}]
 
 
 def must_attach_errors(sents, body, brief, c):

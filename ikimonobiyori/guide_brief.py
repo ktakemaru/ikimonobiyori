@@ -2157,6 +2157,9 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
         "rules": _rules_for(c, cond),
         "fallback": {"text": res.get("text") or "", "stage": res.get("stage"), "status": res.get("status")},
     }
+    unread = RS.unread_for(question, bid, now, env)      # 2026-12-07 夜 第7部 7-2: 読めなかった情報源の決まった文(照合で確かめる)
+    if unread:
+        doc["unread_sources"] = unread
     return doc
 
 
@@ -3036,6 +3039,8 @@ def render_md(doc):
           *([cfg()["weekend_over"]["brief_line"].format(line=weekend_over_line(d))] if weekend_over_line(d) else []),
           f"- 質問の型: {doc.get('intent')} / 経路: {doc.get('route')} / 範囲: {doc.get('scope')} {doc.get('region') or ''} {'・'.join(doc.get('areas') or [])}",
           f"- 出発地: {doc.get('origin')}", *notice_md_line(doc), ""]
+    if (doc.get("unread_sources") or {}).get("line"):      # 2026-12-07 夜 第7部 7-2
+        L += [cfg()["research"]["unread"]["brief_line"].format(line=doc["unread_sources"]["line"]), ""]
     changed = [p for p in (doc.get("auto_refresh") or {}).get("pages") or [] if p.get("result") == "changed"]
     if changed:                                           # 段階85 第1部: 読み直して内容が変わった公式の現況(2026-12-03 第1部 2: 候補と順位より前)
         A = cfg()["auto_refresh"]["lines"]
