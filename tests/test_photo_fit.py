@@ -98,5 +98,34 @@ class FetchPrefersLandscape(unittest.TestCase):
         self.assertEqual(self.pick([self.photo(1, 1536, 2048), self.photo(2, 2048, 1536, lic="cc-by-nc-nd-x")]), (1, None))
 
 
+
+class PhenologyPrefersLandscape(unittest.TestCase):
+    """花の写真(開花 > つぼみ。fetch_phenology)でも、同じ状態の中では横長と分かる写真を先に。状態の順は変えない。"""
+
+    def run_fetch(self, routes):
+        import json
+        from test_stage39 import NOSLEEP, TODAY, Net
+        from test_stage53 import PH, ROW
+
+        def obs(*photos):
+            return json.dumps({"results": [{"photos": [
+                {"id": i, "license_code": "cc-by", "attribution": f"(c) 撮影者{i}, some rights reserved",
+                 "url": f"https://inaturalist-open-data.s3.amazonaws.com/photos/{i}/square.jpg",
+                 **({"original_dimensions": {"width": w, "height": h}} if w else {})} for i, w, h in photos]}]})
+        net = Net({k: (200, obs(*v)) for k, v in routes.items()})
+        got, _unused, _rep = IP.fetch_phenology([ROW], http_get=net.get, http_bytes=net.get_bytes, ph=PH, max_requests=20,
+                                                has_cache=lambda _t: False, today=TODAY, sleep=NOSLEEP)
+        return got[0]["meta"]["state"], got[0]["meta"]["photo_id"]
+
+    def test_landscape_within_the_same_state(self):
+        self.assertEqual(self.run_fetch({"term_value_id=13": [(11, 1536, 2048), (12, 2048, 1536)], "term_value_id=15": []}), ("開花", 12))
+
+    def test_state_order_wins_over_shape(self):
+        self.assertEqual(self.run_fetch({"term_value_id=13": [(11, 1536, 2048)], "term_value_id=15": [(22, 2048, 1536)]}), ("開花", 11))
+
+    def test_no_sizes_keep_the_old_choice(self):
+        self.assertEqual(self.run_fetch({"term_value_id=13": [(11, None, None), (12, None, None)], "term_value_id=15": []}), ("開花", 11))
+
+
 if __name__ == "__main__":
     unittest.main()

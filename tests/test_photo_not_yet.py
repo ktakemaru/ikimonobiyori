@@ -81,5 +81,32 @@ class NotYet(unittest.TestCase):
         self.assertNotIn(NOTE, html)
 
 
+    def test_sections_page_and_the_check_before_publishing(self):
+        """総合ページ(花と野鳥の見出し。今週末のおすすめの形)でも、咲く前の場所の花の写真だけに付く。公開前の確かめの結果は同じ。"""
+        def run(state):
+            self.facts([self.cand("試験梅園", state)])
+            w = GB.brief_dir(self.env) / f"{BID}.work"
+            facts = json.loads((w / "facts.json").read_text(encoding="utf-8"))
+            facts["subjects"]["birds"] = {"candidates": [{"name": "試験池", "park_birds": [{"name": "カワセミ"}]}]}
+            (w / "facts.json").write_text(json.dumps(facts, ensure_ascii=False), encoding="utf-8")
+            guide_photos.add_to_table([{"name": "ウメ", "scientific": "Prunus mume", "taxon_id": 990001, "checked_on": "2026-12-11"}], theme="花", env=self.env)
+            for name, tid in (("ウメ", 990001), ("カワセミ", guide_photos.load_table(self.env)["カワセミ"]["taxon_id"])):
+                guide_photos.save_photo({"ext": "jpeg", "data": jpeg() + name.encode(), "meta": {
+                    "image_type": "jpeg", "license": "CC BY", "attribution": "撮影者" + name, "photo_page": f"https://www.inaturalist.org/photos/{tid}",
+                    "taxon_id": tid, "name": name, "scientific": "x", "state": "開花", "source": None}}, self.env)
+            doc = {"saved_at": "2026-12-11T09:00:00+09:00", "brief": BID, "question": "今週末のおすすめは?",
+                   "text": "## 花\n試験梅園の梅は、まだつぼみです。\n\n## 野鳥\n試験池でカワセミが見られます。\n"}
+            self.assertIsNotNone(GAP.section_plan(doc, self.env))
+            r = GAP.make(doc, datetime.fromisoformat("2026-12-11T10:00:00+09:00"), self.env, fetch=False)
+            return open(r["path"], encoding="utf-8").read(), r["check"]
+        html, chk = run("見頃前")
+        self.assertIn(NOTE + "写真: 撮影者ウメ", html)
+        self.assertNotIn(NOTE + "写真: 撮影者カワセミ", html)
+        html2, chk2 = run("見頃")
+        self.assertNotIn(NOTE, html2)
+        self.assertEqual(chk, chk2)
+        self.assertTrue(chk["ok"])
+
+
 if __name__ == "__main__":
     unittest.main()

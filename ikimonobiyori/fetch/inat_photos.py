@@ -207,6 +207,13 @@ def _dims(d):
     return (w, h)
 
 
+def _landscape(p):
+    """写真の候補が横長と分かるか(original_dimensions。photo_pool.LANDSCAPE_MIN 以上)。"""
+    from ..photo_pool import LANDSCAPE_MIN
+    d = p.get("dims")
+    return bool(d) and d[0] / d[1] >= LANDSCAPE_MIN
+
+
 def _usable_one(p, ph):
     label = ph["licenses"].get((p["license_code"] or "").lower())
     if not label:
@@ -229,7 +236,6 @@ def usable_photo(row, taxon, ph, skip=frozenset()):
     skip は、目で見て使わないと決めた写真の id(段階30)。
     2026-12-11: 使える写真のうち、横長と分かる写真(original_dimensions。photo_pool.LANDSCAPE_MIN 以上)があれば、その最初の 1 枚。
     なければ今までどおり使える最初の 1 枚(ページでは切らずに全体を見せる)。"""
-    from ..photo_pool import LANDSCAPE_MIN
     if taxon["taxon_id"] != row["taxon_id"]:
         return None, "taxon の id が表と一致しない"
     if taxon["scientific"] != row["scientific"]:
@@ -243,8 +249,7 @@ def usable_photo(row, taxon, ph, skip=frozenset()):
             continue
         ok, why = _usable_one(p, ph)
         if ok:
-            d = p.get("dims")
-            if d and d[0] / d[1] >= LANDSCAPE_MIN:
+            if _landscape(p):
                 return ok, None
             fallback = fallback or ok
             continue
@@ -358,7 +363,8 @@ def parse_observation_photos(doc):
             url = p.get("url") if isinstance(p.get("url"), str) else None
             out.append({"photo_id": pid, "license_code": p.get("license_code") if isinstance(p.get("license_code"), str) else None,
                         "attribution": p.get("attribution") if isinstance(p.get("attribution"), str) else None,
-                        "urls": {"medium_url": url.replace("/square.", "/medium.")} if url else {}})
+                        "urls": {"medium_url": url.replace("/square.", "/medium.")} if url else {},
+                        "dims": _dims(p.get("original_dimensions"))})
     return out
 
 
@@ -408,14 +414,20 @@ def fetch_phenology(rows, *, http_get, http_bytes, ph, max_requests, has_cache, 
                 stop(i, "parse_error", f"応答の形が想定と違う: {ex}", after=True)
                 halted = True
                 break
+            fallback = None
             for p in cands:
                 if p["photo_id"] in (skip_photos or {}).get(row["taxon_id"], frozenset()):
                     continue
                 ok, why = _usable_one(p, ph)
                 if ok:
-                    chosen, state_label = ok, st["label"]
-                    break
+                    if _landscape(p):                            # 2026-12-11: 同じ状態の中で、横長と分かる写真を先に
+                        chosen, state_label = ok, st["label"]
+                        break
+                    fallback = fallback or ok
+                    continue
                 reasons.append(why)
+            if not chosen and fallback:
+                chosen, state_label = fallback, st["label"]
             if chosen:
                 break
         if halted and not chosen:
