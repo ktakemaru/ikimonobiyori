@@ -192,8 +192,26 @@ def parse_taxon(doc):
         seen.add(pid)
         photos.append({"photo_id": pid, "license_code": p.get("license_code") if isinstance(p.get("license_code"), str) else None,
                        "attribution": p.get("attribution") if isinstance(p.get("attribution"), str) else None,
-                       "urls": {k: v for k, v in p.items() if k.endswith("_url") and isinstance(v, str)}})
+                       "urls": {k: v for k, v in p.items() if k.endswith("_url") and isinstance(v, str)},
+                       "dims": _dims(p.get("original_dimensions"))})
     return {"taxon_id": tid, "scientific": r["name"], "photos": photos}
+
+
+def _dims(d):
+    """original_dimensions {width, height} → (幅, 高さ) か None(2026-12-11)。"""
+    if not isinstance(d, dict):
+        return None
+    w, h = d.get("width"), d.get("height")
+    if not all(isinstance(x, int) and not isinstance(x, bool) and x > 0 for x in (w, h)):
+        return None
+    return (w, h)
+
+
+def _landscape(p):
+    """写真の候補が横長と分かるか(original_dimensions。photo_pool.LANDSCAPE_MIN 以上)。"""
+    from ..photo_pool import LANDSCAPE_MIN
+    d = p.get("dims")
+    return bool(d) and d[0] / d[1] >= LANDSCAPE_MIN
 
 
 def _usable_one(p, ph):
@@ -215,22 +233,29 @@ def _usable_one(p, ph):
 def usable_photo(row, taxon, ph, skip=frozenset()):
     """表の 1 行と taxon の応答 → ({"image_url", ...}, None) か (None, 使わない理由)。
     既定の写真と taxon_photos を先頭から見て、使ってよいライセンス・ホストなどを満たす最初の 1 枚を選ぶ。
-    skip は、目で見て使わないと決めた写真の id(段階30)。"""
+    skip は、目で見て使わないと決めた写真の id(段階30)。
+    2026-12-11: 使える写真のうち、横長と分かる写真(original_dimensions。photo_pool.LANDSCAPE_MIN 以上)があれば、その最初の 1 枚。
+    なければ今までどおり使える最初の 1 枚(ページでは切らずに全体を見せる)。"""
     if taxon["taxon_id"] != row["taxon_id"]:
         return None, "taxon の id が表と一致しない"
     if taxon["scientific"] != row["scientific"]:
         return None, f"学名が表と一致しない({taxon['scientific']})"
     if not taxon["photos"]:
         return None, "既定の写真がない"
-    first = None
+    first, fallback = None, None
     for p in taxon["photos"]:
         if p["photo_id"] in skip:
             first = first or "目で見て使わないと決めた写真"
             continue
         ok, why = _usable_one(p, ph)
         if ok:
-            return ok, None
+            if _landscape(p):
+                return ok, None
+            fallback = fallback or ok
+            continue
         first = first or why
+    if fallback:
+        return fallback, None
     return None, f"{first}(写真 {len(taxon['photos'])} 枚のどれも使えない)" if len(taxon["photos"]) > 1 else first
 
 
@@ -338,7 +363,8 @@ def parse_observation_photos(doc):
             url = p.get("url") if isinstance(p.get("url"), str) else None
             out.append({"photo_id": pid, "license_code": p.get("license_code") if isinstance(p.get("license_code"), str) else None,
                         "attribution": p.get("attribution") if isinstance(p.get("attribution"), str) else None,
-                        "urls": {"medium_url": url.replace("/square.", "/medium.")} if url else {}})
+                        "urls": {"medium_url": url.replace("/square.", "/medium.")} if url else {},
+                        "dims": _dims(p.get("original_dimensions"))})
     return out
 
 
@@ -388,14 +414,20 @@ def fetch_phenology(rows, *, http_get, http_bytes, ph, max_requests, has_cache, 
                 stop(i, "parse_error", f"応答の形が想定と違う: {ex}", after=True)
                 halted = True
                 break
+            fallback = None
             for p in cands:
                 if p["photo_id"] in (skip_photos or {}).get(row["taxon_id"], frozenset()):
                     continue
                 ok, why = _usable_one(p, ph)
                 if ok:
-                    chosen, state_label = ok, st["label"]
-                    break
+                    if _landscape(p):                            # 2026-12-11: 同じ状態の中で、横長と分かる写真を先に
+                        chosen, state_label = ok, st["label"]
+                        break
+                    fallback = fallback or ok
+                    continue
                 reasons.append(why)
+            if not chosen and fallback:
+                chosen, state_label = fallback, st["label"]
             if chosen:
                 break
         if halted and not chosen:

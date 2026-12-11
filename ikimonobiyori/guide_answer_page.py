@@ -382,6 +382,26 @@ def clean_text(text):
     return re.sub(r"\*\*(.+?)\*\*", r"\1", text or "")
 
 
+def not_yet_species(doc, env=None):
+    """2026-12-11: 咲く前の場所だけに出る花の種(写真は咲いた姿なので、説明に guide_page.not_yet.note を足す)。
+    資料の花の名所のうち、本文(出典より前)に名前の出る場所を見て、現況の状態が not_yet.states の場所にだけ出る種。
+    同じ種が咲いている(または現況の分からない)場所にも出るなら足さない。"""
+    from . import ask
+    from .plan_page import species_of
+    ny = cfg().get("not_yet") or {}
+    states = set(ny.get("states") or ())
+    text = _body_text(doc.get("text"))
+    pp = ask.load_policy()["plan_page"]
+    yet, other = set(), set()
+    for sj, cand in _facts_candidates(doc.get("brief"), env):
+        if sj not in (ny.get("subjects") or ()) or not any(n and n in text for n in [cand.get("name")] + list(cand.get("aliases") or [])):
+            continue
+        st = (cand.get("current") or {}).get("state")
+        for n in species_of(cand, sj, pp):
+            (yet if st in states else other).add(n)
+    return yet - other
+
+
 def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None):
     """直前のガイドの答えのページを作ってデータ置き場に書く。→ {path, line, species, photos, fetched}"""
     from . import answer_page as APG
@@ -401,14 +421,21 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None):
     pp = ask.load_policy()["plan_page"]
     table = guide_photos.load_table(env) if env else guide_photos.load_table()
 
+    not_yet = not_yet_species(doc, env)                           # 2026-12-11: 咲く前の場所の花には「写真は咲いたときの姿です」
+    not_yet |= {APG.representative(n)["name"] for n in not_yet if APG.representative(n)}
+
     def photo_for(name):
         row = table.get(name)
         if not row:
             return None
-        return guide_photos.load_photo(row["taxon_id"], env) if env else guide_photos.load_photo(row["taxon_id"])
+        got = guide_photos.load_photo(row["taxon_id"], env) if env else guide_photos.load_photo(row["taxon_id"])
+        if got and name in not_yet:
+            got = ({**got[0], "_not_yet": True}, got[1])
+        return got
 
     def credit(meta):
-        return plan_page.author_credit(meta, gp)                 # 状態(開花など)は出さない(段階81 の追記)
+        line = plan_page.author_credit(meta, gp)                 # 状態(開花など)は出さない(段階81 の追記)
+        return cfg()["not_yet"]["note"] + line if meta.get("_not_yet") else line
     title = title_for(doc, env)
     allowed, card_urls = cited_urls(doc, env)
     text = split_knowledge_sources(doc.get("text"), card_urls)    # 第4部: 知識カードの出典は「知識の出典」に分ける

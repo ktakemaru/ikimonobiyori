@@ -2,12 +2,20 @@
 
 同じ種のカードが 1 ページに何度も出ても、画像のデータ(base64)は CSS に 1 回だけ書き、カードはクラスで参照する。
 CSP は `default-src 'none'; img-src data:; style-src 'unsafe-inline'` のまま(JavaScript なし。CSS の background-image の data: は img-src に含まれる)。
-縮小・再圧縮はしない(外部ライブラリを足さない)。画像のバイト列が同じものを同じ番号にする。"""
+縮小・再圧縮はしない(外部ライブラリを足さない)。画像のバイト列が同じものを同じ番号にする。
+
+2026-12-11: 枠は横 4:縦 3 のまま。横長の写真(幅 / 高さ が LANDSCAPE_MIN 以上)だけ今までどおり枠いっぱいに切り取り、
+縦長・正方形・やや横長の写真は、切らずに写真の全体を見せる(上下か左右に地の色の帯。縦長の鳥の頭が切れていた)。
+大きさは画像のヘッダーから読む(image_size)。読めない画像は今までどおり。カードの HTML(クラス)は変えない。"""
 import base64
 import hashlib
 import html
 
+from . import image_size
+
 MIME = {"jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
+LANDSCAPE_MIN = 1.25      # 枠(4:3 = 1.33)に切り取るのは、この比より横長の写真だけ(上下を 6% まで切る)
+FIT_CSS = "background-size: contain;"
 BASE_CSS = ".ph { display: block; width: 100%; aspect-ratio: 4 / 3; background-size: cover; background-position: center; background-repeat: no-repeat; background-color: #e7ebe8; border-radius: 0.3rem; }"
 
 
@@ -34,7 +42,8 @@ class PhotoPool:
             n = len(self._ids) + 1
             self._ids[key] = n
             uri = f"data:{MIME[meta['image_type']]};base64," + base64.b64encode(data).decode("ascii")
-            self._css.append(f'.ph{n} {{ background-image: url("{uri}"); }}')
+            fit = "" if image_size.is_landscape(image_size.size(data), LANDSCAPE_MIN) in (True, None) else " " + FIT_CSS
+            self._css.append(f'.ph{n} {{ background-image: url("{uri}");{fit} }}')
             self.bytes += len(data)
         self.refs += 1
         return f'<div class="ph ph{n}" role="img" aria-label="{html.escape(str(alt), quote=True)}"></div>'
