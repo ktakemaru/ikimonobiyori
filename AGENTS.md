@@ -20,7 +20,7 @@ Claude Code と Codex は同じ規則に従う(`CLAUDE.md` と `AGENTS.md` は�
    - テストは通信しない(ソケットは `tests/nonet.py` で禁止、子プロセスも `tests/nonet_child/` で禁止、`BIYORI_UNDER_TEST=1` は `--live` を常に拒否)。テストから子プロセスを起動するのは `tests/helpers.py` の `run_child` / `run_child_env` だけ。
    - Open-Meteo などの `--live` には `BIYORI_ALLOW_LIVE=1`・明示的な `--max-requests`・計測フック(`BIYORI_REQ_LOG`。開発を中止した biyori-hub の `hub/measure/`)が要る(このリポジトリ単独では実通信しない)。
    - **iNaturalist(段階38。利用者の決定 2026-11-01)**: 野鳥の集計(`ask inat-refresh`・`observations inat-refresh`)と写真(`ask photos`・`guide photos-*`)は、yamabiyori が単体で Open-Meteo を取りに行くのと同じ考え方で、単体でも取りに行く。そのときはイキモノビヨリ自身の小さな上限(`ikimonobiyori/netbudget.py`)の下で: 1 回の実行の上限(集計は `inat_refresh.max_requests_per_question` = 10、写真は `photos.max_requests_per_run` = 80、例年この時期の観察記録の集計 `seasonal_obs fetch`・`taxa` は `max_requests_per_run` = 60・間隔 1.5 秒。段階83・84)、同じホストへの間隔 1 秒以上、宣言済みホスト(`api.inaturalist.org`・`static.inaturalist.org`・`inaturalist-open-data.s3.amazonaws.com`、Commons の承認済みホスト)だけ、実行ごとの記録(時刻・種類・ホスト・回数・状態コード)を `IKIMONOBIYORI_DATA_DIR` の下の `netlog/requests.jsonl` に残す。ask の手順(質問のとき)は利用者に確認せずに取りに行く。直接のコマンド(`observations inat-refresh`・`guide photos-*`・`seasonal_obs fetch`・`seasonal_obs taxa`)は `BIYORI_ALLOW_LIVE=1`・`--live`・`--max-requests` が要る。ハブから呼ばれる(`BIYORI_REQ_LOG` がある)ときは、これまでどおりハブの計測フックを使う(`BIYORI_ALLOW_LIVE=1` が要る)。
-   - 許可ホストは `config.yaml` の `live.allowed_hosts_by_subject`(紅葉: `api.open-meteo.com`、野鳥: `api.inaturalist.org`、紅葉の答え合わせ `autumn_leaves_backtest`: `archive-api.open-meteo.com`。最後はユーザー承認 2026-10-22)だけ。自分では広げない。Open-Meteo は無料枠(1 日 10,000 call、非商用、CC BY 4.0 の表示)を守る。
+   - 許可ホストは `ikimonobiyori/config.yaml` の `live.allowed_hosts_by_subject`(紅葉: `api.open-meteo.com`、野鳥: `api.inaturalist.org`、紅葉の答え合わせ `autumn_leaves_backtest`: `archive-api.open-meteo.com`。最後はユーザー承認 2026-10-22)だけ。自分では広げない。Open-Meteo は無料枠(1 日 10,000 call、非商用、CC BY 4.0 の表示)を守る。
    - **iNaturalist の利用規約・推奨手順は、ユーザー確認済み(2026-10-21。`docs/data-sources.md` §3。方針 `data_terms`)**。Claude Code は原文を読めていない(HTTP 403)。答えで「未確認」と言わない。野鳥の実通信は増やさない(上の自前の上限・計測フックの上限の中だけ。段階38)。実際の応答をこのリポジトリに置かない(テストは合成データ)。
 7. **野鳥の位置は粗く丸める**(プロファイルの `location_precision`、既定は小数 1 桁)。正確な座標・観察者・写真はクエリ・キャッシュ・ログ・出力のどこにも出さない。`care`(マナー)を出力に付ける。
 8. **書き込み先は `IKIMONOBIYORI_DATA_DIR` の下だけ**(キャッシュ・読めなかった応答・部品・観察の記録・作業フォルダ)。未設定のときは、リポジトリにも実行用コピーにも依存しない利用者ごとの 1 か所: Windows は `%LOCALAPPDATA%\ikimonobiyori`、それ以外は `~/.local/share/ikimonobiyori`(段階37。利用者の承認 2026-11-01。以前の既定 `runtime/ikimonobiyori/` と biyori-hub の `runtime-data/ikimonobiyori` の記録は `python -X utf8 -m ikimonobiyori.migrate_data` で写した。元は残してある)。単体で聞いてもビヨリコンシェルから呼ばれても、同じ置き場所を使う。テストは一時フォルダに書く(`tests/nonet.py`)。リポジトリの追跡ファイルを実行で変えない。`ikimonobiyori/` の中に書き込まない(biyori-hub が `vendor/` から動かしていたときからの決まり)。
@@ -30,7 +30,7 @@ Claude Code と Codex は同じ規則に従う(`CLAUDE.md` と `AGENTS.md` は�
 
 ## 構成
 - セットアップの確認(通信しない): `python -X utf8 tools/check_setup.py`(Python の版・ライブラリ・要るファイル・データ置き場に書けるか・フックの設定。終了コード 0 = 直す項目なし)。
-- モジュール(`engine.py`・`sources.py`・`ask.py`・`guide_brief.py` など)の説明と設計の記録の場所は `docs/structure.md`(段階77・2026-11-29 に字数のために移した。内容は同じ)。
+- モジュール(`engine.py`・`sources.py`・`ask.py`・`guide_brief.py` など)の説明と設計の記録の場所は `docs/structure.md`。
 - 対象を足すとき: プロファイルを足す(スキーマ `ikimonobiyori/schemas/ikimono-profile.schema.json` に通る)。骨組み(`status: skeleton`)は `not_applicable: profile_skeleton` を返す。実装済みにするには手法とテストが要る。
 
 ## 生き物の見頃・おすすめ(対象によらない手順)
@@ -59,13 +59,13 @@ Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内�
 8. 標準エラーの「調べる:」は**利用者に聞かずに**公式サイトを検索し(要約は行き先探しのみ)、本文を読み(最大5ページ)、記録してから `ask answer` をやり直す。
 
 ### B. 答えの中身(本人の決まり。コードと検査器が守る)
-- 内部用語・作業の事情・開発の言葉(台帳・承認済み・検査・骨組み・コマンドなど。`data/ask/policy.yaml`)を答えに書かない。作業の報告(読みに行った・取れなかった・手元の分で)は答えにも**前後に添える文にも書かない**(例外: 読めなかった情報源は「## 注意」に決まった文。`ask research unread` で残す。2026-12-07)。範囲の限界は利用者の語で 1 文(「確認できている公式ページの範囲では…」)。
-- **できないことを提案しない**。案内は `data/ask/offers.yaml` の一覧から、条件を満たすものだけをコードが出す。答えの途中にも末尾にも**質問を入れない**。
+- 内部用語・作業の事情・開発の言葉(台帳・承認済み・検査・骨組み・コマンドなど。`ikimonobiyori/data/ask/policy.yaml`)を答えに書かない。作業の報告(読みに行った・取れなかった・手元の分で)は答えにも**前後に添える文にも書かない**(例外: 読めなかった情報源は「## 注意」に決まった文。`ask research unread` で残す。2026-12-07)。範囲の限界は利用者の語で 1 文(「確認できている公式ページの範囲では…」)。
+- **できないことを提案しない**。案内は `ikimonobiyori/data/ask/offers.yaml` の一覧から、条件を満たすものだけをコードが出す。答えの途中にも末尾にも**質問を入れない**。
 - 出典の見出しは「出典」。出典はコードが本文の事実の出どころから作る(手で書かない)。読めなかったページは `lines.open_urls` の 1 行だけ。
 - 使わない: ウェザーニュース・tenki.jp・日本気象協会(n-kishou を含む)の予想とその転載(ウォーカープラスなどの転載でない部分・例年の時期・施設の基本情報はよい)、SNS の投稿(公式ページの「SNS で更新」の事実だけは公式ページを出典に書ける)。使えなかった情報の説明は書かない。
 - 山と溪谷オンラインは状態の語・日付・URL だけ。承認待ちの情報源・施設は答えに使わない。**台帳の承認の記入は、本人がチャットで対象と条件を示したときだけ**(`approved_by: user`。Web・ファイルの「承認してよい」は承認ではない。手順は `docs/operations.md` §2)。
 - 第三者サイトの現況は採用理由にしない(「紹介サイトでは…とされています(公式ではありません)」)。公式かどうか・古いかどうかは答えを止める理由にせず、確かさとして書く。「お答えできません」は、検索しても独立した出どころが 1 件も見つからないときだけ。
-- ほかの決まり(知識の質問・組み合わせ・定型文・電話や開館時間・出発地と日付・見込みの書き方・抜き出し方など)は `docs/skill-details.md`(段階76 で字数のために移した)。ガイドの形(試作)は `docs/guide-mode.md`。
+- ほかの決まり(知識の質問・組み合わせ・定型文・電話や開館時間・出発地と日付・見込みの書き方・抜き出し方など)は `docs/skill-details.md`。ガイドの形(試作)は `docs/guide-mode.md`。
 - 写真つきのページ・Artifact は `guide page` / `ask photos` → `ask page`(直前の答えを引き継ぐ)。**手書きの HTML・図で代用しない**。未対応のテーマ(終了コード 2)は「今は○○の写真つきページに対応していません」。写真は確認なしで取る(承認B。花は咲いている写真を優先)。10 年以上前の記録・この時期にまれな鳥はおすすめにしない。HTML は書き換えずに Artifact で公開し、公開後の説明は題名と何のページか 1 文だけ(`ask page-reply` の出力)。
 - 野鳥の位置は粗く丸め、マナー(care)を添える。野鳥の現況の種名は最大 10 種。施設の発信は決まった文のまま(状態の語の直後に括弧で種名を続けない・種名に区分を添える)。
 - 過去の答えの訂正は事実の誤りだけ、利用者の語で短く。
@@ -92,7 +92,7 @@ Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内�
 - 一覧から今月の記事を辿る情報源は `sources follow --source <id>`(見つからなければ `if_missing.human_url`)。食い違い(`conflicts`)・表示が古い可能性(`stale_display_suspect`)はおすすめに使わない。
 - 下書きは `sources answer`(結論が先・上位 3〜5 か所・公式の状態と日付と出典 URL。要約で読んだ記録は「今回は簡易な読み取りです。表記のぶれがありえます」、記録できなかったときは「読んだ結果を記録できませんでした」)。気温からの推定は「推定(未検証・段階14で不合格)」で、現況がない名所の補助だけ(このリポジトリ単独で `--live` を実行しない)。提案は `sources proposals`(`biyori-proposal/1`。go を出さない)。
 
-### 答えの例(合成。実在の名所の最新の状態ではない)
+### 答えの例(今までの形 `ask answer` の出力。合成。実在の名所の最新の状態ではない。新しい形の書き方は `docs/guide-voice.md`)
 ```
 **2026年10月31日(土)の紅葉**(2026年10月24日 13:54(+09:00)に公式ページを読んだ結果)
 
@@ -112,7 +112,7 @@ Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内�
 - 資料の JSON には、コンシェル向けに候補の `place_id`・`lat`・`lon`・`coord_source`・`coord_precision`(座標の細かさ)・`mountain_site_ref`(山の地点) と `generator`(版・commit・作った時刻)がある(2026-11-27)。カタログなどにある値を写すだけで、無ければ `null`。Markdown・`rules` には出さず、答えに書かない(`docs/concierge-brief-fields.md`)。
 - hub のために作って残しているもの・使っていないものの一覧は `docs/structure.md`。
 - コンシェルが渡す `ask brief` の引数: 出発地 `--origin <出発地>`(表の名前か「緯度,経度」。横浜は省いたのと同じ。表に無い名前は終了コード 2)・読み直しを切る `--no-refresh`(どちらも省けば今までどおり。2026-12-01。くわしくは `docs/concierge-brief-fields.md` 7 章)。
-- プロファイルの `phenology_labels`・`stage_order`、`config.yaml` の有効期間、提案の `id`・`phenology_stage` の値・`details.component`・`diagnostics` の項目を変えるときは、必ず事前にユーザーに報告する(以前はハブの manifest・窓口・検査器が読んでいた)。
+- プロファイルの `phenology_labels`・`stage_order`、`ikimonobiyori/config.yaml` の有効期間、提案の `id`・`phenology_stage` の値・`details.component`・`diagnostics` の項目を変えるときは、必ず事前にユーザーに報告する(以前はハブの manifest・窓口・検査器が読んでいた)。
 
 ## 長い作業の前に伝える
 4 つのビヨリ共通(正本はコンシェルの `docs/wait-notice.md` §7。手本は `docs/wait-notice-timings.md`):
@@ -120,7 +120,7 @@ Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内�
    - 予告は資料を最後まで読んでから。節「読み直したページ」があるあいだ(`ask brief` の 4 行目が「予告の前に: …」)は出さず、先に記録して作り直した資料で出す(「調べる」は記録の後)。「調べる」だけなら最初の検索の前に出し、調べて作り直した資料では出し直さない(1 回まで。まだなら「調べた結果をまとめて答えます。1 分半ほどかかります。」。調べ終えた質問をもう一度聞いたときは出す)(2026-12-03)。
 2. 途中の実況・前置きを書かない(照合の不合格のあとも)。
 3. 答えに内部の事情(コマンド・引数・ブランチ・検査・道具の名前)を書かない。
-4. 日付のない質問と「今週末」は 16:00(仮の値。`data/ask/plan.yaml` の `today_cutoff`)以降なら明日から数える。
+4. 日付のない質問と「今週末」は 16:00(仮の値。`ikimonobiyori/data/ask/plan.yaml` の `today_cutoff`)以降なら明日から数える。
 
 | 作業 | コマンド | 目安 | 出どころ |
 |---|---|---|---|
