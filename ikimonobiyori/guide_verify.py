@@ -1273,6 +1273,36 @@ def accepts(message, now=None, env=None):
     return bool(t) and loose(t) == loose(message)
 
 
+def not_yet_warnings(draft, bid, c=None, env=None):
+    """2026-12-11: 現況がつぼみ・咲く前の場所(写真のページの「写真は咲いたときの姿です。」と同じ判定)を、
+    答えが今週末のおすすめ・見られる場所として書いている → 警告の行(合格・不合格と終了コードは変えない)。
+    その場所の名前が出るどの文にも「これから」などの語(not_yet_warning.ok_words)があるか、「これから」の見出しの節の中なら出さない。
+    1 週間ほど警告だけで様子を見て、止めるかは利用者が決める(2026-12-11)。"""
+    c = c or cfg()
+    W = c.get("not_yet_warning") or {}
+    if not W.get("enabled") or not bid:
+        return []
+    from . import guide_answer_page as GAP
+    body = strip_markers(parse_draft(draft, c)["body"], c)
+    places = GAP.not_yet_places(bid, body, env)
+    if not places:
+        return []
+    ok_words = W.get("ok_words") or []
+    heads = (c.get("upcoming_heading") or {}).get("words") or []
+    units, inside = [], False                    # (文, 「これから」の見出しの節の中か)
+    for line in GAP._body_text(body).splitlines():
+        if line.lstrip().startswith("#"):
+            inside = GB.has_any(heads, line)
+            continue
+        units += [(s, inside) for s in re.findall(r"[^。！？!?]+[。！？!?]?", line) if s.strip()]
+    out = []
+    for p in places:
+        hits = [(s, ins) for s, ins in units if any(n in s for n in p["names"])]
+        if any(not ins and not GB.has_any(ok_words, s) for s, ins in hits):
+            out.append(W["message"].format(name=p["name"], state=p["state"]))
+    return out
+
+
 def _log(row, env=None):
     p = data_path("logs/answers.jsonl", env)
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -1288,6 +1318,7 @@ def run(draft, bid, *, now, env=None):
     st["attempts"] += 1
     r = check(draft, brief, c, env)
     rewrites = st["attempts"] - 1
+    not_yet = not_yet_warnings(draft, bid, c, env)        # 2026-12-11: 咲く前の場所の警告(合格・不合格は変えない)
     if r["ok"]:
         status, text = "PASS", r["final_chat"]             # 段階85 第2部: URL つきの形(r["final"])はページと ask source-urls に
     elif rewrites >= c["rewrites"]["max"]:
@@ -1321,11 +1352,12 @@ def run(draft, bid, *, now, env=None):
     try:
         _log({"at": now.isoformat(), "kind": "guide", "form": "guide", "brief": bid, "question": (brief.get("question") or "")[:80],
               "result": status, "checked": r["checked"], "marked": r["marked"], "cited": len(r["cited"]), "rewrites": rewrites,
-              "failed": sorted({e["code"] for e in r["errors"]})}, env)
+              "failed": sorted({e["code"] for e in r["errors"]}),
+              **({"not_yet_warnings": len(not_yet)} if not_yet else {})}, env)   # 2026-12-11: 警告の回数(止めすぎがないかを見るため)
     except OSError:
         pass
-    return {"status": status, "text": text, "errors": r["errors"], "warnings": r["warnings"], "attempt": st["attempts"], "rewrites": rewrites,
-            "checked": r["checked"], "marked": r["marked"]}
+    return {"status": status, "text": text, "errors": r["errors"], "warnings": r["warnings"] + [w.replace("注意: ", "", 1) for w in not_yet],
+            "attempt": st["attempts"], "rewrites": rewrites, "checked": r["checked"], "marked": r["marked"], "not_yet_warnings": not_yet}
 
 
 def report(res):
