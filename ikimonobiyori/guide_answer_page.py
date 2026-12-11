@@ -402,6 +402,24 @@ def not_yet_species(doc, env=None):
     return yet - other
 
 
+def not_yet_places(bid, text, env=None):
+    """2026-12-11(照合の警告): 本文(出典より前)に名前の出る花の名所のうち、現況の状態が not_yet.states の場所。
+    判定は not_yet_species と同じ(写真に「写真は咲いたときの姿です。」を付ける条件。新しい語は作らない)。
+    → [{name, state(現況の語。資料の元の言い方), names(本文に出た名前・別名)}]"""
+    ny = cfg().get("not_yet") or {}
+    states = set(ny.get("states") or ())
+    body = _body_text(text)
+    out = []
+    for sj, cand in _facts_candidates(bid, env):
+        names = [n for n in [cand.get("name")] + list(cand.get("aliases") or []) if n and n in body]
+        if sj not in (ny.get("subjects") or ()) or not names:
+            continue
+        cur = cand.get("current") or {}
+        if cur.get("state") in states:
+            out.append({"name": cand.get("name"), "state": cur.get("state_raw") or cur.get("state"), "names": names})
+    return out
+
+
 def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None):
     """直前のガイドの答えのページを作ってデータ置き場に書く。→ {path, line, species, photos, fetched}"""
     from . import answer_page as APG

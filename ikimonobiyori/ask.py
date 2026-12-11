@@ -1371,6 +1371,9 @@ def main(argv=None, http_get=None):
         res = GV.run(Path(a.draft).read_text(encoding="utf-8"), a.brief, now=now or _clock())
         if res["status"] == "FAIL":                      # 段階85 第5部: 合格・従来形のときは結果の行を出さない(2>&1 で送る文に混ざり、答えが 2 回出ていた)
             sys.stderr.write(GV.report(res))
+        else:                                            # 2026-12-11: 咲く前の場所の警告だけは、合格のときも標準エラーに 1 行ずつ(終了コードは変えない)
+            for w in res.get("not_yet_warnings") or []:
+                print(w, file=sys.stderr)
         if res["text"]:
             sys.stdout.flush(); sys.stdout.buffer.write(res["text"].encode("utf-8"))
         return 1 if res["status"] == "FAIL" else 0
