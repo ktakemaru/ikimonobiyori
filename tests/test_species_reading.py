@@ -185,13 +185,38 @@ class SeasonDataFixed(unittest.TestCase):
         def months(n):
             return "".join({"now": "o", "out": "x", "unknown": "?"}[guide_page.season_state(kinds[n], m)] for m in range(1, 13))
         self.assertEqual(months("ジョウビタキ"), "oooo" + "xxxxx" + "ooo")   # 新潟県「冬鳥(平地から林に渡来・越冬)」10〜4月
-        self.assertEqual(months("シロハラ"), "?" * 9 + "oo?")
+        # 2026-12-13(指示書 shirohara-family §3。本人の決定 3 番): TAKAO 599 MUSEUM「11月～3月頃」を記録したので 11〜3 月が「いま」
+        # (以前の期待値 "?" * 9 + "oo?" は千葉市の 10〜11 月だけのときのもの。本人の決定によるデータの変更に合わせた)
+        self.assertEqual(months("シロハラ"), "ooo" + "x" * 7 + "oo")
         self.assertEqual(months("ツグミ"), "?" * 9 + "ooo")
         self.assertEqual(months("シギ・チドリ類"), "?" * 8 + "o???")
         self.assertEqual(months("冬桜(フユザクラ)"), "?" * 9 + "ooo")
         self.assertEqual(months("カモ類"), "ooooo" + "xxx" + "oooo")
         self.assertEqual(months("サザンカ"), "x" * 10 + "oo")
         self.assertEqual(months("ユリカモメ"), "oo" + "x" * 9 + "o")
+
+
+class ShiroharaSeason(unittest.TestCase):
+    """指示書 shirohara-family §3(本人の決定 2026-12-13): シロハラの例年の時期は TAKAO 599 MUSEUM の「11月～3月頃」。
+    千葉市の「10〜11月に関東平野へ渡ってくる」は渡ってくる時期の記録として残す。"""
+
+    def setUp(self):
+        from ikimonobiyori import guide, guide_page
+        self.gp = guide_page
+        self.e = {e["name"]: e for e in guide.committed_entries(catalog_only=True) if e.get("scope") == "kind"}["シロハラ"]
+
+    def test_now_in_winter(self):
+        for m in (12, 1, 3):
+            self.assertEqual(self.gp.season_state(self.e, m), "now", m)
+
+    def test_not_in_june(self):
+        self.assertNotEqual(self.gp.season_state(self.e, 6), "now")
+
+    def test_source_and_arrival_record_kept(self):
+        self.assertEqual(self.e["season"]["window"], {"start": "11-01", "end": "03-31"})
+        self.assertIn("takao599museum.jp", self.e["season"]["from_url"])
+        self.assertIn("10〜11月に関東平野へ渡ってくる冬鳥", self.e["season"]["other_texts"])
+        self.assertTrue(any(s.get("publisher") == "TAKAO 599 MUSEUM" and s.get("class") == "A" for s in self.e["sources"]))
 
 
 class Compounds(Base):
