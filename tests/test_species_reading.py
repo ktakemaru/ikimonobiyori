@@ -184,5 +184,58 @@ class Compounds(Base):
             self.assertFalse(any(w in x for x in lines), w)
 
 
+class KatakanaInside(Base):
+    """§5(本人の決定 D): 長いカタカナの語の一部は、どの経路(今までの形・場所ごと・総合ページ・公開の前の確かめ)でも種として読まない。"""
+
+    def test_shared_rule(self):
+        self.assertFalse(GAP.kata_ok("ライチョウ", 1, 5))
+        self.assertFalse(GAP.kata_ok("ヒナリンドウ", 2, 6))
+        self.assertTrue(GAP.kata_ok("イチョウ並木", 0, 4))
+        self.assertTrue(GAP.kata_ok("リンドウが咲く", 0, 4))
+        self.assertFalse(GAP.kata_in("イチョウ", "ライチョウがいます"))
+        self.assertTrue(GAP.kata_in("イチョウ", "ライチョウとイチョウ"))
+
+    def test_classic_path(self):
+        self.assertEqual(self.names("山でライチョウを見ました。"), ["ライチョウ"])
+        self.assertEqual(self.names("高原でヒナリンドウが咲いていました。"), ["ヒナリンドウ"])
+        self.assertEqual(self.names("イチョウが見頃です。"), ["イチョウ"])
+        self.assertEqual(self.names("イチョウ並木を歩きます。"), ["イチョウ"])
+        self.assertEqual(self.names("リンドウが咲く草原です。"), ["リンドウ"])
+
+    def test_generic_katakana_inside_longer_names(self):
+        for text in ("サクラタデが咲いています。", "キクイタダキがいました。", "キクイモの花です。"):
+            got = self.names(text)
+            self.assertNotIn("サクラ", got, text)
+            self.assertNotIn("キク", got, text)
+
+    def test_place_blocks(self):
+        text = ("今週末のおすすめです。\n\n## 山\n\n"
+                "- **試験花の国**(直線で約28km) — ライチョウとヒナリンドウが見られます。\n"
+                "- **試験寺**(直線で約18km) — イチョウ並木とリンドウが見頃です。\n")
+        r, html, names = self.page(text)
+        self.assertEqual(sorted(names), sorted(["ライチョウ", "ヒナリンドウ", "イチョウ", "リンドウ"]))
+        got = places(html)
+        self.assertNotIn("イチョウ", got.get("試験花の国", []))
+        self.assertNotIn("リンドウ", got.get("試験花の国", []))
+        self.assertTrue(r["check"]["ok"], r["check"])
+
+    def test_place_blocks_without_the_real_word(self):
+        text = ("今週末のおすすめです。\n\n## 山\n\n"
+                "- **試験花の国**(直線で約28km) — ライチョウとヒナリンドウが見られます。\n"
+                "- **試験寺**(直線で約18km) — 冬の花が見られます。\n")
+        r, html, names = self.page(text)
+        self.assertNotIn("イチョウ", names)
+        self.assertNotIn("リンドウ", names)
+
+    def test_check_page_does_not_count_inside_words(self):
+        """公開の前の確かめ: 「ライチョウ」だけの節にイチョウの写真があれば、名前の出ない写真として止める。"""
+        card = '<li class="photo"><div class="ph ph1" role="img" aria-label="イチョウ"></div></li>'
+        html = f'<html><body><h1>題</h1><h2>山</h2><p>ライチョウを見ました。</p><ul>{card}</ul></body></html>'
+        ok = GAP.check_page(html.replace("ライチョウ", "イチョウ"), {"sections": False, "words": {"イチョウ": ["イチョウ"]}, "derived": {}, "allowed_urls": []})
+        self.assertTrue(ok["ok"], ok)
+        got = GAP.check_page(html, {"sections": False, "words": {"イチョウ": ["イチョウ"]}, "derived": {}, "allowed_urls": []})
+        self.assertFalse(got["ok"], got)
+
+
 if __name__ == "__main__":
     unittest.main()
