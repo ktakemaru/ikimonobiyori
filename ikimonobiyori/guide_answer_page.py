@@ -371,7 +371,7 @@ def _norm_heading(t):
 
 
 def place_plan(doc, env=None, title=None):
-    """場所ごとのブロックの写真の割り当て。本文に場所の箇条が無ければ None。
+    """場所ごとのブロックの写真の割り当て。本文に場所の箇条が無いか、どの場所にも種が出なければ None(今までの形)。
     写真は、その場所の状況の文に名前の出る種(文の順)。文に 1 つも無ければ、場所の名前に出る種(「本埜白鳥の郷」の白鳥)。
     名所の記録の種(花の種類・公園の鳥など)・代表の木は足さない(本文に出ない種の写真を載せない)。同じ種は最初の場所だけ。
     確かめられていない場所(資料の unread_sources の対象に名前が出る場所)の種は載せない。
@@ -444,6 +444,8 @@ def place_plan(doc, env=None, title=None):
             else:
                 aside.append(i)
     names = [x["name"] for it in items.values() for x in it["species"]]
+    if not names:                                                # どの場所の文・名前にも種が出ない答え(導入文だけに「梅」など): 今までの形(写真が 0 枚にならないように)
+        return None
     return {"items": items, "rename": rename, "into": into, "aside": aside, "names": names, "named": list(names),
             "words": {n: all_words.get(n) or [n] for n in names}, "unread": unread_places}
 

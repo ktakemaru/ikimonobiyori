@@ -132,7 +132,7 @@ class PlacesAndPhotos(Base):
         self.assertEqual(got["試験寺"], ["イロハモミジ", "イチョウ"])               # 本文の「もみじ」はイロハモミジ
         self.assertEqual(got["試験白鳥の郷"], ["ハクチョウ"])                       # 文に種の名前が無い: 場所の名前の「白鳥」(写真は代表のコハクチョウ)
         self.assertEqual(got["試験冬のひまわり"], ["ヒマワリ"])                     # これからの節も同じ形
-        self.assertEqual(got["試験花の国"], [])                                     # 立寒椿(カンツバキ)は写真が無い。別の種で代えない
+        self.assertEqual(got["試験花の国"], ["ツバキ"])                             # 立寒椿(カンツバキ)は写真が無い(カードなし)。「つばき園」の「つばき」はツバキ
         self.assertEqual(got["試験園"], [])                                         # 種の名前が無い: 代表の木を足さない
         self.assertTrue(r["check"]["ok"], r["check"])
 
@@ -173,7 +173,9 @@ class NoUnrelatedSpecies(Base):
         r, html = self.make()
         self.assertNotIn("コスモス", html)
         self.assertNotIn("コスモス", [s["name"] for s in r["species"]])
-        self.assertNotIn('aria-label="ツバキ"', html)                              # 導入文の「ツバキ」の横に単独のカードを置かない
+        i_h2 = html.index("<h2>")
+        self.assertNotIn('aria-label="ツバキ"', html[:i_h2])                       # 導入文の「ツバキ」の横に単独のカードを置かない
+        self.assertEqual(html.count('aria-label="ツバキ"'), 1)                     # 「ツバキ」の出る場所(試験花の国)のブロックにだけ
 
     def test_unverified_place_species_are_not_candidates(self):
         r, html = self.make()
@@ -307,6 +309,35 @@ class NeutralPartNames(Base):
         from ikimonobiyori.park_page import CSS
         self.assertIn(".photos {", CSS)
         self.assertNotIn(".birds {", CSS)
+
+
+class PlacesBeforeAnyHeading(Base):
+    """見出し(##)の前に場所の箇条がある答えも、場所のブロックにする(手元の答えの多くがこの形)。"""
+
+    def test_places_without_headings(self):
+        text = ("今週末は、試験寺のもみじが見頃です。\n\n"
+                "- **試験寺**(直線で約18km) — 12月3日時点では、もみじやイチョウが見頃でした。\n"
+                "- **試験野鳥公園**(直線で約22km) — マガモとカワセミが見られます。\n\n"
+                "出典\n・試験の会 https://example.org/a\n")
+        r, html = self.make(text=text)
+        got = places(html)
+        self.assertEqual(got, {"試験寺": ["イロハモミジ", "イチョウ"], "試験野鳥公園": ["マガモ", "カワセミ"]})
+        self.assertLess(html.index('<p class="lead">今週末は'), html.index('<section class="place">'))
+        self.assertEqual(len(re.findall(r'class="ph ph\d+"', html)), 4)          # 埋め込んだ写真は、どれもカードに出ている
+        self.assertTrue(r["check"]["ok"], r["check"])
+
+
+class NoSpeciesAtAnyPlace(Base):
+    """どの場所の文・名前にも種が出ない答え(導入文だけに「河津桜」)は、今までの形(写真が 0 枚にならない)。"""
+
+    def test_falls_back_to_the_previous_layout(self):
+        text = ("試験川の河津桜が見どころです。\n\n- **試験川**(直線で約30km) — 例年2月上旬〜3月上旬です。\n"
+                "- **試験の丘**(直線で約40km) — 例年2月中旬からです。\n\n出典\n・試験町 https://example.org/a\n")
+        doc = self.save(text=text)
+        self.assertIsNone(GAP.place_plan(doc, self.env, "題"))
+        r, html = self.make(text=text)
+        self.assertNotIn('<section class="place">', html)
+        self.assertNotIn("写真が取れなかった", html)
 
 
 class NotPlaceItems(Base):

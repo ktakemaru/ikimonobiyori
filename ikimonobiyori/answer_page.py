@@ -455,15 +455,14 @@ def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
             out.append(f'<p class="aside">{_inline(blocks[i]["texts"][0], say)}</p>')
         out.append("</section>")
         return "\n".join(out)
-    first_h2 = next((i for i, b in enumerate(blocks) if b["kind"] == "h2"), len(blocks))
+    n_lead = next((i for i, b in enumerate(blocks) if b["kind"] != "p"), len(blocks))   # 先頭の段落の並び = 導入文(答えの結論)
     body = [f"<h1>{say(title)}</h1>"]
-    for i in range(first_h2):                                   # 導入文(答えの結論)は題のすぐ下
-        b = blocks[i]
-        body.append(f'<p class="lead">{_inline(b["texts"][0], say)}</p>' if b["kind"] == "p" else _block_html(b, say))
+    for i in range(n_lead):                                     # 導入文は題のすぐ下
+        body.append(f'<p class="lead">{_inline(blocks[i]["texts"][0], say)}</p>')
     if any(ok for _n, ok in shown):
         body.append(f'<p class="note">{say(c["photo_note"])}</p>')
     summary, cur = [], None
-    for i in range(first_h2, len(blocks)):
+    for i in range(n_lead, len(blocks)):                        # 見出しの前に場所の箇条があっても、場所のブロックにする
         b = blocks[i]
         if i in plan["into"]:
             continue
