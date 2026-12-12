@@ -175,5 +175,21 @@ class WorkNotesLeaveTheOtherPages(unittest.TestCase):
         self.assertEqual(self.record()["sha256"], "abc")
 
 
+
+class KantsubakiByScientificName(unittest.TestCase):
+    """§6: カンツバキを、学名で Wikimedia Commons を探す対象に足した(段階52 の形。ライセンスの範囲は今までどおり)。"""
+
+    def test_in_the_scientific_names(self):
+        from ikimonobiyori import guide
+        ph = guide.load_policy()["photos"]
+        self.assertEqual(ph["scientific_names"]["value"]["カンツバキ"], "Camellia hiemalis")
+        pats = ph["commons"]["license_patterns"]
+        self.assertFalse(any(re.fullmatch(p, "CC BY-NC 4.0") for p in pats))   # 非営利限定は使わない
+
+    def test_tachikantsubaki_is_not_read_as_kantsubaki(self):
+        from ikimonobiyori import season_place as SP
+        self.assertNotIn("立寒椿", SP.cfg()["guide_page"].get("aliases") or {})   # 種の名前のデータに無い別名は足さない(決めてほしいことに回した)
+
+
 if __name__ == "__main__":
     unittest.main()
