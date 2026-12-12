@@ -101,5 +101,35 @@ class SakuraKikuRepresentatives(Base):
         self.assertEqual(self.names("道ばたに野菊が咲いています。"), [])   # 前後が漢字の字は読まない(野菊はキクではない)
 
 
+def note(text, start, end, shown=True):
+    return {"season": {"text": text, "window": {"start": start, "end": end}, "shown": shown}}
+
+
+class StartOnlySeason(unittest.TestCase):
+    """§3-1(本人の決定 B): 始まりだけの時期(「〜ごろから渡来」「〜に渡ってくる」)は、12 月に「時期の外」と決めず「時期は未確認」。"""
+
+    def setUp(self):
+        from ikimonobiyori import guide_page
+        self.state = guide_page.season_state
+
+    def test_start_only_is_unknown_in_december(self):
+        self.assertEqual(self.state(note("10月下旬ごろから渡来", "10-21", "10-31"), 12), "unknown")
+        self.assertEqual(self.state(note("10〜11月に関東平野へ渡ってくる冬鳥", "10-01", "11-30"), 12), "unknown")
+        self.assertEqual(self.state(note("例年11月ごろから", "11-01", "11-30"), 1), "unknown")
+
+    def test_start_only_still_now_inside_its_window(self):
+        self.assertEqual(self.state(note("10月下旬ごろから渡来", "10-21", "10-31"), 10), "now")
+
+    def test_fixed_end_month_is_in_season_in_december(self):
+        self.assertEqual(self.state(note("10月下旬ごろから渡来", "10-21", "03-31"), 12), "now")
+
+    def test_full_periods_unchanged(self):
+        self.assertEqual(self.state(note("11月から12月", "11-01", "12-31"), 1), "out")                 # 始まりと終わりがある
+        self.assertEqual(self.state(note("秋から冬に飛来し、春に戻る", "09-01", "05-31"), 7), "out")    # 戻る時期がある
+        self.assertEqual(self.state(note("10月に飛来。関東の低地では11月中旬〜12月に普通", "10-01", "12-31"), 2), "out")
+        self.assertEqual(self.state(note("春と秋の渡り(秋は9月ごろ)", "09-01", "09-30"), 12), "out")  # 旅鳥(始まりだけの文ではない)
+        self.assertEqual(self.state(note("10月下旬ごろから渡来", "10-21", "10-31", shown=False), 12), "unknown")
+
+
 if __name__ == "__main__":
     unittest.main()

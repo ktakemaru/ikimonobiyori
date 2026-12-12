@@ -175,6 +175,25 @@ def season_window(season, policy=None):
     return _md(a[0], a[1], policy, False), _md(b[0], b[1], policy, True)
 
 
+def season_open_ended(season, policy=None):
+    """例年の時期 {text, from, to} が始まりだけ(渡来の時期だけ・「〜から」だけで終わりがない)なら True(指示書 species-reading §3-1。
+    policy season_open_ended)。見られる期間の全体ではないので、写真つきページは「時期の外」と決めない。"""
+    if not season or season.get("year_round") is True:
+        return False
+    c = (policy or load_policy()).get("season_open_ended")
+    if not c:
+        return False
+    text = str(season.get("text") or "")
+    if re.search(c["arrival_re"], text) and not re.search(c["stay_re"], text):
+        return True
+    w = season.get("window")
+    if isinstance(w, dict) and w.get("start") and w.get("end"):          # カタログの形(窓 "MM-DD")
+        no_end = w["start"][:2] == w["end"][:2]
+    else:                                                                 # 記録の形(from・to)
+        no_end = not season.get("to") or season.get("to") == season.get("from")
+    return bool(no_end and re.search(c["start_only_re"], text))
+
+
 def in_window(md, window):
     if window == "year_round":
         return True

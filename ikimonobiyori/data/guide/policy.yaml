@@ -269,6 +269,16 @@ bird_status:
 # テーマごとの既定の時期(段階27 フェーズB。ユーザー承認 2026-10-30)。表示してよい例年の時期(独立した出どころ 2 件以上の窓)が無い名所に使う。ここにないテーマ(冬鳥・桜・花・ホタル・紅葉)には使わない
 season_default_by_theme:
   野鳥: {window: year_round, source: "ユーザー承認 2026-10-30。野鳥プロファイル profiles/birds.yaml の season.months が 1〜12", provisional: false}
+# 2026-12-12(指示書 species-reading §3-1。本人の決定 B): 例年の時期の文が「始まり」だけ(「10月下旬ごろから渡来」「10〜11月に渡ってくる」)の種は、
+# 見られる期間の全体ではないので、写真つきページで「例年の時期の外」と決めず「時期は未確認」に回す。記録の窓・shown は変えない(guide find は今までどおり)
+season_open_ended:
+  # 1) 渡ってくる・飛来する時期だけの文(去る・滞在の語がない)
+  arrival_re: "渡来|飛来|渡って(く|来)る"
+  stay_re: "戻る|帰る|去る|まで|越冬|冬を越|普通|滞在|見られる"
+  # 2) 「〜から」で終わり、記録にも終わりの月がない(to が無いか from と同じ。カタログでは窓の始まりと終わりが同じ月)
+  start_only_re: "から(?!.*(〜|～|まで|にかけて|から))"
+  source: "指示書 species-reading §3-1(本人の決定 B 2026-12-12)。語の形は Claude Code が手元のカタログの文から選んだ"
+  provisional: true
 # ガイド型の答え(コードが組み立てる文。guide find --text)の文言。段階の表示は labels(確認済み / 定評 / 参考)。内部用語を出さない
 answer:
   headings: {recommend: おすすめ, upcoming: これから, other_season: 例年の時期の外の名所, no_season: 例年の時期を確かめられていない名所, reference: 参考, out_of_range: 範囲の外, notes: 注意}
