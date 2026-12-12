@@ -3,6 +3,8 @@
 - ページ: 横長の写真(幅 / 高さ が photo_pool.LANDSCAPE_MIN 以上)だけ今までどおり切り取る。ほかは切らずに全体を見せる。
   → 2026-12-12(指示書 page-layout-20261212 §3-8。本人の指示): 全体を見せる形は枠に灰色の帯が出たので、ほかの写真も
   4:3 の枠に上寄りで切り抜く(帯なし)。下の PageFit はこの指示に合わせて期待値を変えた。
+  → 2026-12-12 続き(指示書 page-layout-followup §2。本人の決定): 上寄りでもオオタカの頭が切れたので、縦長などは切らずに
+  全体を見せ(contain)、空いたところに同じ写真のぼかした背景を敷く(帯なし)。PageFit の期待値をこの決定に合わせて変えた。
 - 取りに行くとき: 使える写真のうち、横長と分かる写真を先に選ぶ(iNaturalist の original_dimensions)。
 合成データ。通信しない。写真のキャッシュは消さない・変えない。
 """
@@ -49,18 +51,29 @@ class PageFit(unittest.TestCase):
         tag = pool.tag({"image_type": "jpeg"}, data, "試験")
         return tag, pool.css()
 
-    def test_portrait_and_square_are_cropped_upper_without_bands(self):
+    def test_portrait_and_square_show_whole_on_a_blurred_copy(self):
         for w, h in ((500, 750), (600, 600), (1100, 1000)):
             tag, css = self.css_of(jpeg(w, h))
-            self.assertIn(PP.PORTRAIT_CSS, css, (w, h))
-            self.assertNotIn("contain", css, (w, h))                          # 帯の出る形にしない
-            self.assertIn("background-size: cover", css)
+            self.assertIn(".ph1::after", css, (w, h))
+            after = css[css.index(".ph1::after"):]
+            after = after[: after.index("}")]
+            self.assertIn("background-size: contain", after)                 # 本体は切らずに全体
+            self.assertIn("background-image: inherit", after)
+            before = css[css.index(".ph1::before"):]
+            before = before[: before.index("}")]
+            self.assertIn("background-size: cover", before)                  # 空いたところは同じ写真のぼかし
+            self.assertIn("filter: blur(", before)
+            self.assertIn("brightness(", before)                              # 写真と見分けやすいように少し暗く
+            self.assertIn("background-image: inherit", before)
+            self.assertNotIn("center 30%", css)                               # 上寄りの切り抜きはやめた
+            self.assertEqual(css.count("base64,"), 1)                         # 写真のデータは 1 回だけ
             self.assertEqual(tag, '<div class="ph ph1" role="img" aria-label="試験"></div>')   # カードの HTML は今までどおり
 
     def test_landscape_and_unknown_are_cropped_as_before(self):
         for data in (jpeg(1024, 683), jpeg(800, 600), b"\xff\xd8\xff" + b"\x01" * 100):
             _tag, css = self.css_of(data)
-            self.assertNotIn(PP.PORTRAIT_CSS, css)
+            self.assertNotIn("::before", css)
+            self.assertNotIn("::after", css)
             self.assertNotIn("contain", css)
             self.assertIn("background-size: cover", css)                   # 枠の決まり(BASE_CSS)は変えていない
 
@@ -70,7 +83,19 @@ class PageFit(unittest.TestCase):
         pool.tag({"image_type": "jpeg"}, d, "a")
         pool.tag({"image_type": "jpeg"}, d, "b")
         self.assertEqual(pool.unique, 1)
-        self.assertEqual(pool.css().count(PP.PORTRAIT_CSS), 1)
+        self.assertEqual(pool.css().count(".ph1::after"), 1)
+        self.assertEqual(pool.css().count("base64,"), 1)
+
+    def test_rules_are_shared_between_portraits(self):
+        pool = PP.PhotoPool()
+        pool.tag({"image_type": "jpeg"}, jpeg(500, 750), "a")
+        pool.tag({"image_type": "jpeg"}, jpeg(1024, 683), "b")
+        pool.tag({"image_type": "jpeg"}, jpeg(600, 600), "c")
+        css = pool.css()
+        self.assertEqual(pool.fitted, 2)
+        self.assertIn(".ph1::after, .ph3::after {", css)                     # 全体を見せる規則は 1 回だけ(横長の 2 番は含めない)
+        self.assertNotIn(".ph2::", css)
+        self.assertEqual(css.count("filter: blur("), 1)
 
 
 class FetchPrefersLandscape(unittest.TestCase):
