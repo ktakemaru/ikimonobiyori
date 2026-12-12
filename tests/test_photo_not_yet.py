@@ -72,7 +72,7 @@ class NotYet(unittest.TestCase):
         return open(r["path"], encoding="utf-8").read(), r
 
     def test_page_caption_says_the_photo_is_in_bloom(self):
-        html, r = self._page([self.cand("試験梅園", "見頃前")], "試験梅園のウメは、まだつぼみです。")   # 2026-12-12 続き(§4): 本文に出ない記録の種は載せないので、種の名前(ウメ)を本文に書く
+        html, r = self._page([self.cand("試験梅園", "見頃前")], "試験梅園の梅は、まだつぼみです。")   # 2026-12-12 finish §2: 1 字の「梅」も種として読む(12/12 続きで「ウメ」にしたのを戻した。名所の名前の中の「梅」は数えない)
         self.assertEqual(r["species"], [{"name": "ウメ", "photo": True}])           # 写真は外さない
         self.assertIn(NOTE + "写真: 撮影者1", html)
 
@@ -95,7 +95,7 @@ class NotYet(unittest.TestCase):
                     "image_type": "jpeg", "license": "CC BY", "attribution": "撮影者" + name, "photo_page": f"https://www.inaturalist.org/photos/{tid}",
                     "taxon_id": tid, "name": name, "scientific": "x", "state": "開花", "source": None}}, self.env)
             doc = {"saved_at": "2026-12-11T09:00:00+09:00", "brief": BID, "question": "今週末のおすすめは?",
-                   "text": "## 花\n試験梅園のウメは、まだつぼみです。\n\n## 野鳥\n試験池でカワセミが見られます。\n"}   # 2026-12-12 続き(§3): 本文に出ない記録の種は載せないので、種の名前(ウメ)を本文に書く
+                   "text": "## 花\n試験梅園の梅は、まだつぼみです。\n\n## 野鳥\n試験池でカワセミが見られます。\n"}   # 2026-12-12 finish §2: 1 字の「梅」も種として読む(12/12 続きで「ウメ」にしたのを戻した)
             self.assertIsNotNone(GAP.section_plan(doc, self.env))
             r = GAP.make(doc, datetime.fromisoformat("2026-12-11T10:00:00+09:00"), self.env, fetch=False)
             return open(r["path"], encoding="utf-8").read(), r["check"]

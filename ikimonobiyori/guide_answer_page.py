@@ -116,6 +116,11 @@ def _found(doc, env=None, all_hits=False):
             n = words[w]
             found.append((m.start(), n, themes.get(n) or c["alias_themes"].get(w), w))
         rest = rest.replace(w, "\0" * len(w))
+    one = _one_char_words(env)                                        # 2026-12-12(指示書 page-layout-finish §2): 漢字 1 字の種名(場所の名前の中の字は数えない)
+    if one:
+        for pos, w in _one_char_hits(text, rest, one, _place_names_for(doc, env) | _item_names(text)):
+            n, th = one[w]
+            found.append((pos, n, themes.get(n) or th, w))
     try:                                                              # 段階82 の続き: 資料の季節の姿の写真(チングルマ(綿毛))は、答えに姿の語(綿毛)があれば載せる
         from . import guide_brief as GB
         fps = GB.load(doc.get("brief"), env).get("photos") or [] if doc.get("brief") else []
@@ -189,6 +194,102 @@ def _mask(text, names):
     return text
 
 
+def _one_char_words(env=None):
+    """2026-12-12(指示書 page-layout-finish §2。本人の決定): 漢字 1 字の書き方 → (和名, テーマ)。
+    書き方の表(guide_page.aliases・plan_page.photo_aliases)の 1 字の語のうち、当たる種が写真の対応表か総称の代表にあるものだけ。"""
+    from . import ask, guide_photos
+    from . import answer_page as APG
+    c = cfg()
+    oc = c.get("one_char") or {}
+    pp = ask.load_policy()["plan_page"]
+    table = guide_photos.load_table(env) if env else guide_photos.load_table()
+    reps = APG.cfg().get("representatives") or {}
+    themes = _table_themes(env)
+    skip = set(pp.get("skip_names") or []) | set(guide_photos.photos_policy().get("skip_names") or [])
+    rx = re.compile(oc.get("neighbor_block_re") or r"(?!)")
+    out = {}
+    for w, n in {**(pp.get("photo_aliases") or {}), **(c.get("aliases") or {})}.items():
+        if not w or len(w) >= c["min_word_chars"] or not rx.fullmatch(w) or _HIRA.match(w):   # 漢字 1 字の語だけ
+            continue
+        if n in skip or w in skip or (n not in table and n not in reps):
+            continue
+        out[w] = (n, themes.get(n) or c["alias_themes"].get(w))
+    return out
+
+
+def _facility_names():
+    """ビジターセンターの台帳の施設名と、情報源の台帳の発信元(括弧の前の名前も)。1 字の種名を隠す場所の名前に使う。"""
+    from . import yamlcache
+    from .paths import DATA_FILES_DIR
+    out = set()
+    try:
+        for x in (yamlcache.load(DATA_FILES_DIR / "visitor_centers" / "centers.yaml") or {}).get("centers") or []:
+            if isinstance(x, dict) and isinstance(x.get("name"), str):
+                out |= {x["name"], re.split(r"[(（]", x["name"])[0].strip()}
+    except (OSError, ValueError):
+        pass
+    for f in sorted((DATA_FILES_DIR / "sources").glob("*.yaml")):
+        if f.name == "policy.yaml":
+            continue
+        try:
+            doc = yamlcache.load(f) or {}
+        except (OSError, ValueError):
+            continue
+        for x in doc.get("sources") or []:
+            if isinstance(x, dict) and isinstance(x.get("publisher"), str):
+                out |= {x["publisher"], re.split(r"[(（]", x["publisher"])[0].strip()}
+    out.discard("")
+    return out
+
+
+def _item_names(text, known=()):
+    """答えの場所の箇条の場所名(と括弧の前の名前)。"""
+    out = set()
+    for _i, _k, it in place_items(text, known):
+        out |= {it["name"], re.split(r"[(（]", it["name"])[0].strip()}
+    out.discard("")
+    return out
+
+
+def _place_names_for(doc, env=None):
+    """1 字の種名を隠す場所の名前: 名所カタログ・観察の名所の名前、資料の候補(と別名・括弧の前の名前)、施設の名前。"""
+    from . import ask
+    from . import guide_brief as GB
+    names = set(ask.place_names()) | _facility_names()
+    for _sj, cand in _facts_candidates(doc.get("brief"), env):
+        names |= {cand.get("name")} | set(cand.get("aliases") or [])
+    try:
+        brief = (GB.load(doc.get("brief"), env) or {}) if doc.get("brief") else {}
+    except (OSError, ValueError, TypeError):
+        brief = {}
+    for x in brief.get("candidates") or []:
+        if isinstance(x, dict) and x.get("name"):
+            names |= {x["name"], re.split(r"[(（]", x["name"])[0]}
+    names.discard(None)
+    return names
+
+
+def _one_char_hits(text, rest, one, names=()):
+    """1 字の種名の当たり [(位置, 語)]。text は元の文(前後の字を見る)、rest は長い語を隠した同じ長さの文。
+    場所の名前(names)の中の字・前後が漢字か隠した名前・語の字・one_char.exclude_re の形の中の字は数えない。"""
+    if not one:
+        return []
+    oc = cfg().get("one_char") or {}
+    nb = re.compile(oc.get("neighbor_block_re") or r"(?!)")
+    ex = [(m.start(), m.end()) for p in oc.get("exclude_re") or [] for m in re.finditer(p, text)]
+    masked = _mask(rest, names)
+    out = []
+    for i, ch in enumerate(masked):
+        if ch not in one:
+            continue
+        prev = text[i - 1] if i > 0 else ""
+        nxt = text[i + 1] if i + 1 < len(text) else ""
+        if any(x and (x == "\0" or nb.fullmatch(x)) for x in (prev, nxt)) or any(a <= i < b for a, b in ex):   # 隠した名前・語に続く字も読まない
+            continue
+        out.append((i, ch))
+    return out
+
+
 def _word_table(cands, env=None):
     """文の中で探す語 → (和名, テーマ)。写真の対応表・別名・総称の代表・種の名前の表と、資料の候補の種(今年の現況の種・樹種・花の種類・公園の鳥)。"""
     from . import ask, guide_photos
@@ -246,6 +347,8 @@ def section_plan(doc, env=None):
     if not is_sections_page(text, place_names, bsubs):
         return None
     words = _word_table(cands, env)
+    one = _one_char_words(env)                                   # 2026-12-12(指示書 page-layout-finish §2): 漢字 1 字の種名
+    one_names = (place_names | _facility_names() | _item_names(text, place_names)) if one else set()
     secs, seen, all_words = [], set(), {}
     for s in text_sections(text, place_names):
         if s["heading"] is None:
@@ -263,6 +366,13 @@ def section_plan(doc, env=None):
                 if w not in h["words"]:
                     h["words"].append(w)
             rest = rest.replace(w, "\0" * len(w))
+        for pos, w in _one_char_hits(masked, rest, one, one_names):
+            n, th = one[w]
+            h = hits.setdefault(n, {"name": n, "theme": th, "count": 0, "pos": pos, "words": []})
+            h["count"] += 1
+            h["pos"] = min(h["pos"], pos)
+            if w not in h["words"]:
+                h["words"].append(w)
         named = sorted(hits.values(), key=lambda h: (-h["count"], h["pos"]))
         center = named[0]["name"] if named else None
         sp = []
@@ -314,20 +424,27 @@ def place_items(text, known=()):
     return out
 
 
-def _hits_in_order(text, words):
-    """文の中の種の語 → [{name, theme, pos, words}](文に出た順。長い語から探す。「しばらく」の中の「ばら」は数えない)。"""
+def _hits_in_order(text, words, one=None, names=()):
+    """文の中の種の語 → [{name, theme, pos, words}](文に出た順。長い語から探す。「しばらく」の中の「ばら」は数えない)。
+    one(1 字の種名。_one_char_words)を渡すと、長い語のあとに 1 字の種名も数える(names の場所の名前の中の字は数えない)。"""
     from . import species_alias as SA
     hits, rest = {}, text
+
+    def add(n, th, pos, w):
+        h = hits.setdefault(n, {"name": n, "theme": th, "pos": pos, "words": []})
+        h["pos"] = min(h["pos"], pos)
+        if w not in h["words"]:
+            h["words"].append(w)
     for w in sorted(words, key=len, reverse=True):
         for m in re.finditer(re.escape(w), rest):
             if _HIRA.fullmatch(w) and not SA.short_ok(rest, m.start(), m.end()):
                 continue
             n, th = words[w]
-            h = hits.setdefault(n, {"name": n, "theme": th, "pos": m.start(), "words": []})
-            h["pos"] = min(h["pos"], m.start())
-            if w not in h["words"]:
-                h["words"].append(w)
+            add(n, th, m.start(), w)
         rest = rest.replace(w, "\0" * len(w))
+    for pos, w in _one_char_hits(text, rest, one, names):
+        n, th = one[w]
+        add(n, th, pos, w)
     return sorted(hits.values(), key=lambda h: h["pos"])
 
 
@@ -372,6 +489,8 @@ def place_plan(doc, env=None, title=None, sections=None):
     if not found:
         return None
     words = _word_table(cands, env)
+    one = _one_char_words(env)                                   # 2026-12-12(指示書 page-layout-finish §2): 漢字 1 字の種名(場所の文だけ。場所の名前からは拾わない)
+    one_names = (place_names | _facility_names() | _item_names(text, place_names)) if one else set()
     targets = [str(x.get("target") or "") for x in ((brief.get("unread_sources") or {}).get("items") or []) if isinstance(x, dict)]
     items, seen, all_words, unread_places = {}, set(), {}, []
     first_of, blocked = {}, set()                                # 総合ページ: 場所の名前(括弧の前)→ 最初のブロック
@@ -386,9 +505,9 @@ def place_plan(doc, env=None, title=None, sections=None):
         if unread:
             unread_places.append(name)
             if sections is not None:                             # 総合ページ: 確かめられていない場所の文の種を、項目の最後の写真にも回さない
-                blocked |= {h["name"] for h in _hits_in_order(_mask(it["body"], place_names | {name, base}), words)}
+                blocked |= {h["name"] for h in _hits_in_order(_mask(it["body"], place_names | {name, base}), words, one, one_names)}
         else:
-            hits, src = _hits_in_order(_mask(it["body"], place_names | {name, base}), words), "body"
+            hits, src = _hits_in_order(_mask(it["body"], place_names | {name, base}), words, one, one_names), "body"
             if not hits:
                 hits, src = _hits_in_order(name, words), "name"
             if dup and src == "name":                            # 2 回目の場所: 名前から拾う種は最初のブロックで拾っている
