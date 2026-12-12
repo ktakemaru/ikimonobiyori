@@ -197,8 +197,11 @@ class Photos(unittest.TestCase):
 
     def test_species_without_photo_is_a_names_only_line_and_never_borrows_another_image(self):
         # 段階39 A-7: 写真がない種は「写真なし」の枠にせず、名前だけの行（イラストにもしない）
-        page = page_for(self.parts, self.found)
-        self.assertIn(P["photos"]["html"]["no_photo_names"].split("{")[0], " ".join(parse(page).text))
+        om = []
+        page = guide_page.build_page(self.parts, policy=P, now=NOW, kind_notes=(self.found or {}).get("kind_notes") or [], photo_for=lambda n: None, omitted=om)
+        # 2026-12-12 続き(指示書 page-layout-followup §5。本人の決定): 写真が取れなかった種の行はページに出さず、作業の記録(omitted)へ
+        self.assertNotIn(P["photos"]["html"]["no_photo_names"].split("{")[0], " ".join(parse(page).text))
+        self.assertIn("カワセミ", om)
         self.assertEqual([t for t in parse(page).tags if t[0] in ("img", "svg")], [])
         self.assertNotIn('class="ph ph', page)
         self.assertIn("カワセミ", " ".join(parse(page).text))

@@ -100,7 +100,7 @@ def photo_card(name, got, rep, img, photo_credit, say):
         cap = esc(c["representative_caption"].format(label=rep["label"])) + "。" + cap
     if meta.get("photo_page"):
         cap += "(" + link(meta["photo_page"], c["photo_link_commons"] if commons else c["photo_link"]) + ")"
-    return f'<li class="bird">{img}<h3>{say(name)}</h3><p class="credit">{cap}</p></li>'
+    return f'<li class="photo">{img}<h3>{say(name)}</h3><p class="credit">{cap}</p></li>'
 
 
 def title_of(doc):
@@ -212,6 +212,8 @@ def build(doc, *, photo_for, photo_credit, csp, max_bytes, linkify=False):
     """→ (HTML, 検査用の文の一覧, 載せた種 [(種名, 写真あり)])。photo_for(和名) → (メタ, バイト列) か None。
     doc["markdown"] が真(ガイドの答え。段階81 の続き)なら、見出し・箇条を Markdown として読み、
     写真は種の名前が出る段落のすぐ後ろに置く(doc["species_words"] {種名: [文の中の語]})。どの段落にもない種の写真はまとめて本文の前。"""
+    if doc.get("markdown") and doc.get("places_plan"):            # 指示書 page-layout-20261212: 場所ごとのブロック
+        return _build_places(doc, photo_for=photo_for, photo_credit=photo_credit, csp=csp, max_bytes=max_bytes)
     if doc.get("markdown") and doc.get("sections_plan"):          # 指示書 weekend-page-sections 第2部: 総合ページは項目ごと
         return _build_sections(doc, photo_for=photo_for, photo_credit=photo_credit, csp=csp, max_bytes=max_bytes)
     if doc.get("markdown"):
@@ -236,15 +238,11 @@ def build(doc, *, photo_for, photo_credit, csp, max_bytes, linkify=False):
         cards.append(photo_card(name, got, rep, img, photo_credit, say))
         shown.append((name, True))
     text_html = body_html(doc.get("text") or "", say, linkify=linkify)
-    if cards or nophoto or over:                               # 写真は本文の前(本文の最後は出典)
+    if cards:                                                  # 写真は本文の前(本文の最後は出典)
         body.append(f"<h2>{say(c['photo_heading'])}</h2>")
         body.append(f'<p class="note">{say(c["photo_note"])}</p>')
-        if cards:
-            body.append('<ul class="birds">' + "".join(cards) + "</ul>")
-        if over:
-            body.append(f'<p class="note">{say(c["over_limit_names"].format(names="・".join(over)))}</p>')
-        if nophoto:
-            body.append(f'<p class="note">{say(c["no_photo_names"].format(names="・".join(nophoto)))}</p>')
+        body.append('<ul class="photos">' + "".join(cards) + "</ul>")
+    doc["_omitted"] = omitted(over, nophoto)                   # 2026-12-12(指示書 page-layout-20261212 §3-6): 上限・写真なしの種はページに出さず、作業の記録へ
     body.append(text_html)
     body.append(f'<p class="note">{say(c["footer"])}</p>')
     page = ("<!DOCTYPE html>\n<html lang=\"ja\">\n<head>\n<meta charset=\"utf-8\">\n"
@@ -300,19 +298,16 @@ def _build_md(doc, *, photo_for, photo_credit, csp, max_bytes):
     inline = {i: _cards_for(ns, photo_for, photo_credit, pool, say, shown, nophoto, over) for i, ns in at.items()}
     if doc.get("named") is not None:                            # 指示書 weekend-page-sections 第4部: 写真が取れなかった種の行は、本文に名前の出る種だけ
         nophoto = [n for n in nophoto if n in set(doc["named"])]
-    if top_cards or any(inline.values()) or nophoto or over:
+    if top_cards or any(inline.values()):
         body.append(f'<p class="note">{say(c["photo_note"])}</p>')
     if top_cards:
         body.append(f"<h2>{say(c['photo_heading'])}</h2>")
-        body.append('<ul class="birds">' + "".join(top_cards) + "</ul>")
-    if over:
-        body.append(f'<p class="note">{say(c["over_limit_names"].format(names="・".join(over)))}</p>')
-    if nophoto:
-        body.append(f'<p class="note">{say(c["no_photo_names"].format(names="・".join(nophoto)))}</p>')
+        body.append('<ul class="photos">' + "".join(top_cards) + "</ul>")
+    doc["_omitted"] = omitted(over, nophoto)                   # 2026-12-12 §3-6: ページに出さず、作業の記録へ
     for i, b in enumerate(blocks):
         body.append(_block_html(b, say))
         if inline.get(i):
-            body.append('<ul class="birds">' + "".join(inline[i]) + "</ul>")
+            body.append('<ul class="photos">' + "".join(inline[i]) + "</ul>")
     body.append(f'<p class="note">{say(c["footer"])}</p>')
     order = {n: k for k, n in enumerate(names)}
     shown.sort(key=lambda x: order.get(x[0], len(order)))
@@ -355,7 +350,7 @@ def _build_sections(doc, *, photo_for, photo_credit, csp, max_bytes):
         with_photo = [n for n, ok in sec_shown if ok]
         parts = []
         if cards:
-            parts.append('<ul class="birds">' + "".join(cards) + "</ul>")
+            parts.append('<ul class="photos">' + "".join(cards) + "</ul>")
             kinds = {x["derived"] for x in s["species"] if x["name"] in with_photo}
             if "fallback" in kinds:
                 parts.append(f'<p class="note">{say(S["fallback_note"])}</p>')
@@ -371,12 +366,9 @@ def _build_sections(doc, *, photo_for, photo_credit, csp, max_bytes):
     nophoto = [n for n in nophoto if n in named]                # 第4部: 本文に名前の出る種だけ
     over = [n for n in over if n in named]
     body = [f"<h1>{say(title)}</h1>"]
-    if shown:
+    if any(ok for _n, ok in shown):
         body.append(f'<p class="note">{say(c["photo_note"])}</p>')
-    if over:
-        body.append(f'<p class="note">{say(c["over_limit_names"].format(names="・".join(over)))}</p>')
-    if nophoto:
-        body.append(f'<p class="note">{say(c["no_photo_names"].format(names="・".join(nophoto)))}</p>')
+    doc["_omitted"] = omitted(over, nophoto)                   # 2026-12-12 §3-6: ページに出さず、作業の記録へ
     for i, b in enumerate(blocks):
         body.append(_block_html(b, say))
         if after.get(i):
@@ -384,6 +376,232 @@ def _build_sections(doc, *, photo_for, photo_credit, csp, max_bytes):
     body.append(f'<p class="note">{say(c["footer"])}</p>')
     doc["_summary"] = {"sections": summary, "no_photo": nophoto}
     return _page(title, body, csp, pool), lines, shown
+
+
+def _pick_place_photos(plan, photo_for, P):
+    """場所ごとに写真の種を選ぶ(写真の無い種は除く)。上限は場所ごと(max_per_place)と全体(max_total)。
+    全体の上限に当たったら、各場所に min_per_place 枚を残し、枚数の多い場所(同じなら後ろの場所)から 1 枚ずつ減らす。
+    → ({"塊:箇条": [(種, 写真, 代表)]}, 上限で載せなかった種, 写真が取れなかった種)"""
+    from .guide_answer_page import _limit
+    per, total, keep = _limit(P["max_per_place"]), _limit(P["max_total"]), _limit(P["min_per_place"])
+    picks, over, nophoto = {}, [], []
+    groups = list(plan["items"].items()) + [(f"x{h}", {"species": xs}) for h, xs in (plan.get("extra") or {}).items()]   # x<見出しの塊>: 総合ページの項目の最後の写真
+    for key, it in groups:
+        got_list = []
+        for x in it["species"]:
+            got, rep = photo_with_representative(x["name"], photo_for)
+            if not got:
+                nophoto.append(x["name"])
+            elif len(got_list) >= per:
+                over.append(x["name"])
+            else:
+                got_list.append((x["name"], got, rep))
+        picks[key] = got_list
+    keys = list(picks)
+    n = sum(len(v) for v in picks.values())
+    while n > total:
+        cand = [k for k in keys if len(picks[k]) > keep]
+        if not cand:
+            break
+        k = max(reversed(cand), key=lambda k: len(picks[k]))
+        over.append(picks[k].pop()[0])
+        n -= 1
+    return picks, over, nophoto
+
+
+def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
+    """指示書 page-layout-20261212(本人の決定 2026-12-12): 見出し(題)→ 導入文 → 場所ごとのブロック(場所名・補足・状況の文・その場所の写真)
+    → これから(同じ形)→ 注意 → 出典 → 知識の出典。文は書き換えない(並びと見出しだけ)。
+    総合ページ(指示書 page-layout-followup §3): 紅葉・花・野鳥の見出しの下に場所のブロックを並べる。同じ場所の 2 回目の文は
+    最初のブロックに続けて置く。場所の文の外にだけ名前の出る種の写真は、その項目の最後。項目の中心の種の写真が無く、ほかの写真が
+    あるときの言い換えの文(sections.substitute_note)は、中心の種の名前が出るブロック(なければ項目の最後)に置く。
+    上限で載せなかった種・写真が取れなかった種はページに出さない(doc["_omitted"] に残す。作業の記録)。"""
+    from . import guide_answer_page as GAP
+    c, P = cfg(), GAP.place_cfg()
+    lines = []
+
+    def say(s):
+        lines.append(s)
+        return esc(s)
+    plan = doc["places_plan"]
+    title = doc.get("title") or title_of(doc)
+    blocks = md_blocks(doc.get("text") or "")
+    picks, over, nophoto = _pick_place_photos(plan, photo_for, P)
+    pool = PhotoPool(max_bytes)
+    keys = list(picks)
+    tags = {}
+    order = [(k, 0) for k in keys if picks[k]] + [(k, j) for k in keys for j in range(1, len(picks[k]))]   # 埋め込みの上限でも、各場所の 1 枚目を先に
+    for k, j in order:
+        name, got, _rep = picks[k][j]
+        tags[(k, j)] = pool.tag(got[0], got[1], name)
+        if tags[(k, j)] is None:
+            over.append(name)
+    shown = []
+    for k in keys:
+        for j, (name, _got, _rep) in enumerate(picks[k]):
+            shown.append((name, bool(tags.get((k, j)))))
+    shown += [(n, False) for n in nophoto]
+    moved = {}
+    for i, key in plan["into"].items():
+        moved.setdefault(key, []).append(i)
+    dups = {}                                                   # 総合ページ: 最初のブロック → 同じ場所の 2 回目以降の箇条
+    for key, it in plan["items"].items():
+        if it.get("dup_of"):
+            dups.setdefault(it["dup_of"], []).append(key)
+    S = GAP.sec_cfg()
+    with_photo = {name for k in picks for j, (name, _g, _r) in enumerate(picks[k]) if tags.get((k, j))}
+    sec_of, cur_h = {}, None                                    # 塊 → その項目の見出しの塊
+    for i, b in enumerate(blocks):
+        if b["kind"] == "h2":
+            cur_h = i
+        sec_of[i] = cur_h
+    sec_photos = {}
+    for k in picks:
+        h = int(k[1:]) if k.startswith("x") else sec_of.get(int(k.split(":")[0]))
+        sec_photos.setdefault(h, set()).update(name for j, (name, _g, _r) in enumerate(picks[k]) if tags.get((k, j)))
+    subst, said = {}, set()                                     # 見出しの塊 → 言い換えの文(中心の種の写真が無く、ほかの写真がある)
+    for h, center in (plan.get("centers") or {}).items():
+        if center not in with_photo and sec_photos.get(h):
+            subst[h] = S["substitute_note"].format(shown="・".join(n for n in _ordered(picks, tags, h, sec_of) if n != center), center=center)
+
+    def subst_html(h, key=None):
+        if h not in subst or h in said:
+            return ""
+        if key is not None and not any(x["name"] == plan["centers"][h] for x in plan["items"][key]["species"]) \
+                and plan["centers"][h] not in _unbold(plan["items"][key].get("body") or ""):
+            return ""
+        said.add(h)
+        return f'<p class="note">{say(subst[h])}</p>'
+
+    def place_html(key, h=None):
+        it = plan["items"][key]
+        out = ['<section class="place">', f"<h3>{say(it['name'])}</h3>"]
+        if it.get("meta"):
+            out.append(f'<p class="place-meta">{say(it["meta"])}</p>')
+        if it.get("body"):
+            out.append(f"<p>{_inline(it['body'], say)}</p>")
+        for d in dups.get(key, []):                             # 同じ場所の 2 回目の文(文は変えない)
+            if plan["items"][d].get("meta"):
+                out.append(f'<p class="place-meta">{say(plan["items"][d]["meta"])}</p>')
+            if plan["items"][d].get("body"):
+                out.append(f"<p>{_inline(plan['items'][d]['body'], say)}</p>")
+        cards = [photo_card(name, got, rep, tags[(key, j)], photo_credit, say) for j, (name, got, rep) in enumerate(picks.get(key) or []) if tags.get((key, j))]
+        if cards:
+            out.append('<ul class="photos">' + "".join(cards) + "</ul>")
+        note = subst_html(h, key) if cards else ""
+        if note:
+            out.append(note)
+        for i in moved.get(key, []):
+            out.append(f'<p class="aside">{_inline(blocks[i]["texts"][0], say)}</p>')
+        out.append("</section>")
+        return "\n".join(out)
+
+    def end_of_section(h):
+        """項目(節)の最後: 場所の文の外にだけ名前の出る種の写真と、まだ書いていない言い換えの文(総合ページ。2026-12-12 からそれ以外のページも)。"""
+        if h is None or h in ended:
+            return
+        ended.add(h)
+        key = f"x{h}"
+        cards = [photo_card(name, got, rep, tags[(key, j)], photo_credit, say) for j, (name, got, rep) in enumerate(picks.get(key) or []) if tags.get((key, j))]
+        if cards:
+            body.append('<ul class="photos">' + "".join(cards) + "</ul>")
+            if cur is not None:
+                cur["photos"] += [n for j, (n, _g, _r) in enumerate(picks.get(key) or []) if tags.get((key, j))]
+        note = subst_html(h)
+        if note:
+            body.append(note)
+    n_lead = next((i for i, b in enumerate(blocks) if b["kind"] != "p"), len(blocks))   # 先頭の段落の並び = 導入文(答えの結論)
+    body = [f"<h1>{say(title)}</h1>"]
+    for i in range(n_lead):                                     # 導入文は題のすぐ下
+        body.append(f'<p class="lead">{_inline(blocks[i]["texts"][0], say)}</p>')
+    if any(ok for _n, ok in shown):
+        body.append(f'<p class="note">{say(c["photo_note"])}</p>')
+    summary, cur, h_now, ended = [], None, None, set()
+    for i in range(n_lead, len(blocks)):                        # 見出しの前に場所の箇条があっても、場所のブロックにする
+        b = blocks[i]
+        if i in plan["into"]:
+            continue
+        if b["kind"] == "h2":
+            end_of_section(h_now if h_now is not None else -1)  # 見出しの無いページ(出典の見出しだけ): 場所の外にだけ名前の出る種は出典の前(extra[-1])
+            h_now = i
+            cur = {"heading": plan["rename"].get(i, b["texts"][0]), "photos": []}
+            summary.append(cur)
+            body.append(f"<h2>{say(cur['heading'])}</h2>")
+            continue
+        if b["kind"] == "ul" and any(f"{i}:{k}" in plan["items"] for k in range(len(b["texts"]))):
+            rest = []
+            for k, t in enumerate(b["texts"]):
+                key = f"{i}:{k}"
+                if key not in plan["items"]:
+                    rest.append(t)
+                    continue
+                if plan["items"][key].get("dup_of"):            # 同じ場所の 2 回目: 最初のブロックに入れた
+                    continue
+                if rest:
+                    body.append(_block_html({"kind": "ul", "texts": rest}, say))
+                    rest = []
+                body.append(place_html(key, h_now))
+                if cur is not None:
+                    cur["photos"] += [n for j, (n, _g, _r) in enumerate(picks.get(key) or []) if tags.get((key, j))]
+            if rest:
+                body.append(_block_html({"kind": "ul", "texts": rest}, say))
+            continue
+        if b["kind"] == "p" and i in plan["aside"]:
+            body.append(f'<p class="aside">{_inline(b["texts"][0], say)}</p>')
+            continue
+        body.append(_block_html(b, say))
+    end_of_section(h_now if h_now is not None else -1)          # 見出しの無いページ: 場所の外にだけ名前の出る種はページの最後(extra[-1])
+    body.append(f'<p class="note">{say(c["footer"])}</p>')
+    named = set(plan.get("named") or [])
+    doc["_omitted"] = omitted([n for n in over if n in named], [n for n in nophoto if n in named])
+    doc["_summary"] = {"sections": summary, "no_photo": []}
+    return _page(title, body, csp, pool), lines, shown
+
+
+def _ordered(picks, tags, h, sec_of):
+    """見出しの塊 h の項目に載せた写真の種(ページの順)。"""
+    out = []
+    for k in picks:
+        hk = int(k[1:]) if k.startswith("x") else sec_of.get(int(k.split(":")[0]))
+        if hk == h:
+            out += [name for j, (name, _g, _r) in enumerate(picks[k]) if tags.get((k, j))]
+    return list(dict.fromkeys(out))
+
+
+def omitted(over, nophoto):
+    """2026-12-12(指示書 page-layout-20261212 §3-6): ページに出さない作業の記録 {over_limit: [上限で載せなかった種], no_photo: [写真が取れなかった種]}。"""
+    return {"over_limit": list(dict.fromkeys(over)), "no_photo": list(dict.fromkeys(nophoto))}
+
+
+def remember_omitted(page, path, om, now, env=None):
+    """指示書 page-layout-followup §5(本人の決定 2026-12-12): 答えのページ以外(鳥だけ・花だけのページ、今までの形の計画のページ、
+    公園の鳥のページ)の作業メモ(写真が取れなかった種)を、作業の記録 logs/last_guide_page.json の omitted_by_page[page] に残す。
+    同じファイルの答えのページの記録(page_reply・公開前のフックが読む sha256 など)は変えない(上書きすると、作ったばかりの
+    答えのページを公開できなくなるため)。"""
+    from . import guide_answer_page as GAP
+    p = GAP.last_page_path(env)
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        if not isinstance(d, dict):
+            d = {}
+    except (OSError, ValueError):
+        d = {}
+    d.setdefault("omitted_by_page", {})[page] = {"saved_at": now.isoformat(), "path": str(path), "omitted": om}
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def omitted_lines(om):
+    """作業の記録の行(ask page の標準エラー。利用者に送らない)。語は season_place.yaml の guide_page.places。"""
+    from . import season_place as SP
+    P = SP.cfg()["guide_page"]["places"]
+    om = om or {}
+    out = []
+    if om.get("over_limit"):
+        out.append(P["omitted_over"].format(names="・".join(om["over_limit"])))
+    if om.get("no_photo"):
+        out.append(P["omitted_no_photo"].format(names="・".join(om["no_photo"])))
+    return out
 
 
 def _page(title, body, csp, pool):
@@ -417,4 +635,6 @@ def make(doc, now, env=None):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html_text, encoding="utf-8", newline="\n")
     path = str(Path(out).resolve())
-    return {"path": path, "line": pp["reply_line"].format(path=path), "species": [{"name": n, "photo": x} for n, x in shown]}
+    om = doc.get("_omitted") or omitted([], [])
+    return {"path": path, "line": pp["reply_line"].format(path=path), "species": [{"name": n, "photo": x} for n, x in shown],
+            "omitted": om, "notes": omitted_lines(om)}

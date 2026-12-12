@@ -113,14 +113,16 @@ class PhotosUnderTheirSection(Base):
             text = GAP._section_text(s["html"])
             for n in re.findall(r'aria-label="([^"]*)"', s["html"]):
                 words = {"イロハモミジ": ["もみじ"]}.get(n, [n])
-                self.assertTrue(any(w in text for w in words) or GAP.sec_cfg()["derived_note"] in GAP._plain(s["html"]), (s["heading"], n))
+                self.assertTrue(any(w in text for w in words), (s["heading"], n))   # 2026-12-12 続き(§3): 本文に出ない種の写真は無い(「本文に種の名前は出ていません」の形はやめた)
 
-    def test_birds_without_names_stay_in_the_bird_section_with_a_note(self):
+    def test_birds_without_names_get_no_photos(self):
+        """2026-12-12 続き(指示書 page-layout-followup §3。本人の決定): 本文に鳥の名前が無い項目に、名所の記録の鳥を足さない。
+        (以前は test_birds_without_names_stay_in_the_bird_section_with_a_note。記録の鳥を「本文に種の名前は出ていません」と添えて載せていた)"""
         _r, html = self.make()
         got = sections(html)
-        self.assertEqual(got["野鳥"], ["ハシビロガモ", "カワセミ"])         # 本文に鳥の名前が無い: 名前の出る名所の記録の鳥。先頭には出さない
-        sec = next(s for s in GAP.page_parts(html)["sections"] if s["heading"] == "野鳥")
-        self.assertIn(GAP.sec_cfg()["derived_note"], GAP._plain(sec["html"]))
+        self.assertEqual(got["野鳥"], [])
+        self.assertNotIn("ハシビロガモ", html)
+        self.assertNotIn("本文に種の名前は出ていません", html)
 
     def test_single_theme_page_keeps_the_old_layout(self):
         text = "はじめの文。\n\n## 谷\n谷ではイチョウが見られます。\n\n## 次\n次の文。"
@@ -152,7 +154,8 @@ class CenterSpeciesFirst(Base):
     def test_substitute_is_said(self):
         _r, html = self.make()
         self.assertIn(GAP.sec_cfg()["substitute_note"].format(shown="サザンカ", center="カリアンドラ"), html)
-        self.assertIn("写真が取れなかった種: カリアンドラ", html)
+        self.assertNotIn("写真が取れなかった種", html)                       # 2026-12-12(指示書 page-layout-20261212 §3-6): ページに出さず、作業の記録へ
+        self.assertEqual(_r["omitted"]["no_photo"], ["カリアンドラ"])
 
     def test_center_with_photo_needs_no_note(self):
         self.have = self.have | {"カリアンドラ"}
@@ -179,7 +182,8 @@ class NoLeftovers(Base):
     def test_no_photo_line_has_only_named_species(self):
         self.have = set()
         _r, html = self.make()
-        line = re.search(r"写真が取れなかった種: ([^<]*)", html).group(1).split("・")
+        self.assertNotIn("写真が取れなかった種", html)                       # 2026-12-12 §3-6: 作業の記録(omitted)で確かめる
+        line = _r["omitted"]["no_photo"]
         self.assertEqual(sorted(line), sorted(["イロハモミジ", "イチョウ", "カリアンドラ", "サザンカ"]))   # 名所の記録の鳥・キクは名前が本文に無い
 
     def test_single_page_no_photo_line_skips_record_species(self):
@@ -208,7 +212,7 @@ class CheckBeforePublishing(Base):
 
     def info(self, **kw):
         return {"sections": True, "words": {"イロハモミジ": ["もみじ"], "イチョウ": ["イチョウ"], "サザンカ": ["サザンカ"], "カリアンドラ": ["カリアンドラ"]},
-                "derived": {"ハシビロガモ": "試験干潟", "カワセミ": "試験干潟"}, "allowed_urls": ["https://example.org/garden", "https://example.org/tideland", "https://example.org/river"],
+                "derived": {}, "allowed_urls": ["https://example.org/garden", "https://example.org/tideland", "https://example.org/river"],
                 "centers": {"紅葉": "イロハモミジ", "花": "カリアンドラ"}, **kw}
 
     def test_made_page_passes(self):
@@ -221,19 +225,19 @@ class CheckBeforePublishing(Base):
 
     def test_photo_moved_to_the_top_is_caught(self):
         _r, html = self.make()
-        card = re.search(r'<ul class="birds"><li class="bird"><div class="ph ph\d+" role="img" aria-label="ハシビロガモ">.*?</ul>', html, re.S).group(0)
+        card = re.search(r'<ul class="photos"><li class="photo"><div class="ph ph\d+" role="img" aria-label="サザンカ">.*?</ul>', html, re.S).group(0)   # 2026-12-12 §3-7: 部品名 photos・photo。続き(§3): 記録の鳥の写真は無くなったので、本文に出るサザンカで確かめる
         moved = html.replace(card, "").replace("<h2>紅葉</h2>", card + "\n<h2>紅葉</h2>", 1)
         self.assertIn("photo_outside", self.codes(moved))
 
     def test_photo_in_another_section_is_caught(self):
         _r, html = self.make()
-        card = re.search(r'<li class="bird"><div class="ph ph\d+" role="img" aria-label="イチョウ">.*?</li>', html, re.S).group(0)
-        moved = html.replace(card, "").replace("<h2>注意</h2>", '<ul class="birds">' + card + "</ul>\n<h2>注意</h2>", 1)
+        card = re.search(r'<li class="photo"><div class="ph ph\d+" role="img" aria-label="イチョウ">.*?</li>', html, re.S).group(0)   # 2026-12-12 §3-7: 部品名 photos・photo
+        moved = html.replace(card, "").replace("<h2>注意</h2>", '<ul class="photos">' + card + "</ul>\n<h2>注意</h2>", 1)
         self.assertIn("photo_outside", self.codes(moved))
 
     def test_no_photo_name_not_in_body_is_caught(self):
         _r, html = self.make()
-        bad = html.replace("写真が取れなかった種: カリアンドラ", "写真が取れなかった種: カリアンドラ・キク")
+        bad = html.replace("<h2>紅葉</h2>", '<p class="note">写真が取れなかった種: カリアンドラ・キク</p>\n<h2>紅葉</h2>', 1)   # 2026-12-12 §3-6: 今のページにこの行は無い。古い形のページを確かめに通す
         self.assertIn("no_photo_not_in_body", self.codes(bad))
 
     def test_unused_source_is_caught(self):

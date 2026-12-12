@@ -143,10 +143,11 @@ def created_text(now, h):
     return h["created"].format(y=now.year, m=now.month, d=now.day, h=now.hour, mi=now.minute)
 
 
-def build_page(parts, *, policy, now, kind_notes=(), photo_for=lambda name: None, retired_urls=frozenset(), in_table=lambda name: True, h_over=None):
+def build_page(parts, *, policy, now, kind_notes=(), photo_for=lambda name: None, retired_urls=frozenset(), in_table=lambda name: True, h_over=None, omitted=None):
     """答えの部品(guide.answer_parts)→ 単独の HTML(文字列)。photo_for(和名) → (メタデータ, バイト列) か None。
     in_table(和名) が偽の種(対応表にない語)はカードにせず、「そのほか: …」の 1 行(文字だけ)にまとめる。
-    鳥のカードは、時期が確認できて今(作成日の月)に合う鳥・時期の外の鳥・時期が未確認の鳥の 3 つのグループに分ける(段階31)。"""
+    鳥のカードは、時期が確認できて今(作成日の月)に合う鳥・時期の外の鳥・時期が未確認の鳥の 3 つのグループに分ける(段階31)。
+    写真が取れなかった種の行はページに出さず、omitted(リスト)に種の名前を足す(指示書 page-layout-followup §5。作業の記録へ)。"""
     h = {**policy["photos"]["html"], **(h_over or {})}          # 段階39: 花・桜のページは、題名・見出し・文を花向けに差し替える（policy photos.html.by_theme）
     if h_over and h_over.get("headings"):
         h["headings"] = {**policy["photos"]["html"]["headings"], **h_over["headings"]}
@@ -191,8 +192,8 @@ def build_page(parts, *, policy, now, kind_notes=(), photo_for=lambda name: None
             out.append(f'<p class="note">{esc(note)}</p>')
         if with_photo:
             out.append(f'<ul class="grid">{"".join(species_card(n, with_season) for n in with_photo)}</ul>')
-        if no_photo:                                            # 写真が取れなかった種: 「写真なし」の枠にせず、名前だけの行
-            out.append(f'<p class="note">{esc(h["no_photo_names"].format(names=h["others_sep"].join(no_photo)))}</p>')
+        if no_photo and omitted is not None:                    # 写真が取れなかった種: ページに出さず作業の記録へ(2026-12-12 続き §5)
+            omitted.extend(n for n in no_photo if n not in omitted)
         return out
 
     def place_card(row, sec):
@@ -332,11 +333,17 @@ def page_cmd(a, now=None):
     if not out_path_ok(out):
         print("書き込み先は IKIMONOBIYORI_DATA_DIR の下かリポジトリの外だけです(リポジトリの追跡ファイルを実行で変えません)", file=sys.stderr)
         return 2
+    nophoto = []
     page = build_page(parts, policy=policy, now=now, kind_notes=found.get("kind_notes") or [], photo_for=photo_for,
-                      retired_urls=set(guide.load_retired(policy)["urls"]), in_table=lambda n: n in table, h_over=over)
+                      retired_urls=set(guide.load_retired(policy)["urls"]), in_table=lambda n: n in table, h_over=over, omitted=nophoto)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8", newline="\n")
     print(str(out.resolve()))
+    from . import answer_page as APG                            # 2026-12-12 続き(§5): 写真が取れなかった種は標準エラーと作業の記録(omitted_by_page)へ
+    h = {**ph["html"], **(over or {})}
+    if nophoto:
+        print(h["no_photo_names"].format(names=h["others_sep"].join(nophoto)), file=sys.stderr)
+    APG.remember_omitted("guide_page:" + str(a.theme), out.resolve(), APG.omitted([], nophoto), now)
     if a.open:
         if hasattr(os, "startfile"):
             os.startfile(str(out.resolve()))
