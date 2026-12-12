@@ -497,9 +497,10 @@ def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
         return "\n".join(out)
 
     def end_of_section(h):
-        """総合ページの項目の最後: 場所の文の外にだけ名前の出る種の写真と、まだ書いていない言い換えの文。"""
-        if h is None:
+        """項目(節)の最後: 場所の文の外にだけ名前の出る種の写真と、まだ書いていない言い換えの文(総合ページ。2026-12-12 からそれ以外のページも)。"""
+        if h is None or h in ended:
             return
+        ended.add(h)
         key = f"x{h}"
         cards = [photo_card(name, got, rep, tags[(key, j)], photo_credit, say) for j, (name, got, rep) in enumerate(picks.get(key) or []) if tags.get((key, j))]
         if cards:
@@ -515,13 +516,13 @@ def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
         body.append(f'<p class="lead">{_inline(blocks[i]["texts"][0], say)}</p>')
     if any(ok for _n, ok in shown):
         body.append(f'<p class="note">{say(c["photo_note"])}</p>')
-    summary, cur, h_now = [], None, None
+    summary, cur, h_now, ended = [], None, None, set()
     for i in range(n_lead, len(blocks)):                        # 見出しの前に場所の箇条があっても、場所のブロックにする
         b = blocks[i]
         if i in plan["into"]:
             continue
         if b["kind"] == "h2":
-            end_of_section(h_now)
+            end_of_section(h_now if h_now is not None else -1)  # 見出しの無いページ(出典の見出しだけ): 場所の外にだけ名前の出る種は出典の前(extra[-1])
             h_now = i
             cur = {"heading": plan["rename"].get(i, b["texts"][0]), "photos": []}
             summary.append(cur)
@@ -549,7 +550,7 @@ def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
             body.append(f'<p class="aside">{_inline(b["texts"][0], say)}</p>')
             continue
         body.append(_block_html(b, say))
-    end_of_section(h_now)
+    end_of_section(h_now if h_now is not None else -1)          # 見出しの無いページ: 場所の外にだけ名前の出る種はページの最後(extra[-1])
     body.append(f'<p class="note">{say(c["footer"])}</p>')
     named = set(plan.get("named") or [])
     doc["_omitted"] = omitted([n for n in over if n in named], [n for n in nophoto if n in named])

@@ -424,9 +424,13 @@ def place_items(text, known=()):
     return out
 
 
-def _hits_in_order(text, words, one=None, names=()):
+_KATA_CH = re.compile(r"[ァ-ヶー]")
+
+
+def _hits_in_order(text, words, one=None, names=(), kata_bound=False):
     """文の中の種の語 → [{name, theme, pos, words}](文に出た順。長い語から探す。「しばらく」の中の「ばら」は数えない)。
-    one(1 字の種名。_one_char_words)を渡すと、長い語のあとに 1 字の種名も数える(names の場所の名前の中の字は数えない)。"""
+    one(1 字の種名。_one_char_words)を渡すと、長い語のあとに 1 字の種名も数える(names の場所の名前の中の字は数えない)。
+    kata_bound が真なら、カタカナの語が前後のカタカナに続くとき(「ライチョウ」の中の「イチョウ」)は数えない。"""
     from . import species_alias as SA
     hits, rest = {}, text
 
@@ -438,6 +442,8 @@ def _hits_in_order(text, words, one=None, names=()):
     for w in sorted(words, key=len, reverse=True):
         for m in re.finditer(re.escape(w), rest):
             if _HIRA.fullmatch(w) and not SA.short_ok(rest, m.start(), m.end()):
+                continue
+            if kata_bound and SA._KATA.match(w) and any(x and _KATA_CH.fullmatch(x) for x in (rest[m.start() - 1: m.start()], rest[m.end(): m.end() + 1])):
                 continue
             n, th = words[w]
             add(n, th, m.start(), w)
@@ -504,7 +510,7 @@ def place_plan(doc, env=None, title=None, sections=None):
         sp = []
         if unread:
             unread_places.append(name)
-            if sections is not None:                             # 総合ページ: 確かめられていない場所の文の種を、項目の最後の写真にも回さない
+            if True:                                             # 確かめられていない場所の文の種を、節の最後の写真にも回さない(総合ページ・それ以外とも)
                 blocked |= {h["name"] for h in _hits_in_order(_mask(it["body"], place_names | {name, base}), words, one, one_names)}
         else:
             hits, src = _hits_in_order(_mask(it["body"], place_names | {name, base}), words, one, one_names), "body"
@@ -574,12 +580,50 @@ def place_plan(doc, env=None, title=None, sections=None):
                 seen.add(x["name"])
                 extra.setdefault(h, []).append({"name": x["name"], "theme": x["theme"], "words": x["words"]})
                 all_words.setdefault(x["name"], []).extend(w for w in x["words"] if w not in all_words.get(x["name"], []))
+    if sections is None:                                         # 2026-12-12(指示書 page-layout-outside-species。本人の決定): 総合ページでないページも、
+        if not any(it["species"] for it in items.values()):      # どの場所の文・名前にも種が出ない答えは、今までどおり今までの形(下の判定と同じ)
+            return None
+        _outside_species(blocks, stops, items, place_names | one_names | {re.split(r"[(（]", it["name"])[0].strip() for it in items.values()}
+                         | {it["name"] for it in items.values()}, words, one, one_names, targets, seen, blocked, extra, all_words)
     names = [x["name"] for it in items.values() for x in it["species"]] + [x["name"] for xs in extra.values() for x in xs]
     if not names:                                                # どの場所の文・名前にも種が出ない答え(導入文だけに「梅」など): 今までの形(写真が 0 枚にならないように)
         return None
     return {"items": items, "rename": rename, "into": into, "aside": aside, "names": names, "named": list(names),
             "words": {n: all_words.get(n) or [n] for n in names}, "unread": unread_places,
             "extra": extra, "centers": centers, "sections": sections is not None}
+
+
+def _outside_species(blocks, stops, items, mask_names, words, one, one_names, targets, seen, blocked, extra, all_words):
+    """総合ページでない場所ごとのページ: 場所の文の外(導入文・知識のひとこと・節の説明の文・場所でない箇条)にだけ名前の出る種を、
+    その種の名前が出た節(h2 の見出しから次の見出しまで)の最後の写真にする(extra。総合ページの項目の最後と同じ部品)。
+    導入文(最初の見出しより前)にだけ出る種は、最初の節の最後(見出しが無ければページの最後 = extra[-1])。
+    場所のブロックに出た種(seen)・確かめられていない場所の文の種と、読めなかった情報源の対象の文に出る種(blocked)は載せない。
+    カタカナの語は、もっと長いカタカナの語の一部なら数えない(手元の答えで「ライチョウ」からイチョウを拾ったため)。"""
+    texts, h, order = {}, None, []
+    unread_lines = {(int(k.split(":")[0]), int(k.split(":")[1])) for k, it in items.items() if it.get("unread")}
+    for i, b in enumerate(blocks):
+        if b["kind"] in ("h2", "h3") and b["texts"][0] in stops:
+            break
+        if b["kind"] == "h2":
+            h = i
+            order.append(h)
+            continue
+        if b["kind"] == "h3":
+            continue
+        lines = [t for k, t in enumerate(b["texts"]) if (i, k) not in unread_lines]
+        texts[h] = texts.get(h, "") + "\n".join(lines) + "\n"
+    blocked = set(blocked)
+    for t in targets:                                            # 「注意」の読めなかった情報源の文(「桜山公園の冬桜の開花状況」)の種は載せない
+        blocked |= {x["name"] for x in _hits_in_order(_mask(t, mask_names), words, one, one_names, kata_bound=True)}
+    first = order[0] if order else -1
+    plan = [(h, texts.get(h, "")) for h in order] + [(None, texts.get(None, ""))]   # 節を先に、導入文は最後(節に出る種はその節へ)
+    for h, t in plan:
+        for x in _hits_in_order(_mask(t, mask_names), words, one, one_names, kata_bound=True):   # 「ライチョウ」の中の「イチョウ」を数えない
+            if x["name"] in seen or x["name"] in blocked:
+                continue
+            seen.add(x["name"])
+            extra.setdefault(first if h is None else h, []).append({"name": x["name"], "theme": x["theme"], "words": x["words"]})
+            all_words.setdefault(x["name"], []).extend(w for w in x["words"] if w not in all_words.get(x["name"], []))
 
 
 def page_title(doc, env=None):
@@ -897,6 +941,8 @@ def check_page(html_text, info):
             import html as H
             name = H.unescape(name)
             ok = placed_ok(name, whole, s["html"] + parts["head"]) if photo_sec else placed_ok(name, st, s["html"])
+            if not ok and info.get("places") and not info.get("sections"):   # 2026-12-12(outside-species): 導入文にだけ名前の出る種は最初の節の最後
+                ok = named_in(name, head_text)
             if not ok:
                 errs.append({"code": "photo_outside", "text": E["photo_outside"].format(name=name, heading=s["heading"])})
         center = (info.get("centers") or {}).get(s["heading"])
@@ -916,9 +962,8 @@ def check_page(html_text, info):
                 name = H.unescape(name)
                 if not named_in(name, st):
                     errs.append({"code": "photo_outside", "text": E["photo_outside"].format(name=name, heading=where)})
-        rest = _PLACE.sub("", html_text or "")
-        for name in ([] if info.get("sections") else _CARD.findall(rest)):   # 総合ページ: 項目の最後の写真は、上の項目ごとの確かめで見る
-            errs.append({"code": "photo_outside", "text": E["photo_outside"].format(name=H.unescape(name), heading=pc["photo_heading"])})
+        # 場所のブロックの外の写真(節の最後の写真)は、上の項目ごとの確かめで見る(総合ページ。2026-12-12 からそれ以外のページも:
+        # 指示書 page-layout-outside-species)。見出しより前(見出しの無いページの最後を含む)の写真は、下の先頭の写真の確かめで見る
     for name in _CARD.findall(parts["head"]):                        # 先頭(見出しの前)の写真
         if info.get("sections") or not placed_ok(name, whole, parts["head"]):
             errs.append({"code": "photo_outside", "text": E["photo_outside"].format(name=name, heading=pc["photo_heading"])})
