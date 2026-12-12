@@ -67,5 +67,39 @@ class GenericYields(Base):
         self.assertTrue(r["check"]["ok"], r["check"])
 
 
+class SakuraKikuRepresentatives(Base):
+    """§2 の代表の種(仮。設定のまま): 桜 → ソメイヨシノ、菊 → イエギク。写真には「写真は○○」。"""
+
+    def test_sakura_gets_the_someiyoshino_photo_with_the_caption(self):
+        r, html, names = self.page("今週末は試験の庭で桜が見頃です。\n")
+        self.assertEqual(names, ["サクラ"])
+        self.assertIn('aria-label="サクラ"', html)
+        self.assertIn(APG.cfg()["representative_caption"].format(label="ソメイヨシノ"), html)
+        self.assertTrue(r["check"]["ok"], r["check"])
+
+    def test_specific_cherry_photo_and_no_representative(self):
+        r, html, names = self.page("今週末は試験の庭で冬桜が見頃です。\n")
+        self.assertEqual(names, ["フユザクラ"])
+        self.assertNotIn("写真はソメイヨシノ", html)
+
+    def test_place_name_alone_gives_no_cherry(self):
+        text = ("今週末のおすすめです。\n\n## 花\n\n"
+                "- **試験桜山公園**(直線で約90km) — 冬の花が見られます。\n"
+                "- **試験寺**(直線で約18km) — イチョウが見頃でした。\n")
+        r, html, names = self.page(text)
+        self.assertNotIn("サクラ", names)
+        self.assertNotIn("写真はソメイヨシノ", html)
+
+    def test_kiku(self):
+        for text in ("試験の庭で菊まつりが開かれています。", "試験の庭で菊が見頃です。"):
+            self.assertEqual(self.names(text), ["キク"], text)
+        r, html, names = self.page("試験の庭で菊まつりが開かれています。\n")
+        self.assertIn('aria-label="キク"', html)
+        self.assertIn("写真はイエギク(栽培の菊)", html)
+
+    def test_wild_aster_is_not_kiku(self):
+        self.assertEqual(self.names("道ばたに野菊が咲いています。"), [])   # 前後が漢字の字は読まない(野菊はキクではない)
+
+
 if __name__ == "__main__":
     unittest.main()

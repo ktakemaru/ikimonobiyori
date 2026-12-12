@@ -170,6 +170,9 @@ page:
     ヤエザクラ: {name: カンザン, label: 関山(八重桜の代表的な品種), reason: "八重桜の名所に多い里桜の品種"}
     # 2026-12-11(仮置き): 「ハクチョウ」「白鳥」は総称。代表はコハクチョウ(自分のカタログ wintering_birds.yaml の越冬地 5 か所すべてに書いてある種)
     ハクチョウ: {name: コハクチョウ, label: コハクチョウ, reason: "関東近くの越冬地(カタログの 5 か所すべて)に来るハクチョウ"}
+    # 2026-12-12(指示書 species-reading §2。本人の決定 A。代表の種は仮置き。決めてほしいこと): 1 字の「桜」「菊」(とカタカナの総称)の代表
+    サクラ: {name: ソメイヨシノ, label: ソメイヨシノ, reason: "仮置き。全国の桜の名所・開花の便りの標準の品種(写真の対応表にある)"}
+    キク: {name: イエギク, label: イエギク(栽培の菊), reason: "仮置き。菊まつり・菊花展の菊は栽培のイエギク(学名 Chrysanthemum morifolium。写真は学名で Commons から)"}
   footer: "写真提供: iNaturalist / Wikimedia Commons。"
   section_words: [いつ・どこで, 出典, 関連して, 行く前に確認すること]
   last_file: ask/last_answer.json

@@ -356,7 +356,7 @@ def section_plan(doc, env=None):
     words = _word_table(cands, env)
     one = _one_char_words(env)                                   # 2026-12-12(指示書 page-layout-finish §2): 漢字 1 字の種名
     one_names = (place_names | _facility_names() | _item_names(text, place_names)) if one else set()
-    drop = _yielded(h["name"] for h in _hits_in_order(_mask(_body_text(text), place_names), words, one, one_names))   # species-reading §2
+    drop = _yielded(h["name"] for h in _hits_in_order(_body_text(text), words, one, one_names))   # species-reading §2(場所の名前の「河津桜」も具体的な桜の名前として数える)
     secs, seen, all_words = [], set(), {}
     for s in text_sections(text, place_names):
         if s["heading"] is None:
@@ -506,7 +506,7 @@ def place_plan(doc, env=None, title=None, sections=None):
     one = _one_char_words(env)                                   # 2026-12-12(指示書 page-layout-finish §2): 漢字 1 字の種名(場所の文だけ。場所の名前からは拾わない)
     one_names = (place_names | _facility_names() | _item_names(text, place_names)) if one else set()
     targets = [str(x.get("target") or "") for x in ((brief.get("unread_sources") or {}).get("items") or []) if isinstance(x, dict)]
-    drop = _yielded(h["name"] for h in _hits_in_order(_mask(_body_text(text), place_names | one_names), words, one, one_names))   # species-reading §2
+    drop = _yielded(h["name"] for h in _hits_in_order(_body_text(text), words, one, one_names))   # species-reading §2(場所の名前の「河津桜」も具体的な桜の名前として数える)
     items, seen, all_words, unread_places = {}, set(), {}, []
     first_of, blocked = {}, set()                                # 総合ページ: 場所の名前(括弧の前)→ 最初のブロック
     for i, k, it in found:
