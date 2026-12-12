@@ -10,6 +10,7 @@ import unittest
 import helpers as H  # noqa: F401  (通信禁止)
 
 from ikimonobiyori import guide_answer_page as GAP
+from test_page_place_layout import Base as PlaceBase
 from test_page_place_layout import places
 from test_weekend_page_sections import TEXT as SEC_TEXT
 from test_weekend_page_sections import Base as SecBase
@@ -89,6 +90,32 @@ class SectionsPageIsPlaceBlocks(SecBase):
         self.assertEqual(got["花"], ["サザンカ"])
         self.assertEqual(got["野鳥"], [])                                  # 記録の鳥は足さない
         self.assertTrue(r["check"]["ok"], r["check"])
+
+
+
+class ClassicPageAddsNoRecordSpecies(PlaceBase):
+    """§4: 場所の箇条が無い答え・どの場所にも種が出ない答え(今までの形)でも、本文に出ない記録の種(コスモスなど)・代表の木の写真を出さない。"""
+
+    def test_record_flower_kind_not_in_the_text_is_not_shown(self):
+        text = "試験花の国では、つばき園でツバキが咲いています。\n\n出典\n・試験の会(12/12時点、公式) https://example.org/a\n"
+        r, html = self.make(text=text)
+        self.assertNotIn('<section class="place">', html)                  # 今までの形
+        self.assertIn('aria-label="ツバキ"', html)
+        self.assertNotIn("コスモス", html)                                  # 試験花の国の記録の花の種類
+        self.assertNotIn("コスモス", [x["name"] for x in r["species"]])
+
+    def test_record_birds_of_a_named_park_are_not_shown(self):
+        text = "試験野鳥公園では冬鳥が見られます。\n\n出典\n・試験の会(12/12時点、公式) https://example.org/a\n"
+        r, html = self.make(text=text)
+        self.assertEqual(r["species"], [])                                 # 写真が 0 枚でもよい(関係のない写真を出さない)
+        self.assertNotIn('aria-label="', html)
+
+    def test_no_representative_trees_for_autumn_answers(self):
+        text = "試験寺の紅葉が見頃です。\n\n出典\n・試験の会(12/12時点、公式) https://example.org/a\n"
+        r, html = self.make(text=text)
+        self.assertNotIn("イロハモミジ", html)
+        self.assertNotIn("イチョウ", html)
+        self.assertEqual(GAP.species_all({"brief": "b-none", "text": text}, self.env), [])
 
 
 if __name__ == "__main__":

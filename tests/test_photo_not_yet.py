@@ -72,7 +72,7 @@ class NotYet(unittest.TestCase):
         return open(r["path"], encoding="utf-8").read(), r
 
     def test_page_caption_says_the_photo_is_in_bloom(self):
-        html, r = self._page([self.cand("試験梅園", "見頃前")], "試験梅園の梅は、まだつぼみです。")
+        html, r = self._page([self.cand("試験梅園", "見頃前")], "試験梅園のウメは、まだつぼみです。")   # 2026-12-12 続き(§4): 本文に出ない記録の種は載せないので、種の名前(ウメ)を本文に書く
         self.assertEqual(r["species"], [{"name": "ウメ", "photo": True}])           # 写真は外さない
         self.assertIn(NOTE + "写真: 撮影者1", html)
 

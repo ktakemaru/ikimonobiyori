@@ -85,8 +85,7 @@ def species_all(doc, env=None):
 
 
 def species_words(doc, env=None):
-    """段階81 の続き 4: {和名: [文の中で見つけた語]}(写真を、その語が出る段落のそばに置くため)。
-    名所の記録から足した種(文に種の名前がない)は、和名そのものだけ。"""
+    """段階81 の続き 4: {和名: [文の中で見つけた語]}(写真を、その語が出る段落のそばに置くため)。"""
     out = {}
     for n, _th, w in _found(doc, env, all_hits=True):
         ws = out.setdefault(n, [n])
@@ -98,18 +97,13 @@ def species_words(doc, env=None):
 def _found(doc, env=None, all_hits=False):
     """→ [(和名, テーマ, 文の中の語)](文に出た順。all_hits が偽なら和名の重複なし)。"""
     from . import ask, guide_photos
-    from .plan_page import species_of
     from . import answer_page as APG
     c = cfg()
     pp = ask.load_policy()["plan_page"]
     text = _body_text(doc.get("text"))
     found = []                                                        # (文の中の位置, 和名, テーマ)
-    for sj, cand in _facts_candidates(doc.get("brief"), env):        # 文に出る名所の種(樹種・花の種類・公園の鳥)
-        pos = text.find(cand.get("name") or "\0")
-        if pos < 0:
-            continue
-        for i, n in enumerate(species_of(cand, sj, pp)):
-            found.append((pos + i / 100, n, c["subject_themes"].get(sj), None))
+    # 2026-12-12 続き(指示書 page-layout-followup §4。本人の決定): 文に名前の出る名所の記録の種(樹種・花の種類・公園の鳥)を
+    # 足す経路(12/12 のコスモスが入った経路)と、樹種の分からない紅葉の答えに代表の木を足す経路はやめた。写真は文に名前の出る種だけ。
     table = guide_photos.load_table(env) if env else guide_photos.load_table()
     themes = _table_themes(env)
     reps = APG.cfg().get("representatives") or {}                     # 段階81 の追記: 総称の種(ツツジ・バラなど)も文から探す(写真は代表の種)
@@ -132,15 +126,6 @@ def _found(doc, env=None, all_hits=False):
         pos = text.find(p["word"])
         if pos >= 0 and p["name"] not in have:
             found.append((pos, p["name"], themes.get(p["name"]) or c["alias_themes"].get(p["species"] + "の" + p["word"]), p["word"]))
-    if not found:                                                     # 紅葉の答えで樹種の分からない名所だけ: 代表的な紅葉の木(その場所の写真ではない。注記は page.photo_note)
-        from . import guide_brief as GB
-        try:
-            subjects = GB.load(doc.get("brief"), env).get("subjects") or []
-        except (OSError, ValueError, TypeError):
-            subjects = []
-        for sj in subjects:
-            for i, n in enumerate((c.get("subject_fallback") or {}).get(sj) or []):
-                found.append((i, n, c["subject_themes"].get(sj), None))
     out, seen = [], set()
     for _pos, n, th, w in sorted(found, key=lambda x: x[0]):
         if n and (all_hits or n not in seen) and n not in (pp.get("skip_names") or []):
