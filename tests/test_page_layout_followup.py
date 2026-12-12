@@ -80,6 +80,15 @@ class SectionsPageIsPlaceBlocks(SecBase):
         self.assertLess(bird.index("カワセミの記録が多く"), bird.index('aria-label="カワセミ"'))
         self.assertTrue(r["check"]["ok"], r["check"])
 
+    def test_center_shown_under_an_earlier_heading_needs_no_note(self):
+        """同じ種は最初の場所だけに載る。後の項目の中心の種の写真が前の項目にあるときは、言い換えの文なしで確かめに通る。"""
+        text = SEC_TEXT.replace("温室でカリアンドラが開花中です。門の付近のサザンカも開花中でした。",
+                                "もみじの下でサザンカが咲き、もみじの葉も残っています。もみじが見事です。")
+        r, html = self.make(text=text)
+        self.assertEqual(html.count('aria-label="イロハモミジ"'), 1)
+        self.assertNotIn("の写真は取れませんでした", html)               # 写真はあるので「取れませんでした」と書かない
+        self.assertTrue(r["check"]["ok"], r["check"])
+
     def test_photo_moved_into_another_place_is_caught(self):
         r, html = self.make()
         card = re.search(r'<li class="photo"><div class="ph ph\d+" role="img" aria-label="サザンカ">.*?</li>', html, re.S).group(0)
@@ -186,9 +195,10 @@ class KantsubakiByScientificName(unittest.TestCase):
         pats = ph["commons"]["license_patterns"]
         self.assertFalse(any(re.fullmatch(p, "CC BY-NC 4.0") for p in pats))   # 非営利限定は使わない
 
-    def test_tachikantsubaki_is_not_read_as_kantsubaki(self):
+    def test_tachikantsubaki_has_no_alias_of_its_own(self):
+        """「立寒椿」は今の別名「寒椿」を含むのでカンツバキとして読まれる。独自の別名は足していない(決めてほしいことに回した)。"""
         from ikimonobiyori import season_place as SP
-        self.assertNotIn("立寒椿", SP.cfg()["guide_page"].get("aliases") or {})   # 種の名前のデータに無い別名は足さない(決めてほしいことに回した)
+        self.assertNotIn("立寒椿", SP.cfg()["guide_page"].get("aliases") or {})
 
 
 if __name__ == "__main__":

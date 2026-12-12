@@ -2,7 +2,7 @@
 
 - 材料は直前の `ask verify --brief` が合格させた最終の文(logs/last_guide_answer.json)と、その資料(ask brief)だけ。
   今までの形の計画を作り直さない(答えと違う場所・順・現況がページに出ないように)。文は書き換えない(太字の印だけ外す)。
-- 写真は、最終の文に出る名所の種(資料の作業フォルダの facts.json の樹種・花の種類・公園の鳥)と、文に名前の出る種だけ。
+- 写真は、文に名前の出る種だけ(2026-12-12 続きから、名所の記録の種(facts.json の樹種・花の種類・公園の鳥)・代表の木は足さない)。
   その場所で撮られた写真ではない(注記を出す)。撮影者・ライセンスは answer_page と同じ表示。
 - 写真の取得は確認なしで行う(承認B。上限・間隔・許可ホストは guide_photos の方針のまま)。テスト中・許可されない環境はキャッシュだけ。
 語は data/ask/season_place.yaml の page・guide_page。"""
@@ -769,6 +769,8 @@ def check_page(html_text, info):
         if d:
             return d in sec_text and (S["derived_note"] in _plain(sec_html) or not info.get("sections"))
         return False
+    import html as _H
+    page_cards = {_H.unescape(x) for x in _CARD.findall(html_text or "")}
     for s in body_secs:
         st = _section_text(s["html"])
         photo_sec = s["heading"] == pc["photo_heading"] and not info.get("sections")   # 総合ページでない答えの、本文の前の「写真」
@@ -780,7 +782,7 @@ def check_page(html_text, info):
                 errs.append({"code": "photo_outside", "text": E["photo_outside"].format(name=name, heading=s["heading"])})
         center = (info.get("centers") or {}).get(s["heading"])
         cards = [x for x in _CARD.findall(s["html"])]
-        if center and cards and center not in cards:
+        if center and cards and center not in cards and not (info.get("places") and center in page_cards):   # 場所ごとのブロック: 同じ種は最初の場所だけなので、ページのどこかにあればよい
             notes = " ".join(_plain(n) for n in _NOTE.findall(s["html"]))
             if center not in notes:
                 errs.append({"code": "substitute_unsaid", "text": E["substitute_unsaid"].format(heading=s["heading"], center=center)})
