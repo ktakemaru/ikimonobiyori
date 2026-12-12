@@ -193,6 +193,8 @@ guide_page:
   one_char:
     neighbor_block_re: "[一-龥々〆]"
     exclude_re: []                         # 前後の字では防げない誤読の形(正規表現)。今はなし
+    # 2026-12-12(指示書 species-reading §4。本人の決定 C): 前後が漢字でも読んでよい熟語の一覧(1 行に 1 語。紅梅・藤棚など)
+    compounds_file: one_char_compounds.txt
   # 2026-12-12(指示書 species-reading §2。本人の決定 A): 総称の種(「桜」→ サクラ)は、本文に具体的な種の名前(冬桜・河津桜など)が
   # 1 つでも出ていれば、総称の代表の写真を重ねて出さない(ページ全体で見る)。総称 → 譲る相手の種(写真の対応表の和名)
   generic_yield:

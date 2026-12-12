@@ -285,16 +285,35 @@ def _one_char_hits(text, rest, one, names=()):
     nb = re.compile(oc.get("neighbor_block_re") or r"(?!)")
     ex = [(m.start(), m.end()) for p in oc.get("exclude_re") or [] for m in re.finditer(p, text)]
     masked = _mask(rest, names)
+
+    def blocked(a, b):                                           # 前後が漢字か隠した名前・語、または除く形の中
+        prev = text[a - 1] if a > 0 else ""
+        nxt = text[b] if b < len(text) else ""
+        return any(x and (x == "\0" or nb.fullmatch(x)) for x in (prev, nxt)) or any(s <= a < e for s, e in ex)
+
+    ok = set()                                                   # species-reading §4: 読んでよい熟語(紅梅・藤棚)の中の字。熟語の外側の前後は同じ決まりで見る
+    for w in _compounds():
+        for m in re.finditer(re.escape(w), masked):
+            if not blocked(m.start(), m.end()):
+                ok |= {m.start() + k for k, c in enumerate(w) if c in one}
     out = []
     for i, ch in enumerate(masked):
         if ch not in one:
             continue
-        prev = text[i - 1] if i > 0 else ""
-        nxt = text[i + 1] if i + 1 < len(text) else ""
-        if any(x and (x == "\0" or nb.fullmatch(x)) for x in (prev, nxt)) or any(a <= i < b for a, b in ex):   # 隠した名前・語に続く字も読まない
+        if i not in ok and blocked(i, i + 1):                   # 隠した名前・語に続く字も読まない
             continue
         out.append((i, ch))
     return out
+
+
+def _compounds():
+    """前後が漢字でも 1 字の種名を読んでよい熟語(guide_page.one_char.compounds_file。# の行は説明)。"""
+    f = (cfg().get("one_char") or {}).get("compounds_file")
+    if not f:
+        return []
+    from . import paths
+    p = paths.DATA_FILES_DIR / "ask" / f
+    return [ln.strip() for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
 
 
 def _word_table(cands, env=None):

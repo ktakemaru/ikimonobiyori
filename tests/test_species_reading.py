@@ -157,5 +157,32 @@ class SeasonDataFixed(unittest.TestCase):
         self.assertEqual(guide_page.season_state(kinds["シギ・チドリ類"], 12), "out")
 
 
+class Compounds(Base):
+    """§4(本人の決定 C): 読んでよい熟語(紅梅・白梅・梅林・藤棚)。場所の名前・梅雨・青梅・藤沢市は読まない。"""
+
+    def test_listed_compounds_are_read(self):
+        self.assertEqual(self.names("試験の庭で紅梅が咲き始めました。"), ["ウメ"])
+        self.assertEqual(self.names("試験の庭で白梅が咲いています。"), ["ウメ"])
+        self.assertEqual(self.names("試験の庭の梅林を歩けます。"), ["ウメ"])
+        self.assertEqual(self.names("試験の庭の藤棚が見頃です。"), ["フジ"])
+
+    def test_place_names_win(self):
+        self.assertEqual(self.names("曽我梅林へ出かけます。"), [])
+        self.assertEqual(self.names("湯河原梅林へ出かけます。"), [])
+        r, html, names = self.page("今週末は試験曽我梅林へ出かけます。\n")
+        self.assertNotIn("ウメ", names)
+
+    def test_other_kanji_words_stay_unread(self):
+        for text in ("梅雨の晴れ間です。", "青梅の山です。", "藤沢市の公園です。"):
+            self.assertEqual(self.names(text), [], text)
+
+    def test_list_file_shape(self):
+        lines = (GAP._compounds())
+        for w in ("紅梅", "白梅", "梅林", "藤棚"):
+            self.assertIn(w, lines)
+        for w in ("梅雨", "青梅", "藤沢"):
+            self.assertFalse(any(w in x for x in lines), w)
+
+
 if __name__ == "__main__":
     unittest.main()
