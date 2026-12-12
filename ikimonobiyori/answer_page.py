@@ -572,6 +572,24 @@ def omitted(over, nophoto):
     return {"over_limit": list(dict.fromkeys(over)), "no_photo": list(dict.fromkeys(nophoto))}
 
 
+def remember_omitted(page, path, om, now, env=None):
+    """指示書 page-layout-followup §5(本人の決定 2026-12-12): 答えのページ以外(鳥だけ・花だけのページ、今までの形の計画のページ、
+    公園の鳥のページ)の作業メモ(写真が取れなかった種)を、作業の記録 logs/last_guide_page.json の omitted_by_page[page] に残す。
+    同じファイルの答えのページの記録(page_reply・公開前のフックが読む sha256 など)は変えない(上書きすると、作ったばかりの
+    答えのページを公開できなくなるため)。"""
+    from . import guide_answer_page as GAP
+    p = GAP.last_page_path(env)
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        if not isinstance(d, dict):
+            d = {}
+    except (OSError, ValueError):
+        d = {}
+    d.setdefault("omitted_by_page", {})[page] = {"saved_at": now.isoformat(), "path": str(path), "omitted": om}
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def omitted_lines(om):
     """作業の記録の行(ask page の標準エラー。利用者に送らない)。語は season_place.yaml の guide_page.places。"""
     from . import season_place as SP

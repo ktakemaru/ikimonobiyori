@@ -165,25 +165,29 @@ class PageCards(unittest.TestCase):
         self.found, self.parts = TP.parts_for(self.es)
         self.names = guide_page.species_in(self.parts)
 
-    def build(self, in_table):
+    def build(self, in_table, omitted=None):
         return guide_page.build_page(self.parts, policy=P, now=TP.NOW, kind_notes=self.found.get("kind_notes") or [],
-                                     photo_for=lambda n: None, in_table=in_table)
+                                     photo_for=lambda n: None, in_table=in_table, omitted=omitted)
 
     def test_only_species_in_the_table_get_cards_and_the_rest_is_one_text_line(self):
         self.assertGreaterEqual(len(self.names), 2)
         keep, rest = self.names[0], self.names[1:]
-        page = self.build(lambda n: n == keep)
+        om = []
+        page = self.build(lambda n: n == keep, om)
         cards = [t for t in TP.parse(page).tags if t[0] == "h3"]
         h3_texts = TP.parse(page).text
         self.assertIn(P["photos"]["html"]["others"].format(names=P["photos"]["html"]["others_sep"].join(rest)), h3_texts)
         self.assertEqual(page.count('class="card"'), page.count('<li class="card">'))
         self.assertEqual(page.count('class="card"') + page.count('<li class="card">'), page.count('<li class="card">') * 2)
-        self.assertIn(P["photos"]["html"]["no_photo_names"].format(names=keep), page)   # 対応表にある 1 種は写真がなく、名前だけの行（段階39）
+        self.assertNotIn(P["photos"]["html"]["no_photo_names"].format(names=keep), page)   # 対応表にある 1 種は写真がない。2026-12-12 続き(§5): 名前だけの行はページに出さず、作業の記録へ
+        self.assertEqual(om, [keep])
         self.assertTrue(cards is not None)
 
     def test_without_in_table_every_species_is_a_card(self):
-        page = guide_page.build_page(self.parts, policy=P, now=TP.NOW, kind_notes=self.found.get("kind_notes") or [], photo_for=lambda n: None)
-        self.assertIn(P["photos"]["html"]["no_photo_names"].format(names=P["photos"]["html"]["others_sep"].join(self.names)), page)   # 全部が写真なし → 名前だけの行（段階39）
+        om = []
+        page = guide_page.build_page(self.parts, policy=P, now=TP.NOW, kind_notes=self.found.get("kind_notes") or [], photo_for=lambda n: None, omitted=om)
+        self.assertNotIn(P["photos"]["html"]["no_photo_names"].split("{")[0], page)   # 全部が写真なし。2026-12-12 続き(§5): 名前だけの行はページに出さず、作業の記録へ
+        self.assertEqual(sorted(om), sorted(self.names))
         self.assertNotIn(P["photos"]["html"]["others"].split("{")[0], TP.parse(page).text)
 
     def test_the_others_line_is_escaped_text(self):

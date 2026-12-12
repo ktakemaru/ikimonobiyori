@@ -326,6 +326,17 @@ def attach_vc_to_bird_candidates(doc, vc_rows):
                             r["used_in"].append(c["name"])
 
 
+def _omitted_doc(nophoto):
+    """2026-12-12 続き(指示書 page-layout-followup §5): ページに出さない作業の記録 {over_limit, no_photo}。"""
+    from . import answer_page as APG
+    return APG.omitted([], nophoto)
+
+
+def _remember_omitted(page, path, om, now, env=None):
+    from . import answer_page as APG
+    APG.remember_omitted(page, path, om, now, env)
+
+
 class PageUnsupported(Exception):
     """写真つきページに対応していない対象(段階57 第1部)。別のページを作らず、終了コード 2 で止める。"""
 
@@ -660,8 +671,11 @@ class Flow:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(html_text, encoding="utf-8", newline="\n")
         line = pp["reply_line"].format(path=str(out.resolve()))
+        nophoto = list(dict.fromkeys(n for v in shown.values() for n, x in v if not x))   # 2026-12-12 続き(§5): ページに出さず、標準エラーと作業の記録へ
         doc = {"path": str(out.resolve()), "line": line, "ok": chk["ok"], "errors": V.report_lines(chk),
-               "spots": {k: [{"name": n, "photo": x} for n, x in v] for k, v in shown.items()}}
+               "spots": {k: [{"name": n, "photo": x} for n, x in v] for k, v in shown.items()},
+               "omitted": _omitted_doc(nophoto), "notes": [pp["text"]["no_photo_names"].format(names=pp["text"]["names_sep"].join(nophoto))] if nophoto else []}
+        _remember_omitted("plan_page", out.resolve(), doc["omitted"], self.now, self.env)
         self._save("page.json", doc)
         self.call("page", ok=chk["ok"], spots=len(shown))
         return doc
@@ -698,8 +712,12 @@ class Flow:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(html_text, encoding="utf-8", newline="\n")
         line = self.policy["park_page"]["reply_line"].format(path=str(out.resolve()))
+        nophoto = list(dict.fromkeys(n for v in shown.values() for n, x in v if not x))   # 2026-12-12 続き(§5): ページに出さず、標準エラーと作業の記録へ
+        t = self.policy["park_page"]["text"]
         doc = {"path": str(out.resolve()), "line": line, "ok": chk["ok"], "errors": V.report_lines(chk),
-               "parks": [{"name": k, "birds": [{"name": n, "photo": x} for n, x in v]} for k, v in shown.items()]}
+               "parks": [{"name": k, "birds": [{"name": n, "photo": x} for n, x in v]} for k, v in shown.items()],
+               "omitted": _omitted_doc(nophoto), "notes": [t["nophoto_names"].format(names=t["names_sep"].join(nophoto))] if nophoto else []}
+        _remember_omitted("park_page", out.resolve(), doc["omitted"], self.now, self.env)
         self._save("page.json", doc)
         self.call("page", ok=chk["ok"], parks=len(shown))
         return doc
@@ -1629,6 +1647,8 @@ def main(argv=None, http_get=None):
             for line in doc["errors"]:
                 print(line, file=sys.stderr)
             print(doc["line"])
+            for ln in doc.get("notes") or []:            # 2026-12-12 続き(§5): ページに出さない作業の記録
+                print(ln, file=sys.stderr)
             if a.open:
                 if hasattr(os, "startfile"):
                     os.startfile(doc["path"])

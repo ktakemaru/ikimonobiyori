@@ -4,8 +4,15 @@
 §3 総合ページ(紅葉・花・野鳥の見出しが 2 つ以上)も場所ごとのブロックにする。同じ場所は 1 回だけ。本文に出ない種には写真を付けない
 §4 今までの形のページでも、本文に出ない記録の種の写真を出さない
 §5 鳥だけのページ・計画のページの作業メモ(写真が取れなかった鳥/花)はページに出さず、標準エラーと作業の記録(omitted)へ"""
+import io
+import json
+import os
 import re
+import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest import mock
 
 import helpers as H  # noqa: F401  (通信禁止)
 
@@ -116,6 +123,56 @@ class ClassicPageAddsNoRecordSpecies(PlaceBase):
         self.assertNotIn("イロハモミジ", html)
         self.assertNotIn("イチョウ", html)
         self.assertEqual(GAP.species_all({"brief": "b-none", "text": text}, self.env), [])
+
+
+
+class WorkNotesLeaveTheOtherPages(unittest.TestCase):
+    """§5: 鳥だけのページ・計画のページ・公園の鳥のページにも「写真が取れなかった鳥/花/種」の行を出さない。
+    標準エラーと作業の記録(logs/last_guide_page.json の omitted_by_page)に出す。答えのページの記録は変えない。"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.env = {"IKIMONOBIYORI_DATA_DIR": self.tmp.name}
+        p = mock.patch.dict(os.environ, self.env)
+        p.start()
+        self.addCleanup(p.stop)
+        rec = GAP.last_page_path(self.env)                                 # 先に作った答えのページの記録(公開前のフックが読む)
+        rec.parent.mkdir(parents=True, exist_ok=True)
+        rec.write_text(json.dumps({"saved_at": "2026-10-30T09:00:00+09:00", "brief": "b-x", "sha256": "abc", "omitted": {"no_photo": ["ツバキ"]}}), encoding="utf-8")
+
+    def record(self):
+        return json.loads(GAP.last_page_path(self.env).read_text(encoding="utf-8"))
+
+    def test_bird_page_command(self):
+        from ikimonobiyori import guide
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            rc = guide.main(["page", "--theme", "野鳥", "--date", "2026-10-30", "--no-ensure-photos"])
+        self.assertEqual(rc, 0)
+        page = Path(out.getvalue().strip()).read_text(encoding="utf-8")
+        self.assertNotIn("写真が取れなかった", page)
+        self.assertIn("写真が取れなかった鳥: ", err.getvalue())            # 写真のキャッシュが空なので、どの鳥も写真なし
+        d = self.record()
+        got = d["omitted_by_page"]["guide_page:野鳥"]
+        self.assertTrue(got["omitted"]["no_photo"])
+        self.assertTrue(got["path"].endswith(".html"))
+        self.assertEqual((d["sha256"], d["brief"], d["omitted"]), ("abc", "b-x", {"no_photo": ["ツバキ"]}))   # 答えのページの記録はそのまま
+
+    def test_plan_page(self):
+        from datetime import datetime, timedelta, timezone
+        from ikimonobiyori import ask
+        from test_stage57 import facts_doc, flower_subject, koyo_subject
+        f = ask.Flow(Path(self.tmp.name) / "work", now=datetime(2026, 11, 7, 12, 0, tzinfo=timezone(timedelta(hours=9))), env=self.env)
+        f._save("facts.json", facts_doc({"autumn_leaves": koyo_subject(), "flowers": flower_subject()}))
+        f.plan()
+        doc = f.page()
+        html = Path(doc["path"]).read_text(encoding="utf-8")
+        self.assertNotIn("写真が取れなかった", html)
+        self.assertTrue(doc["omitted"]["no_photo"])                         # 写真のキャッシュが空
+        self.assertTrue(doc["notes"][0].startswith("写真が取れなかった種: "))
+        self.assertEqual(self.record()["omitted_by_page"]["plan_page"]["omitted"], doc["omitted"])
+        self.assertEqual(self.record()["sha256"], "abc")
 
 
 if __name__ == "__main__":

@@ -155,8 +155,7 @@ def build(facts, plan, *, policy, photo_for, photo_credit, now, answer=None):
             shown.setdefault(it["name"], []).append((name, True))
         if cards:
             out.append('<ul class="photos">' + "".join(cards) + "</ul>")
-        if nophoto:
-            out.append(f'<p class="note">{say(t["no_photo_names"].format(names=t["names_sep"].join(nophoto)))}</p>')
+        # 写真が取れなかった種の行はページに出さない(指示書 page-layout-followup §5。shown の (種, False) から呼び出し側が作業の記録へ)
         return "".join(out)
 
     for sj, pl in subs:

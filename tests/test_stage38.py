@@ -362,7 +362,9 @@ class Page(Base):
         self.assertIn('background-image: url("data:image/jpeg;base64,', self.html)         # 段階39 A-6: 写真は CSS に 1 回だけ。カードはクラスで参照する
         self.assertIn('class="ph ph', mori)
         self.assertNotIn("<img", self.html)
-        self.assertIn("写真が取れなかった鳥", mori)                        # トビなど写真のない鳥は枠にせず名前だけの行（段階39 A-7）
+        self.assertNotIn("写真が取れなかった鳥", mori)                     # トビなど写真のない鳥は枠にしない。2026-12-12 続き(§5): 名前だけの行もページに出さず、作業の記録へ
+        self.assertTrue(self.doc["omitted"]["no_photo"])
+        self.assertTrue(self.doc["notes"][0].startswith("写真が取れなかった鳥: "))
         self.assertTrue(self.doc["ok"], self.doc["errors"])
 
     def test_credit_license_link_and_the_one_note(self):

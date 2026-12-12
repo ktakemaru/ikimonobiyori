@@ -216,8 +216,7 @@ def build(facts, *, policy, photo_for, author_re, commons_source_id, now, care=(
             cards.append(f'<li class="photo">{img}<h3>{say(b["name"])}</h3><p class="why">{say(b["why"])}</p><p class="src">{say(src)}</p>{credit}</li>')
             shown.setdefault(c["name"], []).append((b["name"], bool(got)))
         body.append('<ul class="photos">' + "".join(cards) + "</ul>")
-        if nophoto:
-            body.append(f'<p class="note">{say(t["nophoto_names"].format(names=t["names_sep"].join(nophoto)))}</p>')
+        # 写真が取れなかった鳥の行はページに出さない(指示書 page-layout-followup §5。shown の (種, False) から呼び出し側が作業の記録へ)
         if rare:
             body.append(f'<p class="note">{say(t["rare_names"].format(names=t["names_sep"].join(rare)))}</p>')
         body.append("</section>")
