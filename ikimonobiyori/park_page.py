@@ -26,17 +26,22 @@ h1 { font-size: 1.55rem; margin: 0.5rem 0; }
 h2 { font-size: 1.25rem; margin: 2rem 0 0.5rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.25rem; }
 .meta, .note { color: var(--muted); font-size: 0.9rem; margin: 0.2rem 0; }
 .park-facts { margin: 0.3rem 0 0.6rem; padding-left: 1.2rem; font-size: 0.95rem; }
-.birds { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 0.7rem; padding: 0; margin: 0; list-style: none; }
-.bird { background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.55rem; }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 0.7rem; padding: 0; margin: 0; list-style: none; }
+.photo { background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.55rem; }
+.place { margin: 0.9rem 0 1.2rem; }
+.place h3 { font-size: 1.12rem; margin: 0.2rem 0 0.1rem; }
+.place-meta { color: var(--muted); font-size: 0.88rem; margin: 0 0 0.3rem; }
+.place > p { margin: 0.2rem 0 0.5rem; }
+.aside { color: var(--muted); font-size: 0.92rem; border-left: 3px solid var(--line); padding-left: 0.6rem; margin: 0.8rem 0; }
 .lead { background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.7rem 0.9rem; margin: 0.5rem 0; font-size: 1.05rem; }
 .nophoto { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; border: 1px dashed var(--line); border-radius: 0.3rem; color: var(--muted); font-size: 0.85rem; }
-.bird h3 { font-size: 1.05rem; margin: 0.35rem 0 0.1rem; }
+.photo h3 { font-size: 1.05rem; margin: 0.35rem 0 0.1rem; }
 .why { margin: 0; font-size: 0.9rem; }
 .src { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.8rem; }
 .credit { margin: 0.25rem 0 0; color: var(--faint); font-size: 0.72rem; line-height: 1.3; overflow-wrap: anywhere; }
 a { color: var(--accent); }
-@media (max-width: 30rem) { main { padding: 0.6rem; } .birds { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; } h1 { font-size: 1.3rem; } }
-@media print { body { background: #fff; } .bird { break-inside: avoid; } }
+@media (max-width: 30rem) { main { padding: 0.6rem; } .photos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; } h1 { font-size: 1.3rem; } }
+@media print { body { background: #fff; } .photo, .place { break-inside: avoid; } }
 """
 CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩"
 
@@ -208,9 +213,9 @@ def build(facts, *, policy, photo_for, author_re, commons_source_id, now, care=(
             when = b.get("period") or (_md(b["date"]) if b.get("date") else "")
             src = t["source"].format(kind=b["kind_label"], when=when, publisher=b.get("publisher") or "") if when else \
                 t["source_nodate"].format(kind=b["kind_label"], publisher=b.get("publisher") or "")
-            cards.append(f'<li class="bird">{img}<h3>{say(b["name"])}</h3><p class="why">{say(b["why"])}</p><p class="src">{say(src)}</p>{credit}</li>')
+            cards.append(f'<li class="photo">{img}<h3>{say(b["name"])}</h3><p class="why">{say(b["why"])}</p><p class="src">{say(src)}</p>{credit}</li>')
             shown.setdefault(c["name"], []).append((b["name"], bool(got)))
-        body.append('<ul class="birds">' + "".join(cards) + "</ul>")
+        body.append('<ul class="photos">' + "".join(cards) + "</ul>")
         if nophoto:
             body.append(f'<p class="note">{say(t["nophoto_names"].format(names=t["names_sep"].join(nophoto)))}</p>')
         if rare:

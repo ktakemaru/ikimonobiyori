@@ -141,7 +141,8 @@ class GuideAnswerPage(unittest.TestCase):
         self.assertIn("試験川: 例年2月上旬〜3月上旬", re.sub(r"<[^>]+>", "", html))
         self.assertNotIn("**", html)
         self.assertIn('<a href="https://example.org/a"', html)
-        self.assertIn("写真が取れなかった種: カワヅザクラ", html)          # 写真がなければ名前だけ(手書きの図にしない)
+        self.assertNotIn("写真が取れなかった種", html)                       # 2026-12-12(指示書 page-layout-20261212 §3-6): ページに出さず、作業の記録へ
+        self.assertEqual(r["omitted"]["no_photo"], ["カワヅザクラ"])         # 写真がなければカードを出さない(手書きの図にしない)
 
 
 class CommonsDomesticFirst(unittest.TestCase):
@@ -217,6 +218,7 @@ class PageAfterReview81(unittest.TestCase):
         from ikimonobiyori import answer_page as APG
         photos = {n: (self._meta(i), b"\xff\xd8\xff" + bytes([i]) * 100) for i, n in enumerate(have, start=1)}
         doc = {"route": "guide", "question": "試験?", "text": "試験の文です。", "species": names}
+        self.doc = doc                                                   # 2026-12-12 §3-6: 上限・写真なしの種は doc["_omitted"](作業の記録)
         return APG.build(doc, photo_for=photos.get, photo_credit=lambda m: f"写真: {m['attribution']}・{m['license']}",
                          csp="default-src 'none'", max_bytes=max_bytes)
 
@@ -227,21 +229,24 @@ class PageAfterReview81(unittest.TestCase):
         names = [f"種{i:02d}" for i in range(1, 15)]                      # 14 種。13・14 種目は上限の行
         html, _l, shown = self._build(names + ["写真なし種"], names)
         self.assertEqual(sum(1 for _n, x in shown if x), 12)
-        self.assertIn(c["over_limit_names"].format(names="種13・種14・写真なし種"), html)
+        self.assertEqual(self.doc["_omitted"], {"over_limit": ["種13", "種14", "写真なし種"], "no_photo": []})   # 2026-12-12 §3-6: ページの行から作業の記録へ
+        self.assertNotIn(c["over_limit_names"].split("{")[0], html)
         self.assertNotIn(c["no_photo_names"].split("{")[0], html)
 
     def test_no_photo_and_over_are_separate(self):
         from ikimonobiyori import answer_page as APG
         c = APG.cfg()
         html, _l, _s = self._build(["種01", "種02"], ["種01"])
-        self.assertIn(c["no_photo_names"].format(names="種02"), html)
+        self.assertEqual(self.doc["_omitted"], {"over_limit": [], "no_photo": ["種02"]})   # 2026-12-12 §3-6: 分けて作業の記録へ
+        self.assertNotIn(c["no_photo_names"].split("{")[0], html)
         self.assertNotIn(c["over_limit_names"].split("{")[0], html)
 
     def test_embed_budget_goes_to_the_over_line(self):
         from ikimonobiyori import answer_page as APG
         c = APG.cfg()
         html, _l, _s = self._build(["種01", "種02"], ["種01", "種02"], max_bytes=150)   # 2 枚目は大きさの上限で載らない(写真はある)
-        self.assertIn(c["over_limit_names"].format(names="種02"), html)
+        self.assertEqual(self.doc["_omitted"], {"over_limit": ["種02"], "no_photo": []})   # 2026-12-12 §3-6: 作業の記録へ
+        self.assertNotIn(c["over_limit_names"].split("{")[0], html)
         self.assertNotIn(c["no_photo_names"].split("{")[0], html)
 
     def test_caption_has_no_state_and_links_the_source(self):

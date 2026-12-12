@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 PAGE_MARK = '<meta name="generator" content="ikimonobiyori guide-answer-page">'
-EDIT_MARKS = ('class="bird"', 'class="park-facts"', 'class="ph ph', PAGE_MARK)
+EDIT_MARKS = ('class="photo"', 'class="place"', 'class="bird"', 'class="park-facts"', 'class="ph ph', PAGE_MARK)   # 2026-12-12: 部品名を photo・place に変えた。公開済みのページは古い名前(bird)のままなので両方を見る
 
 
 def _cfg():
@@ -64,6 +64,9 @@ def decide(payload, env=None):
             return True, H["not_made"]
         if not (rec.get("check") or {}).get("ok", False):
             return True, H["failed"] + "".join(" " + e.get("text", "") for e in (rec.get("check") or {}).get("errors") or [])
+        want = rec.get("title")                          # 指示書 page-layout-20261212 §3-1: Artifact の題はページの題と同じ(題を渡すときだけ見る)
+        if ti.get("title") and want and str(ti["title"]).strip() != want:
+            return True, H["title_mismatch"].format(title=want)
     return False, None
 
 

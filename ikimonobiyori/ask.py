@@ -1090,6 +1090,8 @@ def main(argv=None, http_get=None):
                     print(f"- {e['code']}: {e['text']}", file=sys.stderr)
                 return 3
             print(doc["line"])
+            for ln in doc.get("notes") or []:            # 指示書 page-layout-20261212 §3-1・§3-6: 題(Artifact の題に使う)・ページに出さない作業の記録
+                print(ln, file=sys.stderr)
             if getattr(a, "open", False) and hasattr(os, "startfile"):
                 os.startfile(doc["path"])
             return 0
@@ -1100,6 +1102,8 @@ def main(argv=None, http_get=None):
         if la and (lp is None or la["saved_at"] >= lp["saved_at"]):
             doc = APG.make(la, now_)
             print(doc["line"])
+            for ln in doc.get("notes") or []:            # 2026-12-12 §3-6: ページに出さない作業の記録
+                print(ln, file=sys.stderr)
             if getattr(a, "open", False) and hasattr(os, "startfile"):
                 os.startfile(doc["path"])
             return 0

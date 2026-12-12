@@ -218,9 +218,32 @@ guide_page:
       hook:
         not_made: "このページは、ask page が最後に作ったページと中身が違います(手で書き換えたページは公開しない)。下書き・資料・設定を直して ask verify → ask page で作り直し、そのファイルを publish_files で公開してください。"
         failed: "このページは公開前の確かめに外れています(公開しない)。下書き・資料・設定を直して作り直すか、ask page-reply(--url なし)の文を送ってください。"
+        title_mismatch: "Artifact の題は、ページの題と同じ「{title}」にしてください(ask page の標準エラーの「題:」の行)。"
         hand_edit: "公開したページを手で書き換えないでください。下書き・資料・設定を直して ask verify → ask page で作り直し、同じ Artifact に publish_files で公開してください。"
       publish_refused: "確かめに外れたページは公開しない(--url を付けない。下書き・資料・設定を直して作り直すか、--url なしの文を送る)"
       failed_reply: "「{title}」のページは、写真の並びに確かめきれないところがあったので、公開していません。{reasons}\n{url}"
+  # 指示書 page-layout-20261212(本人の決定 2026-12-12): 本文に「- **場所**…」の箇条がある答え(総合ページでないもの)は、場所ごとのブロック
+  # (場所名・補足・状況の文・その場所の写真)にする。写真は、その場所の文(なければ場所の名前)に名前の出る種だけ(名所の記録の種・代表の木は足さない)。
+  # 同じ種は最初の場所だけ。確かめられていない場所(資料の unread_sources)の種は載せない。上限は場所ごとに数える。
+  # 上限で載せなかった種・写真が取れなかった種はページに出さない(作業の記録 logs/last_guide_page.json の omitted と ask page の標準エラー)
+  places:
+    # 箇条の形: 「**場所名**(補足) — 状況の文」(区切りは —・―・:・:。補足は無くてもよい)
+    item_re: '^\*\*(.+?)\*\*\s*(?:[(（]([^()（）]*)[)）])?\s*(?:[—―:：]\s*)?(.*)$'
+    max_per_place: {value: 8, source: "指示書 page-layout-20261212 §3-4(本人の目安)。1 つの場所に載せる写真の上限", provisional: true}
+    max_total: {value: 20, source: "指示書 page-layout-20261212 §3-4(本人の目安)。ページ全体の写真の上限(埋め込みの 2MB の目安 max_embed_bytes とは別に数える)", provisional: true}
+    min_per_place: {value: 1, source: "指示書 page-layout-20261212 §3-4。全体の上限に当たっても、写真のある場所に残す枚数", provisional: true}
+    # h1(ページの題)と同じ意味の h2(日付の語・「の」・括弧の日付を除くと同じ)は、この語にする(本文の中身は変えない)
+    same_heading: おすすめの場所
+    # ページに出さない作業の記録(ask page の標準エラー。利用者に送らない)
+    omitted_over: "上限のため写真を載せなかった種: {names}"
+    omitted_no_photo: "写真が取れなかった種: {names}"
+    title_line: "題: {title}"
+  # 指示書 page-layout-20261212 §3-1: ページの題(<title>・<h1>・Artifact の題)は日付つき。題に相対の日付の語があり、資料の期間が 1 つのとき
+  dated_title:
+    words: [今週末, 来週末, 今週, 来週, 週末, 今日, 明日, 明後日, 連休]
+    fmt: "{title}({dates})"
+    date_fmt: "{m}/{d}"
+    sep: "・"
   # 文に種の名前がなく、名所の樹種も分からないとき(紅葉の答え)に載せる代表の種。花・野鳥は名前のない種を足さない
   subject_fallback: {autumn_leaves: [イロハモミジ, イチョウ]}
   alias_themes: {氷の花: 野草, チングルマの綿毛: 野草, 銀杏: 紅葉, 欅: 紅葉, 唐松: 紅葉, 落葉松: 紅葉, 橅: 紅葉, 満天星: 紅葉, 白鳥: 野鳥, ハクチョウ: 野鳥}
@@ -264,7 +287,7 @@ guide_page:
     change_moved: "{names}の写真を{heading}の項目の下に移しました。"
     change_added: "{heading}の項目に{names}の写真を足しました。"
     change_removed: "{names}の写真を外しました。"
-    change_no_photo: "「写真が取れなかった種」から{names}を外しました。"
+    change_no_photo: "{names}は、写真を探す種から外しました。"   # 2026-12-12: 「写真が取れなかった種」の行はページに出さなくなった(作業の記録の omitted.no_photo から比べる)
     change_sources: "出典を見直しました(外した出典 {removed} 件・足した出典 {added} 件)。"
     unchanged: "写真の並びと出典は、前のページと同じです。"
     max_changes: {value: 3, source: "指示書 weekend-page-sections 第6部(何を変えたかを 1〜2 行で)。文の数の上限(仮置き)", provisional: true}

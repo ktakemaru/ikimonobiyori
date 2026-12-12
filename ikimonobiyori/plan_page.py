@@ -154,7 +154,7 @@ def build(facts, plan, *, policy, photo_for, photo_credit, now, answer=None):
             cards.append(APG.photo_card(name, got, rep, img, photo_credit, say))
             shown.setdefault(it["name"], []).append((name, True))
         if cards:
-            out.append('<ul class="birds">' + "".join(cards) + "</ul>")
+            out.append('<ul class="photos">' + "".join(cards) + "</ul>")
         if nophoto:
             out.append(f'<p class="note">{say(t["no_photo_names"].format(names=t["names_sep"].join(nophoto)))}</p>')
         return "".join(out)

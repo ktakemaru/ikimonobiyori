@@ -310,6 +310,167 @@ def section_plan(doc, env=None):
             "words": {n: all_words.get(n) or [n] for n in names}, "derived": derived_of}
 
 
+# ---- 指示書 page-layout-20261212(本人の決定 2026-12-12): 場所ごとのブロック(場所名・補足・状況の文・その場所の写真) ----
+
+def place_cfg():
+    return cfg()["places"]
+
+
+def _limit(v):
+    return v["value"] if isinstance(v, dict) else v
+
+
+def place_items(text, known=()):
+    """答えの文(出典などの見出しより前)の「- **場所名**(補足) — 状況の文」の箇条 → [(塊の番号, 箇条の番号, {name, meta, body})]。
+    名前が名所の名前(known)にあるか、補足(括弧)のある箇条だけを場所とみなす(「**注意**: …」のような箇条を場所にしない)。"""
+    from . import answer_page as APG
+    stops = set(cfg()["stop_headings"])
+    rx = re.compile(place_cfg()["item_re"])
+    out = []
+    for i, b in enumerate(APG.md_blocks(text or "")):
+        if b["kind"] in ("h2", "h3") and b["texts"][0] in stops:
+            break
+        if b["kind"] != "ul":
+            continue
+        for k, t in enumerate(b["texts"]):
+            m = rx.match(t.strip())
+            if not m:
+                continue
+            name, meta = m.group(1).strip(), (m.group(2) or "").strip() or None
+            base = re.split(r"[(（]", name)[0].strip()
+            if meta is None and name not in known and base not in known:
+                continue
+            out.append((i, k, {"name": name, "meta": meta, "body": m.group(3).strip()}))
+    return out
+
+
+def _hits_in_order(text, words):
+    """文の中の種の語 → [{name, theme, pos, words}](文に出た順。長い語から探す。「しばらく」の中の「ばら」は数えない)。"""
+    from . import species_alias as SA
+    hits, rest = {}, text
+    for w in sorted(words, key=len, reverse=True):
+        for m in re.finditer(re.escape(w), rest):
+            if _HIRA.fullmatch(w) and not SA.short_ok(rest, m.start(), m.end()):
+                continue
+            n, th = words[w]
+            h = hits.setdefault(n, {"name": n, "theme": th, "pos": m.start(), "words": []})
+            h["pos"] = min(h["pos"], m.start())
+            if w not in h["words"]:
+                h["words"].append(w)
+        rest = rest.replace(w, "\0" * len(w))
+    return sorted(hits.values(), key=lambda h: h["pos"])
+
+
+def _norm_heading(t):
+    """見出しの比べる形(括弧の日付・日付の語・「の」・空白を除く)。「今週のおすすめ(12/12・12/13)」と「今週末のおすすめ」は同じ「おすすめ」。"""
+    t = re.sub(r"[(（][^)）]*[)）]", "", t or "")
+    dw = list(cfg()["dated_title"]["words"]) + list(cfg()["title"]["date_words"])
+    for w in sorted(set(dw), key=len, reverse=True):
+        t = t.replace(w, "")
+    return re.sub(r"[\sの]", "", t)
+
+
+def place_plan(doc, env=None, title=None):
+    """場所ごとのブロックの写真の割り当て。本文に場所の箇条が無ければ None。
+    写真は、その場所の状況の文に名前の出る種(文の順)。文に 1 つも無ければ、場所の名前に出る種(「本埜白鳥の郷」の白鳥)。
+    名所の記録の種(花の種類・公園の鳥など)・代表の木は足さない(本文に出ない種の写真を載せない)。同じ種は最初の場所だけ。
+    確かめられていない場所(資料の unread_sources の対象に名前が出る場所)の種は載せない。
+    → {"items": {"塊:箇条": {name, meta, body, species: [{name, theme, words, from}], unread}}, "rename": {塊: 見出し},
+       "into": {段落の塊: "塊:箇条"}, "aside": [段落の塊], "names": [和名], "named": [和名], "words": {和名: [語]}, "unread": [場所]}"""
+    from . import ask
+    from . import guide_brief as GB
+    from . import answer_page as APG
+    text = doc.get("text") or ""
+    cands = _facts_candidates(doc.get("brief"), env)
+    try:
+        brief = (GB.load(doc.get("brief"), env) or {}) if doc.get("brief") else {}
+    except (OSError, ValueError, TypeError):
+        brief = {}
+    place_names = {cand.get("name") for _sj, cand in cands} | set(ask.place_names())
+    for _sj, cand in cands:
+        place_names |= set(cand.get("aliases") or [])
+    for x in brief.get("candidates") or []:
+        if isinstance(x, dict) and x.get("name"):
+            place_names |= {x["name"], re.split(r"[(（]", x["name"])[0]}
+    place_names.discard(None)
+    found = place_items(text, place_names)
+    if not found:
+        return None
+    words = _word_table(cands, env)
+    targets = [str(x.get("target") or "") for x in ((brief.get("unread_sources") or {}).get("items") or []) if isinstance(x, dict)]
+    items, seen, all_words, unread_places = {}, set(), {}, []
+    for i, k, it in found:
+        name = it["name"]
+        base = re.split(r"[(（]", name)[0].strip()
+        unread = any(n and n in t for t in targets for n in (name, base))
+        sp = []
+        if unread:
+            unread_places.append(name)
+        else:
+            hits, src = _hits_in_order(_mask(it["body"], place_names | {name, base}), words), "body"
+            if not hits:
+                hits, src = _hits_in_order(name, words), "name"
+            for h in hits:
+                if h["name"] in seen:
+                    continue
+                seen.add(h["name"])
+                sp.append({"name": h["name"], "theme": h["theme"], "words": h["words"], "from": src})
+                all_words.setdefault(h["name"], []).extend(w for w in h["words"] if w not in all_words.get(h["name"], []))
+        items[f"{i}:{k}"] = {**it, "species": sp, "unread": unread}
+    blocks = APG.md_blocks(text)
+    stops = set(cfg()["stop_headings"])
+    rename, into, aside = {}, {}, []
+    by_block = {}
+    for key, it in items.items():
+        by_block.setdefault(int(key.split(":")[0]), []).append((key, it))
+    sec_places = []
+    want = _norm_heading(title) if title else None
+    for i, b in enumerate(blocks):
+        if b["kind"] in ("h2", "h3") and b["texts"][0] in stops:
+            break
+        if b["kind"] == "h2":
+            sec_places = []
+            if want and _norm_heading(b["texts"][0]) == want:
+                rename[i] = place_cfg()["same_heading"]
+            continue
+        if i in by_block:
+            sec_places += by_block[i]
+            continue
+        if b["kind"] == "p" and sec_places:                      # 場所の箇条のあとの段落(知識のひとことなど)
+            t = APG._unbold(b["texts"][0])
+            rel = [key for key, it in sec_places if it["name"] in t or re.split(r"[(（]", it["name"])[0] in t]
+            if len(set(rel)) == 1:
+                into[i] = rel[0]
+            else:
+                aside.append(i)
+    names = [x["name"] for it in items.values() for x in it["species"]]
+    return {"items": items, "rename": rename, "into": into, "aside": aside, "names": names, "named": list(names),
+            "words": {n: all_words.get(n) or [n] for n in names}, "unread": unread_places}
+
+
+def page_title(doc, env=None):
+    """ページの題(<title>・<h1>・Artifact の題)。title_for の題に、相対の日付の語(今週末・今日など)があり、資料の期間が 1 つなら日付を付ける
+    (「今週のおすすめ(12/12・12/13)」)。指示書 page-layout-20261212 §3-1。"""
+    from . import guide_brief as GB
+    t = title_for(doc, env)
+    D = cfg()["dated_title"]
+    if not any(w in t for w in D["words"]):
+        return t
+    try:
+        brief = (GB.load(doc.get("brief"), env) or {}) if doc.get("brief") else {}
+    except (OSError, ValueError, TypeError):
+        brief = {}
+    periods = ((brief.get("dates") or {}).get("periods")) or []
+    if len(periods) != 1 or not periods[0]:
+        return t
+    from datetime import date as _date
+    try:
+        days = [_date.fromisoformat(x) for x in dict.fromkeys(periods[0])]
+    except (TypeError, ValueError):
+        return t
+    return D["fmt"].format(title=t, dates=D["sep"].join(D["date_fmt"].format(m=d.month, d=d.day) for d in days))
+
+
 def split_knowledge_sources(text, cited_cards):
     """第4部: 出典の節のうち、知識カード(cited_cards の URL)の行を「知識の出典」の節に分ける(行は変えない)。"""
     if not cited_cards:
@@ -425,12 +586,16 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None):
     from . import answer_page as APG
     from . import ask, guide, guide_page, guide_photos, plan_page
     plan = section_plan(doc, env)                                # 指示書 weekend-page-sections 第2部: 総合ページは項目ごと(None なら今までどおり)
+    title = page_title(doc, env)                                  # 指示書 page-layout-20261212 §3-1: 日付つきの題(<title>・<h1>・Artifact の題)
+    pplan = place_plan(doc, env, title) if plan is None else None   # §3-3: 場所の箇条がある答えは場所ごとのブロック
     if plan is not None:
         th = {x["name"]: x["theme"] for s in plan["sections"] for x in s["species"]}
         sp_all = [(n, th.get(n)) for n in plan["names"]]
+    elif pplan is not None:
+        sp_all = [(x["name"], x["theme"]) for it in pplan["items"].values() for x in it["species"]]
     else:
         sp_all = species_all(doc, env)
-    sp = sp_all[: APG.cfg()["max_species"]]
+    sp = sp_all if pplan is not None else sp_all[: APG.cfg()["max_species"]]   # 場所ごとのブロックの上限は場所ごとに数える(places.max_per_place・max_total)
     table0 = guide_photos.load_table(env) if env else guide_photos.load_table()
     want = [((APG.representative(n) or {}).get("name") if n not in table0 and APG.representative(n) else n, th) for n, th in sp]   # 総称の種は代表の種の写真を補う
     fetched = ensure_photos(want, env, http_get, http_bytes) if fetch and sp else {"ran": False, "requests": 0, "results": {}}
@@ -454,23 +619,25 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None):
     def credit(meta):
         line = plan_page.author_credit(meta, gp)                 # 状態(開花など)は出さない(段階81 の追記)
         return cfg()["not_yet"]["note"] + line if meta.get("_not_yet") else line
-    title = title_for(doc, env)
     allowed, card_urls = cited_urls(doc, env)
     text = split_knowledge_sources(doc.get("text"), card_urls)    # 第4部: 知識カードの出典は「知識の出典」に分ける
     if plan is not None:
         words = plan["words"]
         named = plan["named"]
+    elif pplan is not None:
+        words = pplan["words"]
+        named = pplan["named"]
     else:
         words = species_words(doc, env)
         named = [n for n, _th, w in _found(doc, env) if w]         # 第4部: 写真が取れなかった種の行は、本文に名前の出る種だけ
     page_doc = {"route": "guide", "question": doc.get("question"), "text": text, "species": [n for n, _ in sp_all],
                 "markdown": True, "title": title, "species_words": words, "stop_headings": cfg()["stop_headings"], "named": named,
-                **({"sections_plan": plan} if plan is not None else {})}
+                **({"sections_plan": plan} if plan is not None else {}), **({"places_plan": pplan} if pplan is not None else {})}
     mx = pp["max_embed_bytes"]
     html_text, _lines, shown = APG.build(page_doc, photo_for=photo_for, photo_credit=credit, csp=pp["csp"],
                                          max_bytes=mx["value"] if isinstance(mx, dict) else mx, linkify=True)
-    info = {"sections": plan is not None, "words": words,
-            "derived": (plan or {}).get("derived") if plan is not None else {n: "record" for n, _ in sp_all if n not in named},
+    info = {"sections": plan is not None, "places": pplan is not None, "words": words,
+            "derived": (plan or {}).get("derived") if plan is not None else ({} if pplan is not None else {n: "record" for n, _ in sp_all if n not in named}),
             "allowed_urls": sorted(allowed) if allowed is not None else None,
             "centers": {s["heading"]: s["center"] for s in (plan or {}).get("sections") or [] if s.get("center")}}
     from .page_publish_hook import PAGE_MARK                       # 第5部: 公開の前のフックが、このページだと分かる印
@@ -481,9 +648,14 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None):
     out.write_text(html_text, encoding="utf-8", newline="\n")
     path = str(Path(out).resolve())
     summary = page_summary(html_text, page_doc.get("_summary"), info)
-    remember_page(doc, title, path, now, env, check=chk, summary=summary, sha=_sha(html_text))
+    om = page_doc.get("_omitted") or {"over_limit": [], "no_photo": []}
+    om = {**om, "unread_places": (pplan or {}).get("unread") or []}
+    if not summary.get("no_photo"):                               # 2026-12-12 §3-6: 写真が取れなかった種はページに出さないので、作業の記録から(作り直しの返事で比べる)
+        summary["no_photo"] = list(om.get("no_photo") or [])
+    remember_page(doc, title, path, now, env, check=chk, summary=summary, sha=_sha(html_text), omitted=om)
     return {"path": path, "title": title, "line": pp["reply_line"].format(path=path), "species": [{"name": n, "photo": x} for n, x in shown],
-            "photos": sum(1 for _n, x in shown if x), "fetched": fetched, "check": chk}
+            "photos": sum(1 for _n, x in shown if x), "fetched": fetched, "check": chk, "omitted": om,
+            "notes": [place_cfg()["title_line"].format(title=title)] + APG.omitted_lines(om)}
 
 
 def _sha(text):
@@ -516,7 +688,8 @@ def cited_urls(doc, env=None):
 # ---- 第5部: 公開の前の自動の確かめ(ページの HTML を読み直して見る。作った手順とは別に数える) ----
 
 _H2 = re.compile(r"<h2>(.*?)</h2>", re.S)
-_CARD = re.compile(r'<li class="bird"><div class="ph ph\d+" role="img" aria-label="([^"]*)"></div>')
+_CARD = re.compile(r'<li class="(?:photo|bird)"><div class="ph ph\d+" role="img" aria-label="([^"]*)"></div>')   # 2026-12-12: 部品名は photo(古いページは bird)
+_PLACE = re.compile(r'<section class="place">(.*?)</section>', re.S)
 _NOTE = re.compile(r'<p class="note">(.*?)</p>', re.S)
 _TAG = re.compile(r"<[^>]+>")
 
@@ -540,7 +713,7 @@ def page_parts(html_text):
 
 def _section_text(sec_html):
     """項目の本文の文字(写真のカードと注記を除く)。"""
-    t = re.sub(r'<ul class="birds">.*?</ul>', "", sec_html, flags=re.S)
+    t = re.sub(r'<ul class="(?:photos|birds)">.*?</ul>', "", sec_html, flags=re.S)
     t = _NOTE.sub("", t)
     return _plain(t)
 
@@ -595,6 +768,20 @@ def check_page(html_text, info):
             notes = " ".join(_plain(n) for n in _NOTE.findall(s["html"]))
             if center not in notes:
                 errs.append({"code": "substitute_unsaid", "text": E["substitute_unsaid"].format(heading=s["heading"], center=center)})
+    if info.get("places"):                                           # 2026-12-12 §3-3: 場所ごとのブロックのページ。写真は、その種の名前が出る場所のブロックの中だけ
+        import html as H
+        for m in _PLACE.finditer(html_text or ""):
+            sec = m.group(1)
+            h3 = re.search(r"<h3>(.*?)</h3>", sec, re.S)
+            where = _plain(h3.group(1)) if h3 else ""
+            st = _section_text(re.sub(r'<p class="aside">.*?</p>', "", sec, flags=re.S))
+            for name in _CARD.findall(sec):
+                name = H.unescape(name)
+                if not named_in(name, st):
+                    errs.append({"code": "photo_outside", "text": E["photo_outside"].format(name=name, heading=where)})
+        rest = _PLACE.sub("", html_text or "")
+        for name in _CARD.findall(rest):
+            errs.append({"code": "photo_outside", "text": E["photo_outside"].format(name=H.unescape(name), heading=pc["photo_heading"])})
     for name in _CARD.findall(parts["head"]):                        # 先頭(見出しの前)の写真
         if info.get("sections") or not placed_ok(name, whole, parts["head"]):
             errs.append({"code": "photo_outside", "text": E["photo_outside"].format(name=name, heading=pc["photo_heading"])})
@@ -635,7 +822,14 @@ def page_summary(html_text, built=None, info=None):
         t = _plain(n)
         if t.startswith(prefix):
             nop = [x for x in t[len(prefix):].split("・") if x]
-    return {"sections": secs, "head_photos": [H.unescape(x) for x in _CARD.findall(parts["head"])], "no_photo": nop, "sources": srcs}
+    places = []                                                       # 2026-12-12: 場所ごとのブロック
+    for m in _PLACE.finditer(html_text or ""):
+        h3 = re.search(r"<h3>(.*?)</h3>", m.group(1), re.S)
+        places.append({"name": _plain(h3.group(1)) if h3 else "", "photos": [H.unescape(x) for x in _CARD.findall(m.group(1))]})
+    out = {"sections": secs, "head_photos": [H.unescape(x) for x in _CARD.findall(parts["head"])], "no_photo": nop, "sources": srcs}
+    if places:
+        out["places"] = places
+    return out
 
 
 # ---- 段階81 の続き 5: ページの題(資料から決める。AI に書かせない) ----
@@ -730,7 +924,7 @@ def last_page_path(env=None):
     return data_path(cfg()["reply"]["last_file"], env)
 
 
-def remember_page(doc, title, path, now, env=None, check=None, summary=None, sha=None):
+def remember_page(doc, title, path, now, env=None, check=None, summary=None, sha=None, omitted=None):
     """ページを、合格した最終の文(doc)から作ったことを覚える(案内の文を受け入れる条件)。
     指示書 weekend-page-sections 第5部: 確かめの結果(check)と HTML の sha256、第6部: 中身の要約(summary)。
     同じ質問のページをもう送っていた(案内の文がある)ときは、その要約を prev に残す(作り直したときに何を変えたかを言うため。ページの材料にはしない)。"""
@@ -747,7 +941,8 @@ def remember_page(doc, title, path, now, env=None, check=None, summary=None, sha
         pass
     p.write_text(json.dumps({"saved_at": now.isoformat(), "brief": doc.get("brief"), "final_saved_at": doc.get("saved_at"),
                              "question": doc.get("question"), "title": title, "path": path, "reply": None, "check": check,
-                             "summary": summary, "sha256": sha, "prev": prev}, ensure_ascii=False, indent=1), encoding="utf-8")
+                             "summary": summary, "sha256": sha, "prev": prev,
+                             "omitted": omitted}, ensure_ascii=False, indent=1), encoding="utf-8")   # 2026-12-12 §3-6: ページに出さない作業の記録
 
 
 def _load_page(now, env=None):
