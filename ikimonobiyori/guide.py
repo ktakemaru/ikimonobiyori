@@ -176,8 +176,8 @@ def season_window(season, policy=None):
 
 
 def season_open_ended(season, policy=None):
-    """例年の時期 {text, from, to} が始まりだけ(渡来の時期だけ・「〜から」だけで終わりがない)なら True(指示書 species-reading §3-1。
-    policy season_open_ended)。見られる期間の全体ではないので、写真つきページは「時期の外」と決めない。"""
+    """例年の時期 {text, from, to} が見られる期間の全体でない(渡来の時期だけ・「〜から」だけで終わりがない・春と秋のようにもう 1 つの時期がある)
+    なら True(指示書 species-reading §3-1。policy season_open_ended)。写真つきページは窓の外を「時期の外」と決めない。"""
     if not season or season.get("year_round") is True:
         return False
     c = (policy or load_policy()).get("season_open_ended")
@@ -185,6 +185,8 @@ def season_open_ended(season, policy=None):
         return False
     text = str(season.get("text") or "")
     if re.search(c["arrival_re"], text) and not re.search(c["stay_re"], text):
+        return True
+    if c.get("second_period_re") and re.search(c["second_period_re"], text):     # もう 1 つの時期(春と秋・二度咲き)は窓に入っていない
         return True
     w = season.get("window")
     if isinstance(w, dict) and w.get("start") and w.get("end"):          # カタログの形(窓 "MM-DD")
@@ -600,9 +602,14 @@ def build_entries(records, places, policy, catalog_policy, reviews=None, retired
                  for k, g in sorted(kind_groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))]
         seasons = [(s, season_window(s["_season"], policy)) for s in _best(srcs) if s["_season"]]
         seasons = [(s, w) for s, w in seasons if w]
-        # 2026-12-12(指示書 species-reading §3-2): 同じ区分の出どころのうち、始まりだけの時期(「〜から渡来」)より、
-        # 終わりまで書いた時期を先に使う(記録にある出どころの時期だけ。月は足さない)
-        seasons.sort(key=lambda sw: (CLASS_RANK.index(sw[0]["class"]), season_open_ended(sw[0]["_season"], policy)))
+        # 2026-12-12(指示書 species-reading §3-2): 先頭の時期が始まりだけ(「〜から渡来」)なら、同じ区分で、その時期と重なり、
+        # 終わりまで書いた出どころの時期を先に使う(記録にある出どころの時期だけ。月は足さない。重ならない時期には差し替えない)
+        if seasons and season_open_ended(seasons[0][0]["_season"], policy):
+            s0, w0 = seasons[0]
+            full = next((sw for sw in seasons[1:] if sw[0]["class"] == s0["class"] and not season_open_ended(sw[0]["_season"], policy)
+                         and windows_overlap(sw[1], w0)), None)
+            if full:
+                seasons = [full] + [sw for sw in seasons if sw is not full]
         season = None
         if seasons:
             s0, w0 = seasons[0]

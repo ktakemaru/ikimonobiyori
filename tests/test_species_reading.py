@@ -102,6 +102,14 @@ class SakuraKikuRepresentatives(Base):
         for text in ("熱海であたみ桜が咲き始めました。", "しだれ桜が見頃です。", "あたみ桜が見頃です。春の桜は3月です。"):
             self.assertNotIn("サクラ", self.names(text), text)
 
+    def test_group_names_are_not_the_representative(self):
+        """「サクラ類」「キク科」は仲間の総称なので、代表の 1 種(ソメイヨシノ・イエギク)として読まない。「サクラが咲く」は読む。"""
+        for text in ("5月中下旬にはサクラ類が咲きます。", "キク科の花が咲いています。", "サクラ属の木です。"):
+            got = self.names(text)
+            self.assertNotIn("サクラ", got, text)
+            self.assertNotIn("キク", got, text)
+        self.assertEqual(self.names("サクラが咲いています。"), ["サクラ"])
+
     def test_wild_aster_is_not_kiku(self):
         self.assertEqual(self.names("道ばたに野菊が咲いています。"), [])   # 前後が漢字の字は読まない(野菊はキクではない)
 
@@ -122,6 +130,16 @@ class StartOnlySeason(unittest.TestCase):
         self.assertEqual(self.state(note("10〜11月に関東平野へ渡ってくる冬鳥", "10-01", "11-30"), 12), "unknown")
         self.assertEqual(self.state(note("例年11月ごろから", "11-01", "11-30"), 1), "unknown")
 
+    def test_arrival_with_only_the_common_months_is_unknown_outside(self):
+        """「10月に飛来。…11月中旬〜12月に普通」は多い時期で、去る時期ではない。2 月は「時期の外」と決めない。"""
+        self.assertEqual(self.state(note("10月に飛来。関東の低地では11月中旬〜12月に普通", "10-01", "12-31"), 2), "unknown")
+        self.assertEqual(self.state(note("10月に飛来。関東の低地では11月中旬〜12月に普通", "10-01", "12-31"), 12), "now")
+
+    def test_second_period_is_unknown_outside(self):
+        """春と秋の渡り・二度咲きは、窓が 1 つしかないので、もう 1 つの時期を「時期の外」と決めない。"""
+        self.assertEqual(self.state(note("春と秋の渡り(秋は9月ごろ)", "09-01", "09-30"), 4), "unknown")
+        self.assertEqual(self.state(note("秋〜冬(10月下旬〜12月)に咲き、春にも咲く二度咲き", "10-21", "12-31"), 4), "unknown")
+
     def test_start_only_still_now_inside_its_window(self):
         self.assertEqual(self.state(note("10月下旬ごろから渡来", "10-21", "10-31"), 10), "now")
 
@@ -131,13 +149,21 @@ class StartOnlySeason(unittest.TestCase):
     def test_full_periods_unchanged(self):
         self.assertEqual(self.state(note("11月から12月", "11-01", "12-31"), 1), "out")                 # 始まりと終わりがある
         self.assertEqual(self.state(note("秋から冬に飛来し、春に戻る", "09-01", "05-31"), 7), "out")    # 戻る時期がある
-        self.assertEqual(self.state(note("10月に飛来。関東の低地では11月中旬〜12月に普通", "10-01", "12-31"), 2), "out")
-        self.assertEqual(self.state(note("春と秋の渡り(秋は9月ごろ)", "09-01", "09-30"), 12), "out")  # 旅鳥(始まりだけの文ではない)
+        self.assertEqual(self.state(note("冬鳥(平地から林に渡来・越冬)", "10-01", "04-30"), 7), "out")    # 越冬の時期まで書いてある
         self.assertEqual(self.state(note("10月下旬ごろから渡来", "10-21", "10-31", shown=False), 12), "unknown")
 
 
 class SeasonDataFixed(unittest.TestCase):
     """§3-2: 同じ区分の出どころに終わりまで書いた時期があれば、始まりだけの時期より先に使う(記録にある月だけ。月を足さない)。"""
+
+    def test_full_period_that_does_not_overlap_is_not_used(self):
+        """始まりだけの時期(10〜11月)と重ならない時期(12〜2月)には差し替えない(10〜11月を「時期の外」にしない)。"""
+        import test_stage23 as S23
+        k = {"scope": "kind", "theme": "冬鳥", "name": "試験の鳥", "kinds": ["試験の鳥"]}
+        rows = S23.recs({**k, "url": "https://www.city.chiba.jp/a", "season": {"text": "10〜11月に関東平野へ渡ってくる冬鳥", "from": "10月", "to": "11月"}},
+                        {**k, "url": "https://www.city.meguro.tokyo.jp/b", "season": {"text": "冬の鳥", "from": "12月", "to": "2月"}})
+        e = S23.build(rows)["試験の鳥"]
+        self.assertEqual(e["season"]["text"], "10〜11月に関東平野へ渡ってくる冬鳥")
 
     def test_full_period_source_is_used_first(self):
         import test_stage23 as S23
@@ -152,14 +178,20 @@ class SeasonDataFixed(unittest.TestCase):
         self.assertEqual(guide_page.season_state(e, 12), "now")
 
     def test_committed_catalog(self):
-        """手元のカタログ(作り直したもの): ジョウビタキ・シロハラは 12 月に「見られる時期」。もともと終わりまで書かれた種は変わらない。"""
+        """手元のカタログ(作り直したもの)の 12 か月: 指示書の 5 種は、出典の期間の外でなければ「時期の外」にしない。ほかの種は変わらない。"""
         from ikimonobiyori import guide, guide_page
         kinds = {e["name"]: e for e in guide.committed_entries(catalog_only=True) if e.get("scope") == "kind"}
-        for n in ("ジョウビタキ", "シロハラ", "ツグミ"):
-            self.assertEqual(guide_page.season_state(kinds[n], 12), "now", n)
-        self.assertEqual(kinds["ツグミ"]["season"]["window"], {"start": "10-01", "end": "12-31"})
-        self.assertEqual(kinds["カモ類"]["season"]["window"], {"start": "09-01", "end": "05-31"})
-        self.assertEqual(guide_page.season_state(kinds["シギ・チドリ類"], 12), "out")
+
+        def months(n):
+            return "".join({"now": "o", "out": "x", "unknown": "?"}[guide_page.season_state(kinds[n], m)] for m in range(1, 13))
+        self.assertEqual(months("ジョウビタキ"), "oooo" + "xxxxx" + "ooo")   # 新潟県「冬鳥(平地から林に渡来・越冬)」10〜4月
+        self.assertEqual(months("シロハラ"), "?" * 9 + "oo?")
+        self.assertEqual(months("ツグミ"), "?" * 9 + "ooo")
+        self.assertEqual(months("シギ・チドリ類"), "?" * 8 + "o???")
+        self.assertEqual(months("冬桜(フユザクラ)"), "?" * 9 + "ooo")
+        self.assertEqual(months("カモ類"), "ooooo" + "xxx" + "oooo")
+        self.assertEqual(months("サザンカ"), "x" * 10 + "oo")
+        self.assertEqual(months("ユリカモメ"), "oo" + "x" * 9 + "o")
 
 
 class Compounds(Base):

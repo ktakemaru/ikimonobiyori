@@ -464,10 +464,14 @@ _KATA_WORD = re.compile(r"[ァ-ヶー]+")
 
 def kata_ok(text, a, b, w=None):
     """文 text の a〜b の語(w。省くと text[a:b])を種の名前として読んでよいか(指示書 species-reading §5。すべての経路で使う)。
-    カタカナだけの語の前後がカタカナなら、長いカタカナの語の一部なので読まない(「ライチョウ」の中の「イチョウ」、「ヒナリンドウ」の中の「リンドウ」)。"""
+    カタカナだけの語の前後がカタカナなら、長いカタカナの語の一部なので読まない(「ライチョウ」の中の「イチョウ」、「ヒナリンドウ」の中の「リンドウ」)。
+    総称のサクラ・キクのあとに「類」「科」「属」が続くときも読まない(guide_page.generic_group_block)。"""
     w = text[a:b] if w is None else w
     if not _KATA_WORD.fullmatch(w or ""):
         return True
+    g = cfg().get("generic_group_block") or {}                       # 「サクラ類」「キク科」は仲間の総称(代表の 1 種として読まない)
+    if w in (g.get("words") or ()) and re.match(g.get("next_re") or r"(?!)", text[b:b + 1]):
+        return False
     return not any(x and _KATA_CH.fullmatch(x) for x in (text[a - 1:a] if a > 0 else "", text[b:b + 1]))
 
 

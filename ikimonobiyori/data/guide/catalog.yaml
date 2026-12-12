@@ -4773,17 +4773,17 @@ entries:
     independent_sources: 4
     shown: true
   season:
-    text: 冬の鳥
+    text: 10〜11月に関東平野へ渡ってくる冬鳥
     window:
-      start: 12-01
-      end: 02-29
+      start: 10-01
+      end: 11-30
     independent_sources: 2
     shown: true
-    from_url: https://www.city.meguro.tokyo.jp/midori/kurashi/kankyou/tori_fuyu.html
+    from_url: https://www.city.chiba.jp/toshi/koenryokuchi/kanri/chuo-mihama/bird2013.html
     other_texts:
-    - 10〜11月に関東平野へ渡ってくる冬鳥
     - 11月頃に平野から低山の林に来る
     - 冬に渡来
+    - 冬の鳥
   tier: curated
   independent_sources: 4
   classes:
