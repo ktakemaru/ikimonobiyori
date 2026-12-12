@@ -131,5 +131,31 @@ class StartOnlySeason(unittest.TestCase):
         self.assertEqual(self.state(note("10月下旬ごろから渡来", "10-21", "10-31", shown=False), 12), "unknown")
 
 
+class SeasonDataFixed(unittest.TestCase):
+    """§3-2: 同じ区分の出どころに終わりまで書いた時期があれば、始まりだけの時期より先に使う(記録にある月だけ。月を足さない)。"""
+
+    def test_full_period_source_is_used_first(self):
+        import test_stage23 as S23
+        from ikimonobiyori import guide, guide_page
+        k = {"scope": "kind", "theme": "冬鳥", "name": "試験の鳥", "kinds": ["試験の鳥"]}
+        rows = S23.recs({**k, "url": "https://www.pref.mie.lg.jp/a", "season": {"text": "10月下旬ごろから渡来", "from": "10月下旬", "to": "10月下旬"}},
+                        {**k, "url": "https://www.pref.niigata.lg.jp/b", "season": {"text": "冬鳥(渡来・越冬)", "from": "10月", "to": "4月"}})
+        e = S23.build(rows)["試験の鳥"]
+        self.assertEqual(e["season"]["text"], "冬鳥(渡来・越冬)")
+        self.assertEqual(e["season"]["window"], {"start": "10-01", "end": "04-30"})
+        self.assertTrue(e["season"]["shown"])
+        self.assertEqual(guide_page.season_state(e, 12), "now")
+
+    def test_committed_catalog(self):
+        """手元のカタログ(作り直したもの): ジョウビタキ・シロハラは 12 月に「見られる時期」。もともと終わりまで書かれた種は変わらない。"""
+        from ikimonobiyori import guide, guide_page
+        kinds = {e["name"]: e for e in guide.committed_entries(catalog_only=True) if e.get("scope") == "kind"}
+        for n in ("ジョウビタキ", "シロハラ", "ツグミ"):
+            self.assertEqual(guide_page.season_state(kinds[n], 12), "now", n)
+        self.assertEqual(kinds["ツグミ"]["season"]["window"], {"start": "10-01", "end": "12-31"})
+        self.assertEqual(kinds["カモ類"]["season"]["window"], {"start": "09-01", "end": "05-31"})
+        self.assertEqual(guide_page.season_state(kinds["シギ・チドリ類"], 12), "out")
+
+
 if __name__ == "__main__":
     unittest.main()

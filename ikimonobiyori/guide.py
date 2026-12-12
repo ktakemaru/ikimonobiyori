@@ -600,6 +600,9 @@ def build_entries(records, places, policy, catalog_policy, reviews=None, retired
                  for k, g in sorted(kind_groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))]
         seasons = [(s, season_window(s["_season"], policy)) for s in _best(srcs) if s["_season"]]
         seasons = [(s, w) for s, w in seasons if w]
+        # 2026-12-12(指示書 species-reading §3-2): 同じ区分の出どころのうち、始まりだけの時期(「〜から渡来」)より、
+        # 終わりまで書いた時期を先に使う(記録にある出どころの時期だけ。月は足さない)
+        seasons.sort(key=lambda sw: (CLASS_RANK.index(sw[0]["class"]), season_open_ended(sw[0]["_season"], policy)))
         season = None
         if seasons:
             s0, w0 = seasons[0]
