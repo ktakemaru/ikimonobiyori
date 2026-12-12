@@ -113,14 +113,16 @@ class PhotosUnderTheirSection(Base):
             text = GAP._section_text(s["html"])
             for n in re.findall(r'aria-label="([^"]*)"', s["html"]):
                 words = {"イロハモミジ": ["もみじ"]}.get(n, [n])
-                self.assertTrue(any(w in text for w in words) or GAP.sec_cfg()["derived_note"] in GAP._plain(s["html"]), (s["heading"], n))
+                self.assertTrue(any(w in text for w in words), (s["heading"], n))   # 2026-12-12 続き(§3): 本文に出ない種の写真は無い(「本文に種の名前は出ていません」の形はやめた)
 
-    def test_birds_without_names_stay_in_the_bird_section_with_a_note(self):
+    def test_birds_without_names_get_no_photos(self):
+        """2026-12-12 続き(指示書 page-layout-followup §3。本人の決定): 本文に鳥の名前が無い項目に、名所の記録の鳥を足さない。
+        (以前は test_birds_without_names_stay_in_the_bird_section_with_a_note。記録の鳥を「本文に種の名前は出ていません」と添えて載せていた)"""
         _r, html = self.make()
         got = sections(html)
-        self.assertEqual(got["野鳥"], ["ハシビロガモ", "カワセミ"])         # 本文に鳥の名前が無い: 名前の出る名所の記録の鳥。先頭には出さない
-        sec = next(s for s in GAP.page_parts(html)["sections"] if s["heading"] == "野鳥")
-        self.assertIn(GAP.sec_cfg()["derived_note"], GAP._plain(sec["html"]))
+        self.assertEqual(got["野鳥"], [])
+        self.assertNotIn("ハシビロガモ", html)
+        self.assertNotIn("本文に種の名前は出ていません", html)
 
     def test_single_theme_page_keeps_the_old_layout(self):
         text = "はじめの文。\n\n## 谷\n谷ではイチョウが見られます。\n\n## 次\n次の文。"
@@ -210,7 +212,7 @@ class CheckBeforePublishing(Base):
 
     def info(self, **kw):
         return {"sections": True, "words": {"イロハモミジ": ["もみじ"], "イチョウ": ["イチョウ"], "サザンカ": ["サザンカ"], "カリアンドラ": ["カリアンドラ"]},
-                "derived": {"ハシビロガモ": "試験干潟", "カワセミ": "試験干潟"}, "allowed_urls": ["https://example.org/garden", "https://example.org/tideland", "https://example.org/river"],
+                "derived": {}, "allowed_urls": ["https://example.org/garden", "https://example.org/tideland", "https://example.org/river"],
                 "centers": {"紅葉": "イロハモミジ", "花": "カリアンドラ"}, **kw}
 
     def test_made_page_passes(self):
@@ -223,7 +225,7 @@ class CheckBeforePublishing(Base):
 
     def test_photo_moved_to_the_top_is_caught(self):
         _r, html = self.make()
-        card = re.search(r'<ul class="photos"><li class="photo"><div class="ph ph\d+" role="img" aria-label="ハシビロガモ">.*?</ul>', html, re.S).group(0)   # 2026-12-12 §3-7: 部品名 photos・photo
+        card = re.search(r'<ul class="photos"><li class="photo"><div class="ph ph\d+" role="img" aria-label="サザンカ">.*?</ul>', html, re.S).group(0)   # 2026-12-12 §3-7: 部品名 photos・photo。続き(§3): 記録の鳥の写真は無くなったので、本文に出るサザンカで確かめる
         moved = html.replace(card, "").replace("<h2>紅葉</h2>", card + "\n<h2>紅葉</h2>", 1)
         self.assertIn("photo_outside", self.codes(moved))
 

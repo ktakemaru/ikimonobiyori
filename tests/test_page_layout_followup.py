@@ -1,0 +1,95 @@
+"""指示書 page-layout-followup(本人の決定 2026-12-12): 写真つきページの並びの続き。合成データ(通信しない)。
+
+§2 縦長の写真は切らずに全体を見せ、ぼかした背景を敷く(test_photo_fit.py にも)
+§3 総合ページ(紅葉・花・野鳥の見出しが 2 つ以上)も場所ごとのブロックにする。同じ場所は 1 回だけ。本文に出ない種には写真を付けない
+§4 今までの形のページでも、本文に出ない記録の種の写真を出さない
+§5 鳥だけのページ・計画のページの作業メモ(写真が取れなかった鳥/花)はページに出さず、標準エラーと作業の記録(omitted)へ"""
+import re
+import unittest
+
+import helpers as H  # noqa: F401  (通信禁止)
+
+from ikimonobiyori import guide_answer_page as GAP
+from test_page_place_layout import places
+from test_weekend_page_sections import TEXT as SEC_TEXT
+from test_weekend_page_sections import Base as SecBase
+from test_weekend_page_sections import sections
+
+
+def between(html, a, b):
+    i = html.index(a)
+    return html[i: html.index(b, i)]
+
+
+class SectionsPageIsPlaceBlocks(SecBase):
+    """§3: 総合ページも、紅葉・花・野鳥の見出しの下に場所ごとのブロック(場所名・補足・状況の文・その場所の写真)を並べる。"""
+
+    def test_place_blocks_under_the_subject_headings(self):
+        r, html = self.make()
+        got = places(html)
+        self.assertEqual(list(got), ["試験の庭園", "試験寺", "試験公園", "試験干潟"])
+        self.assertEqual(got["試験寺"], ["イロハモミジ", "イチョウ"])        # 写真はその場所のブロックの中
+        self.assertEqual(got["試験公園"], ["サザンカ"])
+        self.assertEqual(got["試験干潟"], [])                               # 本文に鳥の名前が無い: 記録の鳥を足さない
+        self.assertIn('<section class="place">', between(html, "<h2>紅葉</h2>", "<h2>花</h2>"))
+        self.assertIn("試験公園", between(html, "<h2>花</h2>", "<h2>野鳥</h2>"))
+        self.assertIn('<p class="lead">', html.split("<h2>")[0])           # 導入文は題のすぐ下
+        self.assertTrue(r["check"]["ok"], r["check"])
+        self.assertTrue(r["species"])
+
+    def test_no_photo_for_species_not_in_the_text(self):
+        _r, html = self.make()
+        for n in ("ハシビロガモ", "カワセミ", "キク"):
+            self.assertNotIn(f'aria-label="{n}"', html)
+        self.assertNotIn("本文に種の名前は出ていません", html)
+
+    def test_substitute_note_stays_in_the_block_of_the_center(self):
+        _r, html = self.make()
+        note = GAP.sec_cfg()["substitute_note"].format(shown="サザンカ", center="カリアンドラ")
+        block = next(m.group(1) for m in re.finditer(r'<section class="place">(.*?)</section>', html, re.S) if "試験公園" in m.group(1))
+        self.assertIn(note, block)
+        self.assertEqual(html.count(note), 1)
+
+    def test_same_place_under_two_headings_is_one_block(self):
+        text = SEC_TEXT.replace("## 花\n", "## 花\n- **試験の庭園**(直線で約6km): 茶室の前でサザンカが咲いています。\n")
+        r, html = self.make(text=text)
+        self.assertEqual(len(re.findall(r"<h3>試験の庭園</h3>", html)), 1)   # 同じ場所を 2 回出さない
+        block = places(html)
+        self.assertIn("サザンカ", block["試験の庭園"])                     # 写真も最初のブロックにまとめる
+        first = between(html, "<h3>試験の庭園</h3>", "</section>")
+        self.assertIn("12月3日時点で見ごろです", first)
+        self.assertIn("茶室の前でサザンカが咲いています", first)           # 2 回目の文も落とさない(文は変えない)
+        self.assertNotIn("試験の庭園", between(html, "<h2>花</h2>", "<h2>野鳥</h2>").replace("試験公園", ""))
+        self.assertEqual(html.count('aria-label="サザンカ"'), 1)
+        self.assertTrue(r["check"]["ok"], r["check"])
+
+    def test_species_named_outside_the_places_go_to_the_end_of_the_section(self):
+        text = SEC_TEXT.replace("## 注意\n", "- 過去5年の観察記録では、カワセミの記録が多くなっています。\n\n## 注意\n")
+        r, html = self.make(text=text)
+        bird = between(html, "<h2>野鳥</h2>", "<h2>注意</h2>")
+        self.assertIn('aria-label="カワセミ"', bird)
+        self.assertNotIn("カワセミ", places(html)["試験干潟"])             # 場所のブロックの外(項目の最後)
+        self.assertLess(bird.index("カワセミの記録が多く"), bird.index('aria-label="カワセミ"'))
+        self.assertTrue(r["check"]["ok"], r["check"])
+
+    def test_photo_moved_into_another_place_is_caught(self):
+        r, html = self.make()
+        card = re.search(r'<li class="photo"><div class="ph ph\d+" role="img" aria-label="サザンカ">.*?</li>', html, re.S).group(0)
+        moved = html.replace(card, "").replace("<h3>試験干潟</h3>", "<h3>試験干潟</h3>" + '<ul class="photos">' + card + "</ul>", 1)
+        info = {"sections": True, "places": True, "words": {"サザンカ": ["サザンカ"]}, "derived": {}, "allowed_urls": None, "centers": {}}
+        self.assertIn("photo_outside", [e["code"] for e in GAP.check_page(moved, info)["errors"]])
+
+    def test_sections_page_without_place_items_keeps_the_section_layout(self):
+        text = ("はじめの文。\n\n## 紅葉\n試験寺ではもみじが見頃です。\n\n## 花\n試験公園でサザンカが咲いています。\n\n"
+                "## 野鳥\n試験干潟には冬鳥が来ています。\n\n出典\n・試験の会 https://example.org/garden\n")
+        r, html = self.make(text=text, cited=("F001",))
+        self.assertNotIn('<section class="place">', html)
+        got = sections(html)
+        self.assertEqual(got["紅葉"], ["イロハモミジ"])
+        self.assertEqual(got["花"], ["サザンカ"])
+        self.assertEqual(got["野鳥"], [])                                  # 記録の鳥は足さない
+        self.assertTrue(r["check"]["ok"], r["check"])
+
+
+if __name__ == "__main__":
+    unittest.main()

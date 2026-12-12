@@ -95,7 +95,7 @@ class NotYet(unittest.TestCase):
                     "image_type": "jpeg", "license": "CC BY", "attribution": "撮影者" + name, "photo_page": f"https://www.inaturalist.org/photos/{tid}",
                     "taxon_id": tid, "name": name, "scientific": "x", "state": "開花", "source": None}}, self.env)
             doc = {"saved_at": "2026-12-11T09:00:00+09:00", "brief": BID, "question": "今週末のおすすめは?",
-                   "text": "## 花\n試験梅園の梅は、まだつぼみです。\n\n## 野鳥\n試験池でカワセミが見られます。\n"}
+                   "text": "## 花\n試験梅園のウメは、まだつぼみです。\n\n## 野鳥\n試験池でカワセミが見られます。\n"}   # 2026-12-12 続き(§3): 本文に出ない記録の種は載せないので、種の名前(ウメ)を本文に書く
             self.assertIsNotNone(GAP.section_plan(doc, self.env))
             r = GAP.make(doc, datetime.fromisoformat("2026-12-11T10:00:00+09:00"), self.env, fetch=False)
             return open(r["path"], encoding="utf-8").read(), r["check"]
