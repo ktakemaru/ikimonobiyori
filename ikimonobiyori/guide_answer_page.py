@@ -132,8 +132,9 @@ def _found(doc, env=None, all_hits=False):
         if pos >= 0 and p["name"] not in have:
             found.append((pos, p["name"], themes.get(p["name"]) or c["alias_themes"].get(p["species"] + "の" + p["word"]), p["word"]))
     out, seen = [], set()
+    drop = _yielded(n for _p, n, _t, _w in found)                     # 2026-12-12(species-reading §2): 具体的な桜の名前があれば「桜」の代表は出さない
     for _pos, n, th, w in sorted(found, key=lambda x: x[0]):
-        if n and (all_hits or n not in seen) and n not in (pp.get("skip_names") or []):
+        if n and n not in drop and (all_hits or n not in seen) and n not in (pp.get("skip_names") or []):
             seen.add(n)
             out.append((n, th, w))
     return out
@@ -192,6 +193,12 @@ def _mask(text, names):
     for n in sorted({n for n in names if n and len(n) >= k and n in text}, key=len, reverse=True):
         text = text.replace(n, "\0" * len(n))
     return text
+
+
+def _yielded(names):
+    """本文に出た種の名前の集まり → 出さない総称の種の集まり(guide_page.generic_yield。具体的な種の名前があれば、総称の代表を重ねない)。"""
+    names = set(names)
+    return {g for g, ys in (cfg().get("generic_yield") or {}).items() if g in names and names & set(ys or ())}
 
 
 def _one_char_words(env=None):
@@ -349,6 +356,7 @@ def section_plan(doc, env=None):
     words = _word_table(cands, env)
     one = _one_char_words(env)                                   # 2026-12-12(指示書 page-layout-finish §2): 漢字 1 字の種名
     one_names = (place_names | _facility_names() | _item_names(text, place_names)) if one else set()
+    drop = _yielded(h["name"] for h in _hits_in_order(_mask(_body_text(text), place_names), words, one, one_names))   # species-reading §2
     secs, seen, all_words = [], set(), {}
     for s in text_sections(text, place_names):
         if s["heading"] is None:
@@ -373,7 +381,7 @@ def section_plan(doc, env=None):
             h["pos"] = min(h["pos"], pos)
             if w not in h["words"]:
                 h["words"].append(w)
-        named = sorted(hits.values(), key=lambda h: (-h["count"], h["pos"]))
+        named = sorted((h for h in hits.values() if h["name"] not in drop), key=lambda h: (-h["count"], h["pos"]))
         center = named[0]["name"] if named else None
         sp = []
         for h in named:
@@ -498,6 +506,7 @@ def place_plan(doc, env=None, title=None, sections=None):
     one = _one_char_words(env)                                   # 2026-12-12(指示書 page-layout-finish §2): 漢字 1 字の種名(場所の文だけ。場所の名前からは拾わない)
     one_names = (place_names | _facility_names() | _item_names(text, place_names)) if one else set()
     targets = [str(x.get("target") or "") for x in ((brief.get("unread_sources") or {}).get("items") or []) if isinstance(x, dict)]
+    drop = _yielded(h["name"] for h in _hits_in_order(_mask(_body_text(text), place_names | one_names), words, one, one_names))   # species-reading §2
     items, seen, all_words, unread_places = {}, set(), {}, []
     first_of, blocked = {}, set()                                # 総合ページ: 場所の名前(括弧の前)→ 最初のブロック
     for i, k, it in found:
@@ -518,6 +527,7 @@ def place_plan(doc, env=None, title=None, sections=None):
                 hits, src = _hits_in_order(name, words), "name"
             if dup and src == "name":                            # 2 回目の場所: 名前から拾う種は最初のブロックで拾っている
                 hits = []
+            hits = [h for h in hits if h["name"] not in drop]
             for h in hits:
                 if h["name"] in seen:
                     continue
@@ -584,7 +594,7 @@ def place_plan(doc, env=None, title=None, sections=None):
         if not any(it["species"] for it in items.values()):      # どの場所の文・名前にも種が出ない答えは、今までどおり今までの形(下の判定と同じ)
             return None
         _outside_species(blocks, stops, items, place_names | one_names | {re.split(r"[(（]", it["name"])[0].strip() for it in items.values()}
-                         | {it["name"] for it in items.values()}, words, one, one_names, targets, seen, blocked, extra, all_words)
+                         | {it["name"] for it in items.values()}, words, one, one_names, targets, seen, blocked | drop, extra, all_words)
     names = [x["name"] for it in items.values() for x in it["species"]] + [x["name"] for xs in extra.values() for x in xs]
     if not names:                                                # どの場所の文・名前にも種が出ない答え(導入文だけに「梅」など): 今までの形(写真が 0 枚にならないように)
         return None

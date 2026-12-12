@@ -1,0 +1,71 @@
+"""指示書 species-reading(本人の決定 2026-12-12)。合成データ(通信しない)。
+
+§2 「桜」「菊」を代表の種で読む(本文に具体的な桜の名前があれば代表は重ねない)
+§4 読んでよい熟語(紅梅・藤棚など)
+§5 長いカタカナの語の一部を種として拾わない(すべての経路)"""
+import unittest
+from unittest import mock
+
+import helpers as H  # noqa: F401  (通信禁止)
+
+import test_page_place_layout as PL
+from ikimonobiyori import answer_page as APG
+from ikimonobiyori import guide_answer_page as GAP
+from test_page_place_layout import places
+
+SRC = "\n出典\n・試験の会(12/12時点、公式) https://example.org/a\n"
+EXTRA = {n: {"name": n, "taxon_id": 900 + i} for i, n in enumerate(
+    ["ウメ", "フジ", "ソメイヨシノ", "イエギク", "フユザクラ", "カワヅザクラ", "ライチョウ", "リンドウ", "ヒナリンドウ"])}
+CANDS = {"flowers": [{"name": "試験花の国", "flower_kinds": [], "current": {}},
+                     {"name": "試験桜山公園", "flower_kinds": [], "current": {}},
+                     {"name": "試験曽我梅林", "flower_kinds": [], "current": {}}]}
+REPS = {"サクラ": {"name": "ソメイヨシノ", "label": "ソメイヨシノ", "reason": "試験"},
+        "キク": {"name": "イエギク", "label": "イエギク", "reason": "試験"}}
+
+
+class Base(PL.Base):
+    reps = None                                                     # None なら設定のまま
+
+    def setUp(self):
+        p = mock.patch.dict(PL.TABLE, EXTRA)
+        p.start()
+        self.addCleanup(p.stop)
+        if self.reps is not None:
+            c = APG.cfg()                                           # 設定は読むたびに新しい写しなので、写しを差し替える
+            c["representatives"] = {**c["representatives"], **self.reps}
+            q = mock.patch.object(APG, "cfg", return_value=c)
+            q.start()
+            self.addCleanup(q.stop)
+        super().setUp()
+
+    def names(self, text):
+        return [n for n, _t in GAP.species_all({"brief": "b-none", "text": text}, self.env)]
+
+    def page(self, text, cands=CANDS):
+        r, html = self.make(text=text + SRC, cands=cands)
+        return r, html, [x["name"] for x in r["species"]]
+
+
+class GenericYields(Base):
+    """§2 の仕組み: 総称の代表(サクラ)は、本文に具体的な桜の名前があれば重ねない。"""
+    reps = REPS
+
+    def test_sakura_reads_as_the_generic(self):
+        self.assertEqual(self.names("桜が見頃です。"), ["サクラ"])
+
+    def test_specific_cherry_wins(self):
+        self.assertEqual(self.names("冬桜が見頃です。"), ["フユザクラ"])
+        self.assertEqual(self.names("冬桜が見頃です。春の桜は3月です。"), ["フユザクラ"])   # 代表は重ねない
+
+    def test_yield_in_place_blocks(self):
+        text = ("今週末のおすすめです。\n\n## 花\n\n"
+                "- **試験花の国**(直線で約28km) — 冬桜が見頃です。\n"
+                "- **試験寺**(直線で約18km) — 春は桜の名所です。\n")
+        r, html, names = self.page(text)
+        self.assertIn("フユザクラ", names)
+        self.assertNotIn("サクラ", names)
+        self.assertTrue(r["check"]["ok"], r["check"])
+
+
+if __name__ == "__main__":
+    unittest.main()
