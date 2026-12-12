@@ -542,7 +542,7 @@ wildflower:
     file: wildflower-guide.html
     title: "{place}の{month}月の野草・高山植物"
     heading_now: 例年の時期の花
-    heading_bare: 写真が取れなかった花・写真を出さない花
+    heading_bare: 写真のない花                            # 2026-12-12(指示書 page-layout-finish §3。本人の決定): 「写真が取れなかった花・写真を出さない花」を言い換えた(中身のカードは同じ)
     heading_next: 来月から見られる花
     heading_notes: 注意
     bloom: "例年の時期: {text}"
@@ -562,7 +562,7 @@ wildflower:
     heading_now_month: "いま（{month}月）見られる花"
     heading_lowland_list: "山麓〜山地の野草（名前と時期）"
     heading_lowland: 山麓〜山地の野草（早い順）
-    heading_lowland_bare: 写真を出していない野草
+    heading_lowland_bare: 写真のない野草                  # 2026-12-12(指示書 page-layout-finish §3): heading_bare と同じ言い方にそろえた(元は「写真を出していない野草」)
     place_bloom: "{place}: {text}"
     bare_sep: "、"
     heading_mountain: 咲き始めの早い順
