@@ -307,6 +307,8 @@ def _one_char_hits(text, rest, one, names=()):
             continue
         if i not in ok and blocked(i, i + 1):                   # 隠した名前・語に続く字も読まない
             continue
+        if not group_ok(text, i + 1, ch):                       # shirohara-family §2: 「梅の仲間」の梅は読まない
+            continue
         out.append((i, ch))
     return out
 
@@ -465,14 +467,23 @@ _KATA_WORD = re.compile(r"[ァ-ヶー]+")
 def kata_ok(text, a, b, w=None):
     """文 text の a〜b の語(w。省くと text[a:b])を種の名前として読んでよいか(指示書 species-reading §5。すべての経路で使う)。
     カタカナだけの語の前後がカタカナなら、長いカタカナの語の一部なので読まない(「ライチョウ」の中の「イチョウ」、「ヒナリンドウ」の中の「リンドウ」)。
-    総称のサクラ・キクのあとに「類」「科」「属」が続くときも読まない(guide_page.generic_group_block)。"""
+    種の名前のあとに「類」「科」「属」「の仲間」が続くときも読まない(group_ok。guide_page.generic_group_block)。"""
     w = text[a:b] if w is None else w
+    if not group_ok(text, b, w):
+        return False
     if not _KATA_WORD.fullmatch(w or ""):
         return True
-    g = cfg().get("generic_group_block") or {}                       # 「サクラ類」「キク科」は仲間の総称(代表の 1 種として読まない)
-    if w in (g.get("words") or ()) and re.match(g.get("next_re") or r"(?!)", text[b:b + 1]):
-        return False
     return not any(x and _KATA_CH.fullmatch(x) for x in (text[a - 1:a] if a > 0 else "", text[b:b + 1]))
+
+
+def group_ok(text, b, w=None):
+    """文 text の位置 b で終わる種の名前 w を、種として読んでよいか(指示書 shirohara-family §2。すべての経路で使う)。
+    あとに「類」「科」「属」「の仲間」が続くとき(「ツツジ科の植物」「カモ類」「サクラ類」)は仲間の総称なので読まない
+    (guide_page.generic_group_block。words があればその語だけ)。"""
+    g = cfg().get("generic_group_block") or {}
+    if g.get("words") and w not in g["words"]:
+        return True
+    return not re.match(g.get("next_re") or r"(?!)", text[b:])
 
 
 def kata_in(w, text):
