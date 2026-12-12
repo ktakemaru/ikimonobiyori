@@ -6,7 +6,11 @@ CSP は `default-src 'none'; img-src data:; style-src 'unsafe-inline'` のまま
 
 2026-12-11: 枠は横 4:縦 3 のまま。横長の写真(幅 / 高さ が LANDSCAPE_MIN 以上)だけ今までどおり枠いっぱいに切り取り、
 縦長・正方形・やや横長の写真は、切らずに写真の全体を見せる(上下か左右に地の色の帯。縦長の鳥の頭が切れていた)。
-大きさは画像のヘッダーから読む(image_size)。読めない画像は今までどおり。カードの HTML(クラス)は変えない。"""
+大きさは画像のヘッダーから読む(image_size)。読めない画像は今までどおり。カードの HTML(クラス)は変えない。
+
+2026-12-12(指示書 page-layout-20261212 §3-8): 「全体を見せる」(background-size: contain)は、枠の左右に灰色の帯が出た
+(写真の加工ではなく、この CSS が原因)。縦長・正方形・やや横長の写真も 4:3 の枠に切り抜く(帯を付けない)。
+生きものの頭が切れないように、切り抜く位置は上寄り(PORTRAIT_CSS)。横長の写真は今までどおり中央。"""
 import base64
 import hashlib
 import html
@@ -14,8 +18,8 @@ import html
 from . import image_size
 
 MIME = {"jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
-LANDSCAPE_MIN = 1.25      # 枠(4:3 = 1.33)に切り取るのは、この比より横長の写真だけ(上下を 6% まで切る)
-FIT_CSS = "background-size: contain;"
+LANDSCAPE_MIN = 1.25      # この比より横長の写真は、枠(4:3 = 1.33)の中央で切り取る(上下を 6% まで切る)
+PORTRAIT_CSS = "background-position: center 30%;"   # 縦長・正方形などは上寄りで切り抜く(枠いっぱい。帯なし)
 BASE_CSS = ".ph { display: block; width: 100%; aspect-ratio: 4 / 3; background-size: cover; background-position: center; background-repeat: no-repeat; background-color: #e7ebe8; border-radius: 0.3rem; }"
 
 
@@ -42,7 +46,7 @@ class PhotoPool:
             n = len(self._ids) + 1
             self._ids[key] = n
             uri = f"data:{MIME[meta['image_type']]};base64," + base64.b64encode(data).decode("ascii")
-            fit = "" if image_size.is_landscape(image_size.size(data), LANDSCAPE_MIN) in (True, None) else " " + FIT_CSS
+            fit = "" if image_size.is_landscape(image_size.size(data), LANDSCAPE_MIN) in (True, None) else " " + PORTRAIT_CSS
             self._css.append(f'.ph{n} {{ background-image: url("{uri}");{fit} }}')
             self.bytes += len(data)
         self.refs += 1
