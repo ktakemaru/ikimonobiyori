@@ -97,6 +97,11 @@ class SakuraKikuRepresentatives(Base):
         self.assertIn('aria-label="キク"', html)
         self.assertIn("写真はイエギク(栽培の菊)", html)
 
+    def test_hiragana_named_cherries_are_not_the_representative(self):
+        """§2 の補足: 「あたみ桜」「しだれ桜」は具体的な桜の名前。ソメイヨシノの写真を付けず、ほかの「桜」の代表も重ねない。"""
+        for text in ("熱海であたみ桜が咲き始めました。", "しだれ桜が見頃です。", "あたみ桜が見頃です。春の桜は3月です。"):
+            self.assertNotIn("サクラ", self.names(text), text)
+
     def test_wild_aster_is_not_kiku(self):
         self.assertEqual(self.names("道ばたに野菊が咲いています。"), [])   # 前後が漢字の字は読まない(野菊はキクではない)
 

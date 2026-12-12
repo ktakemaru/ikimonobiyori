@@ -134,7 +134,7 @@ def _found(doc, env=None, all_hits=False):
         if pos >= 0 and p["name"] not in have:
             found.append((pos, p["name"], themes.get(p["name"]) or c["alias_themes"].get(p["species"] + "の" + p["word"]), p["word"]))
     out, seen = [], set()
-    drop = _yielded(n for _p, n, _t, _w in found)                     # 2026-12-12(species-reading §2): 具体的な桜の名前があれば「桜」の代表は出さない
+    drop = _yielded((n for _p, n, _t, _w in found), text)                     # 2026-12-12(species-reading §2): 具体的な桜の名前があれば「桜」の代表は出さない
     for _pos, n, th, w in sorted(found, key=lambda x: x[0]):
         if n and n not in drop and (all_hits or n not in seen) and n not in (pp.get("skip_names") or []):
             seen.add(n)
@@ -197,10 +197,13 @@ def _mask(text, names):
     return text
 
 
-def _yielded(names):
-    """本文に出た種の名前の集まり → 出さない総称の種の集まり(guide_page.generic_yield。具体的な種の名前があれば、総称の代表を重ねない)。"""
+def _yielded(names, text=""):
+    """本文に出た種の名前の集まり → 出さない総称の種の集まり(guide_page.generic_yield。具体的な種の名前があれば、総称の代表を重ねない)。
+    写真の対応表に無い具体的な名前(「あたみ桜」)は、本文 text に generic_yield_re の形があるかで見る。"""
     names = set(names)
-    return {g for g, ys in (cfg().get("generic_yield") or {}).items() if g in names and names & set(ys or ())}
+    c = cfg()
+    out = {g for g, ys in (c.get("generic_yield") or {}).items() if g in names and names & set(ys or ())}
+    return out | {g for g, rx in (c.get("generic_yield_re") or {}).items() if g in names and re.search(rx, text or "")}
 
 
 def _one_char_words(env=None):
@@ -377,7 +380,7 @@ def section_plan(doc, env=None):
     words = _word_table(cands, env)
     one = _one_char_words(env)                                   # 2026-12-12(指示書 page-layout-finish §2): 漢字 1 字の種名
     one_names = (place_names | _facility_names() | _item_names(text, place_names)) if one else set()
-    drop = _yielded(h["name"] for h in _hits_in_order(_body_text(text), words, one, one_names))   # species-reading §2(場所の名前の「河津桜」も具体的な桜の名前として数える)
+    drop = _yielded((h["name"] for h in _hits_in_order(_body_text(text), words, one, one_names)), _body_text(text))   # species-reading §2(場所の名前の「河津桜」も具体的な桜の名前として数える)
     secs, seen, all_words = [], set(), {}
     for s in text_sections(text, place_names):
         if s["heading"] is None:
@@ -544,7 +547,7 @@ def place_plan(doc, env=None, title=None, sections=None):
     one = _one_char_words(env)                                   # 2026-12-12(指示書 page-layout-finish §2): 漢字 1 字の種名(場所の文だけ。場所の名前からは拾わない)
     one_names = (place_names | _facility_names() | _item_names(text, place_names)) if one else set()
     targets = [str(x.get("target") or "") for x in ((brief.get("unread_sources") or {}).get("items") or []) if isinstance(x, dict)]
-    drop = _yielded(h["name"] for h in _hits_in_order(_body_text(text), words, one, one_names))   # species-reading §2(場所の名前の「河津桜」も具体的な桜の名前として数える)
+    drop = _yielded((h["name"] for h in _hits_in_order(_body_text(text), words, one, one_names)), _body_text(text))   # species-reading §2(場所の名前の「河津桜」も具体的な桜の名前として数える)
     items, seen, all_words, unread_places = {}, set(), {}, []
     first_of, blocked = {}, set()                                # 総合ページ: 場所の名前(括弧の前)→ 最初のブロック
     for i, k, it in found:
