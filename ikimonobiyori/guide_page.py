@@ -136,7 +136,9 @@ def season_state(note, month):
         return "now"
     if not isinstance(w, dict) or not w.get("start") or not w.get("end"):
         return "unknown"
-    return "now" if guide.windows_overlap((w["start"], w["end"]), (f"{month:02d}-01", f"{month:02d}-31")) else "out"
+    if guide.windows_overlap((w["start"], w["end"]), (f"{month:02d}-01", f"{month:02d}-31")):
+        return "now"
+    return "unknown" if guide.season_open_ended(se) else "out"      # species-reading §3-1: 始まりだけの時期は「時期の外」と決めない
 
 
 def created_text(now, h):

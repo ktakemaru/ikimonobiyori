@@ -3416,16 +3416,16 @@ entries:
     independent_sources: 3
     shown: true
   season:
-    text: 10月下旬ごろから渡来
+    text: 冬鳥(平地から林に渡来・越冬)
     window:
-      start: 10-21
-      end: 10-31
-    independent_sources: 2
+      start: 10-01
+      end: 04-30
+    independent_sources: 3
     shown: true
-    from_url: https://www.pref.mie.lg.jp/ONORIN/HP/000125341-04-01.htm
+    from_url: https://www.pref.niigata.lg.jp/sec/kankyotaisaku/1356908973450.html
     other_texts:
+    - 10月下旬ごろから渡来
     - 冬期に見られる冬鳥
-    - 冬鳥(平地から林に渡来・越冬)
   tier: curated
   independent_sources: 3
   classes:

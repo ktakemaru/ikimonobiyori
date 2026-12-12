@@ -113,6 +113,8 @@ def _found(doc, env=None, all_hits=False):
         if len(w) < c["min_word_chars"] or w in (pp.get("skip_names") or []):
             continue
         for m in re.finditer(re.escape(w), rest):
+            if not kata_ok(rest, m.start(), m.end(), w):              # species-reading §5: 「ライチョウ」の中の「イチョウ」は数えない
+                continue
             n = words[w]
             found.append((m.start(), n, themes.get(n) or c["alias_themes"].get(w), w))
         rest = rest.replace(w, "\0" * len(w))
@@ -132,8 +134,9 @@ def _found(doc, env=None, all_hits=False):
         if pos >= 0 and p["name"] not in have:
             found.append((pos, p["name"], themes.get(p["name"]) or c["alias_themes"].get(p["species"] + "の" + p["word"]), p["word"]))
     out, seen = [], set()
+    drop = _yielded((n for _p, n, _t, _w in found), text)                     # 2026-12-12(species-reading §2): 具体的な桜の名前があれば「桜」の代表は出さない
     for _pos, n, th, w in sorted(found, key=lambda x: x[0]):
-        if n and (all_hits or n not in seen) and n not in (pp.get("skip_names") or []):
+        if n and n not in drop and (all_hits or n not in seen) and n not in (pp.get("skip_names") or []):
             seen.add(n)
             out.append((n, th, w))
     return out
@@ -192,6 +195,15 @@ def _mask(text, names):
     for n in sorted({n for n in names if n and len(n) >= k and n in text}, key=len, reverse=True):
         text = text.replace(n, "\0" * len(n))
     return text
+
+
+def _yielded(names, text=""):
+    """本文に出た種の名前の集まり → 出さない総称の種の集まり(guide_page.generic_yield。具体的な種の名前があれば、総称の代表を重ねない)。
+    写真の対応表に無い具体的な名前(「あたみ桜」)は、本文 text に generic_yield_re の形があるかで見る。"""
+    names = set(names)
+    c = cfg()
+    out = {g for g, ys in (c.get("generic_yield") or {}).items() if g in names and names & set(ys or ())}
+    return out | {g for g, rx in (c.get("generic_yield_re") or {}).items() if g in names and re.search(rx, text or "")}
 
 
 def _one_char_words(env=None):
@@ -278,16 +290,35 @@ def _one_char_hits(text, rest, one, names=()):
     nb = re.compile(oc.get("neighbor_block_re") or r"(?!)")
     ex = [(m.start(), m.end()) for p in oc.get("exclude_re") or [] for m in re.finditer(p, text)]
     masked = _mask(rest, names)
+
+    def blocked(a, b):                                           # 前後が漢字か隠した名前・語、または除く形の中
+        prev = text[a - 1] if a > 0 else ""
+        nxt = text[b] if b < len(text) else ""
+        return any(x and (x == "\0" or nb.fullmatch(x)) for x in (prev, nxt)) or any(s <= a < e for s, e in ex)
+
+    ok = set()                                                   # species-reading §4: 読んでよい熟語(紅梅・藤棚)の中の字。熟語の外側の前後は同じ決まりで見る
+    for w in _compounds():
+        for m in re.finditer(re.escape(w), masked):
+            if not blocked(m.start(), m.end()):
+                ok |= {m.start() + k for k, c in enumerate(w) if c in one}
     out = []
     for i, ch in enumerate(masked):
         if ch not in one:
             continue
-        prev = text[i - 1] if i > 0 else ""
-        nxt = text[i + 1] if i + 1 < len(text) else ""
-        if any(x and (x == "\0" or nb.fullmatch(x)) for x in (prev, nxt)) or any(a <= i < b for a, b in ex):   # 隠した名前・語に続く字も読まない
+        if i not in ok and blocked(i, i + 1):                   # 隠した名前・語に続く字も読まない
             continue
         out.append((i, ch))
     return out
+
+
+def _compounds():
+    """前後が漢字でも 1 字の種名を読んでよい熟語(guide_page.one_char.compounds_file。# の行は説明)。"""
+    f = (cfg().get("one_char") or {}).get("compounds_file")
+    if not f:
+        return []
+    from . import paths
+    p = paths.DATA_FILES_DIR / "ask" / f
+    return [ln.strip() for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
 
 
 def _word_table(cands, env=None):
@@ -349,6 +380,7 @@ def section_plan(doc, env=None):
     words = _word_table(cands, env)
     one = _one_char_words(env)                                   # 2026-12-12(指示書 page-layout-finish §2): 漢字 1 字の種名
     one_names = (place_names | _facility_names() | _item_names(text, place_names)) if one else set()
+    drop = _yielded((h["name"] for h in _hits_in_order(_body_text(text), words, one, one_names)), _body_text(text))   # species-reading §2(場所の名前の「河津桜」も具体的な桜の名前として数える)
     secs, seen, all_words = [], set(), {}
     for s in text_sections(text, place_names):
         if s["heading"] is None:
@@ -358,6 +390,8 @@ def section_plan(doc, env=None):
         for w in sorted(words, key=len, reverse=True):                 # 長い語から(「河津桜」の中の「桜」は数えない)
             for m in re.finditer(re.escape(w), rest):
                 if _HIRA.fullmatch(w) and not SA.short_ok(rest, m.start(), m.end()):   # 「しばらく」の中の「ばら」は数えない
+                    continue
+                if not kata_ok(rest, m.start(), m.end(), w):            # species-reading §5: 「ライチョウ」の中の「イチョウ」は数えない
                     continue
                 n, th = words[w]
                 h = hits.setdefault(n, {"name": n, "theme": th, "count": 0, "pos": m.start(), "words": []})
@@ -373,7 +407,7 @@ def section_plan(doc, env=None):
             h["pos"] = min(h["pos"], pos)
             if w not in h["words"]:
                 h["words"].append(w)
-        named = sorted(hits.values(), key=lambda h: (-h["count"], h["pos"]))
+        named = sorted((h for h in hits.values() if h["name"] not in drop), key=lambda h: (-h["count"], h["pos"]))
         center = named[0]["name"] if named else None
         sp = []
         for h in named:
@@ -425,12 +459,31 @@ def place_items(text, known=()):
 
 
 _KATA_CH = re.compile(r"[ァ-ヶー]")
+_KATA_WORD = re.compile(r"[ァ-ヶー]+")
 
 
-def _hits_in_order(text, words, one=None, names=(), kata_bound=False):
+def kata_ok(text, a, b, w=None):
+    """文 text の a〜b の語(w。省くと text[a:b])を種の名前として読んでよいか(指示書 species-reading §5。すべての経路で使う)。
+    カタカナだけの語の前後がカタカナなら、長いカタカナの語の一部なので読まない(「ライチョウ」の中の「イチョウ」、「ヒナリンドウ」の中の「リンドウ」)。
+    総称のサクラ・キクのあとに「類」「科」「属」が続くときも読まない(guide_page.generic_group_block)。"""
+    w = text[a:b] if w is None else w
+    if not _KATA_WORD.fullmatch(w or ""):
+        return True
+    g = cfg().get("generic_group_block") or {}                       # 「サクラ類」「キク科」は仲間の総称(代表の 1 種として読まない)
+    if w in (g.get("words") or ()) and re.match(g.get("next_re") or r"(?!)", text[b:b + 1]):
+        return False
+    return not any(x and _KATA_CH.fullmatch(x) for x in (text[a - 1:a] if a > 0 else "", text[b:b + 1]))
+
+
+def kata_in(w, text):
+    """語 w が文 text に、読んでよい形(kata_ok)で 1 回でも出るか(公開の前の確かめの「本文に名前が出るか」)。"""
+    return any(kata_ok(text, m.start(), m.end(), w) for m in re.finditer(re.escape(w), text or "")) if w else False
+
+
+def _hits_in_order(text, words, one=None, names=()):
     """文の中の種の語 → [{name, theme, pos, words}](文に出た順。長い語から探す。「しばらく」の中の「ばら」は数えない)。
     one(1 字の種名。_one_char_words)を渡すと、長い語のあとに 1 字の種名も数える(names の場所の名前の中の字は数えない)。
-    kata_bound が真なら、カタカナの語が前後のカタカナに続くとき(「ライチョウ」の中の「イチョウ」)は数えない。"""
+    カタカナの語が前後のカタカナに続くとき(「ライチョウ」の中の「イチョウ」)は数えない(kata_ok。species-reading §5 からすべての経路)。"""
     from . import species_alias as SA
     hits, rest = {}, text
 
@@ -443,7 +496,7 @@ def _hits_in_order(text, words, one=None, names=(), kata_bound=False):
         for m in re.finditer(re.escape(w), rest):
             if _HIRA.fullmatch(w) and not SA.short_ok(rest, m.start(), m.end()):
                 continue
-            if kata_bound and SA._KATA.match(w) and any(x and _KATA_CH.fullmatch(x) for x in (rest[m.start() - 1: m.start()], rest[m.end(): m.end() + 1])):
+            if not kata_ok(rest, m.start(), m.end(), w):
                 continue
             n, th = words[w]
             add(n, th, m.start(), w)
@@ -498,6 +551,7 @@ def place_plan(doc, env=None, title=None, sections=None):
     one = _one_char_words(env)                                   # 2026-12-12(指示書 page-layout-finish §2): 漢字 1 字の種名(場所の文だけ。場所の名前からは拾わない)
     one_names = (place_names | _facility_names() | _item_names(text, place_names)) if one else set()
     targets = [str(x.get("target") or "") for x in ((brief.get("unread_sources") or {}).get("items") or []) if isinstance(x, dict)]
+    drop = _yielded((h["name"] for h in _hits_in_order(_body_text(text), words, one, one_names)), _body_text(text))   # species-reading §2(場所の名前の「河津桜」も具体的な桜の名前として数える)
     items, seen, all_words, unread_places = {}, set(), {}, []
     first_of, blocked = {}, set()                                # 総合ページ: 場所の名前(括弧の前)→ 最初のブロック
     for i, k, it in found:
@@ -518,6 +572,7 @@ def place_plan(doc, env=None, title=None, sections=None):
                 hits, src = _hits_in_order(name, words), "name"
             if dup and src == "name":                            # 2 回目の場所: 名前から拾う種は最初のブロックで拾っている
                 hits = []
+            hits = [h for h in hits if h["name"] not in drop]
             for h in hits:
                 if h["name"] in seen:
                     continue
@@ -584,7 +639,7 @@ def place_plan(doc, env=None, title=None, sections=None):
         if not any(it["species"] for it in items.values()):      # どの場所の文・名前にも種が出ない答えは、今までどおり今までの形(下の判定と同じ)
             return None
         _outside_species(blocks, stops, items, place_names | one_names | {re.split(r"[(（]", it["name"])[0].strip() for it in items.values()}
-                         | {it["name"] for it in items.values()}, words, one, one_names, targets, seen, blocked, extra, all_words)
+                         | {it["name"] for it in items.values()}, words, one, one_names, targets, seen, blocked | drop, extra, all_words)
     names = [x["name"] for it in items.values() for x in it["species"]] + [x["name"] for xs in extra.values() for x in xs]
     if not names:                                                # どの場所の文・名前にも種が出ない答え(導入文だけに「梅」など): 今までの形(写真が 0 枚にならないように)
         return None
@@ -614,11 +669,11 @@ def _outside_species(blocks, stops, items, mask_names, words, one, one_names, ta
         texts[h] = texts.get(h, "") + "\n".join(lines) + "\n"
     blocked = set(blocked)
     for t in targets:                                            # 「注意」の読めなかった情報源の文(「桜山公園の冬桜の開花状況」)の種は載せない
-        blocked |= {x["name"] for x in _hits_in_order(_mask(t, mask_names), words, one, one_names, kata_bound=True)}
+        blocked |= {x["name"] for x in _hits_in_order(_mask(t, mask_names), words, one, one_names)}
     first = order[0] if order else -1
     plan = [(h, texts.get(h, "")) for h in order] + [(None, texts.get(None, ""))]   # 節を先に、導入文は最後(節に出る種はその節へ)
     for h, t in plan:
-        for x in _hits_in_order(_mask(t, mask_names), words, one, one_names, kata_bound=True):   # 「ライチョウ」の中の「イチョウ」を数えない
+        for x in _hits_in_order(_mask(t, mask_names), words, one, one_names):   # 「ライチョウ」の中の「イチョウ」を数えない(kata_ok)
             if x["name"] in seen or x["name"] in blocked:
                 continue
             seen.add(x["name"])
@@ -918,8 +973,8 @@ def check_page(html_text, info):
     derived = info.get("derived") or {}
     errs = []
 
-    def named_in(name, text):
-        return any(w and w in text for w in (words.get(name) or [name]))
+    def named_in(name, text):                                        # species-reading §5: 長いカタカナの語の一部は「名前が出た」に数えない
+        return any(kata_in(w, text) for w in (words.get(name) or [name]))
 
     def placed_ok(name, sec_text, sec_html):
         if named_in(name, sec_text):

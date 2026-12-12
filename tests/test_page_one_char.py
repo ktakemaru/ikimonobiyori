@@ -86,12 +86,14 @@ class OneCharSpecies(Base):
         self.assertTrue(r["check"]["ok"], r["check"])
 
     def test_one_char_word_without_a_photo_species_is_not_read(self):
-        """「菊」は当たる種(キク)が写真の対応表に無いので読まない(写真が取れなかった種にも入れない)。「桜」も同じ。"""
+        """当たる種が写真の対応表にも総称の代表にも無い 1 字の語は読まない(この試験の表には「ハス」が無いので「蓮」)。
+        2026-12-12(指示書 species-reading §2。本人の決定 A): 「菊」「桜」は総称の代表(イエギク・ソメイヨシノ)ができたので読む。"""
         words = GAP._one_char_words(self.env)
         self.assertIn("梅", words)
-        self.assertNotIn("菊", words)
-        self.assertNotIn("桜", words)
-        self.assertEqual(GAP.species_all({"brief": "b-none", "text": "菊と桜が見頃です。"}, self.env), [])
+        self.assertNotIn("蓮", words)
+        self.assertEqual(GAP.species_all({"brief": "b-none", "text": "蓮が見頃です。"}, self.env), [])
+        self.assertIn("菊", words)
+        self.assertIn("桜", words)
 
     def test_longer_words_still_win(self):
         """「寒椿」「蝋梅」の中の字は 1 字の種として数えない(長い語から)。"""
