@@ -498,6 +498,42 @@ def month_span(rows):
     return start, end
 
 
+def month_runs(rows):
+    """指示書 ume-places §2(本人の決定 1 番 2026-12-14): 名所の行の例年の時期 → 月のつながった幅の一覧 [(始まり, 終わり), ...]。
+    間に時期でない月があれば幅を分ける(冬桜: 10〜12月と4月)。順は month_span の始まり(いちばん長い空きのすぐあと)から。
+    幅が 1 つなら [month_span(rows)] と同じ。時期のある行がなければ None。"""
+    span = month_span(rows)
+    if not span:
+        return None
+    if span == (1, 12):
+        return [span]
+    have = set()
+    for r in rows:
+        if r.get("start") and r.get("end"):
+            have |= set(months_of(r["start"], r["end"]))
+    runs, cur = [], None
+    for k in range(12):
+        m = (span[0] - 1 + k) % 12 + 1
+        if m in have:
+            cur = (cur[0], m) if cur else (m, m)
+        elif cur:
+            runs.append(cur)
+            cur = None
+    if cur:
+        runs.append(cur)
+    return runs
+
+
+def lead_text(name, rows, t):
+    """種の全体の目安の 1 文。幅が 1 つなら今までどおり(lead・lead_one)、離れた幅は lead_parts で「10月〜12月と4月」。"""
+    runs = month_runs(rows)
+    if len(runs) == 1:
+        a, b = f"{runs[0][0]}月", f"{runs[0][1]}月"
+        return t["lead_one"].format(name=name, start=a) if a == b else t["lead"].format(name=name, start=a, end=b)
+    parts = [f"{a}月" if a == b else t["lead_part"].format(start=f"{a}月", end=f"{b}月") for a, b in runs]
+    return t["lead_parts"].format(name=name, parts=t["lead_sep"].join(parts))
+
+
 def _in_window(today, start, end):
     md = today.strftime("%m-%d")
     return start <= md <= end if start <= end else (md >= start or md <= end)
@@ -542,9 +578,7 @@ def _species_part(sp, rows, n_out, *, today, origin, region, prefectures, table,
     if is_bird:                                                           # 鳥は場所ごとに時期が違う(通年・秋〜春)。月の幅の 1 文にしない
         lines.append(t["lead_birds"].format(name=sp["name"]))
     elif wins:
-        ma, mb = month_span(wins)                                         # 段階78 の追記 4: 年をまたぐ時期も(資料の側と同じ計算)
-        a, b = f"{ma}月", f"{mb}月"
-        lines.append(t["lead_one"].format(name=sp["name"], start=a) if a == b else t["lead"].format(name=sp["name"], start=a, end=b))
+        lines.append(lead_text(sp["name"], wins, t))                     # 段階78 の追記 4・ume-places §2: 年をまたぐ時期も、離れた時期は分けて(資料の側と同じ計算)
         if any(_in_window(today, r["start"], r["end"]) for r in wins):
             lines.append(t["in_season"])
         else:

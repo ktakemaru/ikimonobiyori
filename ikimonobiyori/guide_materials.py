@@ -445,8 +445,7 @@ def species_leads(sprows, today, c=None):
                                  else T["part"].format(group=g["name"], start=sp_[0], end=sp_[1]))
             lines.append(T["lead_groups"].format(name=sp, parts=T["sep"].join(parts)))
         else:
-            a, b = _span(rows)
-            lines.append(t["lead_one"].format(name=sp, start=f"{a}月") if a == b else t["lead"].format(name=sp, start=f"{a}月", end=f"{b}月"))
+            lines.append(SP.lead_text(sp, rows, t))     # ume-places §2: 離れた時期は分けて書く(今までの形の答えと同じ)
         if any(SP._in_window(today, r["start"], r["end"]) for r in rows):
             lines.append(t["in_season"])
         else:

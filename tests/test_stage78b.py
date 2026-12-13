@@ -114,7 +114,9 @@ class ClassicLead(unittest.TestCase):
 
     def test_over_the_new_year(self):
         rows = [dict(_row("a", "12-01", ["水仙"]), end="01-31"), dict(_row("b", "03-21", ["スイセン"]), end="04-20")]
-        self.assertEqual(self._part(rows)[0], "水仙は、例年12月〜4月が目安です。")
+        # 2026-12-14(指示書 ume-places §2。本人の決定 1 番): 時期の間に時期でない月(2 月)があるので分けて書く。
+        # 以前の期待値は "水仙は、例年12月〜4月が目安です。"(年をまたぐ 1 つの幅)。年をまたぐ幅を 1 つに数えることは下の test_same_calculation_as_the_brief が見る
+        self.assertEqual(self._part(rows)[0], "水仙は、例年12月〜1月と3月〜4月が目安です。")
 
     def test_rows_without_shown_season_are_not_counted(self):
         rows = [dict(_row("a", "04-11", ["つつじ"]), end="05-20"), dict(_row("b", "11-01", ["つつじ"]), end="11-30", season=None)]

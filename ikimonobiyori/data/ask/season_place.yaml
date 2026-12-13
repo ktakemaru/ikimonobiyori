@@ -69,6 +69,10 @@ max_unknown_items: 5
 text:
   lead: "{name}は、例年{start}〜{end}が目安です。"
   lead_one: "{name}は、例年{start}が目安です。"
+  # 指示書 ume-places §2(本人の決定 1 番 2026-12-14): 時期の間に時期でない月があるときは分けて書く(冬桜「例年10月〜12月と4月が目安です。」)
+  lead_parts: "{name}は、例年{parts}が目安です。"
+  lead_part: "{start}〜{end}"
+  lead_sep: "と"
   lead_birds: "{name}が見られる記録のある場所です。時期は場所ごとに書きました。"
   origin_line: "距離は{origin}からの直線距離です。"
   # 段階72 第6部 1: 出典が古い年の記載(記録の source_year)の例年の時期
