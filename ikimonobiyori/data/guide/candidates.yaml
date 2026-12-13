@@ -968,6 +968,46 @@ entries:
     class: B
     read_at: '2026-10-25T16:30:17+09:00'
     origin: search
+- id: g-5060a6727a
+  scope: place
+  theme: 花
+  name: 越生梅林
+  prefecture: 埼玉県
+  municipality: 越生町
+  kinds:
+  - kind: 梅
+    independent_sources: 1
+    shown: false
+  season:
+    text: 2月中旬〜3月中旬に梅が咲き揃う
+    window:
+      start: 02-11
+      end: 03-20
+    independent_sources: 1
+    shown: false
+    from_url: https://rurubu.jp/andmore/spot/80009016
+    other_texts: []
+  tier: reference
+  independent_sources: 1
+  classes:
+  - C
+  exists_confirmed: true
+  range:
+    status: pending
+  approval:
+    state: candidate
+    reasons:
+    - 独立した出どころが 1 件
+    - 範囲は未確認(市区町村の代表点がない)
+  sources:
+  - url: https://rurubu.jp/andmore/spot/80009016
+    host: rurubu.jp
+    publisher: るるぶ
+    class: C
+    read_at: '2026-12-13T23:53:41+09:00'
+    origin: fetch
+    title: 越生梅林(埼玉県／越生梅林)｜るるぶ&more.
+    note: 約1000本。本文「2月中旬～3月中旬には1000本余りの梅が咲き揃う」。指示書 followup §4(本人の決定 11 番)
 - id: g-552d874bfa
   scope: kind
   theme: 野鳥
