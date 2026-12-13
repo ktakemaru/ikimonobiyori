@@ -187,10 +187,15 @@ class SeasonDataFixed(unittest.TestCase):
         self.assertEqual(months("ジョウビタキ"), "oooo" + "xxxxx" + "ooo")   # 新潟県「冬鳥(平地から林に渡来・越冬)」10〜4月
         # 2026-12-13(指示書 shirohara-family §3。本人の決定 3 番): TAKAO 599 MUSEUM「11月～3月頃」を記録したので 11〜3 月が「いま」
         # (以前の期待値 "?" * 9 + "oo?" は千葉市の 10〜11 月だけのときのもの。本人の決定によるデータの変更に合わせた)
-        self.assertEqual(months("シロハラ"), "ooo" + "x" * 7 + "oo")
+        # 2026-12-13(指示書 followup §1。本人の決定 2 番): 千葉市の「10〜11月に渡ってくる」にかかる 10 月は「時期は未確認」
+        # (以前の期待値 "ooo" + "x" * 7 + "oo" は、ほかの出典の時期にかかる月を「時期の外」にしていたときのもの)
+        self.assertEqual(months("シロハラ"), "ooo" + "x" * 6 + "?" + "oo")
         self.assertEqual(months("ツグミ"), "?" * 9 + "ooo")
         self.assertEqual(months("シギ・チドリ類"), "?" * 8 + "o???")
-        self.assertEqual(months("冬桜(フユザクラ)"), "?" * 9 + "ooo")
+        # 2026-12-13(指示書 followup §2。本人の決定 5 番): 藤岡市「冬桜は11〜12月と4月の二度咲く」を窓 2 つで記録したので、
+        # 11・12・4 月が「いま」、10 月は tabi-mag などの「10月下旬〜」にかかるので「時期は未確認」、ほかは「時期の外」
+        # (以前の期待値 "?" * 9 + "ooo" は、窓が 1 つで「春にも咲く」の月が分からなかったときのもの)
+        self.assertEqual(months("冬桜(フユザクラ)"), "xxxo" + "x" * 5 + "?" + "oo")
         self.assertEqual(months("カモ類"), "ooooo" + "xxx" + "oooo")
         self.assertEqual(months("サザンカ"), "x" * 10 + "oo")
         self.assertEqual(months("ユリカモメ"), "oo" + "x" * 9 + "o")

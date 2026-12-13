@@ -4530,27 +4530,37 @@ entries:
   municipality: null
   kinds:
   - kind: 冬桜
-    independent_sources: 2
+    independent_sources: 3
     shown: true
   season:
-    text: 秋〜冬(10月下旬〜12月)に咲き、春にも咲く二度咲き
+    text: 11〜12月と4月の二度咲く
     window:
-      start: 10-21
+      start: 11-01
       end: 12-31
-    independent_sources: 2
+    independent_sources: 3
     shown: true
-    from_url: https://tabi-mag.jp/gu0100/
-    other_texts: []
-  tier: reference
-  independent_sources: 2
+    from_url: https://www.city.fujioka.gunma.jp/soshiki/onisisogoshisho/nigiwaikanko/1/huyusakura.html
+    other_texts:
+    - 秋〜冬(10月下旬〜12月)に咲き、春にも咲く二度咲き
+    windows:
+    - start: 11-01
+      end: 12-31
+    - start: 04-01
+      end: 04-30
+    other_windows:
+    - start: 10-21
+      end: 12-31
+  tier: curated
+  independent_sources: 3
   classes:
+  - A
   - C
   exists_confirmed: true
   range:
     status: not_applicable
   approval:
     state: provisional
-    at: '2026-10-25'
+    at: '2026-12-13'
     by: auto-rule
   sources:
   - url: https://tabi-mag.jp/gu0100/
@@ -4569,6 +4579,14 @@ entries:
     origin: seed
     seed_id: K-fuyuzakura
     note: 山桜と豆桜の交配種といわれる。花は小さく白〜淡紅色
+  - url: https://www.city.fujioka.gunma.jp/soshiki/onisisogoshisho/nigiwaikanko/1/huyusakura.html
+    host: city.fujioka.gunma.jp
+    publisher: fujioka.gunma.jp
+    class: A
+    read_at: '2026-12-13T23:43:29+09:00'
+    origin: fetch
+    title: 冬桜について(2026年10月15日更新)
+    note: 知識カード(藤岡市のページ。2026-11-11 確認)の事実から写した。指示書 followup §2(本人の決定 2026-12-13)
 - id: g-cd57aa9365
   scope: place
   theme: 紅葉
@@ -4785,6 +4803,9 @@ entries:
     - 11月頃に平野から低山の林に来る
     - 冬に渡来
     - 冬の鳥
+    other_windows:
+    - start: 10-01
+      end: 11-30
   tier: curated
   independent_sources: 5
   classes:
