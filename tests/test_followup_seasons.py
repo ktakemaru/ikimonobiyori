@@ -108,9 +108,11 @@ class WindowList(unittest.TestCase):
 
     def test_committed_fuyuzakura_two_windows(self):
         e = {x["name"]: x for x in guide.committed_entries(catalog_only=True) if x.get("scope") == "kind"}["冬桜(フユザクラ)"]
-        self.assertEqual(e["season"]["windows"], [{"start": "11-01", "end": "12-31"}, {"start": "04-01", "end": "04-30"}])
+        self.assertEqual([(w["start"], w["end"]) for w in e["season"]["windows"]], [("11-01", "12-31"), ("04-01", "04-30")])
         self.assertIn("fujioka.gunma.jp", e["season"]["from_url"])
-        self.assertEqual(guide_page.season_state(e, 4), "now")
+        # 2026-12-14(指示書 window-ume §1。本人の決定 7 番): 4 月の窓は藤岡市 1 件だけなので「時期は未確認」
+        # (以前の期待値 "now" は、窓ごとに出どころを数えていなかったときのもの)
+        self.assertEqual(guide_page.season_state(e, 4), "unknown")
         self.assertEqual(guide_page.season_state(e, 6), "out")
 
     def test_single_period_entries_have_no_windows(self):

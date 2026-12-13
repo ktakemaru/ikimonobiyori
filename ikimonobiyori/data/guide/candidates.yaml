@@ -782,8 +782,12 @@ entries:
     windows:
     - start: 04-01
       end: 06-30
+      independent_sources: 1
+      shown: false
     - start: 08-01
       end: 09-30
+      independent_sources: 1
+      shown: false
   tier: reference
   independent_sources: 1
   classes:
@@ -1030,8 +1034,12 @@ entries:
     windows:
     - start: 04-01
       end: 05-31
+      independent_sources: 1
+      shown: false
     - start: 09-01
       end: 10-31
+      independent_sources: 1
+      shown: false
   tier: reference
   independent_sources: 1
   classes:
@@ -1728,8 +1736,12 @@ entries:
     windows:
     - start: 04-01
       end: 05-31
+      independent_sources: 1
+      shown: false
     - start: 08-01
       end: 11-30
+      independent_sources: 1
+      shown: false
   tier: reference
   independent_sources: 1
   classes:
@@ -2485,8 +2497,12 @@ entries:
     windows:
     - start: 04-01
       end: 05-31
+      independent_sources: 1
+      shown: false
     - start: 08-01
       end: 10-31
+      independent_sources: 1
+      shown: false
   tier: reference
   independent_sources: 1
   classes:
@@ -2890,8 +2906,12 @@ entries:
     windows:
     - start: 04-01
       end: 05-31
+      independent_sources: 1
+      shown: false
     - start: 08-01
       end: 10-31
+      independent_sources: 1
+      shown: false
   tier: reference
   independent_sources: 1
   classes:

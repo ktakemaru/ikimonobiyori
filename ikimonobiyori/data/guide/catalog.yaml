@@ -4545,8 +4545,12 @@ entries:
     windows:
     - start: 11-01
       end: 12-31
+      independent_sources: 3
+      shown: true
     - start: 04-01
       end: 04-30
+      independent_sources: 1
+      shown: false
     other_windows:
     - start: 10-21
       end: 12-31

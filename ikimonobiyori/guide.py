@@ -196,21 +196,31 @@ def season_windows(season, policy=None):
     return out or None
 
 
-def catalog_windows(season):
+def catalog_windows(season, shown_only=True):
     """カタログの時期 {window, windows?} → 窓のリスト [(start, end), ...]、通年は "year_round"、窓が無ければ None。
-    windows(期間が 2 つ以上のときだけ書く)があればそれを、無ければ window を 1 つの窓として読む。"""
+    windows(期間が 2 つ以上のときだけ書く)があればそれを、無ければ window を 1 つの窓として読む。
+    shown_only(既定): 窓ごとの出どころが表示の条件を満たさない窓(shown: false。window-ume §1)は入れない。"""
     if not season:
         return None
     if season.get("year_round") is True or season.get("window") == "year_round":
         return "year_round"
     ws = season.get("windows")
     if isinstance(ws, list) and ws:
-        out = [(w["start"], w["end"]) for w in ws if isinstance(w, dict) and w.get("start") and w.get("end")]
+        out = [(w["start"], w["end"]) for w in ws if isinstance(w, dict) and w.get("start") and w.get("end")
+               and (not shown_only or w.get("shown", True))]
         return out or None
     w = season.get("window")
     if isinstance(w, dict) and w.get("start") and w.get("end"):
         return [(w["start"], w["end"])]
     return None
+
+
+def unshown_windows(season):
+    """窓ごとの出どころが表示の条件を満たさない窓(window-ume §1)→ [(start, end), ...]。その月は「時期は未確認」。"""
+    ws = (season or {}).get("windows")
+    if not isinstance(ws, list):
+        return []
+    return [(w["start"], w["end"]) for w in ws if isinstance(w, dict) and w.get("start") and w.get("end") and w.get("shown") is False]
 
 
 def any_overlap(ws1, ws2):
@@ -696,7 +706,16 @@ def build_entries(records, places, policy, catalog_policy, reviews=None, retired
                       "independent_sources": len(agree), "shown": len(agree) >= show_min or user_visited, "from_url": s0["url"],
                       "other_texts": sorted({s["_season"]["text"] for s, _ in seasons[1:] if s["_season"]["text"] != s0["_season"]["text"]})}
             if w0 != "year_round" and len(w0) >= 2:      # followup §2: 期間が 2 つ以上なら窓のリストも書く(window は 1 つ目。古い読み手はそれを読む)
-                season["windows"] = [{"start": a, "end": b} for a, b in w0]
+                # window-ume §1(本人の決定 7 番 2026-12-14): 窓ごとに独立した出どころを数える。1 つ目の窓は今までどおり(時期全体の数)。
+                # 2 つ目からは、その窓に重なる時期を言う出どころだけを数え、表示の条件(show_fact_min_independent)を満たす窓だけを shown にする
+                season["windows"] = []
+                for k, (a, b) in enumerate(w0):
+                    if k == 0:
+                        n, shown = len(agree), season["shown"]
+                    else:
+                        g = {gid[id(s)] for s, w in seasons if id(s) in gid and any_overlap(w, [(a, b)])}
+                        n, shown = len(g), len(g) >= show_min or user_visited
+                    season["windows"].append({"start": a, "end": b, "independent_sources": n, "shown": shown})
             if w0 != "year_round" and rows[0].get("scope", "place") == "kind":
                 # followup §1: ほかの出どころの時期のうち、採った時期の窓からはみ出す月があるもの(渡来の時期など)。
                 # その月は「時期の外」と決めず「時期は未確認」にする(写真つきページの野鳥の欄分け)。はみ出さない時期は書かない
