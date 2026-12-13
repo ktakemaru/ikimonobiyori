@@ -929,7 +929,7 @@ def _typical_from_catalog(e, policy=None):
     for w in e.get("flower_windows") or []:
         out.append({"text": f"{int(w['start'][:2])}/{int(w['start'][3:])}〜{int(w['end'][:2])}/{int(w['end'][3:])}", "kind": w["kind"],
                     "text_thirds": window_plain_text(w),        # 段階81 第1部 1: ガイドの資料は旬で書く(記録が旬のとき日付にしない)
-                    "start": w["start"], "end": w["end"], "url": w["source_url"], "publisher": _pub_name(w["source_url"], e),
+                    "start": w["start"], "end": w["end"], "url": w["source_url"], "publisher": w.get("publisher") or _pub_name(w["source_url"], e),
                     "year": w.get("source_year"), "source_class": "secondary" if (w.get("source_class") == "secondary" or w.get("unapproved_host")) else "official",
                     "publisher_official": _pub_official(w["source_url"]),
                     "event_derived": event_derived(w, e.get("events"), policy, e.get("name"))})

@@ -35,7 +35,9 @@ class OtherUmeSpots(unittest.TestCase):
 
     def test_ogose_kairakuen_soga_catalog_windows_unchanged(self):
         f = flowers()
-        for n in ("越生梅林", "偕楽園", "曽我梅林"):
+        # 2026-12-14(指示書 window-ume §3。本人の決定 3 番): 曽我梅林は県のパンフレットの例年の時期を記録したので、この一覧から外した
+        # (曽我梅林の窓は tests/test_window_ume.py が見る)。越生梅林・偕楽園は今も窓なし(偕楽園は県の資料が 404 で記録していない)
+        for n in ("越生梅林", "偕楽園"):
             self.assertFalse(f[n].get("flower_windows"), n)
 
 

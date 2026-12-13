@@ -228,8 +228,12 @@ class Part2WinterFlowers(unittest.TestCase):
     def test_event_periods_are_not_typical_windows(self):
         from ikimonobiyori import catalog as CM
         by = {e["id"]: e for e in CM.load_catalog("flowers")["entries"]}
-        for i in ("hana-0050", "hana-0051", "hana-0052", "hana-0053"):       # 行事の期間しか書かれていない名所は、例年の時期を持たない
+        for i in ("hana-0050", "hana-0051", "hana-0053"):       # 行事の期間しか書かれていない名所は、例年の時期を持たない
             self.assertFalse(by[i].get("flower_windows"), i)
+        # 2026-12-14(指示書 window-ume §3。本人の決定 3 番): 曽我梅林(hana-0052)は、神奈川県のパンフレットの「曽我梅林の梅（1月下旬～3月上旬）」
+        # (行事の期間ではない例年の時期)を記録したので、上の一覧から外した。行事の期間(小田原梅まつり)を例年の時期にしていないことを見る
+        w = by["hana-0052"]["flower_windows"]
+        self.assertEqual([(x["start"], x["end"], x["source_url"]) for x in w], [("01-21", "03-10", "https://www.pref.kanagawa.jp/documents/77370/10.pdf")])
         for i in ("hana-0047", "hana-0048", "hana-0049"):
             w = by[i]["flower_windows"][0]
             self.assertTrue(w["unapproved_host"] and w["source_class"] == "secondary", i)    # 通信先が未承認なので区分つき

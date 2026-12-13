@@ -315,7 +315,7 @@ def _catalog_row(rows, k, e, t, km, est, w, kinds, thirds, P):
             "season": catalog_window_text(w, thirds) if w else None,
             "url": w["source_url"] if w else next((s.get("url") for s in e.get("sources") or [] if not P.unused_source(s.get("url"))), None),
             "official": bool(w) and _official(w["source_url"], not (w.get("source_class") == "secondary" or w.get("unapproved_host"))),
-            "publisher": _publisher(w["source_url"], e) if w else "",
+            "publisher": (w.get("publisher") or _publisher(w["source_url"], e)) if w else "",   # window-ume §3: 窓に書いた発行元を先に
             "care": t.get("care_note"), "from": "catalog", "subject": e["_subject"],
             "annual_events": list(e.get("annual_events") or [])})
 

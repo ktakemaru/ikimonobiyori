@@ -41,5 +41,26 @@ class SakurayamaSpring(unittest.TestCase):
         self.assertIn("今は時期の外", text)
 
 
+class SogaWindow(unittest.TestCase):
+    """§3: 曽我梅林の例年の時期(神奈川県 県西地域県政総合センターのパンフレット「曽我梅林の梅（1月下旬～3月上旬）」)。
+    偕楽園は県の資料が 404 で読めず、記録していない。"""
+
+    def test_soga_window(self):
+        ws = flowers()["曽我梅林"]["flower_windows"]
+        self.assertEqual([(w["kind"], w["start"], w["end"]) for w in ws], [("梅", "01-21", "03-10")])
+        self.assertEqual(ws[0]["source_class"], "secondary")          # 承認済みの通信先の外(カタログの監査の決まり)
+
+    def test_kairakuen_has_no_window(self):
+        self.assertFalse(flowers()["偕楽園"].get("flower_windows"))
+
+    def test_soga_publisher_is_not_parkranger(self):
+        """県のホストの台帳の最初の行(パークレンジャー紅葉記録)の名前にしない。窓に書いた発行元を出す。"""
+        text = answer("梅の名所を教えて", datetime(2026, 12, 14, 7, tzinfo=JST))
+        line = next(l for l in text.splitlines()[text.splitlines().index(next(l for l in text.splitlines() if "**曽我梅林**" in l)):] if "例年の時期" in l)
+        self.assertIn("1月下旬〜3月上旬", line)
+        self.assertIn("県西地域県政総合センター", line)
+        self.assertNotIn("パークレンジャー", text)
+
+
 if __name__ == "__main__":
     unittest.main()
