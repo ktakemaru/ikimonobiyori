@@ -825,6 +825,7 @@ entries:
       source_host: www.pref.kanagawa.jp
       source_class: secondary
       source_year: 2025
+      publisher: 神奈川県   # 指示書 ume-places §5(本人の決定 4 番 2026-12-14): 県のホストの台帳の最初の行の名前(パークレンジャー紅葉記録)にしない。台帳の発行元は「神奈川県(掲載ページ)」で部署名は分からない
       note: 令和7年(2025年)の開催期間。2026年は公式で確認できていない
   - id: hana-0024
     name: 川崎大師 菊花展
