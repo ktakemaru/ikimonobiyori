@@ -428,7 +428,7 @@ def _v(x):
     return x.get("value") if isinstance(x, dict) else x
 
 
-def ensure_kept(picked, rows, limit, c=None):
+def ensure_kept(picked, rows, limit, c=None, near_rule=True):
     """指示書 ume-places §3(本人の決定 2 番・案B。2026-12-14): 上限で切ったあとの一覧(picked。残したい順)に、
     出発地から cap_keep.near_km 以内の名所が cap_keep.near_n 件より少なければ、入っていない近い名所を近い順に足し、
     その分だけ一覧の後ろ(近くない名所)から外す。近い名所がもう near_n 件あれば何もしない。値が無ければ今までどおり。
@@ -454,7 +454,7 @@ def ensure_kept(picked, rows, limit, c=None):
         if len(picked) >= limit and not drop_one(visited):
             break
         picked.append(r)
-    if near_km is None or not near_n:
+    if not near_rule or near_km is None or not near_n:       # near_rule=False: 本人の名所だけを守る(時期の分からない名所の枠)
         return picked
 
     def near(r):
@@ -469,12 +469,12 @@ def ensure_kept(picked, rows, limit, c=None):
     return picked
 
 
-def cap_rows(rows, limit, c=None):
+def cap_rows(rows, limit, c=None, near_rule=True):
     """rows(残したい順に並んだ行)を limit 件で切る(ensure_kept を当てる)。返す順は rows の順のまま(表示の順は変えない)。"""
     rows = list(rows)
     if len(rows) <= limit:
         return rows
-    keep = {id(r) for r in ensure_kept(rows[:limit], rows, limit, c)}
+    keep = {id(r) for r in ensure_kept(rows[:limit], rows, limit, c, near_rule)}
     return [r for r in rows if id(r) in keep]
 
 
@@ -507,8 +507,9 @@ def select(rows, origin, prefectures=None, c=None, by_distance=False):
     known = cap_rows(sorted([r for r in keep if r["start"] and r["season"]], key=sk), c["max_items"], c)
     unknown = sorted([r for r in keep if not (r["start"] and r["season"])],
                      key=lambda r: (r.get("from") != "catalog", not r.get("annual_events"), r["km"] if r["km"] is not None else 9999, r["name"]))
-    # 時期が分からない名所の枠は、カタログ・毎年の行事・近さの順のまま(必ず残す決まりを当てない。越生梅林などの行事のある名所を近い記録で押し出さない)
-    return known + unknown[: c.get("max_unknown_items", c["max_items"])], out
+    # 時期が分からない名所の枠は、カタログ・毎年の行事・近さの順のまま。近い名所の決まり(案B)は当てない(越生梅林などの行事のある名所を
+    # 近いだけの名所で押し出さない)。本人が行って確かめた名所(案C)は、この枠でも落とさない
+    return known + cap_rows(unknown, c.get("max_unknown_items", c["max_items"]), c, near_rule=False), out
 
 
 # ---- 文 ----

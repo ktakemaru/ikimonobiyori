@@ -37,6 +37,13 @@ class VisitedIsKept(unittest.TestCase):
         kept = SP.cap_rows(rows, 3, dict(SP.cfg(), cap_keep=OFF))
         self.assertEqual([r["name"] for r in kept], ["本人0", "本人1", "本人2"])
 
+    def test_visited_place_without_season_is_kept(self):
+        """時期の分からない名所の枠(上限 max_unknown_items)でも、本人の名所は落とさない(近い名所の決まりは当てない)。"""
+        rows = [dict(row(n, 100, None), season=None) for n in "ABCDEFG"] + [dict(row("本人", 100, None, True), season=None)]
+        c = dict(SP.cfg(), max_items=3, max_unknown_items=2, cap_keep={"near_km": {"value": 500}, "near_n": {"value": 3}})
+        sel, _ = SP.select(rows, "横浜", c=c)
+        self.assertEqual([r["name"] for r in sel], ["A", "本人"])
+
     def test_without_visited_unchanged(self):
         rows = [row("A", 100, "01-01"), row("B", 100, "01-10"), row("C", 100, "01-20"), row("D", 100, "03-01")]
         self.assertEqual(SP.cap_rows(rows, 3, dict(SP.cfg(), cap_keep=OFF)), rows[:3])
