@@ -422,6 +422,45 @@ def _year_round_words():
     return set(GB.cfg()["research"].get("year_round_words") or [])
 
 
+def _v(x):
+    return x.get("value") if isinstance(x, dict) else x
+
+
+def ensure_kept(picked, rows, limit, c=None):
+    """指示書 ume-places §3(本人の決定 2 番・案B。2026-12-14): 上限で切ったあとの一覧(picked。残したい順)に、
+    出発地から cap_keep.near_km 以内の名所が cap_keep.near_n 件より少なければ、入っていない近い名所を近い順に足し、
+    その分だけ一覧の後ろ(近くない名所)から外す。近い名所がもう near_n 件あれば何もしない。値が無ければ今までどおり。
+    テーマによらない共通の決まり(梅・桜・紅葉・野鳥の名所の一覧のどれにも効く)。→ 残す行の一覧(順は picked の順・足した行は後ろ)"""
+    conf = (c or cfg()).get("cap_keep") or {}
+    near_km, near_n = _v(conf.get("near_km")), _v(conf.get("near_n"))
+    picked = list(picked)
+    if near_km is None or not near_n:
+        return picked
+
+    def near(r):
+        return r.get("km") is not None and r["km"] <= near_km
+    ids = {id(r) for r in picked}
+    need = near_n - sum(1 for r in picked if near(r))
+    extra = sorted((r for r in rows if id(r) not in ids and near(r)), key=lambda r: (r["km"], r["name"]))
+    for r in extra[:max(need, 0)]:
+        if len(picked) >= limit:
+            k = next((i for i in range(len(picked) - 1, -1, -1) if not near(picked[i])), None)
+            if k is None:
+                break
+            picked.pop(k)
+        picked.append(r)
+    return picked
+
+
+def cap_rows(rows, limit, c=None):
+    """rows(残したい順に並んだ行)を limit 件で切る(ensure_kept を当てる)。返す順は rows の順のまま(表示の順は変えない)。"""
+    rows = list(rows)
+    if len(rows) <= limit:
+        return rows
+    keep = {id(r) for r in ensure_kept(rows[:limit], rows, limit, c)}
+    return [r for r in rows if id(r) in keep]
+
+
 def select(rows, origin, prefectures=None, c=None, by_distance=False):
     """範囲(出発地から max_km)・都県の指定で絞る。→ (使う行, 範囲外で外した数)"""
     from . import catalog as CM
@@ -445,11 +484,13 @@ def select(rows, origin, prefectures=None, c=None, by_distance=False):
         km = r["km"] if r["km"] is not None else 9999
         return (km, r["name"]) if by_distance else (r["start"] is None, r["start"] or "", km, r["name"])
     if by_distance:
-        return sorted(keep, key=sk)[: c["max_items"]], out
+        return cap_rows(sorted(keep, key=sk), c["max_items"], c), out
     # 段階67 第3部 8: 時期が分かる名所のあとに、時期が分からない名所を最大 max_unknown_items 件(名所カタログ・毎年の行事のある名所を先に)
-    known = sorted([r for r in keep if r["start"] and r["season"]], key=sk)[: c["max_items"]]
+    # ume-places §3: 上限で切るときは、必ず残す行(出発地に近い名所)を先に取る(cap_rows)
+    known = cap_rows(sorted([r for r in keep if r["start"] and r["season"]], key=sk), c["max_items"], c)
     unknown = sorted([r for r in keep if not (r["start"] and r["season"])],
                      key=lambda r: (r.get("from") != "catalog", not r.get("annual_events"), r["km"] if r["km"] is not None else 9999, r["name"]))
+    # 時期が分からない名所の枠は、カタログ・毎年の行事・近さの順のまま(必ず残す決まりを当てない。越生梅林などの行事のある名所を近い記録で押し出さない)
     return known + unknown[: c.get("max_unknown_items", c["max_items"])], out
 
 

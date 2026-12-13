@@ -65,6 +65,12 @@ unknown_distance_prefectures: [東京都, 神奈川県, 埼玉県, 千葉県, �
 max_items: 8
 # 段階67 第3部 8: 時期が分かる名所(max_items まで)のあとに出す、時期が分からない名所の件数
 max_unknown_items: 5
+# 指示書 ume-places §3(本人の決定 2 番・案B。2026-12-14): 名所の一覧を上限(max_items・max_unknown_items・資料の枠)で切るとき、
+# 出発地から near_km 以内の名所を近い順に near_n 件まで必ず残す(残りの枠は今までどおりの順)。値が null なら残さない(今までどおり)。
+# 距離は質問の出発地から(既定は横浜。指示書の「東京駅」は出発地の例)。テーマによらない共通の決まり
+cap_keep:
+  near_km: {value: null, source: "値は別の commit で入れる(仮の値)", provisional: true}
+  near_n: {value: null, source: "値は別の commit で入れる(仮の値)", provisional: true}
 
 text:
   lead: "{name}は、例年{start}〜{end}が目安です。"

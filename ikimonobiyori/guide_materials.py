@@ -324,7 +324,7 @@ def species_rows(question, cond, env=None, c=None):
         if spread:
             if is_bird:                                   # 段階85 第3部: 時期の分かる観察地を先に(近い順)。時期のない観察地が枠を使い、あとで外れて件数が減っていた
                 known = [r for r in rows if r.get("season") or r.get("secondary_season") or r.get("annual_events")]
-                rows = (known + [r for r in rows if r not in known])[: R["max_known"]]
+                rows = SP.cap_rows(known + [r for r in rows if r not in known], R["max_known"])     # ume-places §3: 上限で切るときの共通の決まり
             else:
                 known = [r for r in rows if r.get("start") and r.get("season")]
                 rows = spread_rows(known, sp["name"], R["max_known"], R["spread"]) + [r for r in rows if r not in known]
@@ -398,12 +398,14 @@ def spread_rows(rows, species, limit, conf):
     bins = {k: [] for k in order}
     for r in rows:
         bins.setdefault(key(r), []).append(r)
+    from . import season_place as SP
     picked, i = [], 0
     while len(picked) < limit and any(len(b) > i for b in bins.values()):
         for k in order:
             if len(picked) < limit and len(bins[k]) > i:
                 picked.append(bins[k][i])
         i += 1
+    picked = SP.ensure_kept(picked, rows, limit)        # ume-places §3: 出発地に近い名所が足りなければ足す(上限で切るときの共通の決まり)
     return [r for k in order for r in bins[k] if r in picked]
 
 
