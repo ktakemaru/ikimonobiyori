@@ -760,6 +760,50 @@ entries:
     origin: seed
     seed_id: S11
     note: アカオフォレストなど
+- id: g-4396aa2775
+  scope: kind
+  theme: 野鳥
+  name: オオソリハシシギ
+  prefecture: null
+  municipality: null
+  kinds:
+  - kind: オオソリハシシギ
+    independent_sources: 1
+    shown: false
+  season:
+    text: 旅鳥。春は4〜6月、秋は8〜9月に渡ってくる
+    window:
+      start: 04-01
+      end: 06-30
+    independent_sources: 1
+    shown: false
+    from_url: https://www.pref.chiba.lg.jp/shizen/sanbanze/database/seibutsu/oosorihashi.html
+    other_texts: []
+    windows:
+    - start: 04-01
+      end: 06-30
+    - start: 08-01
+      end: 09-30
+  tier: reference
+  independent_sources: 1
+  classes:
+  - A
+  exists_confirmed: true
+  range:
+    status: not_applicable
+  approval:
+    state: candidate
+    reasons:
+    - 独立した出どころが 1 件
+  sources:
+  - url: https://www.pref.chiba.lg.jp/shizen/sanbanze/database/seibutsu/oosorihashi.html
+    host: pref.chiba.lg.jp
+    publisher: chiba.lg.jp
+    class: A
+    read_at: '2026-11-11T00:00:00+09:00'
+    origin: fetch
+    title: オオソリハシシギ(三番瀬自然環境データベース)
+    note: 知識カード(千葉県のページ。2026-11-11 確認)の事実から写した。指示書 followup §2(本人の決定 2026-12-13)
 - id: g-4931b7db46
   scope: place
   theme: 桜
@@ -924,6 +968,90 @@ entries:
     class: B
     read_at: '2026-10-25T16:30:17+09:00'
     origin: search
+- id: g-5060a6727a
+  scope: place
+  theme: 花
+  name: 越生梅林
+  prefecture: 埼玉県
+  municipality: 越生町
+  kinds:
+  - kind: 梅
+    independent_sources: 1
+    shown: false
+  season:
+    text: 2月中旬〜3月中旬に梅が咲き揃う
+    window:
+      start: 02-11
+      end: 03-20
+    independent_sources: 1
+    shown: false
+    from_url: https://rurubu.jp/andmore/spot/80009016
+    other_texts: []
+  tier: reference
+  independent_sources: 1
+  classes:
+  - C
+  exists_confirmed: true
+  range:
+    status: pending
+  approval:
+    state: candidate
+    reasons:
+    - 独立した出どころが 1 件
+    - 範囲は未確認(市区町村の代表点がない)
+  sources:
+  - url: https://rurubu.jp/andmore/spot/80009016
+    host: rurubu.jp
+    publisher: るるぶ
+    class: C
+    read_at: '2026-12-13T23:53:41+09:00'
+    origin: fetch
+    title: 越生梅林(埼玉県／越生梅林)｜るるぶ&more.
+    note: 約1000本。本文「2月中旬～3月中旬には1000本余りの梅が咲き揃う」。指示書 followup §4(本人の決定 11 番)
+- id: g-552d874bfa
+  scope: kind
+  theme: 野鳥
+  name: チュウシャクシギ
+  prefecture: null
+  municipality: null
+  kinds:
+  - kind: チュウシャクシギ
+    independent_sources: 1
+    shown: false
+  season:
+    text: 旅鳥。春は4〜5月、秋は9〜10月に渡ってくる
+    window:
+      start: 04-01
+      end: 05-31
+    independent_sources: 1
+    shown: false
+    from_url: https://www.pref.chiba.lg.jp/shizen/sanbanze/database/seibutsu/chuushakushigi.html
+    other_texts: []
+    windows:
+    - start: 04-01
+      end: 05-31
+    - start: 09-01
+      end: 10-31
+  tier: reference
+  independent_sources: 1
+  classes:
+  - A
+  exists_confirmed: true
+  range:
+    status: not_applicable
+  approval:
+    state: candidate
+    reasons:
+    - 独立した出どころが 1 件
+  sources:
+  - url: https://www.pref.chiba.lg.jp/shizen/sanbanze/database/seibutsu/chuushakushigi.html
+    host: pref.chiba.lg.jp
+    publisher: chiba.lg.jp
+    class: A
+    read_at: '2026-11-11T00:00:00+09:00'
+    origin: fetch
+    title: チュウシャクシギ(三番瀬自然環境データベース)
+    note: 知識カード(千葉県のページ。2026-11-11 確認)の事実から写した。指示書 followup §2(本人の決定 2026-12-13)
 - id: g-5aa117e5e0
   scope: place
   theme: 花
@@ -1578,6 +1706,50 @@ entries:
     read_at: '2026-10-25T16:31:23+09:00'
     origin: search
     note: 中央広場の河津桜
+- id: g-8d4daeac2c
+  scope: kind
+  theme: 野鳥
+  name: メダイチドリ
+  prefecture: null
+  municipality: null
+  kinds:
+  - kind: メダイチドリ
+    independent_sources: 1
+    shown: false
+  season:
+    text: 旅鳥。春は4・5月、秋は8月から11月
+    window:
+      start: 04-01
+      end: 05-31
+    independent_sources: 1
+    shown: false
+    from_url: https://www.pref.chiba.lg.jp/shizen/sanbanze/database/seibutsu/medaichidori.html
+    other_texts: []
+    windows:
+    - start: 04-01
+      end: 05-31
+    - start: 08-01
+      end: 11-30
+  tier: reference
+  independent_sources: 1
+  classes:
+  - A
+  exists_confirmed: true
+  range:
+    status: not_applicable
+  approval:
+    state: candidate
+    reasons:
+    - 独立した出どころが 1 件
+  sources:
+  - url: https://www.pref.chiba.lg.jp/shizen/sanbanze/database/seibutsu/medaichidori.html
+    host: pref.chiba.lg.jp
+    publisher: chiba.lg.jp
+    class: A
+    read_at: '2026-11-11T00:00:00+09:00'
+    origin: fetch
+    title: メダイチドリ(三番瀬自然環境データベース)
+    note: 知識カード(千葉県のページ。2026-11-11 確認)の事実から写した。指示書 followup §2(本人の決定 2026-12-13)
 - id: g-8e285a1de5
   scope: kind
   theme: 冬鳥
@@ -2291,6 +2463,50 @@ entries:
     closure:
       since: '2025-01-14'
       state: 休園
+- id: g-cb3e0f6148
+  scope: kind
+  theme: 野鳥
+  name: オグロシギ
+  prefecture: null
+  municipality: null
+  kinds:
+  - kind: オグロシギ
+    independent_sources: 1
+    shown: false
+  season:
+    text: 旅鳥。春は4・5月、秋は8月から10月
+    window:
+      start: 04-01
+      end: 05-31
+    independent_sources: 1
+    shown: false
+    from_url: https://www.pref.chiba.lg.jp/shizen/sanbanze/database/seibutsu/oguroshigi.html
+    other_texts: []
+    windows:
+    - start: 04-01
+      end: 05-31
+    - start: 08-01
+      end: 10-31
+  tier: reference
+  independent_sources: 1
+  classes:
+  - A
+  exists_confirmed: true
+  range:
+    status: not_applicable
+  approval:
+    state: candidate
+    reasons:
+    - 独立した出どころが 1 件
+  sources:
+  - url: https://www.pref.chiba.lg.jp/shizen/sanbanze/database/seibutsu/oguroshigi.html
+    host: pref.chiba.lg.jp
+    publisher: chiba.lg.jp
+    class: A
+    read_at: '2026-11-11T00:00:00+09:00'
+    origin: fetch
+    title: オグロシギ(三番瀬自然環境データベース)
+    note: 知識カード(千葉県のページ。2026-11-11 確認)の事実から写した。指示書 followup §2(本人の決定 2026-12-13)
 - id: g-cbb7f0a5e5
   scope: place
   theme: 花
@@ -2652,6 +2868,50 @@ entries:
     class: B
     read_at: '2026-10-25T16:44:44+09:00'
     origin: search
+- id: g-f07425ce89
+  scope: kind
+  theme: 野鳥
+  name: アオアシシギ
+  prefecture: null
+  municipality: null
+  kinds:
+  - kind: アオアシシギ
+    independent_sources: 1
+    shown: false
+  season:
+    text: 旅鳥。春は4・5月、秋は8月から10月
+    window:
+      start: 04-01
+      end: 05-31
+    independent_sources: 1
+    shown: false
+    from_url: https://www.pref.chiba.lg.jp/shizen/sanbanze/database/seibutsu/aoashishigi.html
+    other_texts: []
+    windows:
+    - start: 04-01
+      end: 05-31
+    - start: 08-01
+      end: 10-31
+  tier: reference
+  independent_sources: 1
+  classes:
+  - A
+  exists_confirmed: true
+  range:
+    status: not_applicable
+  approval:
+    state: candidate
+    reasons:
+    - 独立した出どころが 1 件
+  sources:
+  - url: https://www.pref.chiba.lg.jp/shizen/sanbanze/database/seibutsu/aoashishigi.html
+    host: pref.chiba.lg.jp
+    publisher: chiba.lg.jp
+    class: A
+    read_at: '2026-11-11T00:00:00+09:00'
+    origin: fetch
+    title: アオアシシギ(三番瀬自然環境データベース)
+    note: 知識カード(千葉県のページ。2026-11-11 確認)の事実から写した。指示書 followup §2(本人の決定 2026-12-13)
 - id: g-f69a06a4b5
   scope: place
   theme: 桜

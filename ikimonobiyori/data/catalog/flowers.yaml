@@ -3160,3 +3160,24 @@ entries:
       source_class: secondary
       source_year: null
       note: '寒川町観光協会: 毎年、11月の下旬～12月初頭に満開にしている(気温や天候で左右される)'
+  - id: hana-0096
+    name: 湯河原梅林
+    subjects: [flowers]
+    timing_type: managed
+    kind: area
+    location_precision: area_10km
+    status: approved
+    approved_by: claude_code_provisional
+    approved_at: '2026-12-13'
+    tags:
+      prefecture: 神奈川県
+      area: 湯河原
+      city: 湯河原町
+      terrain: [garden]
+      flower_kinds: [梅]
+      source: Claude Code が付けた(指示書 followup §4・本人の決定 10 番。湯河原温泉観光協会の幕山公園(湯河原梅林)のページの本文。所在地「神奈川県足柄下郡湯河原町鍛冶屋923」。座標はページに無いので未確認)
+    sources:
+      - {url: "https://www.yugawara.or.jp/sightseeing/657/", title: "湯河原温泉 公式観光サイト 幕山公園(湯河原梅林)(白梅・紅梅 約4,000本)", checked_on: '2026-12-13'}
+    annual_events:   # 公式ページの「例年」の行事の期間(例年の見頃ではない。年つきの日付が無いので events には入れない)
+      - {name: 梅の宴, text: 例年2月上旬〜3月中旬, source_url: "https://www.yugawara.or.jp/sightseeing/657/", publisher: 湯河原温泉観光協会, checked_on: '2026-12-13'}
+    note: "標高626mの幕山のふもとの公園。白梅・紅梅あわせて約4,000本。「梅の宴」【2月上旬～3月中旬】は行事の期間で、見頃・開花の時期の文がページに無いので、例年の時期(flower_windows)は入れない(行事の期間を時期にしない決まり)。2027年の梅の宴の日付は未確認"

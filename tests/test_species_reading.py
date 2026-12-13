@@ -185,13 +185,43 @@ class SeasonDataFixed(unittest.TestCase):
         def months(n):
             return "".join({"now": "o", "out": "x", "unknown": "?"}[guide_page.season_state(kinds[n], m)] for m in range(1, 13))
         self.assertEqual(months("ジョウビタキ"), "oooo" + "xxxxx" + "ooo")   # 新潟県「冬鳥(平地から林に渡来・越冬)」10〜4月
-        self.assertEqual(months("シロハラ"), "?" * 9 + "oo?")
+        # 2026-12-13(指示書 shirohara-family §3。本人の決定 3 番): TAKAO 599 MUSEUM「11月～3月頃」を記録したので 11〜3 月が「いま」
+        # (以前の期待値 "?" * 9 + "oo?" は千葉市の 10〜11 月だけのときのもの。本人の決定によるデータの変更に合わせた)
+        # 2026-12-13(指示書 followup §1。本人の決定 2 番): 千葉市の「10〜11月に渡ってくる」にかかる 10 月は「時期は未確認」
+        # (以前の期待値 "ooo" + "x" * 7 + "oo" は、ほかの出典の時期にかかる月を「時期の外」にしていたときのもの)
+        self.assertEqual(months("シロハラ"), "ooo" + "x" * 6 + "?" + "oo")
         self.assertEqual(months("ツグミ"), "?" * 9 + "ooo")
         self.assertEqual(months("シギ・チドリ類"), "?" * 8 + "o???")
-        self.assertEqual(months("冬桜(フユザクラ)"), "?" * 9 + "ooo")
+        # 2026-12-13(指示書 followup §2。本人の決定 5 番): 藤岡市「冬桜は11〜12月と4月の二度咲く」を窓 2 つで記録したので、
+        # 11・12・4 月が「いま」、10 月は tabi-mag などの「10月下旬〜」にかかるので「時期は未確認」、ほかは「時期の外」
+        # (以前の期待値 "?" * 9 + "ooo" は、窓が 1 つで「春にも咲く」の月が分からなかったときのもの)
+        self.assertEqual(months("冬桜(フユザクラ)"), "xxxo" + "x" * 5 + "?" + "oo")
         self.assertEqual(months("カモ類"), "ooooo" + "xxx" + "oooo")
         self.assertEqual(months("サザンカ"), "x" * 10 + "oo")
         self.assertEqual(months("ユリカモメ"), "oo" + "x" * 9 + "o")
+
+
+class ShiroharaSeason(unittest.TestCase):
+    """指示書 shirohara-family §3(本人の決定 2026-12-13): シロハラの例年の時期は TAKAO 599 MUSEUM の「11月～3月頃」。
+    千葉市の「10〜11月に関東平野へ渡ってくる」は渡ってくる時期の記録として残す。"""
+
+    def setUp(self):
+        from ikimonobiyori import guide, guide_page
+        self.gp = guide_page
+        self.e = {e["name"]: e for e in guide.committed_entries(catalog_only=True) if e.get("scope") == "kind"}["シロハラ"]
+
+    def test_now_in_winter(self):
+        for m in (12, 1, 3):
+            self.assertEqual(self.gp.season_state(self.e, m), "now", m)
+
+    def test_not_in_june(self):
+        self.assertNotEqual(self.gp.season_state(self.e, 6), "now")
+
+    def test_source_and_arrival_record_kept(self):
+        self.assertEqual(self.e["season"]["window"], {"start": "11-01", "end": "03-31"})
+        self.assertIn("takao599museum.jp", self.e["season"]["from_url"])
+        self.assertIn("10〜11月に関東平野へ渡ってくる冬鳥", self.e["season"]["other_texts"])
+        self.assertTrue(any(s.get("publisher") == "TAKAO 599 MUSEUM" and s.get("class") == "A" for s in self.e["sources"]))
 
 
 class Compounds(Base):
@@ -272,6 +302,65 @@ class KatakanaInside(Base):
         self.assertTrue(ok["ok"], ok)
         got = GAP.check_page(html, {"sections": False, "words": {"イチョウ": ["イチョウ"]}, "derived": {}, "allowed_urls": []})
         self.assertFalse(got["ok"], got)
+
+
+class GroupNames(Base):
+    """指示書 shirohara-family §2(本人の決定 2026-12-13): 種の名前のあとに「科」「類」「属」「の仲間」が続く形は、
+    仲間の総称なので、その種(代表の 1 種を含む)として読まない。1 か所の決まり(group_ok)で、すべての経路で見分ける。"""
+    reps = {"ツツジ": {"name": "ヤマツツジ", "label": "ヤマツツジ", "reason": "試験"},
+            "バラ": {"name": "ノイバラ", "label": "ノイバラ", "reason": "試験"}}
+
+    def setUp(self):
+        p = mock.patch.dict(PL.TABLE, {n: {"name": n, "taxon_id": 950 + i} for i, n in enumerate(["ヤマツツジ", "ノイバラ", "カモ"])})
+        p.start()
+        self.addCleanup(p.stop)
+        super().setUp()
+
+    def test_shared_rule(self):
+        self.assertFalse(GAP.group_ok("ツツジ科の植物", 3, "ツツジ"))
+        self.assertFalse(GAP.group_ok("カモ類が多い", 2, "カモ"))
+        self.assertFalse(GAP.group_ok("ツツジの仲間", 3, "ツツジ"))
+        self.assertFalse(GAP.group_ok("サクラ属", 3, "サクラ"))
+        self.assertTrue(GAP.group_ok("ツツジが見頃", 3, "ツツジ"))
+        self.assertTrue(GAP.group_ok("ツツジ", 3, "ツツジ"))
+        self.assertFalse(GAP.kata_ok("バラ科の花", 0, 2))
+
+    def test_family_names_give_no_representative(self):
+        for text in ("ツツジ科の植物が見られます。", "バラ科の花が咲いています。", "ツツジの仲間が咲きます。", "バラ属の野生種です。"):
+            got = self.names(text)
+            self.assertNotIn("ツツジ", got, text)
+            self.assertNotIn("バラ", got, text)
+
+    def test_plain_names_still_give_the_representative(self):
+        self.assertEqual(self.names("ツツジが見頃です。"), ["ツツジ"])
+        self.assertEqual(self.names("バラが咲いた。"), ["バラ"])
+        r, html, names = self.page("試験の庭でツツジが見頃です。\n")
+        self.assertIn("写真はヤマツツジ", html)
+
+    def test_sakura_kiku_groups_still_not_read(self):
+        for text in ("5月中下旬にはサクラ類が咲きます。", "キク科の花が咲いています。", "サクラ属の木です。"):
+            got = self.names(text)
+            self.assertNotIn("サクラ", got, text)
+            self.assertNotIn("キク", got, text)
+
+    def test_birds_group_keeps_named_species(self):
+        """「カモ類」のカモは読まない。本文に別に出る種(マガモ)の写真は残る。"""
+        self.assertEqual(self.names("池にはカモ類が多く来ています。"), [])
+        self.assertEqual(self.names("マガモなどのカモ類が多く来ています。"), ["マガモ"])
+        self.assertEqual(self.names("カモが泳いでいます。"), ["カモ"])
+
+    def test_one_char_group(self):
+        self.assertNotIn("ウメ", self.names("庭の梅の仲間を集めた区画です。"))
+        self.assertEqual(self.names("庭の梅が見頃です。"), ["ウメ"])
+
+    def test_place_blocks(self):
+        text = ("今週末のおすすめです。\n\n## 花\n\n"
+                "- **試験花の国**(直線で約28km) — ツツジ科の植物が多い庭です。\n"
+                "- **試験寺**(直線で約18km) — バラが見頃です。\n")
+        r, html, names = self.page(text)
+        self.assertNotIn("ツツジ", names)
+        self.assertIn("バラ", names)
+        self.assertTrue(r["check"]["ok"], r["check"])
 
 
 if __name__ == "__main__":

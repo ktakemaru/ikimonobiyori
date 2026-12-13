@@ -131,13 +131,17 @@ def season_state(note, month):
     se = (note or {}).get("season")
     if not se or not se.get("shown"):
         return "unknown"
-    w = se.get("window")
     if se.get("year_round") is True:
         return "now"
-    if not isinstance(w, dict) or not w.get("start") or not w.get("end"):
+    ws = guide.catalog_windows(se)              # 窓のリスト(春と秋の渡り・二度咲きは 2 つ。followup §2)
+    if ws is None:
         return "unknown"
-    if guide.windows_overlap((w["start"], w["end"]), (f"{month:02d}-01", f"{month:02d}-31")):
+    if guide._month_in_windows(month, ws):
         return "now"
+    # followup §1(本人の決定 2026-12-13): 採った時期の外の月でも、ほかの出どころの時期(渡来の時期など)にかかる月は「時期の外」と決めない
+    others = [(x["start"], x["end"]) for x in se.get("other_windows") or [] if isinstance(x, dict) and x.get("start") and x.get("end")]
+    if others and guide._month_in_windows(month, others):
+        return "unknown"
     return "unknown" if guide.season_open_ended(se) else "out"      # species-reading §3-1: 始まりだけの時期は「時期の外」と決めない
 
 

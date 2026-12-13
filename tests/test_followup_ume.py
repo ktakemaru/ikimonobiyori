@@ -1,0 +1,43 @@
+"""指示書 followup §4(本人の決定 2026-12-13 の 10・11 番)。手元のカタログ(通信しない)。
+
+10 番: 湯河原梅林を名所カタログに足す。例年の時期は入れない(公式ページは行事「梅の宴」の期間だけで、見頃の文が無い)
+11 番: 越生梅林の例年の時期は紹介サイト(るるぶ&more)の 1 件だけなので、ガイドの記録の決まり(独立した出どころ 2 件で表示)に従い候補にとどめる。
+      偕楽園(県の資料が 404)・曽我梅林(見頃の記載が無い)は記録しない"""
+import unittest
+
+import helpers as H  # noqa: F401  (通信禁止)
+
+from ikimonobiyori import catalog as CM
+from ikimonobiyori import guide
+
+
+def flowers():
+    return {e["name"]: e for e in CM.load_catalog("flowers")["entries"]}
+
+
+class Yugawara(unittest.TestCase):
+    def test_entry_without_typical_window(self):
+        e = flowers()["湯河原梅林"]
+        self.assertEqual(e["tags"]["flower_kinds"], ["梅"])
+        self.assertEqual(e["tags"]["city"], "湯河原町")
+        self.assertFalse(e.get("flower_windows"))                       # 行事の期間は例年の時期にしない
+        self.assertNotIn("point", e)                                    # ページに座標が無い(推測で書かない)
+        ev = e["annual_events"][0]
+        self.assertEqual((ev["name"], ev["text"], ev["publisher"]), ("梅の宴", "例年2月上旬〜3月中旬", "湯河原温泉観光協会"))
+
+
+class OtherUmeSpots(unittest.TestCase):
+    def test_ogose_is_only_a_candidate(self):
+        e = {x["name"]: x for x in guide.committed_entries() if x.get("scope") == "place"}["越生梅林"]
+        self.assertEqual(e["season"]["window"], {"start": "02-11", "end": "03-20"})
+        self.assertFalse(e["season"]["shown"])                          # 紹介サイト 1 件だけなので答えには出ない
+        self.assertEqual(e["tier"], "reference")
+
+    def test_ogose_kairakuen_soga_catalog_windows_unchanged(self):
+        f = flowers()
+        for n in ("越生梅林", "偕楽園", "曽我梅林"):
+            self.assertFalse(f[n].get("flower_windows"), n)
+
+
+if __name__ == "__main__":
+    unittest.main()
