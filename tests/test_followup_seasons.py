@@ -70,6 +70,24 @@ class WindowList(unittest.TestCase):
         self.assertEqual(guide_page.season_state(two, 7), "out")
         self.assertEqual(guide_page.season_state(one, 7), "unknown")
 
+    def test_arrival_text_with_two_windows_not_open_ended(self):
+        """「…秋は9〜10月に渡ってくる」(渡来の語)でも、窓が 2 つあれば窓の間の月は「時期の外」(千葉県のチュウシャクシギの形)。"""
+        e = kind({"text": "旅鳥。春は4〜5月、秋は9〜10月に渡ってくる", "window": {"start": "04-01", "end": "05-31"},
+                  "windows": [{"start": "04-01", "end": "05-31"}, {"start": "09-01", "end": "10-31"}]})
+        self.assertEqual(months(e), "xxx" + "oo" + "xxx" + "oo" + "xx")
+        one = kind({"text": "10月に渡ってくる", "window": {"start": "10-01", "end": "10-31"}})
+        self.assertEqual(guide_page.season_state(one, 7), "unknown")         # 窓が 1 つの渡来の文は今までどおり
+
+    def test_card_records_keep_card_date(self):
+        """知識カードから写した記録は、カードの確認日を読んだ日にし、読み直していないことを書く。"""
+        import json
+        rows = [json.loads(x) for x in open(guide.GUIDE_DIR / "records.jsonl", encoding="utf-8")]
+        got = [r for r in rows if "followup §2" in (r.get("note") or "")]
+        self.assertEqual(len(got), 6)
+        for r in got:
+            self.assertTrue(r["read_at"].startswith("2026-11-11"), r["name"])
+            self.assertIn("読み直していない", r["read_at_note"])
+
     def test_days_until_next_picks_nearest_window(self):
         ws = [("04-01", "05-31"), ("09-01", "10-31")]
         self.assertEqual(guide.days_until_next(date(2026, 8, 25), ws), 7)

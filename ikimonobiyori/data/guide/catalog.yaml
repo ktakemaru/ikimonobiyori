@@ -4560,7 +4560,7 @@ entries:
     status: not_applicable
   approval:
     state: provisional
-    at: '2026-12-13'
+    at: '2026-11-11'
     by: auto-rule
   sources:
   - url: https://tabi-mag.jp/gu0100/
@@ -4583,7 +4583,7 @@ entries:
     host: city.fujioka.gunma.jp
     publisher: fujioka.gunma.jp
     class: A
-    read_at: '2026-12-13T23:43:29+09:00'
+    read_at: '2026-11-11T00:00:00+09:00'
     origin: fetch
     title: 冬桜について(2026年10月15日更新)
     note: 知識カード(藤岡市のページ。2026-11-11 確認)の事実から写した。指示書 followup §2(本人の決定 2026-12-13)

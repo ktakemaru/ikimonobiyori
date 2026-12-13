@@ -236,11 +236,12 @@ def season_open_ended(season, policy=None):
     c = (policy or load_policy()).get("season_open_ended")
     if not c:
         return False
+    if len(season.get("periods") or season.get("windows") or []) >= 2:
+        return False        # followup §2: 期間を 2 つ以上持つ時期は、どの窓も終わりまで書いてある(「春は4〜5月、秋は9〜10月に渡ってくる」)
     text = str(season.get("text") or "")
     if re.search(c["arrival_re"], text) and not re.search(c["stay_re"], text):
         return True
-    multi = len(season.get("periods") or season.get("windows") or []) >= 2       # followup §2: 期間を 2 つ以上持つなら、もう 1 つの時期は窓に入っている
-    if not multi and c.get("second_period_re") and re.search(c["second_period_re"], text):     # もう 1 つの時期(春と秋・二度咲き)は窓に入っていない
+    if c.get("second_period_re") and re.search(c["second_period_re"], text):     # もう 1 つの時期(春と秋・二度咲き)は窓に入っていない
         return True
     w = season.get("window")
     if isinstance(w, dict) and w.get("start") and w.get("end"):          # カタログの形(窓 "MM-DD")
