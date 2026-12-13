@@ -420,12 +420,16 @@ def record_candidates(items, *, policy=None, now=None, env=None):
     if bad:
         raise ValueError("; ".join(f"[{i}] {e}" for i, e in bad))
     now = now or clock_now()
-    seen = {_cand_key(r) for r in all_records(env)}
+    # ume-places §4: 本人の現地確認(origin: user)は、同じ名所・同じ URL の記録があっても別に残す(読むときに印だけを移す。all_records)
+    seen = set()
+    for r in all_records(env):
+        seen |= {_cand_key(r) + (False,)} | ({_cand_key(r) + (True,)} if r.get("origin") == "user" else set())
     new = []
     for it in items:
         r = make_candidate(it, policy, now)
-        if _cand_key(r) not in seen:
-            seen.add(_cand_key(r))
+        k = _cand_key(r) + (r.get("origin") == "user",)
+        if k not in seen:
+            seen.add(k)
             new.append(r)
     if new:
         _append_jsonl(guide_dir(env) / "candidates.jsonl", new)
@@ -435,12 +439,17 @@ def record_candidates(items, *, policy=None, now=None, env=None):
 def all_records(env=None, include_runtime=True, annotated=True):
     """見直して置いた記録(data/guide/records.jsonl)+ 手元の記録(IKIMONOBIYORI_DATA_DIR の下)。同じ名所・同じ URL は先のもの。
     annotated なら、追記の記録(annotations.jsonl)を重ねた形(元の記録は変えない。出どころの URL・区分・発行元は追記で変わらない)。"""
-    out, seen = [], set()
+    out, seen = [], {}
     rows = _jsonl(RECORDS_PATH) + (_jsonl(guide_dir(env) / "candidates.jsonl") if include_runtime else [])
     for r in rows:
-        if _cand_key(r) not in seen:
-            seen.add(_cand_key(r))
+        k = _cand_key(r)
+        if k not in seen:
+            seen[k] = len(out)
             out.append(r)
+        elif r.get("origin") == "user" and out[seen[k]].get("origin") != "user":
+            # 指示書 ume-places §4(2026-12-14): 同じ名所・同じ URL の、本人が行って確かめた記録(origin: user)は、先の記録の事実はそのままに
+            # 「本人が行った」印だけを移す(湯島天満宮。本人の発言の記録で、ページを読み直したのではない)
+            out[seen[k]] = {**out[seen[k]], "origin": "user"}
     return apply_annotations(out, all_annotations(env, include_runtime)) if annotated else out
 
 

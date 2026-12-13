@@ -1692,7 +1692,7 @@ entries:
     other_texts:
     - 2月上旬〜3月上旬
     - 2月中旬〜3月中旬
-  tier: curated
+  tier: verified
   independent_sources: 5
   classes:
   - A
@@ -1739,7 +1739,7 @@ entries:
     publisher: 東京観光財団
     class: A
     read_at: '2026-10-25T16:33:21+09:00'
-    origin: search
+    origin: user
     note: 約300本。白加賀が多い。湯島駅から徒歩2〜3分
   - url: https://www.timeout.jp/tokyo/ja/things-to-do/bunkyo-ume-matsuri
     host: timeout.jp
@@ -1749,6 +1749,7 @@ entries:
     origin: search
   access:
   - walk_from_station
+  user_visited: true
 - id: g-65354893b4
   scope: place
   theme: 花

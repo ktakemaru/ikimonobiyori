@@ -251,6 +251,8 @@ def gather(sp, origin, c=None, env=None):
             "name": e["name"], "prefecture": e.get("prefecture"), "city": e.get("municipality"), "km": km, "km_estimated": est,
             "kinds": kinds, "start": win.get("start"), "end": win.get("end"), "season": s.get("text") if s.get("shown", True) else None,
             "url": src.get("url"), "official": src.get("class") in ("A", "B"), "publisher": _publisher(src.get("url"), {"tags": {"prefecture": e.get("prefecture"), "city": e.get("municipality")}, "sources": [{"url": src.get("url"), "title": src.get("title")}]}), "care": None, "from": "guide", "subject": e.get("theme")})
+        if e.get("user_visited"):                       # ume-places §4: 本人が行って確かめた名所(ガイドの記録の origin: user)。同じ名所の行(カタログが先)にも印を移す
+            rows[key(e["name"])]["user_visited"] = True
     for r in _records(match, env, sp, c):
         k = key(r["name"])
         if k in rows:
@@ -434,6 +436,24 @@ def ensure_kept(picked, rows, limit, c=None):
     conf = (c or cfg()).get("cap_keep") or {}
     near_km, near_n = _v(conf.get("near_km")), _v(conf.get("near_n"))
     picked = list(picked)
+
+    def visited(r):
+        return bool(r.get("user_visited"))
+
+    def drop_one(keep_if):
+        """一覧の後ろから、keep_if に当たらない行を 1 つ外す。外せなければ False。"""
+        k = next((i for i in range(len(picked) - 1, -1, -1) if not keep_if(picked[i])), None)
+        if k is None:
+            return False
+        picked.pop(k)
+        return True
+    # ume-places §4(本人の決定 2 番・案C): 本人が行って確かめた名所(user_visited)は上限で落とさない。ほかの名所から外す。
+    # 本人の名所だけで上限を超えるときは、rows の順(咲き始めの早い順など)で上限まで
+    ids = {id(r) for r in picked}
+    for r in [r for r in rows if visited(r) and id(r) not in ids]:
+        if len(picked) >= limit and not drop_one(visited):
+            break
+        picked.append(r)
     if near_km is None or not near_n:
         return picked
 
@@ -443,11 +463,8 @@ def ensure_kept(picked, rows, limit, c=None):
     need = near_n - sum(1 for r in picked if near(r))
     extra = sorted((r for r in rows if id(r) not in ids and near(r)), key=lambda r: (r["km"], r["name"]))
     for r in extra[:max(need, 0)]:
-        if len(picked) >= limit:
-            k = next((i for i in range(len(picked) - 1, -1, -1) if not near(picked[i])), None)
-            if k is None:
-                break
-            picked.pop(k)
+        if len(picked) >= limit and not drop_one(lambda x: near(x) or visited(x)):
+            break
         picked.append(r)
     return picked
 
