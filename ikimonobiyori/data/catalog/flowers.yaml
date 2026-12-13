@@ -2131,6 +2131,9 @@ entries:
     - url: https://www.city.fujioka.gunma.jp/soshiki/onisisogoshisho/nigiwaikanko/1/huyusakura.html
       title: 藤岡市 冬桜について(2026年10月15日更新。11月中旬から12月初旬が一番良い時期)
       checked_on: '2026-11-10'
+    - url: https://www.city.fujioka.gunma.jp/material/files/group/31/sakurayapamphlet.pdf
+      title: 藤岡市 桜山公園のパンフレット(花ごよみ「冬桜 4月上旬〜中旬」)
+      checked_on: '2026-12-14'
     note: 桜山まつりは毎年12月上旬(行事。例年の時期とは別)
     flower_windows:
     - kind: 冬桜
@@ -2142,6 +2145,14 @@ entries:
       unapproved_host: true
       source_year: null
       note: '藤岡市: 冬桜の見頃は11月中旬〜12月中旬(約7,000本)'
+    - kind: 冬桜
+      start: 04-01
+      end: 04-20
+      source_url: https://www.city.fujioka.gunma.jp/material/files/group/31/sakurayapamphlet.pdf
+      source_host: www.city.fujioka.gunma.jp
+      source_class: secondary
+      source_year: null
+      note: '藤岡市のパンフレットの桜山公園花ごよみ: 冬桜 4月上旬〜中旬(2度咲きの冬桜は春にも花をつける)。2026-12-14 に読んだ。指示書 window-ume §2・本人の決定 8 番'
     - kind: ロウバイ
       start: 12-21
       end: 02-28
