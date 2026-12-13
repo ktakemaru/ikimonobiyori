@@ -97,6 +97,7 @@ def species_words(doc, env=None):
 def _found(doc, env=None, all_hits=False):
     """→ [(和名, テーマ, 文の中の語)](文に出た順。all_hits が偽なら和名の重複なし)。"""
     from . import ask, guide_photos
+    from . import species_alias as SA
     from . import answer_page as APG
     c = cfg()
     pp = ask.load_policy()["plan_page"]
@@ -114,6 +115,8 @@ def _found(doc, env=None, all_hits=False):
             continue
         for m in re.finditer(re.escape(w), rest):
             if not kata_ok(rest, m.start(), m.end(), w):              # species-reading §5: 「ライチョウ」の中の「イチョウ」は数えない
+                continue
+            if _HIRA.fullmatch(w) and not SA.short_ok(rest, m.start(), m.end()):   # followup §3: 2 字のひらがな(「ぶな」)は「並ぶなど」の中では数えない
                 continue
             n = words[w]
             found.append((m.start(), n, themes.get(n) or c["alias_themes"].get(w), w))
