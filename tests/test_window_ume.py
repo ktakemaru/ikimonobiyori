@@ -51,7 +51,11 @@ class SogaWindow(unittest.TestCase):
         self.assertEqual(ws[0]["source_class"], "secondary")          # 承認済みの通信先の外(カタログの監査の決まり)
 
     def test_kairakuen_has_no_window(self):
-        self.assertFalse(flowers()["偕楽園"].get("flower_windows"))
+        # 2026-12-14(指示書 ume-places §6。本人の決定 7 番): 県の資料は 404 で記録しなかったが、水戸観光コンベンション協会のページの
+        # 品種ごとの開花の目安をつないだ窓を記録した。以前は窓が無いことを見ていた(名前は残し、中身を今の記録に合わせた)
+        ws = flowers()["偕楽園"]["flower_windows"]
+        self.assertEqual([(w["kind"], w["start"], w["end"], w["publisher"]) for w in ws], [("梅", "01-11", "03-31", "水戸観光コンベンション協会")])
+        self.assertNotIn("ibaraki.jp", ws[0]["source_url"])
 
     def test_soga_publisher_is_not_parkranger(self):
         """県のホストの台帳の最初の行(パークレンジャー紅葉記録)の名前にしない。窓に書いた発行元を出す。"""

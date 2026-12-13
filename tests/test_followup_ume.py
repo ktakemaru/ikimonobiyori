@@ -37,7 +37,9 @@ class OtherUmeSpots(unittest.TestCase):
         f = flowers()
         # 2026-12-14(指示書 window-ume §3。本人の決定 3 番): 曽我梅林は県のパンフレットの例年の時期を記録したので、この一覧から外した
         # (曽我梅林の窓は tests/test_window_ume.py が見る)。越生梅林・偕楽園は今も窓なし(偕楽園は県の資料が 404 で記録していない)
-        for n in ("越生梅林", "偕楽園"):
+        # 2026-12-14(指示書 ume-places §6。本人の決定 7 番): 偕楽園は水戸観光コンベンション協会の開花の目安を記録したので、この一覧から外した
+        # (偕楽園の窓は tests/test_window_ume.py が見る)
+        for n in ("越生梅林",):
             self.assertFalse(f[n].get("flower_windows"), n)
 
 

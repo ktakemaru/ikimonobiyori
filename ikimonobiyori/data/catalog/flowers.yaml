@@ -1690,9 +1690,22 @@ entries:
       source: Claude Code が付けた(段階65 第2部。偕楽園の公式サイトの梅図鑑の本文。座標は未確認)
     sources:
       - {url: "https://ibaraki-kairakuen.jp/zukan/", title: "偕楽園 梅図鑑(約100品種・3000本)", checked_on: '2026-11-09'}
+      - {url: "https://mitokoumon.com/specialtopics/useful/umeinfo/", title: "水戸観光コンベンション協会 「梅」の楽しみ方(早咲き・中咲き・遅咲きの開花目安)", checked_on: '2026-12-14'}
     annual_events:   # 段階67 第3部 8: 公式ページの「毎年」の行事の期間(例年の見頃ではない。段階65 第2部で本文を読んだ)
       - {name: 水戸の梅まつり, text: 毎年2月中旬〜3月下旬, source_url: "https://ibaraki-kairakuen.jp/zukan/", publisher: 偕楽園, checked_on: '2026-11-09'}
-    note: "約100品種・3000本。「水戸の梅まつりが毎年2月中旬～3月下旬に開催」は行事の期間なので例年の時期に入れない。2027年の日程は未確認"
+    flower_windows:   # 指示書 ume-places §6(本人の決定 7 番 2026-12-14): 水戸観光コンベンション協会の「梅」の楽しみ方のページ(2026-12-14 に取得して確かめた)。
+      # 全体の見頃の記述は無く、品種ごとの開花の目安「早咲き（開花目安：1月中旬～2月）」「中咲き（開花目安：2月～3月上旬）」「遅咲き（開花目安：3月上旬～下旬）」をつないだ窓。
+      # 品種別の窓(種類ごとの行)にすると同じ名所が 3 行になるので 1 つの窓にした。通信先は承認済みの一覧の外なので、カタログの決まり(catalog_audit)に従い secondary
+      - kind: 梅
+        start: 01-11
+        end: 03-31
+        source_url: https://mitokoumon.com/specialtopics/useful/umeinfo/
+        source_host: mitokoumon.com
+        source_class: secondary
+        source_year: null
+        publisher: 水戸観光コンベンション協会   # URL から発行元の名前が決まらない(台帳に無い)ため。ページ下部の表記「©(一社)水戸観光コンベンション協会」
+        note: '水戸観光コンベンション協会: 早咲き・中咲き・遅咲きの開花目安(1月中旬〜2月・2月〜3月上旬・3月上旬〜下旬)をつないだもの'
+    note: "約100品種・3000本。「水戸の梅まつりが毎年2月中旬～3月下旬に開催」は行事の期間なので例年の時期に入れない(例年の時期は水戸観光コンベンション協会の品種ごとの開花の目安をつないだもの。2026-12-14)。2027年の日程は未確認"
   - id: hana-0052
     name: 曽我梅林
     subjects: [flowers]
