@@ -736,6 +736,29 @@ spots:
     bird_area: kanagawa_sagami
     # 段階38: 探鳥地ごとの範囲(公園の代表点を方針の location_precision = 小数2桁に丸めた値。元は出典の記事の座標)。半径は方針の既定(2km)
     bird_range: {lat: 35.53, lon: 139.39, radius_km: null, source: "https://ja.wikipedia.org/wiki/相模原公園(記事の座標。2026-11-01 に読んだ)", checked_on: "2026-11-01"}
+  # 2026-12-15(本人の決定 2026-12-14: 野鳥の地域の表に東京の分を足す): 都内の探鳥地。リポジトリに今ある座標・区域だけで作った(Web で新しく探していない)。
+  # 座標の出典の無い探鳥地(東京港野鳥公園・井の頭恩賜公園・石神井公園・不忍池・多摩川河口・皇居周辺)は足していない
+  - id: obs-yacho-0009
+    subject: birds
+    name: 水元公園
+    prefecture: 東京都
+    city: 葛飾区
+    area: 都内
+    pages: []
+    search: "水元公園 野鳥 カワセミ"
+    # 探鳥地ごとの範囲: 紅葉の名所 obs-kouyou-0067(水元公園)の point(Wikidata Q3541303 の座標 P625。35.786, 139.869)を方針の location_precision = 小数2桁に丸めた値。半径は方針の既定(2km)
+    bird_range: {lat: 35.79, lon: 139.87, radius_km: null, source: "Wikidata Q3541303(水元公園)の座標 P625(obs-kouyou-0067 の point と同じ。2026-11-06 に読んだ)", checked_on: "2026-11-06"}
+  - id: obs-yacho-0010
+    subject: birds
+    name: 葛西臨海公園 鳥類園
+    prefecture: 東京都
+    city: 江戸川区
+    area: 都内
+    catalog_ref: yacho-0002
+    pages: []
+    search: "葛西臨海公園 鳥類園 野鳥"
+    # 公園の代表点の出典が無いため、探鳥地ごとの範囲(bird_range)は付けない。区域は既存の kasai(data/sites.yaml。葛西臨海公園周辺・半径10km)
+    bird_area: kasai
   - id: obs-kouyou-0053
     subject: autumn_leaves
     name: "養老渓谷"
