@@ -251,6 +251,8 @@ def gather(sp, origin, c=None, env=None):
             "name": e["name"], "prefecture": e.get("prefecture"), "city": e.get("municipality"), "km": km, "km_estimated": est,
             "kinds": kinds, "start": win.get("start"), "end": win.get("end"), "season": s.get("text") if s.get("shown", True) else None,
             "url": src.get("url"), "official": src.get("class") in ("A", "B"), "publisher": _publisher(src.get("url"), {"tags": {"prefecture": e.get("prefecture"), "city": e.get("municipality")}, "sources": [{"url": src.get("url"), "title": src.get("title")}]}), "care": None, "from": "guide", "subject": e.get("theme")})
+        if e.get("user_visited"):                       # ume-places §4: 本人が行って確かめた名所(ガイドの記録の origin: user)。同じ名所の行(カタログが先)にも印を移す
+            rows[key(e["name"])]["user_visited"] = True
     for r in _records(match, env, sp, c):
         k = key(r["name"])
         if k in rows:
@@ -315,7 +317,7 @@ def _catalog_row(rows, k, e, t, km, est, w, kinds, thirds, P):
             "season": catalog_window_text(w, thirds) if w else None,
             "url": w["source_url"] if w else next((s.get("url") for s in e.get("sources") or [] if not P.unused_source(s.get("url"))), None),
             "official": bool(w) and _official(w["source_url"], not (w.get("source_class") == "secondary" or w.get("unapproved_host"))),
-            "publisher": _publisher(w["source_url"], e) if w else "",
+            "publisher": (w.get("publisher") or _publisher(w["source_url"], e)) if w else "",   # window-ume §3: 窓に書いた発行元を先に
             "care": t.get("care_note"), "from": "catalog", "subject": e["_subject"],
             "annual_events": list(e.get("annual_events") or [])})
 
@@ -422,6 +424,60 @@ def _year_round_words():
     return set(GB.cfg()["research"].get("year_round_words") or [])
 
 
+def _v(x):
+    return x.get("value") if isinstance(x, dict) else x
+
+
+def ensure_kept(picked, rows, limit, c=None, near_rule=True):
+    """指示書 ume-places §3(本人の決定 2 番・案B。2026-12-14): 上限で切ったあとの一覧(picked。残したい順)に、
+    出発地から cap_keep.near_km 以内の名所が cap_keep.near_n 件より少なければ、入っていない近い名所を近い順に足し、
+    その分だけ一覧の後ろ(近くない名所)から外す。近い名所がもう near_n 件あれば何もしない。値が無ければ今までどおり。
+    テーマによらない共通の決まり(梅・桜・紅葉・野鳥の名所の一覧のどれにも効く)。→ 残す行の一覧(順は picked の順・足した行は後ろ)"""
+    conf = (c or cfg()).get("cap_keep") or {}
+    near_km, near_n = _v(conf.get("near_km")), _v(conf.get("near_n"))
+    picked = list(picked)
+
+    def visited(r):
+        return bool(r.get("user_visited"))
+
+    def drop_one(keep_if):
+        """一覧の後ろから、keep_if に当たらない行を 1 つ外す。外せなければ False。"""
+        k = next((i for i in range(len(picked) - 1, -1, -1) if not keep_if(picked[i])), None)
+        if k is None:
+            return False
+        picked.pop(k)
+        return True
+    # ume-places §4(本人の決定 2 番・案C): 本人が行って確かめた名所(user_visited)は上限で落とさない。ほかの名所から外す。
+    # 本人の名所だけで上限を超えるときは、rows の順(咲き始めの早い順など)で上限まで
+    ids = {id(r) for r in picked}
+    for r in [r for r in rows if visited(r) and id(r) not in ids]:
+        if len(picked) >= limit and not drop_one(visited):
+            break
+        picked.append(r)
+    if not near_rule or near_km is None or not near_n:       # near_rule=False: 本人の名所だけを守る(時期の分からない名所の枠)
+        return picked
+
+    def near(r):
+        return r.get("km") is not None and r["km"] <= near_km
+    ids = {id(r) for r in picked}
+    need = near_n - sum(1 for r in picked if near(r))
+    extra = sorted((r for r in rows if id(r) not in ids and near(r)), key=lambda r: (r["km"], r["name"]))
+    for r in extra[:max(need, 0)]:
+        if len(picked) >= limit and not drop_one(lambda x: near(x) or visited(x)):
+            break
+        picked.append(r)
+    return picked
+
+
+def cap_rows(rows, limit, c=None, near_rule=True):
+    """rows(残したい順に並んだ行)を limit 件で切る(ensure_kept を当てる)。返す順は rows の順のまま(表示の順は変えない)。"""
+    rows = list(rows)
+    if len(rows) <= limit:
+        return rows
+    keep = {id(r) for r in ensure_kept(rows[:limit], rows, limit, c, near_rule)}
+    return [r for r in rows if id(r) in keep]
+
+
 def select(rows, origin, prefectures=None, c=None, by_distance=False):
     """範囲(出発地から max_km)・都県の指定で絞る。→ (使う行, 範囲外で外した数)"""
     from . import catalog as CM
@@ -445,12 +501,15 @@ def select(rows, origin, prefectures=None, c=None, by_distance=False):
         km = r["km"] if r["km"] is not None else 9999
         return (km, r["name"]) if by_distance else (r["start"] is None, r["start"] or "", km, r["name"])
     if by_distance:
-        return sorted(keep, key=sk)[: c["max_items"]], out
+        return cap_rows(sorted(keep, key=sk), c["max_items"], c), out
     # 段階67 第3部 8: 時期が分かる名所のあとに、時期が分からない名所を最大 max_unknown_items 件(名所カタログ・毎年の行事のある名所を先に)
-    known = sorted([r for r in keep if r["start"] and r["season"]], key=sk)[: c["max_items"]]
+    # ume-places §3: 上限で切るときは、必ず残す行(出発地に近い名所)を先に取る(cap_rows)
+    known = cap_rows(sorted([r for r in keep if r["start"] and r["season"]], key=sk), c["max_items"], c)
     unknown = sorted([r for r in keep if not (r["start"] and r["season"])],
                      key=lambda r: (r.get("from") != "catalog", not r.get("annual_events"), r["km"] if r["km"] is not None else 9999, r["name"]))
-    return known + unknown[: c.get("max_unknown_items", c["max_items"])], out
+    # 時期が分からない名所の枠は、カタログ・毎年の行事・近さの順のまま。近い名所の決まり(案B)は当てない(越生梅林などの行事のある名所を
+    # 近いだけの名所で押し出さない)。本人が行って確かめた名所(案C)は、この枠でも落とさない
+    return known + cap_rows(unknown, c.get("max_unknown_items", c["max_items"]), c, near_rule=False), out
 
 
 # ---- 文 ----
@@ -498,6 +557,42 @@ def month_span(rows):
     return start, end
 
 
+def month_runs(rows):
+    """指示書 ume-places §2(本人の決定 1 番 2026-12-14): 名所の行の例年の時期 → 月のつながった幅の一覧 [(始まり, 終わり), ...]。
+    間に時期でない月があれば幅を分ける(冬桜: 10〜12月と4月)。順は month_span の始まり(いちばん長い空きのすぐあと)から。
+    幅が 1 つなら [month_span(rows)] と同じ。時期のある行がなければ None。"""
+    span = month_span(rows)
+    if not span:
+        return None
+    if span == (1, 12):
+        return [span]
+    have = set()
+    for r in rows:
+        if r.get("start") and r.get("end"):
+            have |= set(months_of(r["start"], r["end"]))
+    runs, cur = [], None
+    for k in range(12):
+        m = (span[0] - 1 + k) % 12 + 1
+        if m in have:
+            cur = (cur[0], m) if cur else (m, m)
+        elif cur:
+            runs.append(cur)
+            cur = None
+    if cur:
+        runs.append(cur)
+    return runs
+
+
+def lead_text(name, rows, t):
+    """種の全体の目安の 1 文。幅が 1 つなら今までどおり(lead・lead_one)、離れた幅は lead_parts で「10月〜12月と4月」。"""
+    runs = month_runs(rows)
+    if len(runs) == 1:
+        a, b = f"{runs[0][0]}月", f"{runs[0][1]}月"
+        return t["lead_one"].format(name=name, start=a) if a == b else t["lead"].format(name=name, start=a, end=b)
+    parts = [f"{a}月" if a == b else t["lead_part"].format(start=f"{a}月", end=f"{b}月") for a, b in runs]
+    return t["lead_parts"].format(name=name, parts=t["lead_sep"].join(parts))
+
+
 def _in_window(today, start, end):
     md = today.strftime("%m-%d")
     return start <= md <= end if start <= end else (md >= start or md <= end)
@@ -542,9 +637,7 @@ def _species_part(sp, rows, n_out, *, today, origin, region, prefectures, table,
     if is_bird:                                                           # 鳥は場所ごとに時期が違う(通年・秋〜春)。月の幅の 1 文にしない
         lines.append(t["lead_birds"].format(name=sp["name"]))
     elif wins:
-        ma, mb = month_span(wins)                                         # 段階78 の追記 4: 年をまたぐ時期も(資料の側と同じ計算)
-        a, b = f"{ma}月", f"{mb}月"
-        lines.append(t["lead_one"].format(name=sp["name"], start=a) if a == b else t["lead"].format(name=sp["name"], start=a, end=b))
+        lines.append(lead_text(sp["name"], wins, t))                     # 段階78 の追記 4・ume-places §2: 年をまたぐ時期も、離れた時期は分けて(資料の側と同じ計算)
         if any(_in_window(today, r["start"], r["end"]) for r in wins):
             lines.append(t["in_season"])
         else:

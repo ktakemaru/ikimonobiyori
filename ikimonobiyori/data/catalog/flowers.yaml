@@ -825,6 +825,7 @@ entries:
       source_host: www.pref.kanagawa.jp
       source_class: secondary
       source_year: 2025
+      publisher: 神奈川県   # 指示書 ume-places §5(本人の決定 4 番 2026-12-14): 県のホストの台帳の最初の行の名前(パークレンジャー紅葉記録)にしない。台帳の発行元は「神奈川県(掲載ページ)」で部署名は分からない
       note: 令和7年(2025年)の開催期間。2026年は公式で確認できていない
   - id: hana-0024
     name: 川崎大師 菊花展
@@ -1689,9 +1690,22 @@ entries:
       source: Claude Code が付けた(段階65 第2部。偕楽園の公式サイトの梅図鑑の本文。座標は未確認)
     sources:
       - {url: "https://ibaraki-kairakuen.jp/zukan/", title: "偕楽園 梅図鑑(約100品種・3000本)", checked_on: '2026-11-09'}
+      - {url: "https://mitokoumon.com/specialtopics/useful/umeinfo/", title: "水戸観光コンベンション協会 「梅」の楽しみ方(早咲き・中咲き・遅咲きの開花目安)", checked_on: '2026-12-14'}
     annual_events:   # 段階67 第3部 8: 公式ページの「毎年」の行事の期間(例年の見頃ではない。段階65 第2部で本文を読んだ)
       - {name: 水戸の梅まつり, text: 毎年2月中旬〜3月下旬, source_url: "https://ibaraki-kairakuen.jp/zukan/", publisher: 偕楽園, checked_on: '2026-11-09'}
-    note: "約100品種・3000本。「水戸の梅まつりが毎年2月中旬～3月下旬に開催」は行事の期間なので例年の時期に入れない。2027年の日程は未確認"
+    flower_windows:   # 指示書 ume-places §6(本人の決定 7 番 2026-12-14): 水戸観光コンベンション協会の「梅」の楽しみ方のページ(2026-12-14 に取得して確かめた)。
+      # 全体の見頃の記述は無く、品種ごとの開花の目安「早咲き（開花目安：1月中旬～2月）」「中咲き（開花目安：2月～3月上旬）」「遅咲き（開花目安：3月上旬～下旬）」をつないだ窓。
+      # 品種別の窓(種類ごとの行)にすると同じ名所が 3 行になるので 1 つの窓にした。通信先は承認済みの一覧の外なので、カタログの決まり(catalog_audit)に従い secondary
+      - kind: 梅
+        start: 01-11
+        end: 03-31
+        source_url: https://mitokoumon.com/specialtopics/useful/umeinfo/
+        source_host: mitokoumon.com
+        source_class: secondary
+        source_year: null
+        publisher: 水戸観光コンベンション協会   # URL から発行元の名前が決まらない(台帳に無い)ため。ページ下部の表記「©(一社)水戸観光コンベンション協会」
+        note: '水戸観光コンベンション協会: 早咲き・中咲き・遅咲きの開花目安(1月中旬〜2月・2月〜3月上旬・3月上旬〜下旬)をつないだもの'
+    note: "約100品種・3000本。「水戸の梅まつりが毎年2月中旬～3月下旬に開催」は行事の期間なので例年の時期に入れない(例年の時期は水戸観光コンベンション協会の品種ごとの開花の目安をつないだもの。2026-12-14)。2027年の日程は未確認"
   - id: hana-0052
     name: 曽我梅林
     subjects: [flowers]
@@ -1710,9 +1724,20 @@ entries:
       source: Claude Code が付けた(段階65 第2部。小田原市の「小田原の梅」(2023-03-28 更新)の本文。所在地「小田原市曽我別所ほか」。座標は未確認)
     sources:
       - {url: "https://www.city.odawara.kanagawa.jp/kanko/Flower/odawaraplum.html", title: "小田原市 小田原の梅(2023年3月28日更新。曽我梅林 約3万5千本)", checked_on: '2026-11-09'}
+      - {url: "https://www.pref.kanagawa.jp/documents/77370/10.pdf", title: "神奈川県 県西地域県政総合センター 散策コースのパンフレット(令和8年3月発行。曽我梅林の梅 1月下旬〜3月上旬)", checked_on: '2026-12-14'}
     annual_events:   # 段階85 第3部: 神奈川県観光協会のモデルコースの本文「毎年2月初旬から3月初旬にかけて「小田原梅まつり」が開催」(2026-11-15 に読んだ。行事の期間で、例年の見頃ではない)
       - {name: 小田原梅まつり, text: 毎年2月初旬〜3月初旬, source_url: "https://kanagawa-kankou.or.jp/courses/49", publisher: 神奈川県観光協会, checked_on: '2026-11-15'}
-    note: "約3万5千本。このページに開花時期の記載はなく、市の花暦の2月の欄の「ウメ」は市全体の記載なので、例年の時期に入れない。権利メモ: 本人の判断（2026-11-09）: 事実のみ・自分の言葉・出典明記で使用を継続(出典のサイトに無断転載などの禁止の記載あり)"
+    flower_windows:   # 指示書 window-ume §3(本人の決定 3 番 2026-12-14): 神奈川県 県西地域県政総合センター 商工観光課の散策コースのパンフレット(令和8年3月発行)の「【花木】曽我梅林の梅（1月下旬～3月上旬）」(2026-12-14 に取得して確かめた)。県の通信先は承認済みの一覧の外なので、カタログの決まり(catalog_audit)に従い secondary
+      - kind: 梅
+        start: 01-21
+        end: 03-10
+        source_url: https://www.pref.kanagawa.jp/documents/77370/10.pdf
+        source_host: www.pref.kanagawa.jp
+        source_class: secondary
+        source_year: null
+        publisher: 神奈川県 県西地域県政総合センター   # 県のホストの台帳の最初の行(パークレンジャー紅葉記録)の名前にならないように
+        note: '神奈川県 県西地域県政総合センター 商工観光課(散策コースのパンフレット。令和8年3月発行): 曽我梅林の梅 1月下旬〜3月上旬'
+    note: "約3万5千本。小田原市のページに開花時期の記載はなく、市の花暦の2月の欄の「ウメ」は市全体の記載なので、例年の時期には県のパンフレットの記載を使う(2026-12-14)。権利メモ: 本人の判断（2026-11-09）: 事実のみ・自分の言葉・出典明記で使用を継続(出典のサイトに無断転載などの禁止の記載あり)"
   - id: hana-0053
     name: 権現堂桜堤
     subjects: [flowers]
@@ -2131,6 +2156,9 @@ entries:
     - url: https://www.city.fujioka.gunma.jp/soshiki/onisisogoshisho/nigiwaikanko/1/huyusakura.html
       title: 藤岡市 冬桜について(2026年10月15日更新。11月中旬から12月初旬が一番良い時期)
       checked_on: '2026-11-10'
+    - url: https://www.city.fujioka.gunma.jp/material/files/group/31/sakurayapamphlet.pdf
+      title: 藤岡市 桜山公園のパンフレット(花ごよみ「冬桜 4月上旬〜中旬」)
+      checked_on: '2026-12-14'
     note: 桜山まつりは毎年12月上旬(行事。例年の時期とは別)
     flower_windows:
     - kind: 冬桜
@@ -2142,6 +2170,14 @@ entries:
       unapproved_host: true
       source_year: null
       note: '藤岡市: 冬桜の見頃は11月中旬〜12月中旬(約7,000本)'
+    - kind: 冬桜
+      start: 04-01
+      end: 04-20
+      source_url: https://www.city.fujioka.gunma.jp/material/files/group/31/sakurayapamphlet.pdf
+      source_host: www.city.fujioka.gunma.jp
+      source_class: secondary
+      source_year: null
+      note: '藤岡市のパンフレットの桜山公園花ごよみ: 冬桜 4月上旬〜中旬(2度咲きの冬桜は春にも花をつける)。2026-12-14 に読んだ。指示書 window-ume §2・本人の決定 8 番'
     - kind: ロウバイ
       start: 12-21
       end: 02-28

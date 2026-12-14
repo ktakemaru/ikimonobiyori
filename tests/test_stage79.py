@@ -37,7 +37,10 @@ class MixedKinds(unittest.TestCase):
         by = {tuple(r["kinds"]): r for r in rows}
         self.assertIn(("冬桜",), by)
         self.assertIn(("河津桜",), by)
-        self.assertTrue(by[("冬桜",)]["start"].startswith("11"))
+        # 2026-12-14(指示書 window-ume §2。本人の決定 8 番): 冬桜に春の窓(4月上旬〜中旬)を足したので、冬桜の行は秋と春の 2 行。
+        # 以前は by[("冬桜",)]["start"] が 11 月で始まることを見ていた(冬桜の行が 1 つのとき)。秋の行があることを見る形に直した
+        fuyu = sorted(r["start"] for r in rows if r["kinds"] == ["冬桜"])
+        self.assertEqual([s[:2] for s in fuyu], ["04", "11"])
         self.assertTrue(by[("河津桜",)]["start"].startswith("02"))
 
     def test_kind_without_window_is_not_mixed(self):

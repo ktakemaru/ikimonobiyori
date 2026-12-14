@@ -196,21 +196,31 @@ def season_windows(season, policy=None):
     return out or None
 
 
-def catalog_windows(season):
+def catalog_windows(season, shown_only=True):
     """カタログの時期 {window, windows?} → 窓のリスト [(start, end), ...]、通年は "year_round"、窓が無ければ None。
-    windows(期間が 2 つ以上のときだけ書く)があればそれを、無ければ window を 1 つの窓として読む。"""
+    windows(期間が 2 つ以上のときだけ書く)があればそれを、無ければ window を 1 つの窓として読む。
+    shown_only(既定): 窓ごとの出どころが表示の条件を満たさない窓(shown: false。window-ume §1)は入れない。"""
     if not season:
         return None
     if season.get("year_round") is True or season.get("window") == "year_round":
         return "year_round"
     ws = season.get("windows")
     if isinstance(ws, list) and ws:
-        out = [(w["start"], w["end"]) for w in ws if isinstance(w, dict) and w.get("start") and w.get("end")]
+        out = [(w["start"], w["end"]) for w in ws if isinstance(w, dict) and w.get("start") and w.get("end")
+               and (not shown_only or w.get("shown", True))]
         return out or None
     w = season.get("window")
     if isinstance(w, dict) and w.get("start") and w.get("end"):
         return [(w["start"], w["end"])]
     return None
+
+
+def unshown_windows(season):
+    """窓ごとの出どころが表示の条件を満たさない窓(window-ume §1)→ [(start, end), ...]。その月は「時期は未確認」。"""
+    ws = (season or {}).get("windows")
+    if not isinstance(ws, list):
+        return []
+    return [(w["start"], w["end"]) for w in ws if isinstance(w, dict) and w.get("start") and w.get("end") and w.get("shown") is False]
 
 
 def any_overlap(ws1, ws2):
@@ -410,12 +420,16 @@ def record_candidates(items, *, policy=None, now=None, env=None):
     if bad:
         raise ValueError("; ".join(f"[{i}] {e}" for i, e in bad))
     now = now or clock_now()
-    seen = {_cand_key(r) for r in all_records(env)}
+    # ume-places §4: 本人の現地確認(origin: user)は、同じ名所・同じ URL の記録があっても別に残す(読むときに印だけを移す。all_records)
+    seen = set()
+    for r in all_records(env):
+        seen |= {_cand_key(r) + (False,)} | ({_cand_key(r) + (True,)} if r.get("origin") == "user" else set())
     new = []
     for it in items:
         r = make_candidate(it, policy, now)
-        if _cand_key(r) not in seen:
-            seen.add(_cand_key(r))
+        k = _cand_key(r) + (r.get("origin") == "user",)
+        if k not in seen:
+            seen.add(k)
             new.append(r)
     if new:
         _append_jsonl(guide_dir(env) / "candidates.jsonl", new)
@@ -425,12 +439,17 @@ def record_candidates(items, *, policy=None, now=None, env=None):
 def all_records(env=None, include_runtime=True, annotated=True):
     """見直して置いた記録(data/guide/records.jsonl)+ 手元の記録(IKIMONOBIYORI_DATA_DIR の下)。同じ名所・同じ URL は先のもの。
     annotated なら、追記の記録(annotations.jsonl)を重ねた形(元の記録は変えない。出どころの URL・区分・発行元は追記で変わらない)。"""
-    out, seen = [], set()
+    out, seen = [], {}
     rows = _jsonl(RECORDS_PATH) + (_jsonl(guide_dir(env) / "candidates.jsonl") if include_runtime else [])
     for r in rows:
-        if _cand_key(r) not in seen:
-            seen.add(_cand_key(r))
+        k = _cand_key(r)
+        if k not in seen:
+            seen[k] = len(out)
             out.append(r)
+        elif r.get("origin") == "user" and out[seen[k]].get("origin") != "user":
+            # 指示書 ume-places §4(2026-12-14): 同じ名所・同じ URL の、本人が行って確かめた記録(origin: user)は、先の記録の事実はそのままに
+            # 「本人が行った」印だけを移す(湯島天満宮。本人の発言の記録で、ページを読み直したのではない)
+            out[seen[k]] = {**out[seen[k]], "origin": "user"}
     return apply_annotations(out, all_annotations(env, include_runtime)) if annotated else out
 
 
@@ -696,7 +715,16 @@ def build_entries(records, places, policy, catalog_policy, reviews=None, retired
                       "independent_sources": len(agree), "shown": len(agree) >= show_min or user_visited, "from_url": s0["url"],
                       "other_texts": sorted({s["_season"]["text"] for s, _ in seasons[1:] if s["_season"]["text"] != s0["_season"]["text"]})}
             if w0 != "year_round" and len(w0) >= 2:      # followup §2: 期間が 2 つ以上なら窓のリストも書く(window は 1 つ目。古い読み手はそれを読む)
-                season["windows"] = [{"start": a, "end": b} for a, b in w0]
+                # window-ume §1(本人の決定 7 番 2026-12-14): 窓ごとに独立した出どころを数える。1 つ目の窓は今までどおり(時期全体の数)。
+                # 2 つ目からは、その窓に重なる時期を言う出どころだけを数え、表示の条件(show_fact_min_independent)を満たす窓だけを shown にする
+                season["windows"] = []
+                for k, (a, b) in enumerate(w0):
+                    if k == 0:
+                        n, shown = len(agree), season["shown"]
+                    else:
+                        g = {gid[id(s)] for s, w in seasons if id(s) in gid and any_overlap(w, [(a, b)])}
+                        n, shown = len(g), len(g) >= show_min or user_visited
+                    season["windows"].append({"start": a, "end": b, "independent_sources": n, "shown": shown})
             if w0 != "year_round" and rows[0].get("scope", "place") == "kind":
                 # followup §1: ほかの出どころの時期のうち、採った時期の窓からはみ出す月があるもの(渡来の時期など)。
                 # その月は「時期の外」と決めず「時期は未確認」にする(写真つきページの野鳥の欄分け)。はみ出さない時期は書かない

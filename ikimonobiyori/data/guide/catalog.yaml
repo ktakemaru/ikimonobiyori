@@ -1692,7 +1692,7 @@ entries:
     other_texts:
     - 2月上旬〜3月上旬
     - 2月中旬〜3月中旬
-  tier: curated
+  tier: verified
   independent_sources: 5
   classes:
   - A
@@ -1739,7 +1739,7 @@ entries:
     publisher: 東京観光財団
     class: A
     read_at: '2026-10-25T16:33:21+09:00'
-    origin: search
+    origin: user
     note: 約300本。白加賀が多い。湯島駅から徒歩2〜3分
   - url: https://www.timeout.jp/tokyo/ja/things-to-do/bunkyo-ume-matsuri
     host: timeout.jp
@@ -1749,6 +1749,7 @@ entries:
     origin: search
   access:
   - walk_from_station
+  user_visited: true
 - id: g-65354893b4
   scope: place
   theme: 花
@@ -2517,6 +2518,48 @@ entries:
     class: B
     read_at: '2026-10-25T16:40:48+09:00'
     origin: search
+- id: g-7c05b2b2f9
+  scope: place
+  theme: 花
+  name: 湯河原梅林
+  prefecture: 神奈川県
+  municipality: 湯河原町
+  kinds:
+  - kind: 梅
+    independent_sources: 1
+    shown: true
+  season: null
+  tier: verified
+  independent_sources: 1
+  classes:
+  - C
+  exists_confirmed: true
+  range:
+    status: in_range
+    km: 60
+    from: 横浜
+    qid: Q532346
+    by_origin:
+      東京:
+        km: 84
+        status: in_range
+      横浜:
+        km: 58
+        status: in_range
+  approval:
+    state: provisional
+    at: '2026-12-14'
+    by: auto-rule
+  sources:
+  - url: https://www.yugawara.or.jp/sightseeing/657/
+    host: yugawara.or.jp
+    publisher: yugawara.or.jp
+    class: C
+    read_at: '2026-12-14T07:57:11+09:00'
+    origin: user
+    title: 湯河原温泉 公式観光サイト 幕山公園(湯河原梅林)(本人が実際に行った梅の名所の確認先のページ)
+    note: 本人が実際に行った梅の名所(2026-11-03 にチャットで本人が述べた。訪れた日付は不明)。指示書 ume-places-user-visits §3
+  user_visited: true
 - id: g-7cf3bab45a
   scope: kind
   theme: 冬鳥
@@ -4545,8 +4588,12 @@ entries:
     windows:
     - start: 11-01
       end: 12-31
+      independent_sources: 3
+      shown: true
     - start: 04-01
       end: 04-30
+      independent_sources: 1
+      shown: false
     other_windows:
     - start: 10-21
       end: 12-31
@@ -5078,6 +5125,38 @@ entries:
   access:
   - bus
   - walk_from_station
+- id: g-d94bd8ad9f
+  scope: place
+  theme: 花
+  name: 曽我梅林
+  prefecture: 神奈川県
+  municipality: 小田原市
+  kinds:
+  - kind: 梅
+    independent_sources: 1
+    shown: true
+  season: null
+  tier: verified
+  independent_sources: 1
+  classes:
+  - B
+  exists_confirmed: true
+  range:
+    status: pending
+  approval:
+    state: provisional
+    at: '2026-12-14'
+    by: auto-rule
+  sources:
+  - url: https://www.pref.kanagawa.jp/documents/77370/10.pdf
+    host: pref.kanagawa.jp
+    publisher: pref.kanagawa.jp
+    class: B
+    read_at: '2026-12-14T07:57:11+09:00'
+    origin: user
+    title: 神奈川県 県西地域県政総合センター 散策コースのパンフレット(本人が実際に行った梅の名所の確認先のページ)
+    note: 本人が実際に行った梅の名所(2026-11-03 にチャットで本人が述べた。訪れた日付は不明)。指示書 ume-places-user-visits §3
+  user_visited: true
 - id: g-e86ab2c78f
   scope: place
   theme: 野鳥

@@ -138,6 +138,8 @@ def season_state(note, month):
         return "unknown"
     if guide._month_in_windows(month, ws):
         return "now"
+    if guide._month_in_windows(month, guide.unshown_windows(se)):
+        return "unknown"            # window-ume §1: 出どころが足りない窓(冬桜の 4 月。藤岡市 1 件)の月は「時期は未確認」
     # followup §1(本人の決定 2026-12-13): 採った時期の外の月でも、ほかの出どころの時期(渡来の時期など)にかかる月は「時期の外」と決めない
     others = [(x["start"], x["end"]) for x in se.get("other_windows") or [] if isinstance(x, dict) and x.get("start") and x.get("end")]
     if others and guide._month_in_windows(month, others):
