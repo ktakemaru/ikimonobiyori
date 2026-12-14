@@ -699,23 +699,25 @@ def page_title(doc, env=None):
     """ページの題(<title>・<h1>・Artifact の題)。title_for の題に、相対の日付の語(今週末・今日など)があり、資料の期間が 1 つなら日付を付ける
     (「今週のおすすめ(12/12・12/13)」)。指示書 page-layout-20261212 §3-1。"""
     from . import guide_brief as GB
-    t = title_for(doc, env)
+    t, origin = _title(doc, env, origin_head=False)
     D = cfg()["dated_title"]
+    head = [cfg()["title"]["origin_fmt"].format(origin=origin)] if origin else []   # 2026-12-15(本人の決定): 出発地は括弧の中の先頭(「今週末のおすすめ(横浜から・12/19・12/20)」)
     if not any(w in t for w in D["words"]):
-        return t
+        return D["fmt"].format(title=t, dates=D["sep"].join(head)) if head else t
     try:
         brief = (GB.load(doc.get("brief"), env) or {}) if doc.get("brief") else {}
     except (OSError, ValueError, TypeError):
         brief = {}
     periods = ((brief.get("dates") or {}).get("periods")) or []
-    if len(periods) != 1 or not periods[0]:
-        return t
-    from datetime import date as _date
-    try:
-        days = [_date.fromisoformat(x) for x in dict.fromkeys(periods[0])]
-    except (TypeError, ValueError):
-        return t
-    return D["fmt"].format(title=t, dates=D["sep"].join(D["date_fmt"].format(m=d.month, d=d.day) for d in days))
+    days = []
+    if len(periods) == 1 and periods[0]:
+        from datetime import date as _date
+        try:
+            days = [_date.fromisoformat(x) for x in dict.fromkeys(periods[0])]
+        except (TypeError, ValueError):
+            days = []
+    parts = head + [D["date_fmt"].format(m=d.month, d=d.day) for d in days]
+    return D["fmt"].format(title=t, dates=D["sep"].join(parts)) if parts else t
 
 
 def split_knowledge_sources(text, cited_cards):
@@ -1131,6 +1133,12 @@ def _place_of(q, brief, t, env=None):
 def title_for(doc, env=None):
     """資料(質問の文・候補の名所・対象・出発地・質問の型)から、ページの題を決める(語と形は guide_page.title)。
     既定の形は「<出発地から> <場所> <日付の語>の<テーマ>の<見どころ・おすすめなど>」(ないものは省く)。字数の上限を超えたら質問の文。"""
+    return _title(doc, env)[0]
+
+
+def _title(doc, env=None, origin_head=True):
+    """→ (題, 題に使った出発地か None)。origin_head=False(ページの題。2026-12-15 本人の決定): 出発地を題の頭に付けない
+    (page_title が括弧の中に「横浜から」として入れる)。"""
     from . import guide_brief as GB
     t = cfg()["title"]
     q = (doc.get("question") or "").strip()
@@ -1139,11 +1147,15 @@ def title_for(doc, env=None):
     except (OSError, ValueError, TypeError):
         brief = {}
     q = (brief.get("question") or q).strip()
-    place = _place_of(q, brief, t, env)
-    rest = q.replace(place, "") if place else q
-    origin = brief.get("origin") if brief.get("origin_source") in t["origin_sources"] and brief.get("origin") in rest else None
-    if origin:
-        rest = rest.replace(origin, "")
+    origin = brief.get("origin") if brief.get("origin_source") in t["origin_sources"] and brief.get("origin") and brief.get("origin") in q else None
+    # 2026-12-15(本人の決定。12/15 の報告 9章 6番): 「横浜駅から」の「横浜」を場所として読まない(出発地の言い方を先に外す)
+    q_wo = re.sub(re.escape(origin) + t["origin_strip_re"], "", q, count=1) if origin else q
+    place = _place_of(q_wo, brief, t, env)
+    rest = q_wo.replace(place, "") if place else q_wo
+    if not origin_head:
+        origin_used, origin = origin, None
+    else:
+        origin_used = origin
     date = next((w for w in t["date_words"] if w in rest), None)
     topic = next((w for w in t["topic_words"] if w in rest), None)
     themes = _themes_in(rest, t, env)
@@ -1165,7 +1177,9 @@ def title_for(doc, env=None):
             tail = "の".join(x for x in (date, theme if theme != topic else None, topic or t["default_topic"]) if x)
             joint = " " if (date or not place) else "の"             # 「高尾山 今週末の見どころ」「八ヶ岳の見どころ」
         title = (head + joint + tail) if head else tail
-    return title if len(title) <= t["max_chars"] else (q or title)
+    if title == theme and not place and topic and topic != theme:      # 2026-12-15(本人の決定): 「梅の名所を教えて」は「梅」でなく「梅の名所」(質問の形に合う題)
+        title = theme + "の" + topic
+    return (title if len(title) <= t["max_chars"] else (q or title)), origin_used
 
 
 # ---- 段階81 の続き 1: ページを頼まれたときの最後の文(決まった短い案内 + ページのリンク) ----

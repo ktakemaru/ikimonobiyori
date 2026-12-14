@@ -304,6 +304,8 @@ guide_page:
     # 出発地(資料の origin_source がこの値のときだけ「○○から」を題に付ける)
     origin_sources: [question, argument]   # argument: ask brief --origin(2026-12-01)
     origin_fmt: "{origin}から"
+    # 2026-12-15(本人の決定。12/15 の報告 9章 6番): 題の場所を探す前に外す、出発地の名前のあとの言い方(「横浜駅から」の「横浜」を場所として読まない)
+    origin_strip_re: '(?:駅)?(?:を出発して|出発で|スタートで|発で|発の|発|から)?'
     # 「見られる」の質問は「<場所>で見られる<テーマ>」「今見られる<テーマ>」
     seen_words: [見られる, 見られ]
     seen_fmt: "見られる{theme}"
