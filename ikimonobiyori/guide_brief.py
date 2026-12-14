@@ -14,6 +14,7 @@ import unicodedata
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from . import origins as OR
 from . import yamlcache
 from .paths import DATA_FILES_DIR, data_path
 
@@ -201,7 +202,7 @@ def _asked_mountains(question, ix):
     out = []
     for w in RS.question_places(question):
         ref = by.get(w)
-        if ref and ref not in out and not re.search(re.escape(w) + r"\s*(駅)?(から|発)", question or ""):
+        if ref and ref not in out and not OR.mentions_as_origin(question, w):
             out.append(ref)
     return out
 
@@ -357,7 +358,7 @@ def _question_areas(question, cond):
     if cond.get("area_names"):
         return [a for a in (AR.resolve(n) for n in cond["area_names"]) if a and a.get("cities")]
     a, n = AR.find_in(question)
-    if not a or not a.get("cities") or re.search(re.escape(n) + r"\s*(駅)?(から|発)", question or ""):
+    if not a or not a.get("cities") or OR.mentions_as_origin(question, n):
         return []
     return [a]
 

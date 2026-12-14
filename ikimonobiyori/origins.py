@@ -95,10 +95,42 @@ def municipal_point(city):
     return {"lat": r["lat"], "lon": r["lon"]}
 
 
+# 出発地の言い方(2026-12-14 指示書 §1-2。「横浜駅から」のように本人が出発地を言う)。
+# 「○○から」「○○発」に加えて「○○出発」「○○を出発」「○○スタート」と、前に置く「出発地は○○」。
+# 足した言い方は、出発地の表で引ける名前のときだけ出発地とみなす(表に無い語を「位置を特定できません」にしない)。
+_TAIL = r"\s*(?:駅)?\s*(?:から|発|を?出発(?!地)|スタート)"
+_MORE_TAIL_RE = re.compile(r"([一-龠ァ-ヶーa-zA-Z]{1,12}?)(?:駅)?(?:を?出発(?!地)|スタート)")
+_HEAD_RE = re.compile(r"出発地[はを]?[:：]?\s*([一-龠ァ-ヶーa-zA-Z]{1,12})")
+
+
+def is_origin_at(question, start, end):
+    """質問の文の start〜end の語が、出発地として挙げた語か(「○○から」「○○出発」「出発地は○○」など)。
+    地域・山・エリアの語から出発地を除くのに使う(answer_run・guide_brief)。"""
+    q = question or ""
+    return bool(re.match(_TAIL, q[end:]) or re.search(r"出発地[はを]?[:：]?\s*$", q[:start]))
+
+
+def mentions_as_origin(question, word):
+    """語 word を、質問の文のどこかで出発地として挙げているか。"""
+    q = question or ""
+    return any(is_origin_at(q, m.start(), m.end()) for m in re.finditer(re.escape(word), q)) if word else False
+
+
+def _known(w):
+    return w in ("横浜", "東京") or lookup(w) is not None
+
+
 def extract(question):
     """質問の文 → 出発地の語(「大宮から」→ 大宮)。なければ None。"""
     stop = set(load()["stop_words"])
-    for m in re.finditer(r"([一-龠ぁ-んァ-ヶーa-zA-Z]{1,12}?)(?:駅)?(?:から|発)(?![ぁ-ん]*(?:した|する))", question or ""):
+    for rx in (_HEAD_RE, _MORE_TAIL_RE):
+        for m in rx.finditer(question or ""):
+            w = re.sub(r"駅$", "", m.group(1))
+            # 前に続く漢字(「今週末横浜駅出発」)は、後ろの部分で表に引ける最も長い名前を取る
+            for i in range(len(w)):
+                if w[i:] not in stop and _known(w[i:]):
+                    return w[i:]
+    for m in re.finditer(r"([一-龠ぁ-んァ-ヶーa-zA-Z]{1,12}?)(?:駅)?(?:から|(?<!出)発)(?![ぁ-ん]*(?:した|する))", question or ""):
         w = m.group(1)
         w = re.sub(r"^.*[はのをにでとがも]", "", w) or w
         if w not in stop:

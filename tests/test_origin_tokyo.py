@@ -52,5 +52,50 @@ class DefaultIsTokyoStation(unittest.TestCase):
         self.assertIn("距離は横浜からの直線距離です。", classic("横浜から梅の名所を教えて"))
 
 
+class YokohamaStationSaysYokohama(unittest.TestCase):
+    """「横浜駅から」のように出発地を言えば横浜から測る(本人の決定 2026-12-14。指示書 origin-tokyo-finish §1-2)。
+    出発地を言わないと東京駅から測るので、神奈川の座標の無い名所(鎌倉の寺など)は、出発地を言ったときに出る。"""
+
+    def test_phrasings(self):
+        for q in ("横浜駅から 紅葉のおすすめ", "横浜から梅の名所を教えて", "横浜発で梅", "横浜駅発の梅",
+                  "横浜駅出発で紅葉のおすすめ", "横浜出発で梅の名所", "横浜駅を出発して紅葉を見たい",
+                  "出発地は横浜駅で紅葉", "横浜駅スタートで紅葉", "今週末横浜駅出発で紅葉"):
+            c = origins.choose(q)
+            self.assertEqual((c["origin"], c["source"]), ("横浜", "question"), q)
+
+    def test_new_phrasings_need_a_known_place(self):
+        # 足した言い方(出発・スタート・出発地は)は、出発地の表で引ける名前だけ(位置を特定できない語にしない)
+        for q in ("朝早く出発して紅葉", "明日出発で紅葉", "8時出発で紅葉", "現地スタートで", "出発地を決めずに紅葉"):
+            self.assertEqual(origins.choose(q)["source"], "default", q)
+        self.assertEqual(origins.extract("新宿駅出発で花を見たい"), "新宿")
+
+    def test_origin_words_are_not_places(self):
+        q = "鎌倉駅出発で紅葉"
+        i = q.index("鎌倉")
+        self.assertTrue(origins.is_origin_at(q, i, i + 2))
+        self.assertTrue(origins.mentions_as_origin("出発地は鎌倉で紅葉", "鎌倉"))
+        self.assertFalse(origins.mentions_as_origin("鎌倉の紅葉", "鎌倉"))
+
+    def test_kanagawa_places_without_coordinates(self):
+        y = GB.build("横浜駅から 紅葉のおすすめ", now=NOW)
+        d = GB.build("紅葉のおすすめ", now=NOW)
+        self.assertEqual((y["origin"], y["origin_source"]), ("横浜", "question"))
+        ny = {r["name"]: r for r in y["candidates"]}
+        nd = {r["name"] for r in d["candidates"]}
+        for name in ("建長寺", "明月院", "三溪園"):
+            self.assertIn(name, ny, name)
+        self.assertIsNone(ny["建長寺"].get("lat"))                       # 座標の無い名所
+        self.assertNotIn("建長寺", nd)                                     # 出発地を言わなければ出ない(本人が受け入れた)
+        same = GB.build("横浜から紅葉のおすすめ", now=NOW)
+        self.assertEqual([r["name"] for r in y["candidates"]], [r["name"] for r in same["candidates"]])
+
+    def test_kanagawa_birds_and_ume(self):
+        b = {r["name"] for r in GB.build("横浜駅から野鳥のおすすめ", now=NOW)["candidates"]}
+        self.assertIn("舞岡公園", b)
+        u = {r["name"]: r.get("distance_km") for r in GB.build("横浜駅から 梅の名所を教えて", now=NOW)["candidates"]}
+        self.assertEqual((u["湯島天満宮"], u["曽我梅林"]), (29, 48))
+        self.assertIn("距離は横浜からの直線距離です。", classic("横浜駅から 梅の名所を教えて"))
+
+
 if __name__ == "__main__":
     unittest.main()
