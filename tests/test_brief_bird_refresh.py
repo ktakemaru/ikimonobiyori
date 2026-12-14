@@ -38,15 +38,20 @@ class FakeGet:
         return 200, json.dumps(BODY, ensure_ascii=False), {}
 
 
-def work_plan(doc):
-    return json.loads((GB.brief_dir() / f"{doc['id']}.work" / "plan.json").read_text(encoding="utf-8"))
+def work_plan(doc, env=None):
+    return json.loads((GB.brief_dir(env) / f"{doc['id']}.work" / "plan.json").read_text(encoding="utf-8"))
 
 
 class BriefRefreshesBirdCounts(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()                            # テストごとに空のデータ置き場(取得した集計がほかのテストに残らない)
+        self.addCleanup(self.tmp.cleanup)
+        self.env = {"IKIMONOBIYORI_DATA_DIR": self.tmp.name}
+
     def test_brief_refreshes_stale_bird_counts_under_the_cap(self):
         get = FakeGet()
-        doc = GB.build_refreshed("野鳥のおすすめ", now=NOW, inat_get=get, sleep=lambda s: None)
-        ir = work_plan(doc)["inat_refresh"]
+        doc = GB.build_refreshed("野鳥のおすすめ", env=self.env, now=NOW, inat_get=get, sleep=lambda s: None)
+        ir = work_plan(doc, self.env)["inat_refresh"]
         self.assertTrue(ir.get("ran"), ir)                                  # 取り直した(テスト中でも、偽の取得を渡したときは取りに行く)
         self.assertTrue(get.urls)
         self.assertTrue(all("api.inaturalist.org" in u for u in get.urls))
@@ -54,21 +59,31 @@ class BriefRefreshesBirdCounts(unittest.TestCase):
         self.assertEqual(ir["net"]["requests"], len(get.urls))
         self.assertEqual(ir["areas"][0], "region:東京都")                   # 出発地(既定 = 東京)の都県の地域の区域が先
 
+    def test_rebuilt_brief_does_not_fetch_again(self):
+        """記録してから資料を作り直す流れ(同じ質問・open_once_hours の中)でも、取得は 1 問で上限まで。"""
+        get = FakeGet()
+        doc = GB.build_refreshed("野鳥のおすすめ", env=self.env, now=NOW, inat_get=get, sleep=lambda s: None)
+        GB.save(doc, self.env)
+        n1 = len(get.urls)
+        GB.build_refreshed("野鳥のおすすめ", env=self.env, now=NOW + timedelta(minutes=5), inat_get=get, sleep=lambda s: None)
+        self.assertEqual(len(get.urls), n1)
+        self.assertLessEqual(len(get.urls), LIMIT)
+
     def test_no_refresh_brief_does_not_fetch(self):
         get = FakeGet()
-        doc = GB.build_refreshed("野鳥のおすすめ", now=NOW, no_refresh=True, inat_get=get, sleep=lambda s: None)
+        doc = GB.build_refreshed("野鳥のおすすめ", env=self.env, now=NOW, no_refresh=True, inat_get=get, sleep=lambda s: None)
         self.assertEqual(get.urls, [])
-        self.assertFalse(work_plan(doc)["inat_refresh"].get("ran"))
+        self.assertFalse(work_plan(doc, self.env)["inat_refresh"].get("ran"))
 
     def test_without_a_fake_getter_tests_do_not_fetch(self):
-        doc = GB.build_refreshed("野鳥のおすすめ", now=NOW)               # テスト中: 取りに行かず、理由を残す
-        ir = work_plan(doc)["inat_refresh"]
+        doc = GB.build_refreshed("野鳥のおすすめ", env=self.env, now=NOW)               # テスト中: 取りに行かず、理由を残す
+        ir = work_plan(doc, self.env)["inat_refresh"]
         self.assertFalse(ir.get("ran"))
         self.assertEqual(ir.get("reason"), "under_test")
 
     def test_non_bird_question_does_not_fetch(self):
         get = FakeGet()
-        GB.build_refreshed("今週末の紅葉の情報は?", now=NOW, inat_get=get, sleep=lambda s: None)
+        GB.build_refreshed("今週末の紅葉の情報は?", env=self.env, now=NOW, inat_get=get, sleep=lambda s: None)
         self.assertEqual(get.urls, [])
 
 

@@ -2478,6 +2478,11 @@ def build_refreshed(question, *, now, env=None, prev=None, http_get=None, clock=
     from . import auto_refresh as AU
     c = cfg()
     bird = None if no_refresh else {k: v for k, v in (("http_get", inat_get), ("sleep", sleep)) if v is not None}
+    if bird is not None:                                 # 作り直した資料(同じ質問の前の資料が open_once_hours の中にある)では取り直さない(1 問で上限まで)
+        from . import current_status as CS
+        from . import species_alias
+        if CS.previous_brief({"question": species_alias.normalize(question)[0], "id": None, "now": now.isoformat()}, env, c):
+            bird = None
     doc = build(question, now=now, env=env, prev=prev, origin=origin, bird_refresh=bird)
     if not (c.get("auto_refresh") or {}).get("enabled") or not doc.get("refresh_pages"):
         return _rebuilt_missing(doc, env, c)
