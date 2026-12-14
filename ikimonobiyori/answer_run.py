@@ -362,9 +362,12 @@ def _log_path(env=None):
     return data_path("logs/answers.jsonl", env)
 
 
-def run(question, *, now=None, env=None, workdir=None, polished=None, obs_kw=None, clock=None, policy=None, quiet=False, origin=None):
+def run(question, *, now=None, env=None, workdir=None, polished=None, obs_kw=None, clock=None, policy=None, quiet=False, origin=None,
+        bird_refresh=None):
     """質問の文 → Result(text・status・stage・route・errors・warnings・removed・elapsed_s・refresh_pages・workdir など)。
-    quiet=True(段階75 ガイドの資料): 答えの記録・直前の答え・読むページの固定・写真つきページの覚えを残さない(答えそのものは同じ)。"""
+    quiet=True(段階75 ガイドの資料): 答えの記録・直前の答え・読むページの固定・写真つきページの覚えを残さない(答えそのものは同じ)。
+    bird_refresh(2026-12-15。本人の決定): None でなければ、計画の型で野鳥の集計が古いとき、材料を作る前に取り直す
+    (Flow.inat_refresh に渡す引数の辞書。http_get・sleep。上限は 1 回の質問の inat_refresh.max_requests_per_question)。"""
     from . import ask
     t0 = time.monotonic()
     pol = policy or AP.load_policy()
@@ -381,7 +384,7 @@ def run(question, *, now=None, env=None, workdir=None, polished=None, obs_kw=Non
         res["quiet"] = True
     try:
         if cond["route"] == "plan":
-            _plan_route(res, cond, now, env, workdir, polished, obs_kw, clock, pol, t0)
+            _plan_route(res, cond, now, env, workdir, polished, obs_kw, clock, pol, t0, bird_refresh=bird_refresh)
         else:
             _other_route(res, cond, now, env, pol)
     except Exception as ex:                              # どの段でも止めない(答えを空にしない)。コードの不具合として記録に残す
@@ -502,7 +505,7 @@ def _last_resort(cond, now, pol):
     return "\n".join([m["lead_none"].format(days=days), "", m["how_heading"], m["how_line"]]) + "\n"
 
 
-def _plan_route(res, cond, now, env, workdir, polished, obs_kw, clock, pol, t0):
+def _plan_route(res, cond, now, env, workdir, polished, obs_kw, clock, pol, t0, bird_refresh=None):
     from . import ask
     from . import skeleton as SK
     f = ask.Flow(workdir, now=now, env=env, clock=clock, obs_kw=obs_kw)
@@ -512,6 +515,8 @@ def _plan_route(res, cond, now, env, workdir, polished, obs_kw, clock, pol, t0):
     region = cond["region"] if cond["region"] is not None else ask.load_policy().get("default_region")
     subjects = cond["subjects"]
     f.prepare(subjects, region, [d for ds in periods for d in ds], cond["origin"])
+    if bird_refresh is not None:                         # 2026-12-15(本人の決定): 資料の手順でも、野鳥の集計が古ければ取り直す(段階38。上限つき)
+        f.inat_refresh(**bird_refresh)                   # 対象が無ければ何もしない。テスト中・許されないときは理由を残して取りに行かない
     scope = AP.scope_of(cond["question"], cond.get("origin_source"), cond.get("refine"), pol)     # 段階72 第4部: 範囲全体・出発地の指定なし
     scoped = scope != "normal" and not cond["area_names"] and not cond.get("region")
     facts_doc = f.facts(subjects, region, dates, cond["origin"], periods=periods if len(periods) > 1 else None,
