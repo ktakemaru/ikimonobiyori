@@ -87,6 +87,31 @@ class TokyoSpotsFromRepoData(unittest.TestCase):
             self.assertLessEqual(km, t["radius_km"], s["id"])
 
 
+class TokyoSpotsWithAddressCoordinates(unittest.TestCase):
+    """2026-12-15(本人の決定。12/15 の報告 9章 4番): 所在地(公的なページ)と国土地理院の住所検索で座標を付けた都内の探鳥地。"""
+    ADDED = {"obs-yacho-0011": "東京港野鳥公園", "obs-yacho-0012": "石神井公園", "obs-yacho-0013": "明治神宮", "obs-yacho-0014": "多摩川河口"}
+
+    def test_added_spots_have_address_and_gsi_sources(self):
+        prec = PB["range"]["location_precision"]
+        by = {s["id"]: s for s in REAL["spots"]}
+        for sid, name in self.ADDED.items():
+            s = by[sid]
+            self.assertEqual((s["name"], s["subject"], s["prefecture"]), (name, "birds", "東京都"))
+            br = s["bird_range"]
+            self.assertIn("所在地:", br["source"])
+            self.assertIn("国土地理院 住所検索", br["source"])
+            self.assertEqual((round_coord(br["lat"], prec), round_coord(br["lon"], prec)), (br["lat"], br["lon"]))   # 丸めた値だけ
+
+    def test_tokyo_port_spot_points_to_the_catalog_entry(self):
+        s = next(x for x in REAL["spots"] if x["id"] == "obs-yacho-0011")
+        self.assertEqual(s["catalog_ref"], "yacho-0001")                  # 今年の現況(レンジャーブログ)は今までどおりカタログから
+
+    def test_places_without_house_numbers_are_not_added(self):
+        names = {s["name"] for s in REAL["spots"] if s.get("subject") == "birds"}
+        self.assertNotIn("井の頭恩賜公園", names)                          # 所在地に番地が無い(座標未確認)
+        self.assertNotIn("不忍池", names)                                  # 台帳に承認済みの上野恩賜公園のページが無い
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
