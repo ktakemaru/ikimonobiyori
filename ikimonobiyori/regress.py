@@ -248,14 +248,14 @@ def compose_answer(facts, plan):
 
 
 def run_flow(flow, doc, env, workdir, now):
-    from . import ask
+    from . import ask, origins
     from .plan_page import plan_subjects
     subjects = {}
     for sj in flow["subjects"]:
         rows = doc["subjects"].get(sj)
         subjects[sj] = {"subject": sj, "candidates": [_flow_spot(r, flow["dates"]) for r in rows or [{"name": "蛍の沢", "city": "沢町", "km": 30}]],
                         "avoid": [], "nearby_out_of_region": [], "alternatives": []}
-    facts = {"schema": "ikimono-ask-facts/1", "now": now.isoformat(), "dates": flow["dates"], "origin": "横浜", "region": "全範囲", "subjects": subjects,
+    facts = {"schema": "ikimono-ask-facts/1", "now": now.isoformat(), "dates": flow["dates"], "origin": origins.default_name(), "region": "全範囲", "subjects": subjects,
              "lines": {"answer_rules": "stage51", "practical_rules": True, "open_urls": None}, "summary_pages": [], "this_round": {}}
     f = ask.Flow(workdir, now=now, env=env)
     f._save("facts.json", facts)

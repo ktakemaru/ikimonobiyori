@@ -67,7 +67,7 @@ max_items: 8
 max_unknown_items: 5
 # 指示書 ume-places §3(本人の決定 2 番・案B。2026-12-14): 名所の一覧を上限(max_items・max_unknown_items・資料の枠)で切るとき、
 # 出発地から near_km 以内の名所を近い順に near_n 件まで必ず残す(残りの枠は今までどおりの順)。値が null なら残さない(今までどおり)。
-# 距離は質問の出発地から(既定は横浜。指示書の「東京駅」は出発地の例)。テーマによらない共通の決まり
+# 距離は質問の出発地から(既定は東京 = 東京駅。2026-12-14 から。以前は横浜)。テーマによらない共通の決まり
 cap_keep:
   near_km: {value: 30, source: "本人の決定(2026-12-14。指示書 ume-places-user-visits §2・決定 1 番)。手元の答え 212 件で 30・50km を試した結果(30km で梅に湯島天満宮・桜に千鳥ヶ淵公園が入る)を見て本人が選んだ", provisional: false}
   near_n: {value: 3, source: "本人の決定(2026-12-14。指示書 ume-places-user-visits §2・決定 1 番)。手元の答え 212 件で 3・5 件を試した結果を見て本人が選んだ", provisional: false}

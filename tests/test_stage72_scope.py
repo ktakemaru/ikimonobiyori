@@ -88,7 +88,9 @@ class Coverage(unittest.TestCase):
         for p in ("東京都", "神奈川県", "埼玉県", "千葉県", "茨城県", "栃木県", "群馬県", "山梨県", "長野県", "静岡県", "新潟県", "福島県"):
             self.assertIn(p, prefs)
         self.assertNotIn("愛知県", prefs)
-        self.assertIn("福島県", CV.partial_prefectures())
+        # 2026-12-14(本人の決定 2026-12-07: 既定の出発地を東京駅に): 東京からは福島県の代表点がすべて 250km 以内になり、
+        # 一部だけ範囲に入る都県は新潟県・岐阜県になった(前は横浜からで福島県)
+        self.assertIn("新潟県", CV.partial_prefectures())
 
     def test_table_has_columns(self):
         t = CV.table(env={"IKIMONOBIYORI_DATA_DIR": "/nonexistent-dir-for-test"}, cards=[], records={})

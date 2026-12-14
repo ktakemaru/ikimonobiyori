@@ -1,7 +1,9 @@
 # 段階57 第8部: 質問から取り出す出発地の座標の表(ikimonobiyori/origins.py)。座標は Wikidata の P625 を 2026-11-07 に読んだ値だけ(CC0)。推測で足さない。
 # 市区町村の代表点は data/guide/places.yaml(Wikidata)にあるものも使う。表にない出発地は Wikidata で確かめて ask origin --add で手元のキャッシュに足す。
 schema: ikimono-origins/1
-default: 横浜
+# 既定の出発地(質問で出発地を言わなかったとき)。本人の決定(2026-12-07): ビヨリシリーズの距離の基準を東京駅にそろえる(以前は横浜)。
+# 座標は名所カタログの方針 range_limit.origins の「東京」(東京駅。ヤマビヨリ・ホシビヨリ・コンシェルと同じ 35.681, 139.767)
+default: 東京
 stop_words: [ここ, そこ, どこ, 今, いま, 今日, 明日, 来週, 今週, 今週末, 来週末, 週末, 朝, 昼, 夜, 午後, 午前, 自宅, 家, 近所, 近く, 早朝, 月, 日]
 # 新しい出発地で、座標のない名所が同じ都道府県のとき使う距離の見積もり(data/ask/plan.yaml の estimate_km_by_prefecture と同じ値)
 lines:

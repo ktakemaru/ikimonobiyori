@@ -39,7 +39,7 @@ class Briefs(unittest.TestCase):
         cls.env = mock.patch.dict(os.environ, {"IKIMONOBIYORI_DATA_DIR": cls.tmp.name})
         cls.env.start()
         GB._HOSTS = None
-        cls.docs = [GB.build(q, now=NOW) for q in BIRD_Q]
+        cls.docs = [GB.build(q, now=NOW, origin="横浜") for q in BIRD_Q]    # 2026-12-14: 既定が東京になったので横浜を明示(野鳥の観察の名所の座標を見るため)
         for d in cls.docs:
             GB.save(d)                                   # 資料の置き場所(briefs/)に書いたものも見る
         cls.ix = GB._place_index()

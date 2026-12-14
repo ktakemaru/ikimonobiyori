@@ -34,7 +34,7 @@ class Record(Base):
 
     def test_out_of_range_is_rejected(self):
         out = U.record([{"name": "試験の名古屋の梅", "prefecture": "愛知県", "theme": "梅"},
-                        {"name": "試験の会津の梅", "prefecture": "福島県", "theme": "梅"},
+                        {"name": "試験の新潟の梅", "prefecture": "新潟県", "theme": "梅"},     # 2026-12-14: 東京からは福島県が全域で範囲になったので、一部だけの都県の例を新潟県にした(前は福島県の会津)
                         {"name": "試験の北海道の梅", "prefecture": "北海道", "theme": "梅"}], env=self.env, now=NOW)
         self.assertEqual(out["written"], 0)
         ok = U.record([{"name": "試験の白河の梅", "prefecture": "福島県", "city": "白河市", "theme": "梅"}], env=self.env, now=NOW)

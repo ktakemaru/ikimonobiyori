@@ -162,7 +162,7 @@ def resolve_region(question):
             span = (m.start(), m.end())
             if any(a < span[1] and span[0] < b for a, b in taken):
                 continue
-            if re.match(r"\s*(駅)?(から|発)", q[span[1]:]):                  # 出発地
+            if origins.is_origin_at(q, span[0], span[1]):                         # 出発地(「○○から」「○○出発」「出発地は○○」など)
                 continue
             taken.append(span)
             if name not in [h[1] for h in hits]:

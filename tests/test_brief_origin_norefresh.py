@@ -87,8 +87,9 @@ class NoRefresh(_DataDir):
         with mock.patch.object(GB, "build_refreshed", fake), mock.patch.object(GB, "save", lambda d: ("j", "m")), redirect_stdout(io.StringIO()):
             self.assertEqual(ask.main(["brief", Q, "--now", NOW.isoformat()]), 0)
             self.assertEqual((seen["origin"], seen["no_refresh"]), (None, False))      # 省いたら今までどおり
-            self.assertEqual(ask.main(["brief", Q, "--now", NOW.isoformat(), "--no-refresh", "--origin", "東京"]), 0)
-            self.assertEqual((seen["origin"], seen["no_refresh"]), ("東京", True))
+            # 2026-12-14(指示書 第2部): 既定が東京になったので、既定でない出発地の例を横浜にした(前は東京)
+            self.assertEqual(ask.main(["brief", Q, "--now", NOW.isoformat(), "--no-refresh", "--origin", "横浜"]), 0)
+            self.assertEqual((seen["origin"], seen["no_refresh"]), ("横浜", True))
 
 
 class Origin(_DataDir):
@@ -96,34 +97,34 @@ class Origin(_DataDir):
     def setUpClass(cls):
         super().setUpClass()
         cls.plain = GB.build(Q, now=NOW)
-        cls.tokyo = GB.build(Q, now=NOW, origin="東京")
+        cls.yokohama = GB.build(Q, now=NOW, origin="横浜")        # 2026-12-14: 既定が東京になったので、既定でない例を横浜にした(前は東京)
         cls.sagami = GB.build(Q, now=NOW, origin="相模原")
 
     def test_no_argument_is_unchanged(self):
         d = self.plain
         h = hashlib.sha1(json.dumps([Q, NOW.isoformat(), ""], ensure_ascii=False).encode("utf-8")).hexdigest()[:8]
         self.assertEqual(d["id"], f"b{NOW:%Y%m%d}-{h}")                             # 資料の id の作り方は今までどおり
-        self.assertEqual((d["origin"], d["origin_source"]), ("横浜", "default"))
+        self.assertEqual((d["origin"], d["origin_source"]), ("東京", "default"))         # 2026-12-14: 既定は東京(前は横浜)
         self.assertEqual(d["rules"], list(GB.cfg()["rules"]))
         self.assertEqual(GB.build(Q, now=NOW, origin=None)["candidates"], d["candidates"])
 
     def test_origin_from_the_argument(self):
-        for d, name in ((self.tokyo, "東京"), (self.sagami, "相模原")):
+        for d, name in ((self.yokohama, "横浜"), (self.sagami, "相模原")):
             with self.subTest(name):
                 self.assertEqual((d["origin"], d["origin_source"]), (name, "argument"))
                 self.assertNotEqual(d["id"], self.plain["id"])
                 self.assertEqual(d["candidates_note"], f"{name}からの距離で選びました。")
                 self.assertIn(f"範囲は{name}から片道250km前後。範囲の外の場所を書かない。", d["rules"])
-                self.assertFalse([r for r in d["rules"] if "横浜から" in r])
+                self.assertFalse([r for r in d["rules"] if "東京から" in r])                  # 2026-12-14: 既定(東京)の文が残らない
                 self.assertEqual([e.message for e in Draft202012Validator(SCHEMA).iter_errors(d)], [])     # 資料の形は変わらない
 
     def test_distances_follow_the_origin(self):
         def km(d, name):
             return next(r["distance_km"] for r in d["candidates"] if r["name"] == name)
-        self.assertEqual(km(self.plain, "高尾山"), 39)
+        self.assertEqual(km(self.plain, "高尾山"), 48)            # 2026-12-14: 既定(省いた形)は東京から(前は横浜からの 39)
         self.assertEqual(km(self.sagami, "高尾山"), 13)
-        self.assertEqual(km(self.tokyo, "高尾山"), 48)
-        for d in (self.tokyo, self.sagami):
+        self.assertEqual(km(self.yokohama, "高尾山"), 39)
+        for d in (self.yokohama, self.sagami):
             self.assertTrue(all((r.get("distance_km") or 0) <= 250 for r in d["candidates"]))
 
     def test_range_is_measured_from_the_origin(self):
@@ -178,7 +179,7 @@ class FollowupReplies(_DataDir):
         d = GB.build("相模原から" + Q, now=NOW)
         self.assertEqual((d["origin"], d["origin_source"]), ("相模原", "question"))
         self.assertIn("範囲は相模原から片道250km前後。範囲の外の場所を書かない。", d["rules"])
-        self.assertFalse([r for r in d["rules"] if "横浜から" in r])
+        self.assertFalse([r for r in d["rules"] if "東京から" in r])          # 2026-12-14: 既定は東京(前は「横浜から」)
         self.assertEqual(d["rules"], self.sagami["rules"])                  # 引数のときと同じ決まり
 
     def test_default_and_unknown_keep_the_rules(self):                      # 2 イ: 既定・表に無い地名(既定に戻す)は今までどおり
@@ -190,12 +191,13 @@ class FollowupReplies(_DataDir):
         self.assertIn("範囲は相模原から片道250km前後。範囲の外の場所を書かない。", f)
 
     def test_default_name_is_the_same_as_omitted(self):                     # 3 イ
-        for name in ("横浜", "横浜市"):
+        for name in ("東京",):                                            # 2026-12-14: 既定は東京(前は横浜・横浜市)
             with self.subTest(name):
                 d = GB.build(Q, now=NOW, origin=name)
                 self.assertEqual(json.dumps(d, ensure_ascii=False, sort_keys=True), json.dumps(self.plain, ensure_ascii=False, sort_keys=True))
-        self.assertIsNone(origins.argument_or_none("横浜"))
-        self.assertEqual(origins.argument_or_none("東京"), "東京")
+        self.assertIsNone(origins.argument_or_none("東京"))
+        self.assertEqual(origins.argument_or_none("横浜"), "横浜")
+        self.assertEqual(origins.argument_or_none("横浜市"), "横浜市")
         self.assertEqual(origins.argument_or_none("ほげほげ村"), "ほげほげ村")    # 表に無い名前は choose がエラーにする
 
     def test_default_name_in_the_cli(self):                                 # 3 イ: CLI でも省いたのと同じ引数で build_refreshed を呼ぶ
@@ -205,11 +207,11 @@ class FollowupReplies(_DataDir):
             seen.update(kw)
             return {"id": "b-x"}
         with mock.patch.object(GB, "build_refreshed", fake), mock.patch.object(GB, "save", lambda d: ("j", "m")), redirect_stdout(io.StringIO()):
-            self.assertEqual(ask.main(["brief", Q, "--now", NOW.isoformat(), "--origin", "横浜"]), 0)
+            self.assertEqual(ask.main(["brief", Q, "--now", NOW.isoformat(), "--origin", "東京"]), 0)      # 2026-12-14: 既定は東京
         self.assertIsNone(seen["origin"])
 
     def test_question_origin_wins_over_default_argument(self):              # 3 イ: 省いたのと同じなので、質問の文の出発地が使われる
-        d = GB.build("相模原から" + Q, now=NOW, origin="横浜")
+        d = GB.build("相模原から" + Q, now=NOW, origin="東京")                   # 2026-12-14: 既定は東京(前は横浜)
         self.assertEqual((d["origin"], d["origin_source"]), ("相模原", "question"))
 
     def test_coordinates(self):                                              # 9 イ

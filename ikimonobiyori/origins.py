@@ -1,6 +1,6 @@
 """質問から取り出す出発地(段階57 第8部)。座標の表は data/ask/origins.yaml と data/guide/places.yaml(どちらも Wikidata で確認した値)。通信しない。
 
-- 取り出し: 「大宮から」「新宿発」。指定がなければ既定(横浜)。
+- 取り出し: 「大宮から」「新宿発」。指定がなければ既定(東京 = 東京駅。2026-12-07 の本人の決定。以前は横浜)。
 - 引き継ぎ: 直前の質問の追質問のときだけ。新しい質問で指定がなければ既定に戻す。どの場合も、使った出発地を 1 文で答えに書く。
 - 表にない出発地は、Wikidata で確かめて ask origin --add で手元のキャッシュ(IKIMONOBIYORI_DATA_DIR の下)に足す。確かめられなければ既定の距離で選ぶ。"""
 import json
@@ -67,7 +67,17 @@ def lookup(name, env=None):
         if key in p:
             r = p[key]
             return {"name": re.sub(r"[市区]$", "", key) if len(key) > 2 else key, "lat": r["lat"], "lon": r["lon"], "prefecture": r.get("prefecture"), "qid": r.get("qid")}
-    return _cache(env).get(name)
+    return _cache(env).get(name) or _policy_origin(name)
+
+
+def _policy_origin(name):
+    """名所カタログの方針の起点(range_limit.origins)。表・市区町村の代表点・手元のキャッシュに無いときだけ(東京 = 東京駅。
+    市区町村の代表点の無い「東京」を既定にしたため。2026-12-14 指示書 第2部)。横浜は市の代表点で引けるので、今までどおりそちら。"""
+    pol = yamlcache.load(DATA_FILES_DIR / "catalog" / "policy.yaml")
+    for o in ((pol or {}).get("range_limit") or {}).get("origins") or []:
+        if o.get("name") == name:
+            return {"name": o["name"], "lat": o["lat"], "lon": o["lon"], "prefecture": o.get("prefecture"), "qid": None}
+    return None
 
 
 def municipal_point(city):
@@ -85,10 +95,43 @@ def municipal_point(city):
     return {"lat": r["lat"], "lon": r["lon"]}
 
 
+# 出発地の言い方(2026-12-14 指示書 §1-2。「横浜駅から」のように本人が出発地を言う)。
+# 「○○から」「○○発」に加えて「○○出発」「○○を出発」「○○スタート」と、前に置く「出発地は○○」。
+# 足した言い方は、出発地の表で引ける名前のときだけ出発地とみなす(表に無い語を「位置を特定できません」にしない)。
+_TAIL = r"\s*(?:駅)?\s*(?:から|発|を?出発(?!地)|スタート)"
+_MORE_TAIL_RE = re.compile(r"([一-龠ァ-ヶーa-zA-Z]{1,12}?)(?:駅)?(?:を?出発(?!地)|スタート)")
+_HEAD_RE = re.compile(r"出発地[はを]?[:：]?\s*([一-龠ァ-ヶーa-zA-Z]{1,12})")
+
+
+def is_origin_at(question, start, end):
+    """質問の文の start〜end の語が、出発地として挙げた語か(「○○から」「○○出発」「出発地は○○」など)。
+    地域・山・エリアの語から出発地を除くのに使う(answer_run・guide_brief)。"""
+    q = question or ""
+    return bool(re.match(_TAIL, q[end:]) or re.search(r"出発地[はを]?[:：]?\s*$", q[:start]))
+
+
+def mentions_as_origin(question, word):
+    """語 word を、質問の文のどこかで出発地として挙げているか。"""
+    q = question or ""
+    return any(is_origin_at(q, m.start(), m.end()) for m in re.finditer(re.escape(word), q)) if word else False
+
+
+def _known(w):
+    return w in ("横浜", "東京") or lookup(w) is not None
+
+
 def extract(question):
     """質問の文 → 出発地の語(「大宮から」→ 大宮)。なければ None。"""
     stop = set(load()["stop_words"])
-    for m in re.finditer(r"([一-龠ぁ-んァ-ヶーa-zA-Z]{1,12}?)(?:駅)?(?:から|発)(?![ぁ-ん]*(?:した|する))", question or ""):
+    for rx in (_HEAD_RE, _MORE_TAIL_RE):
+        for m in rx.finditer(question or ""):
+            w = re.sub(r"駅$", "", m.group(1))
+            # 前に続く語が「今週末」「明日」など(stop_words)のときだけ、後ろの部分を取る(「今週末横浜駅出発」→ 横浜)。
+            # 「羽田空港出発」の「港」・「新横浜駅出発」の「横浜」のような、語の一部は取らない(推測しない)
+            for i in range(len(w)):
+                if (i == 0 or w[:i] in stop) and w[i:] not in stop and _known(w[i:]):
+                    return w[i:]
+    for m in re.finditer(r"([一-龠ぁ-んァ-ヶーa-zA-Z]{1,12}?)(?:駅)?(?:から|(?<!出)発)(?![ぁ-ん]*(?:した|する))", question or ""):
         w = m.group(1)
         w = re.sub(r"^.*[はのをにでとがも]", "", w) or w
         if w not in stop:
@@ -122,8 +165,9 @@ def from_argument(name, env=None):
     「緯度,経度」も受ける(返事 9 イ): その実行の中だけ lookup で引けるようにして、その名前を返す。"""
     if not name:
         return None
-    if name in ("横浜", "東京"):
-        return name
+    # 「東京駅」「横浜駅」も同じ名前(ヤマビヨリ・ホシビヨリの地図の出発地の名前は「東京駅」。2026-12-14 指示書 §1-3)
+    if re.sub(r"駅$", "", name) in ("横浜", "東京"):
+        return re.sub(r"駅$", "", name)
     c = coords(name)
     if c:
         _ARG_COORDS[c["name"]] = c
@@ -133,7 +177,7 @@ def from_argument(name, env=None):
 
 
 def argument_or_none(name, env=None):
-    """引数の出発地のうち、既定(横浜)と同じものは省いたのと同じに扱う(返事 3 イ)→ 引数か None。表に無い名前はそのまま返す(choose がエラーにする)。"""
+    """引数の出発地のうち、既定(東京。2026-12-14 から。以前は横浜)と同じものは省いたのと同じに扱う(返事 3 イ)→ 引数か None。表に無い名前はそのまま返す(choose がエラーにする)。"""
     if name and from_argument(name, env) == default_name():
         return None
     return name or None

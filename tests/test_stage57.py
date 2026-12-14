@@ -349,18 +349,20 @@ class Part8Origin(unittest.TestCase):
 
     def test_unknown_origin_is_one_sentence_with_the_default(self):
         c = self.o.choose("ありえない町から紅葉を見たい")
-        self.assertEqual((c["origin"], c["source"]), ("横浜", "unknown"))
-        self.assertEqual(c["line"], "ありえない町の位置を特定できませんでした。横浜からの距離で選びます。")
+        self.assertEqual((c["origin"], c["source"]), ("東京", "unknown"))      # 2026-12-14(本人の決定 2026-12-07): 既定は東京(前は横浜)
+        self.assertEqual(c["line"], "ありえない町の位置を特定できませんでした。東京からの距離で選びます。")
 
     def test_no_origin_is_yokohama(self):
-        self.assertEqual(self.o.choose("紅葉のおすすめを教えて")["origin"], "横浜")
+        self.assertEqual(self.o.choose("紅葉のおすすめを教えて")["origin"], "東京")       # 2026-12-14: 既定は東京(前は横浜。テストの名前は前のまま)
+        c = self.o.choose("横浜から紅葉のおすすめを教えて")                                 # 横浜と言えば今までどおり横浜
+        self.assertEqual((c["origin"], c["source"], c["line"]), ("横浜", "question", "横浜からの距離で選びました。"))
 
     def test_follow_up_keeps_and_new_question_resets(self):
         c = self.o.choose("もっと近場で", follow_up=True, last_origin="大宮")
         self.assertEqual((c["origin"], c["line"]), ("大宮", "先ほどの大宮のままです。"))
         c = self.o.choose("富士山の周囲で紅葉のおすすめを教えて", follow_up=False, last_origin="大宮")
-        self.assertEqual((c["origin"], c["source"]), ("横浜", "default"))
-        self.assertIn("横浜", c["line"])
+        self.assertEqual((c["origin"], c["source"]), ("東京", "default"))      # 2026-12-14: 既定は東京(前は横浜)
+        self.assertIn("東京", c["line"])
 
     def test_distance_and_saitama_ranks_higher_from_omiya(self):
         from ikimonobiyori import answer_plan as AP, catalog as C, observations as O

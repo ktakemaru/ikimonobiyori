@@ -36,9 +36,9 @@ class MountainNamed2(unittest.TestCase):
         cls.env = mock.patch.dict(os.environ, {"IKIMONOBIYORI_DATA_DIR": cls.tmp.name})
         cls.env.start()
         GB._HOSTS = None
-        cls.on = {k: GB.build(q, now=NOW) for k, q in Q.items()}
+        cls.on = {k: GB.build(q, now=NOW, origin="横浜") for k, q in Q.items()}      # 2026-12-14: 既定が東京になったので横浜を明示(下の off も)
         with mock.patch.object(GB, "cfg", _off):
-            cls.off = {k: GB.build(q, now=NOW) for k, q in Q.items()}
+            cls.off = {k: GB.build(q, now=NOW, origin="横浜") for k, q in Q.items()}
             cls.off_md = {k: GB.render_md(d) for k, d in cls.off.items()}
         cls.md = {k: GB.render_md(d) for k, d in cls.on.items()}
         GB._HOSTS = None

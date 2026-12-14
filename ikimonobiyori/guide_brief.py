@@ -14,6 +14,7 @@ import unicodedata
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from . import origins as OR
 from . import yamlcache
 from .paths import DATA_FILES_DIR, data_path
 
@@ -201,7 +202,7 @@ def _asked_mountains(question, ix):
     out = []
     for w in RS.question_places(question):
         ref = by.get(w)
-        if ref and ref not in out and not re.search(re.escape(w) + r"\s*(駅)?(から|発)", question or ""):
+        if ref and ref not in out and not OR.mentions_as_origin(question, w):
             out.append(ref)
     return out
 
@@ -357,7 +358,7 @@ def _question_areas(question, cond):
     if cond.get("area_names"):
         return [a for a in (AR.resolve(n) for n in cond["area_names"]) if a and a.get("cities")]
     a, n = AR.find_in(question)
-    if not a or not a.get("cities") or re.search(re.escape(n) + r"\s*(駅)?(から|発)", question or ""):
+    if not a or not a.get("cities") or OR.mentions_as_origin(question, n):
         return []
     return [a]
 
@@ -1937,7 +1938,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
     from . import answer_run as AR
     from . import origins
     c = cfg()
-    origin = origins.argument_or_none(origin)            # 既定(横浜)と同じ名前は、省いたのと同じ資料(id も。2026-12-01 返事 3 イ)
+    origin = origins.argument_or_none(origin)            # 既定(東京。2026-12-14 から。以前は横浜)と同じ名前は、省いたのと同じ資料(id も。2026-12-01 返事 3 イ)
     bid = brief_id(question, now, prev, origin)
     from . import species_alias
     asked = question
@@ -2167,7 +2168,7 @@ RULES_ORIGIN_SOURCES = ("argument", "question", "follow_up")
 
 
 def _rules_for(c, cond):
-    """資料の決まり。出発地が既定と違うとき、範囲・距離の決まりの「横浜から」をその出発地にする。
+    """資料の決まり。出発地が既定と違うとき、範囲・距離の決まりの「東京から」(既定。2026-12-14 から。以前は横浜)をその出発地にする。
     引数(origin_source: argument。2026-12-01)と、質問の文・追質問の出発地(question・follow_up。2026-12-01 返事 2 イ)。
     表に無い地名で既定に戻したとき(unknown)と既定(default)は今までどおり。"""
     rules = list(c["rules"])

@@ -159,6 +159,12 @@ def catalog_window_text(w, thirds):
     return window_text(w["start"], w["end"], thirds)
 
 
+def _default_origin():
+    """既定の出発地の名前(出発地の表の default。2026-12-07 から東京)。"""
+    from . import origins
+    return origins.default_name()
+
+
 def _km(point, city, origin, cat_pol):
     """(km, 見積もりか)。座標 → 市区町村の代表点 → (None, False)。"""
     from . import catalog as CM
@@ -1082,7 +1088,7 @@ def _all_entries():
         out.append({"name": e["name"], "prefecture": e.get("prefecture"), "city": e.get("municipality"), "point": None,
                     "kinds": [k["kind"] for k in e.get("kinds") or [] if k.get("shown", True)][:4] or [e.get("theme")],
                     "season_text": s.get("text"), "url": ((e.get("sources") or [{}])[0]).get("url"), "subject": e.get("theme"),
-                    "range_km": (((e.get("range") or {}).get("by_origin") or {}).get("横浜") or {}).get("km")})
+                    "range_km": (((e.get("range") or {}).get("by_origin") or {}).get(_default_origin()) or {}).get("km")})
     return out
 
 

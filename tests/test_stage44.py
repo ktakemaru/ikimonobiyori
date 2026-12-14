@@ -39,18 +39,18 @@ class AllRange(unittest.TestCase):
         no_point = [c["name"] for c in O.all_candidates("autumn_leaves", O.load_policy(), None, None)
                     if O._distance(c, "横浜", cat_pol) is None and c.get("prefecture") == "神奈川県"]
         self.assertTrue(no_point)                                  # 座標のない神奈川の名所が実際にある
-        p = O.plan("autumn_leaves", region="全範囲", dates=[date(2026, 11, 7)], now=NOW)
+        p = O.plan("autumn_leaves", region="全範囲", dates=[date(2026, 11, 7)], now=NOW, origin="横浜")   # 2026-12-14: 既定が東京になったので横浜を明示
         names = {i["name"] for i in p["items"]} | set(p["fresh"])
         self.assertTrue(set(no_point) <= names, set(no_point) - names)
 
     def test_same_conditions_as_this_weekend_question_give_kanagawa_and_other_prefectures(self):
         dates = [date(2026, 11, 7), date(2026, 11, 8)]
-        f = O.facts("autumn_leaves", region="全範囲", dates=dates, now=NOW, with_alternatives=False)
+        f = O.facts("autumn_leaves", region="全範囲", dates=dates, now=NOW, with_alternatives=False, origin="横浜")   # 2026-12-14: 横浜を明示
         prefs = {c["prefecture"] for c in f["candidates"] + f["avoid"]}
         self.assertIn("神奈川県", prefs)
         self.assertTrue(prefs - {"神奈川県"}, prefs)
         self.assertIn("三溪園", {c["name"] for c in f["candidates"] + f["avoid"]})                # 座標のない神奈川の名所
-        p = O.plan("autumn_leaves", region="全範囲", dates=dates, now=NOW)
+        p = O.plan("autumn_leaves", region="全範囲", dates=dates, now=NOW, origin="横浜")
         self.assertEqual(p["region"], O.load_policy()["all_range_name"])
 
 
