@@ -345,7 +345,7 @@ def species_rows(question, cond, env=None, c=None):
                         "km": r.get("km"), "km_estimated": r.get("km_estimated"), "season": r.get("season"), "kinds": r.get("kinds") or [],
                         "start": r.get("start") if r.get("season") else None, "end": r.get("end") if r.get("season") else None,
                         "url": r.get("url"), "official": bool(r.get("official")), "publisher": r.get("publisher") or None,
-                        "care": r.get("care"), "note": note, "in_place": bool(place and place.get("cities") and SP._in_cities(r, place["cities"])),
+                        "care": r.get("care"), "note": note, "subject": r.get("subject"),   # 第1部 1-2(2026-12-16): 名所の材料の対象(カタログの flowers・birds・wintering_birds、ガイドのテーマ) "in_place": bool(place and place.get("cities") and SP._in_cities(r, place["cities"])),
                         **{k: r[k] for k in ("notice", "closed_period", "best_conditions", "secondary_season", "mountain_site", "annual_events") if r.get(k)}})
     merge_same_places(out)
     out.dropped = [n for n in dropped if n not in {r["name"] for r in out}]
