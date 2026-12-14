@@ -1800,6 +1800,11 @@ def _plan_parts(plan, subject=None):
     """計画の中の (対象, 順位の並び, 選んだ候補, 今年の情報がない候補) を、節・期間・対象ごとに集める。"""
     out = []
     sj = plan.get("subject") if plan.get("subject") not in (None, "all", "areas", "periods") else subject
+    if sj is None:                                       # 2026-12-15(本人の決定 12番): 期間が 2 つの計画(「カモを見に行きたい」= 今週末と来週末)の
+        inner = {(seg.get("plan") or {}).get("subject") for seg in plan.get("segments") or [] if isinstance(seg.get("plan"), dict)}   # まとめの順位の行は
+        inner -= {None, "all", "areas", "periods"}       # 対象を持たない。節(期間ごと)の対象が 1 つにそろっていれば、その対象にする(候補の行の対象が空にならないように)
+        if len(inner) == 1:
+            sj = inner.pop()
     if plan.get("ranking") or plan.get("picks"):
         out.append((sj, plan.get("ranking") or [], plan.get("picks") or [], plan.get("no_this_year") or []))
     for seg in plan.get("segments") or []:

@@ -93,6 +93,13 @@ def table_hiragana():
     return out
 
 
+def _group_ok(text, a, b):
+    """仲間の総称の漢字(「鴨」)は、前後が漢字でないときだけ読む(「鴨川」「鴨居」「真鴨」「小鴨」を書き換えない)。"""
+    prev = text[a - 1] if a > 0 else ""
+    nxt = text[b] if b < len(text) else ""
+    return not (prev and re.match(r"[一-龥々]", prev)) and not (nxt and re.match(r"[一-龥々]", nxt))
+
+
 def short_ok(text, a, b, c=None):
     """text[a:b] の短いひらがなの語が、種の名前として読める位置か(前後の字・除く形)。短くない語・ひらがなでない語は常に True。"""
     c = c or cfg()
@@ -124,6 +131,8 @@ def normalize(text):
     if not t or not table:
         return t, []
     _names, table_words = _sources()
+    group = {k: v for k, v in (cfg().get("question_group_kanji") or {}).items() if v in _names and k not in table}
+    table = {**table, **group}                           # 2026-12-15(本人の決定 12番): 質問の対象の語としてだけ読む仲間の総称(写真・カードの照合には使わない)
     known = set(table) | set(_names) | set(table_words)
     hits = []
     for w in sorted(known, key=len, reverse=True):
@@ -136,7 +145,7 @@ def normalize(text):
         if any(a < b2 and a2 < b for a2, b2, _ in taken):
             continue                                   # もっと長い既知の語の一部
         taken.append((a, b, w))
-        if w in table and short_ok(t, a, b):
+        if w in table and short_ok(t, a, b) and (w not in group or _group_ok(t, a, b)):
             keep.append((a, b, w))
     if not keep:
         return t, []
