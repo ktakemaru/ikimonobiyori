@@ -143,7 +143,7 @@ def from_argument(name, env=None):
 
 
 def argument_or_none(name, env=None):
-    """引数の出発地のうち、既定(横浜)と同じものは省いたのと同じに扱う(返事 3 イ)→ 引数か None。表に無い名前はそのまま返す(choose がエラーにする)。"""
+    """引数の出発地のうち、既定(東京。2026-12-14 から。以前は横浜)と同じものは省いたのと同じに扱う(返事 3 イ)→ 引数か None。表に無い名前はそのまま返す(choose がエラーにする)。"""
     if name and from_argument(name, env) == default_name():
         return None
     return name or None

@@ -818,7 +818,7 @@ def kind_match(entry, kinds, shown_only=False):
 
 def find(entries, *, themes, kinds=None, on=None, prefectures=None, municipalities=None, names=None, policy=None, origin=None, catalog_policy=None):
     """→ {"recommend": おすすめにできる名所(承認・範囲内・時期が合う), "upcoming": これから(時期の始まりが近い),
-    出発地(origin。省略すると横浜)から見て 250 km より先の名所は out_of_range。各名所に distance {origin, km, status}(240〜250 km は edge = 範囲の端)。
+    出発地(origin。省略すると既定の東京 = 東京駅。2026-12-14 から。以前は横浜)から見て 250 km より先の名所は out_of_range。各名所に distance {origin, km, status}(240〜250 km は edge = 範囲の端)。
     "other_season": 承認済みだが時期の外, "no_season": 承認済みだが例年の時期が確かめられない, "reference": 参考(段階が参考・候補のまま), "out_of_range": 範囲の外(名指しのときだけ答えに使う)}。"""
     policy = policy or load_policy()
     cpol = catalog_policy or catalog_mod.load_policy()
@@ -1181,7 +1181,7 @@ def care_notes(themes, policy, profiles=None):
 
 
 def origin_line_for(origin_arg=None):
-    """出発地の指定(省略すると横浜)→ (出発地, 答えの冒頭の 1 行)。guide find と guide page が同じ行を使う。"""
+    """出発地の指定(省略すると既定の東京。2026-12-14 から。以前は横浜)→ (出発地, 答えの冒頭の 1 行)。guide find と guide page が同じ行を使う。"""
     cpol = catalog_mod.load_policy()
     origin = catalog_mod.resolve_origin(cpol, origin_arg)
     rl = cpol["range_limit"]
@@ -1665,7 +1665,7 @@ def main(argv=None, http_get=None, http_bytes=None):
     pg = sub.add_parser("page", help="野鳥の案内を写真つきの単独の HTML ページにする(guide find --text と同じ選び方・同じ文。通信しない。段階29)")
     pg.add_argument("--theme", default="野鳥", help="質問の言葉(方針の words。省略すると野鳥。対応していない語はエラーで止まる。段階57)")
     pg.add_argument("--list-themes", action="store_true", help="写真つきページに対応しているテーマの一覧を出す(段階57)")
-    pg.add_argument("--from", dest="origin", help="出発地(横浜・東京。省略すると横浜)")
+    pg.add_argument("--from", dest="origin", help="出発地(横浜・東京。省略すると東京 = 東京駅)")
     pg.add_argument("--date", help="対象の日(YYYY-MM-DD。省略すると今日)")
     pg.add_argument("--area", help="野草・高山植物のページ（--theme 野草 など）の山域名")
     pg.add_argument("--site", help="野草・高山植物のページの地点ID（mNNN）")
@@ -1687,7 +1687,7 @@ def main(argv=None, http_get=None, http_bytes=None):
     f.add_argument("--prefecture", action="append")
     f.add_argument("--region", help="地域の呼び名(方針 region_municipalities か data/regions.yaml の都道府県)")
     f.add_argument("--name", action="append", help="名所の名前(名指しの質問)")
-    f.add_argument("--origin", help="出発地(data/catalog/policy.yaml の range_limit.origins。省略すると横浜)")
+    f.add_argument("--origin", help="出発地(data/catalog/policy.yaml の range_limit.origins。省略すると東京 = 東京駅)")
     f.add_argument("--brief", action="store_true", help="--text のとき: 短い答え(今回のおすすめ 3 件、一覧は最大 5 件。段階58)")
     f.add_argument("--committed-only", action="store_true")
     f.add_argument("--text", action="store_true", help="JSON ではなく、コードが組み立てたガイド型の答えの文を出す(参照数と凡例つき。段階24)")

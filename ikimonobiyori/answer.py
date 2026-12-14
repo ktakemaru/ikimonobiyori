@@ -293,7 +293,7 @@ def compose(subject_parts, *, now, dates, policy, scope_note=None, simple_read=N
     early・late は質問の型③(始まり・終わりも含める。おすすめを段階ごとの見出しに分ける)。
     unread_reasons は {情報源 id: 理由}(読む予定の情報源を読まなかった理由。答えの『読めていない名所』に 1 行で添える)。
     record_gaps は読んだ地点の数より今日の記録が少ない情報源 [{source, publisher, read, recorded}](『注意』の先頭に警告。段階20)。
-    origin は出発地(省略すると名所カタログの方針の default_origin = 横浜。段階23 の続き)。冒頭に 1 行で書き、名所の代表点から出発地までの
+    origin は出発地(省略すると名所カタログの方針の default_origin = 東京(東京駅。2026-12-14 から。以前は横浜)。段階23 の続き)。冒頭に 1 行で書き、名所の代表点から出発地までの
     距離で範囲を判定する: 範囲の外はおすすめに入れず『注意』に、範囲の端はおすすめの理由に添える。"""
     ans = policy["answer"]
     unread_reasons = unread_reasons or {}
