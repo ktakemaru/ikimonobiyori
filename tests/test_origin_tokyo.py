@@ -97,5 +97,19 @@ class YokohamaStationSaysYokohama(unittest.TestCase):
         self.assertIn("距離は横浜からの直線距離です。", classic("横浜駅から 梅の名所を教えて"))
 
 
+class TokyoStationIsTheDefaultName(unittest.TestCase):
+    """表示の言葉(指示書 origin-tokyo-finish §1-3): 距離の文は「東京から」のまま(ホシビヨリの「東京から直線○km」と同じ)。
+    ヤマビヨリ・ホシビヨリの地図の出発地の名前「東京駅」は、「東京」と同じ出発地として受ける(コンシェルが渡しても終了コード 2 にしない)。"""
+
+    def test_tokyo_station_argument(self):
+        self.assertEqual(origins.from_argument("東京駅"), "東京")
+        self.assertIsNone(origins.argument_or_none("東京駅"))             # 既定と同じ = 省いたのと同じ
+        self.assertEqual(origins.from_argument("横浜駅"), "横浜")
+
+    def test_default_line_says_tokyo(self):
+        self.assertEqual(origins.choose("紅葉のおすすめ")["line"], "東京からの距離で選びました。")
+        self.assertEqual(origins.choose("東京駅から紅葉のおすすめ")["origin"], "東京")
+
+
 if __name__ == "__main__":
     unittest.main()

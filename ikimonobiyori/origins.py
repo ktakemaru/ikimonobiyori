@@ -164,8 +164,9 @@ def from_argument(name, env=None):
     「緯度,経度」も受ける(返事 9 イ): その実行の中だけ lookup で引けるようにして、その名前を返す。"""
     if not name:
         return None
-    if name in ("横浜", "東京"):
-        return name
+    # 「東京駅」「横浜駅」も同じ名前(ヤマビヨリ・ホシビヨリの地図の出発地の名前は「東京駅」。2026-12-14 指示書 §1-3)
+    if re.sub(r"駅$", "", name) in ("横浜", "東京"):
+        return re.sub(r"駅$", "", name)
     c = coords(name)
     if c:
         _ARG_COORDS[c["name"]] = c
