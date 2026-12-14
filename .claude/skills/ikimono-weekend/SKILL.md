@@ -44,7 +44,7 @@ description: 生き物とお出かけの質問(紅葉・花・野鳥の見ごろ
 
 ### C. 読み方・記録(エージェントが公開ページを読むとき)
 - 公開ページの読み取り(WebSearch・WebFetch)は自由(利用者に確認しない)。1 回の質問で検索・取得は各 8 回が目安(必要なら理由を残して超えてよい)。個人情報・この環境の情報を URL・検索語に入れない。GET・公開ページだけ、同じホストへ 1 秒以上空ける。robots.txt や応答で自動アクセスを拒否されたら読まず、人が開く URL にする。ログイン・フォーム・有料壁は回避しない。WebFetch がなければ `web-fetch` のサブエージェント。
-- **記録を残す(必ず。答えの前に)**: `ask record --batch reads.json`(`--out-dir` を省くとデータ置き場に書く。1 件: subject・spot か name+city・state の原文・state_date(_text)・typical・event・practical・notice・url・publisher・source_class)。読んだ時刻はコードが入れる(`--read-at` は渡さない)。検索で見つけた事実も記録してから使う。**数を書くときは何の数かを添える**(「白鳥の飛来数 8羽」「確認した種数 40種」。数だけの状態は記録したうえで警告が出る。2026-12-16)。場所の表記ゆれは `ask place-alias`。
+- **記録を残す(必ず。答えの前に)**: `ask record --batch reads.json`(`--out-dir` を省くとデータ置き場に書く。1 件: subject・spot か name+city・state の原文・state_date(_text)・typical・event・practical・notice・url・publisher・source_class)。読んだ時刻はコードが入れる(`--read-at` は渡さない)。検索で見つけた事実も記録してから使う。数には何の数かを添える(白鳥の飛来数 8羽など)。場所の表記ゆれは `ask place-alias`。
 - 個別のコマンド(デバッグ用): `ikimonobiyori.ask prepare` → `ikimonobiyori.ask record` → `ikimonobiyori.ask facts` → `ask plan`(plan の `sections` に従う。見出しは節が2つ以上のときだけ)→ `ask skeleton` → `ask polish-check` / `ikimonobiyori.ask verify`(`--reply`)。評価表は `docs/ask-rubric.md`。答えの組み立て(段階48): 結論が先、狙い別の節、今週末の見込みは根拠つき、読めなかった項目は「確認できていません」。
 
 ### D. ガイド型・野草・野鳥の現況
