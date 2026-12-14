@@ -68,6 +68,10 @@ class YokohamaStationSaysYokohama(unittest.TestCase):
         for q in ("朝早く出発して紅葉", "明日出発で紅葉", "8時出発で紅葉", "現地スタートで", "出発地を決めずに紅葉"):
             self.assertEqual(origins.choose(q)["source"], "default", q)
         self.assertEqual(origins.extract("新宿駅出発で花を見たい"), "新宿")
+        # 語の一部を表で引かない(「羽田空港」→ 港区、「新横浜」→ 横浜 にしない)
+        for q in ("羽田空港出発で紅葉", "成田空港スタートで紅葉", "出発地は羽田空港", "横浜港スタートで", "新横浜駅出発で紅葉", "南浦和出発で紅葉"):
+            self.assertEqual(origins.choose(q)["source"], "default", q)
+        self.assertEqual(origins.choose("明日横浜駅出発で")["origin"], "横浜")
 
     def test_origin_words_are_not_places(self):
         q = "鎌倉駅出発で紅葉"

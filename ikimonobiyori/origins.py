@@ -126,9 +126,10 @@ def extract(question):
     for rx in (_HEAD_RE, _MORE_TAIL_RE):
         for m in rx.finditer(question or ""):
             w = re.sub(r"駅$", "", m.group(1))
-            # 前に続く漢字(「今週末横浜駅出発」)は、後ろの部分で表に引ける最も長い名前を取る
+            # 前に続く語が「今週末」「明日」など(stop_words)のときだけ、後ろの部分を取る(「今週末横浜駅出発」→ 横浜)。
+            # 「羽田空港出発」の「港」・「新横浜駅出発」の「横浜」のような、語の一部は取らない(推測しない)
             for i in range(len(w)):
-                if w[i:] not in stop and _known(w[i:]):
+                if (i == 0 or w[:i] in stop) and w[i:] not in stop and _known(w[i:]):
                     return w[i:]
     for m in re.finditer(r"([一-龠ぁ-んァ-ヶーa-zA-Z]{1,12}?)(?:駅)?(?:から|(?<!出)発)(?![ぁ-ん]*(?:した|する))", question or ""):
         w = m.group(1)
