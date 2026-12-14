@@ -464,14 +464,16 @@ class Origin(unittest.TestCase):
         self.hyoko = next(e for e in self.cat["entries"] if e["id"] == "hakucho-0001")
 
     def test_default_origin_is_yokohama_and_tokyo_can_be_chosen(self):
-        self.assertEqual(catalog.resolve_origin(CP), "横浜")
+        self.assertEqual(catalog.resolve_origin(CP), "東京")         # 2026-12-14(本人の決定 2026-12-07): 既定は東京駅(前は横浜)
+        self.assertEqual(catalog.resolve_origin(CP, "横浜"), "横浜")
         self.assertEqual(catalog.resolve_origin(CP, "東京"), "東京")
         with self.assertRaises(ValueError):
             catalog.resolve_origin(CP, "大阪")
 
     def test_hyoko_is_out_from_yokohama_and_edge_from_tokyo(self):
         self.assertIn("瓢湖", self.hyoko["name"])
-        y, t = catalog.range_from(CP, self.hyoko["point"]), catalog.range_from(CP, self.hyoko["point"], "東京")
+        y, t = catalog.range_from(CP, self.hyoko["point"], "横浜"), catalog.range_from(CP, self.hyoko["point"], "東京")     # 2026-12-14: 横浜を明示
+        self.assertEqual(catalog.range_from(CP, self.hyoko["point"]), t)                    # 省けば既定の東京から
         self.assertEqual((y["origin"], y["status"]), ("横浜", "out_of_range"))
         self.assertGreater(y["km"], CP["range_limit"]["max_km"])
         self.assertEqual((t["origin"], t["status"]), ("東京", "edge"))
@@ -490,7 +492,7 @@ class Origin(unittest.TestCase):
 
     def test_answer_says_out_of_range_from_yokohama(self):
         on, dates, p = self.part()
-        t = self.A.compose([p], now=on, dates=dates, policy=self.SP)
+        t = self.A.compose([p], now=on, dates=dates, policy=self.SP, origin="横浜")       # 2026-12-14: 既定が東京になったので横浜を明示
         head = t.split("## ")[0]
         self.assertIn("出発地: 横浜", head)                                              # 冒頭に 1 行
         rec = t.split("## 今回のおすすめ")[1].split("## ")[0]
@@ -511,7 +513,7 @@ class Origin(unittest.TestCase):
         far = {("新潟県", "試験市"): {"prefecture": "新潟県", "municipality": "試験市", "qid": "Q9", **self.hyoko["point"]}}
         rows = recs(*(item(u, name="端の公園", pref="新潟県", muni="試験市") for u in ("https://www.gotokyo.org/x", "https://www.jalan.net/y", "https://rurubu.jp/z")))
         es = guide.build_entries(rows, far, P, CP)
-        y = guide.find(es, themes={"桜"}, policy=P)
+        y = guide.find(es, themes={"桜"}, policy=P, origin="横浜")                          # 2026-12-14: 既定が東京になったので横浜を明示
         self.assertEqual(([e["name"] for e in y["out_of_range"]], y["recommend"]), (["端の公園"], []))
         self.assertEqual(y["out_of_range"][0]["distance"]["origin"], "横浜")
         t = guide.find(es, themes={"桜"}, policy=P, origin="東京")

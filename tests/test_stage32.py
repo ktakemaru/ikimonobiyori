@@ -149,7 +149,7 @@ class Region(unittest.TestCase):
         self.assertIn("試験の近い花園", t)
         self.assertNotIn("試験の遠い花園", t)
         self.assertNotIn("試験の座標なし", t)
-        self.assertIn("出発地: 横浜", t)
+        self.assertIn("出発地: 東京", t)               # 2026-12-14(本人の決定 2026-12-07): 既定の出発地は東京(前は横浜)
 
 
 class Ended(unittest.TestCase):

@@ -104,7 +104,7 @@ class PlacementAndDistance(unittest.TestCase):
         from ikimonobiyori import guide_brief as GB
         rules = " ".join(GB.cfg()["rules"])
         self.assertIn("おすすめの直後に置かない", rules)
-        self.assertIn("「横浜から直線で約6km」", rules)
+        self.assertIn("「東京から直線で約6km」", rules)                 # 2026-12-14: 既定の出発地は東京(前は「横浜から」)
 
     def test_origin_distance_passes(self):
         from ikimonobiyori import guide_brief as GB

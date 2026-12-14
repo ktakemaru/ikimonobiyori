@@ -117,7 +117,7 @@ class FlowOrder(Base):
 
     def test_scope_line_names_the_subjects(self):
         f, doc = self.run_flow(subjects=("autumn_leaves", "flowers", "birds"))
-        self.assertEqual(doc["lines"]["scope"], "紅葉・花・野鳥のおすすめです(横浜などの出発地から行ける範囲)。")
+        self.assertEqual(doc["lines"]["scope"], "紅葉・花・野鳥のおすすめです(東京などの出発地から行ける範囲)。")    # 2026-12-14: 既定は東京(前は横浜)
         self.assertEqual(set(doc["subjects"]), {"autumn_leaves", "flowers", "birds"})
 
 

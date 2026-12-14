@@ -18,17 +18,19 @@ public_venue_exception: [fireflies]
 # 希少種・生息地(entry.sensitive: true)の下限。公開会場の例外は効かない
 sensitive_min_location_precision: area_10km
 # 名所の範囲(段階14b。ビヨリシリーズの決まり: 東京・横浜からの直線距離 250 km 以内)。point のある件だけを検査する。
-# 起点の座標は東京駅・横浜駅の付近(Claude Code の知識による値。小数 3 桁)。地球の半径は球の近似(km)
+# 起点の座標は東京駅・横浜駅の付近(Claude Code の知識による値。小数 3 桁。東京はヤマビヨリ・ホシビヨリ・コンシェルの東京駅 35.681, 139.767 と同じ)。地球の半径は球の近似(km)
 range_limit:
   max_km: 250
   # 出発地(段階23 の続き。ユーザーの指示 2026-10-25: ハブのコンシェルと同じく既定は横浜、東京などを選べる)。距離は出発地から測り、範囲は出発地ごとに判定する
-  default_origin: 横浜
+  # 既定は東京(東京駅の座標。本人の決定 2026-12-07: ビヨリシリーズの距離の基準を東京駅にそろえる。ヤマビヨリ・ホシビヨリ・コンシェルの東京駅と同じ値。以前は横浜)
+  default_origin: 東京
   # 範囲の端(ユーザーの指示 2026-10-25): 出発地から edge_min_km 以上 max_km 以下は「範囲の端」と書く
   edge_min_km: {value: 240, source: "ユーザーの指示(2026-10-25):『240〜250 kmは「範囲の端」と書く』", provisional: false}
   earth_radius_km: 6371.0
   origins:
-    - {name: 東京, lat: 35.681, lon: 139.767}
-    - {name: 横浜, lat: 35.466, lon: 139.622}
+    # prefecture: 出発地の都県(出発地の表・市区町村の代表点に無い「東京」を引くとき origins.py が使う。observations/policy.yaml の origin_home と同じ)
+    - {name: 東京, lat: 35.681, lon: 139.767, prefecture: 東京都}
+    - {name: 横浜, lat: 35.466, lon: 139.622, prefecture: 神奈川県}
 
 # 段階62 第3部: 名所カタログの地形(tags.terrain)→ 地点の種類(ask/plan.yaml の aims.spot_kinds)。
 # 確認できた地形だけで決める。mountain は登山・山岳。高原・渓谷・滝は決めない(手軽な場所と山歩きの両方がある)

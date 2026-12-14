@@ -6,8 +6,9 @@ schema: ikimono-ask-policy/1
 # 対象を指定しない質問(「11/3のおすすめをおしえて」)で横断する、実装済みの対象(observations の対象)
 default_subjects: [autumn_leaves, flowers, birds]
 # 答えの冒頭で示す対象の範囲の呼び名(facts の scope_line)
-scope_line: "{labels}のおすすめです(横浜などの出発地から行ける範囲)。"
-default_origin: 横浜
+scope_line: "{labels}のおすすめです(東京などの出発地から行ける範囲)。"
+# 既定の出発地(本人の決定 2026-12-07: ビヨリシリーズの距離の基準を東京駅にそろえる。以前は横浜)
+default_origin: 東京
 # 地域の指定がない質問は、都道府県に縛らず登録済みの全範囲（出発地から片道250km前後。利用者の決定 2026-11-04）
 default_region: 全範囲
 

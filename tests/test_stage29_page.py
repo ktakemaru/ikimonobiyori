@@ -132,7 +132,7 @@ def entries(*specs, theme="野鳥"):
 
 
 def parts_for(es, on=date(2026, 10, 30), themes=("野鳥",)):
-    found = guide.find(es, themes=set(themes), on=on, policy=P)
+    found = guide.find(es, themes=set(themes), on=on, policy=P, origin="横浜")       # 2026-12-14: 既定が東京になったので、出発地の行に合わせて横浜を明示
     return found, guide.answer_parts(found, P, origin_line="出発地: 横浜", themes=set(themes))
 
 

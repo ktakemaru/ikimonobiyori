@@ -316,7 +316,7 @@ class FactCheckCatchesMistakes(unittest.TestCase):
     """test_stage29_page の「項目ごとの事実が find --text の 1 行と食い違わない」確認が、事実の欠け・数や名前の違いで落ちること(反例)。"""
 
     def setUp(self):
-        self.found = guide.find(guide.build()[0], themes={"野鳥", "冬鳥"}, on=date(2026, 10, 30), policy=P)
+        self.found = guide.find(guide.build()[0], themes={"野鳥", "冬鳥"}, on=date(2026, 10, 30), policy=P, origin="横浜")   # 2026-12-14: 横浜を明示
         self.parts = guide.answer_parts(self.found, P, origin_line="出発地: 横浜", themes={"野鳥", "冬鳥"})
         self.page = guide_page.build_page(self.parts, policy=P, now=TP.NOW, kind_notes=self.found.get("kind_notes") or [], photo_for=lambda n: None)
 

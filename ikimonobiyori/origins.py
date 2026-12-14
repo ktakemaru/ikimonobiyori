@@ -1,6 +1,6 @@
 """質問から取り出す出発地(段階57 第8部)。座標の表は data/ask/origins.yaml と data/guide/places.yaml(どちらも Wikidata で確認した値)。通信しない。
 
-- 取り出し: 「大宮から」「新宿発」。指定がなければ既定(横浜)。
+- 取り出し: 「大宮から」「新宿発」。指定がなければ既定(東京 = 東京駅。2026-12-07 の本人の決定。以前は横浜)。
 - 引き継ぎ: 直前の質問の追質問のときだけ。新しい質問で指定がなければ既定に戻す。どの場合も、使った出発地を 1 文で答えに書く。
 - 表にない出発地は、Wikidata で確かめて ask origin --add で手元のキャッシュ(IKIMONOBIYORI_DATA_DIR の下)に足す。確かめられなければ既定の距離で選ぶ。"""
 import json
@@ -67,7 +67,17 @@ def lookup(name, env=None):
         if key in p:
             r = p[key]
             return {"name": re.sub(r"[市区]$", "", key) if len(key) > 2 else key, "lat": r["lat"], "lon": r["lon"], "prefecture": r.get("prefecture"), "qid": r.get("qid")}
-    return _cache(env).get(name)
+    return _cache(env).get(name) or _policy_origin(name)
+
+
+def _policy_origin(name):
+    """名所カタログの方針の起点(range_limit.origins)。表・市区町村の代表点・手元のキャッシュに無いときだけ(東京 = 東京駅。
+    市区町村の代表点の無い「東京」を既定にしたため。2026-12-14 指示書 第2部)。横浜は市の代表点で引けるので、今までどおりそちら。"""
+    pol = yamlcache.load(DATA_FILES_DIR / "catalog" / "policy.yaml")
+    for o in ((pol or {}).get("range_limit") or {}).get("origins") or []:
+        if o.get("name") == name:
+            return {"name": o["name"], "lat": o["lat"], "lon": o["lon"], "prefecture": o.get("prefecture"), "qid": None}
+    return None
 
 
 def municipal_point(city):
