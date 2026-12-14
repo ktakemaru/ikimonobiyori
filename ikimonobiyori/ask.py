@@ -459,6 +459,10 @@ class Flow:
             raise ValueError(f"読んだ事実の JSON を読めない: {e}") from e
         batch = batch if isinstance(batch, list) else [batch]
         out = O.record(batch, env=self.env, now=self.clock())
+        warn = O.count_only_warning(batch)                               # 2026-12-16(本人の決定 4 番): 数だけの状態は警告だけ(止めない)
+        if warn:
+            print(warn, file=sys.stderr)
+            out["warnings"] = [warn]
         from . import pending_sources as PS                             # 本人の返事 6(2026-11-28): 公式の区分のページは一覧に自動で残す・ほかは案内の 1 行
         ps = PS.after_record(out.get("records"), env=self.env, now=self.clock())
         for h in ps["hints"]:
