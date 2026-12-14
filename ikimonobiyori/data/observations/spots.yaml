@@ -736,6 +736,75 @@ spots:
     bird_area: kanagawa_sagami
     # 段階38: 探鳥地ごとの範囲(公園の代表点を方針の location_precision = 小数2桁に丸めた値。元は出典の記事の座標)。半径は方針の既定(2km)
     bird_range: {lat: 35.53, lon: 139.39, radius_km: null, source: "https://ja.wikipedia.org/wiki/相模原公園(記事の座標。2026-11-01 に読んだ)", checked_on: "2026-11-01"}
+  # 2026-12-15(本人の決定 2026-12-14: 野鳥の地域の表に東京の分を足す): 都内の探鳥地。リポジトリに今ある座標・区域だけで作った(Web で新しく探していない)。
+  # 座標の出典の無い探鳥地(東京港野鳥公園・井の頭恩賜公園・石神井公園・不忍池・多摩川河口・皇居周辺)は足していない
+  # → 2026-12-15(本人の決定。12/15 の報告 9章 4番): 東京港野鳥公園・石神井公園・明治神宮・多摩川河口(羽田水辺の楽校)を足した(下の obs-yacho-0011〜0014)。
+  #   所在地は公的なページで確かめ、座標は国土地理院の住所検索(番地まで)。方針の location_precision = 小数2桁に丸めた。
+  #   井の頭恩賜公園は所在地に番地が無い(東京都建設局のマネジメントプラン)ので座標未確認のまま足していない。不忍池は台帳に承認済みの上野恩賜公園のページが無いので足していない
+  - id: obs-yacho-0009
+    subject: birds
+    name: 水元公園
+    prefecture: 東京都
+    city: 葛飾区
+    area: 都内
+    pages: []
+    search: "水元公園 野鳥 カワセミ"
+    # 探鳥地ごとの範囲: 紅葉の名所 obs-kouyou-0067(水元公園)の point(Wikidata Q3541303 の座標 P625。35.786, 139.869)を方針の location_precision = 小数2桁に丸めた値。半径は方針の既定(2km)
+    bird_range: {lat: 35.79, lon: 139.87, radius_km: null, source: "Wikidata Q3541303(水元公園)の座標 P625(obs-kouyou-0067 の point と同じ。2026-11-06 に読んだ)", checked_on: "2026-11-06"}
+  - id: obs-yacho-0010
+    subject: birds
+    name: 葛西臨海公園 鳥類園
+    prefecture: 東京都
+    city: 江戸川区
+    area: 都内
+    catalog_ref: yacho-0002
+    pages: []
+    search: "葛西臨海公園 鳥類園 野鳥"
+    # 公園の代表点の出典が無いため、探鳥地ごとの範囲(bird_range)は付けない。区域は既存の kasai(data/sites.yaml。葛西臨海公園周辺・半径10km)
+    bird_area: kasai
+  # 2026-12-15: 座標 = 国土地理院 住所検索(https://msearch.gsi.go.jp/address-search/AddressSearch)に所在地をかけた結果を小数2桁に丸めた値。半径は方針の既定(2km)
+  - id: obs-yacho-0011
+    subject: birds
+    name: 東京港野鳥公園
+    prefecture: 東京都
+    city: 大田区
+    area: 都内
+    catalog_ref: yacho-0001
+    pages: []
+    search: "東京港野鳥公園 野鳥"
+    # 住所検索の結果: 東京都大田区東海三丁目１番 35.58392, 139.758606(2026-12-15)
+    bird_range: {lat: 35.58, lon: 139.76, radius_km: null, source: "所在地: 東京観光財団(GO TOKYO)「東京港野鳥公園」https://www.gotokyo.org/jp/spot/497/index.html の「東京都大田区東海3－1」、座標: 国土地理院 住所検索(2026-12-15)", checked_on: "2026-12-15"}
+  - id: obs-yacho-0012
+    subject: birds
+    name: 石神井公園
+    prefecture: 東京都
+    city: 練馬区
+    area: 都内
+    pages: []
+    search: "石神井公園 野鳥"
+    # 住所検索の結果: 東京都練馬区石神井台一丁目２６番 35.738823, 139.596802(2026-12-15)
+    bird_range: {lat: 35.74, lon: 139.6, radius_km: null, source: "所在地: 練馬区「区内の都立公園」https://www.city.nerima.tokyo.jp/kankomoyoshi/annai/fukei/nerima_park/kunai/toritukouen.html の「石神井台1丁目26番1号」、座標: 国土地理院 住所検索(2026-12-15)", checked_on: "2026-12-15"}
+  - id: obs-yacho-0013
+    subject: birds
+    name: 明治神宮
+    prefecture: 東京都
+    city: 渋谷区
+    area: 都内
+    pages: []
+    search: "明治神宮 野鳥"
+    # 住所検索の結果: 東京都渋谷区代々木神園町１番１号 35.669868, 139.702255(2026-12-15)
+    bird_range: {lat: 35.67, lon: 139.7, radius_km: null, source: "所在地: 東京観光財団(GO TOKYO)「明治神宮」https://www.gotokyo.org/jp/spot/76/index.html の「東京都渋谷区代々木神園町1-1」、座標: 国土地理院 住所検索(2026-12-15)", checked_on: "2026-12-15"}
+  - id: obs-yacho-0014
+    subject: birds
+    name: 多摩川河口
+    prefecture: 東京都
+    city: 大田区
+    area: 都内
+    pages: []
+    search: "多摩川河口 干潟 野鳥"
+    note: "多摩川河口の干潟の観察地点(大田区の干潟観察会の集合場所)"
+    # 地点は羽田水辺の楽校(大田区の干潟観察会の集合場所)。住所検索の結果: 東京都大田区本羽田三丁目２９番 35.545769, 139.738754(2026-12-15)
+    bird_range: {lat: 35.55, lon: 139.74, radius_km: null, source: "所在地: 大田区「干潟観察会」https://www.city.ota.tokyo.jp/seikatsu/sumaimachinami/kankyou/hogo/higata-kansatsukai_202404-202405.html の集合場所「羽田水辺の楽校(大田区本羽田三丁目29番)」、座標: 国土地理院 住所検索(2026-12-15)", checked_on: "2026-12-15"}
   - id: obs-kouyou-0053
     subject: autumn_leaves
     name: "養老渓谷"

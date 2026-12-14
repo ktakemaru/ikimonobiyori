@@ -1776,18 +1776,36 @@ def inat_refresh_plan(cands, d, now, *, origin=None, env=None, policy=None, cat_
     cat_pol = cat_pol or catalog_mod.load_policy()
     origin = origin or cat_pol["range_limit"]["default_origin"]
     limit = _v(_inat_policy(policy)["max_requests_per_question"])
-    near = {}
+    near, region_near = {}, {}
     for c in cands:
         a = c.get("bird_area")
         if a:
             dk = _distance(c, origin, cat_pol)
-            near[a] = min(near.get(a, float("inf")), dk if dk is not None else float("inf"))
+            if dk is None and a.startswith(PARK_AREA_PREFIX):     # 2026-12-15: 名所の座標が無い探鳥地(水元公園)は、出典つきの探鳥地の範囲の
+                pa = _area_by_id(a) or {}                         # 中心(丸めた値)で測る。取る順だけに使う(答えの距離には使わない)
+                if pa.get("lat") is not None and pa.get("lon") is not None:
+                    dk = catalog_mod.range_from(cat_pol, {"lat": pa["lat"], "lon": pa["lon"]}, origin)["km"]
+            dk = dk if dk is not None else float("inf")
+            near[a] = min(near.get(a, float("inf")), dk)
             rid = region_area_id(c.get("prefecture"), policy) if a.startswith(PARK_AREA_PREFIX) else None
             if rid:
-                near[rid] = -1.0                          # 段階38: 季節らしさを決める地域全体の区域を先に
+                region_near[rid] = min(region_near.get(rid, float("inf")), dk)
+    # 段階38: 季節らしさを決める地域全体の区域は、その都県の探鳥地より先に取る。
+    # 2026-12-15(本人の決定。12/15 の報告 9章 3番): 出発地の都県(方針の origin_home)の地域の区域をいちばん先に、
+    # ほかの都県の地域の区域は、その都県のいちばん近い探鳥地の直前(出発地の近くの探鳥地より後)にする。
+    # 東京から聞いたとき、神奈川県の地域の区域が上限 10 のうち 3 を使い、都内の探鳥地が次の回に回っていたため。
+    home = region_area_id((policy.get("origin_home") or {}).get(origin), policy)
+    first = set()
+    for rid, dk in region_near.items():
+        if rid == home:
+            first.add(rid)
+            near[rid] = -1.0
+        else:
+            near[rid] = dk                                # 同じ距離なら地域の区域が先(下の並べ方の 4 つ目)
     sts = [x for x in (inat_status(a, d, now, env=env, policy=policy) for a in sorted(near)) if x]
     rank = {"none": 0, "out_of_period": 0, "stale": 1}
-    todo = sorted([x for x in sts if x["state"] != "fresh"], key=lambda x: (not x["area"].startswith(REGION_AREA_PREFIX), rank[x["state"]], near[x["area"]], x["area"]))
+    todo = sorted([x for x in sts if x["state"] != "fresh"], key=lambda x: (x["area"] not in first, rank[x["state"]], near[x["area"]],
+                                                                         not x["area"].startswith(REGION_AREA_PREFIX), x["area"]))
     used, areas, deferred = 0, [], []
     for x in todo:
         if used + x["requests"] <= limit:
@@ -2435,6 +2453,7 @@ def facts(subject, *, region=None, dates, now, origin=None, env=None, policy=Non
         if x["prefecture"] is None:                            # 段階73 第3部: 市区町村の代表点の表(guide/places.yaml)に都県があれば、その都県(長野県の答えに飯能市の天覧山が入った不具合)
             x["prefecture"] = prefecture_of_city(g["city"], *[r.get("city") for r in g["rows"]])
     all_f = [fact_for(c, by_c[c["id"]], dates, today, subject, policy, origin, cat_pol, wide) for c in cands]
+    cat_ref = {c["id"]: c.get("catalog_ref") for c in cands if c.get("catalog_ref")}
     for x in extra.values():
         if x["prefecture"] is None and x["area"] is None and len(reg["prefectures"]) == 1 and not reg["areas"]:
             x["prefecture"] = reg["prefectures"][0]         # 都道府県 1 つだけの地域で、記録に場所の手がかりがないとき(従来どおり。複数の都県では、どれか分からないので入れない)
@@ -2468,7 +2487,11 @@ def facts(subject, *, region=None, dates, now, origin=None, env=None, policy=Non
         _today = now.date() if hasattr(now, "date") else now
         f["festivals"] = [x for x in festivals_mod.for_spot(f["id"], _today, subject=subject, tags={"city": f.get("city")})
                           if festival_on_dates(x, dates)]          # 段階67 第2部・第3部: 同じ町のまつり・対象の合うもの・対象の日に関係するものだけ
-        f["practical"] = practical_for_dates((f.get("practical") or []) + festivals_mod.practical_for(f["id"], _today), dates, policy)      # 段階53 第4部: 読めた公式ページの実用情報
+        prac = festivals_mod.practical_for(f["id"], _today)
+        ref = cat_ref.get(f["id"])
+        if ref and ref != f["id"]:                         # 2026-12-15: カタログの名所を参照する観察の名所(東京港野鳥公園)は、カタログの id の実用情報も使う
+            prac += [x for x in festivals_mod.practical_for(ref, _today) if x not in prac]
+        f["practical"] = practical_for_dates((f.get("practical") or []) + prac, dates, policy)      # 段階53 第4部: 読めた公式ページの実用情報
     range_warnings = []
     if subject == "birds":
         inat_cache = {}

@@ -1800,6 +1800,11 @@ def _plan_parts(plan, subject=None):
     """計画の中の (対象, 順位の並び, 選んだ候補, 今年の情報がない候補) を、節・期間・対象ごとに集める。"""
     out = []
     sj = plan.get("subject") if plan.get("subject") not in (None, "all", "areas", "periods") else subject
+    if sj is None:                                       # 2026-12-15(本人の決定 12番): 期間が 2 つの計画(「カモを見に行きたい」= 今週末と来週末)の
+        inner = {(seg.get("plan") or {}).get("subject") for seg in plan.get("segments") or [] if isinstance(seg.get("plan"), dict)}   # まとめの順位の行は
+        inner -= {None, "all", "areas", "periods"}       # 対象を持たない。節(期間ごと)の対象が 1 つにそろっていれば、その対象にする(候補の行の対象が空にならないように)
+        if len(inner) == 1:
+            sj = inner.pop()
     if plan.get("ranking") or plan.get("picks"):
         out.append((sj, plan.get("ranking") or [], plan.get("picks") or [], plan.get("no_this_year") or []))
     for seg in plan.get("segments") or []:
@@ -1932,7 +1937,7 @@ def load(bid, env=None):
     return json.loads((brief_dir(env) / f"{bid}.json").read_text(encoding="utf-8"))
 
 
-def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin=None):
+def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin=None, bird_refresh=None):
     """質問の文 → 資料(dict)。今の ask answer と同じ材料・同じ計画を、記録を残さずに(quiet)作る。
     origin: 引数の出発地(ask brief --origin。2026-12-01)。省くと今までどおり質問の文から決める。表に無い名前は ValueError。"""
     from . import answer_run as AR
@@ -1949,7 +1954,8 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
     from . import answer_plan as AP
     tok = AP.GUIDE_RANK.set(True)                        # 続き 第2部: ガイドの資料の順位だけ、日付の無い現況を例年の目安と同じに数える
     try:
-        res = AR.run(question, now=now, env=env, workdir=work, quiet=True, clock=clock, obs_kw=obs_kw, origin=origin)
+        res = AR.run(question, now=now, env=env, workdir=work, quiet=True, clock=clock, obs_kw=obs_kw, origin=origin,
+                     bird_refresh=bird_refresh)           # 2026-12-15: 野鳥の集計の取り直し(build_refreshed から。読み直しを切ったときは渡さない)
     finally:
         AP.GUIDE_RANK.reset(tok)
     cond = res.get("cond") or {}
@@ -2462,13 +2468,22 @@ def attach_refresh(doc, result, c=None):
     return doc
 
 
-def build_refreshed(question, *, now, env=None, prev=None, http_get=None, clock=None, sleep=None, origin=None, no_refresh=False):
+def build_refreshed(question, *, now, env=None, prev=None, http_get=None, clock=None, sleep=None, origin=None, no_refresh=False,
+                    inat_get=None):
     """段階85 第1部: 資料を作り、資料に入る候補の現況のページを読み直す(有効期間切れ・上限つき)。記録が変わったら作り直す。
     no_refresh(ask brief --no-refresh。2026-12-01): 読み直さない(通信の入口を呼ばない)。auto_refresh は通信しないときと同じ形で、
-    refused に引数で切ったことを入れる。origin: 引数の出発地(build と同じ)。"""
+    refused に引数で切ったことを入れる。origin: 引数の出発地(build と同じ)。
+    野鳥の集計(2026-12-15。本人の決定。12/15 の報告 9章 2番): 計画の型の質問で野鳥の集計が古ければ、ask の手順と同じく
+    1 回 inat_refresh.max_requests_per_question まで取り直す(段階38)。no_refresh のときは取り直さない。inat_get: テストの偽の取得。"""
     from . import auto_refresh as AU
     c = cfg()
-    doc = build(question, now=now, env=env, prev=prev, origin=origin)
+    bird = None if no_refresh else {k: v for k, v in (("http_get", inat_get), ("sleep", sleep)) if v is not None}
+    if bird is not None:                                 # 作り直した資料(同じ質問の前の資料が open_once_hours の中にある)では取り直さない(1 問で上限まで)
+        from . import current_status as CS
+        from . import species_alias
+        if CS.previous_brief({"question": species_alias.normalize(question)[0], "id": None, "now": now.isoformat()}, env, c):
+            bird = None
+    doc = build(question, now=now, env=env, prev=prev, origin=origin, bird_refresh=bird)
     if not (c.get("auto_refresh") or {}).get("enabled") or not doc.get("refresh_pages"):
         return _rebuilt_missing(doc, env, c)
     kw = {k: v for k, v in (("clock", clock), ("sleep", sleep)) if v is not None}
