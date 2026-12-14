@@ -81,6 +81,29 @@ class CardHit(unittest.TestCase):
         self.assertTrue(GB.species_hit(spw, "カモの食べ方 カモ類"))
 
 
+class TownSpots(unittest.TestCase):
+    """市区町村の名所の絞り込み(_subject_spots)でも、カモの種で当て、ユリカモメだけの名所は外す。"""
+    def test_town_spots_use_member_species(self):
+        spots = [{"name": "試験の池", "subject": "birds", "kinds": ["ヒドリガモ"]},
+                 {"name": "試験の沼", "subject": "birds", "kinds": ["ユリカモメ"]},
+                 {"name": "試験の川", "subject": "birds", "kinds": ["カモ類"]}]
+        got = [s["name"] for s in GB._subject_spots(spots, {"question": "カモを見たい", "subjects": ["birds"]}, GB.cfg())]
+        self.assertEqual(got, ["試験の池", "試験の川"])
+
+    def test_yurikamome_town_spots_unchanged(self):
+        spots = [{"name": "試験の池", "subject": "birds", "kinds": ["ヒドリガモ"]},
+                 {"name": "試験の沼", "subject": "birds", "kinds": ["ユリカモメ"]}]
+        got = [s["name"] for s in GB._subject_spots(spots, {"question": "ユリカモメを見たい", "subjects": ["birds"]}, GB.cfg())]
+        self.assertEqual(got, ["試験の沼"])
+
+
+class ThemeCardGuard(unittest.TestCase):
+    def test_guard_can_be_turned_off_for_theme_cards(self):
+        # 「ユリカモメを見たい」のテーマのカード(テーマの語「カモ」)は、今までどおり文字の並びで当てる(ズグロカモメのカードが残る)
+        self.assertTrue(GB.species_hit(["カモ"], "ズグロカモメ一般", guard=False))
+        self.assertFalse(GB.species_hit(["カモ"], "ズグロカモメ一般"))
+
+
 class PhotoReadingUnchanged(unittest.TestCase):
     def test_group_word_is_not_a_photo_species(self):
         self.assertNotIn("カモ", SA.alias_table())                        # 種の名前の書き方の表(写真・カードの照合)に仲間の語を足していない
