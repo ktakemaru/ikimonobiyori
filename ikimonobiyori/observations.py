@@ -47,6 +47,19 @@ def load_policy(path=None):
     return yamlcache.load(path or POLICY_PATH)
 
 
+def count_only_warning(batch, policy=None):
+    """2026-12-16(本人の決定 4 番): 状態が数だけ(「8羽」「40種」)の記録の警告の 1 行。無ければ None(記録は止めない)。"""
+    C = ((policy or load_policy()).get("record") or {}).get("count_only_state") or {}
+    if not C.get("re"):
+        return None
+    items = []
+    for r in batch if isinstance(batch, list) else [batch]:
+        st = str((r or {}).get("state") or "").strip() if isinstance(r, dict) else ""
+        if st and re.match(C["re"], st):
+            items.append(f"{r.get('name') or r.get('spot') or ''}「{st}」")
+    return C["warning"].format(items="・".join(items)) if items else None
+
+
 def load_spots(path=None):
     return yamlcache.load(path or SPOTS_PATH)
 
@@ -2618,6 +2631,10 @@ def main(argv=None, http_get=None, clock=None):
         batch = json.loads(Path(a.batch).read_text(encoding="utf-8"))
         out = record(batch if isinstance(batch, list) else [batch])
         out.pop("records")
+        warn = count_only_warning(batch)                  # 2026-12-16(本人の決定 4 番): 数だけの状態は警告だけ(止めない)
+        if warn:
+            print(warn, file=sys.stderr)
+            out["warnings"] = [warn]
         print(json.dumps(out, ensure_ascii=False, indent=1))
         return 1 if out["rejected"] else 0
     if a.cmd == "normalize":

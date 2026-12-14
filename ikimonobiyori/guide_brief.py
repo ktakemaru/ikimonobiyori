@@ -347,6 +347,8 @@ def _subject_spots(spots, cond, c):
         spots = [s for s in spots if T["subject_of"].get(s.get("subject")) in subs]
     sps = GM.species_names(cond.get("question") or "")
     if sps:
+        from . import season_place as SP
+        sps = sps + [m for g in sps for m in SP.group_members().get(g, []) if m not in sps]   # 2026-12-16: 仲間の語(カモ)はデータにあるカモの種でも当てる
         spots = [s for s in spots if species_hit(sps, " ".join([s["name"], *(s.get("kinds") or [])]), c)]
     return spots
 
@@ -1396,6 +1398,9 @@ def _cards(question, res, c, cand_names=(), months=(), event_texts=()):
     tw = _theme_words(question, (res.get("cond") or {}).get("subjects") or [] if plan_like and not places else [], c)   # 場所・知識の質問は質問の語のテーマだけ
     if tw and len(out) < c["max_cards"]:
         theme = []
+        from . import guide_materials as GM
+        from . import season_place as SP
+        guard = bool(set(SP.group_members()) & set(GM.species_names(question)))   # 2026-12-16: カタカナの守りは仲間の語(カモ)を聞かれたときだけ(「ユリカモメ」の質問のテーマのカードは今までどおり)
         for r in shown:
             if not _general_card(r, c):
                 continue                                  # 特定の場所のカードは一般の話にしない
@@ -1403,7 +1408,7 @@ def _cards(question, res, c, cand_names=(), months=(), event_texts=()):
             if ms and months and not set(ms) & set(months):
                 continue
             blob = " ".join([r.get("title") or "", r.get("subject") or "", r.get("place") or ""] + list(r.get("facts") or []))
-            hit = sum(1 for w in tw if species_hit([w], blob, c))      # 段階80 E(提案1): 桜の語で芝桜のカードを引かない
+            hit = sum(1 for w in tw if species_hit([w], blob, c, guard=guard))      # 段階80 E(提案1): 桜の語で芝桜のカードを引かない
             if hit:
                 theme.append((-hit, r.get("title") or "", r))
         push([r for _h, _t, r in sorted(theme, key=lambda x: (x[0], x[1]))], L["theme"])
@@ -1449,13 +1454,17 @@ def _excluded_topic(card, question, c):
     return any(m.group(0) not in (question or "") for m in re.finditer(ex, head))
 
 
-def species_hit(words, blob, c=None):
-    """段階79 第3部: 種の名前が文にあるか。別の語の一部(「梅雨」の梅)は数えない(guide_mode.yaml の species_blob_exclude_re)。"""
+def species_hit(words, blob, c=None, guard=True):
+    """段階79 第3部: 種の名前が文にあるか。別の語の一部(「梅雨」の梅)は数えない(guide_mode.yaml の species_blob_exclude_re)。
+    guard: 仲間の語(カモ)は前後がカタカナでないときだけ当てる(2026-12-16)。False なら今までどおり文字の並びで当てる。"""
     c = c or cfg()
     ws = [w for w in words if w]
     # 聞かれた種の名前そのものに当たる語(「芝桜」の質問の芝桜)は外さない(段階79 第4部の追記)
     b = re.sub(c.get("species_blob_exclude_re") or r"(?!)", lambda m: m.group(0) if any(m.group(0) in w for w in ws) else "", blob or "")
-    return any(w in b for w in ws)
+    from . import season_place as SP
+    if not guard:
+        return any(w in b for w in ws)
+    return any(SP.word_in(w, b) for w in ws)                # 2026-12-16: 仲間の語(カモ)は前後がカタカナでないときだけ(「ユリカモメ」に当てない)
 
 
 def _narrative(cards, question, cond, cands, sprows, months, c, extra_ok=None):

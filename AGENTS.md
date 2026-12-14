@@ -16,7 +16,7 @@ Claude Code と Codex は同じ規則に従う(`CLAUDE.md` と `AGENTS.md` は�
 3. **時刻は ISO 8601 でオフセット必須。欠損は 0 で埋めず `null`。** 現在時刻は外から注入する(`--now`)。同じ入力・同じ `now` なら同じ出力(決定論)。
 4. **出力の契約は `biyori-proposal/1`。** 正本はビヨリコンシェルの `schemas/` にあり、このリポジトリで変えない。`tests/contract/` は検査用の写し(`tests/contract/README.md`)。契約の変更が要るときは、提案としてユーザーに報告して承認を待つ。
 5. **挙動を変えない。** 閾値・式・band の判定・出力の項目を変えたいときは、変更せず「提案」としてユーザーに報告して承認を待つ。
-6. **Python のコードが行う実通信(`--live`)は、ユーザーがその場で認めたときだけ。**写真の取得（`guide photos-ensure`・`photos-prefetch`・`ask photos`・`guide page` が補う分）は、利用者の承認B（2026-11-03）により確認なしで行ってよい**（段階39。通信先・間隔・1 回の上限は方針 `photos` のまま）。ただし iNaturalist の集計と写真は、質問のときに古ければ自分で取りに行く(段階38。利用者の決定 2026-11-01)。** `ask brief` は、資料に入る候補の、台帳で承認済みの現況のページと施設の情報ページ(有効期間切れ)を確認なしで読み直す(段階85・本人の判断 2026-11-15。1 問 5 ページ・25 秒まで。robots.txt・間隔・`netlog` は `ask research` と同じ)。WebSearch・WebFetch による公開ページの読み取りはこの規則の対象外で、自由に行う(段階34。通信の作法は「段階34の方針」)。
+6. **Python のコードが行う実通信(`--live`)は、ユーザーがその場で認めたときだけ。**写真の取得（`guide photos-ensure`・`photos-prefetch`・`ask photos`・`guide page` が補う分）は、利用者の承認B（2026-11-03）により確認なしで行ってよい**（段階39。通信先・間隔・1 回の上限は方針 `photos` のまま）。ただし iNaturalist の集計と写真は、質問のときに古ければ自分で取りに行く(段階38。利用者の決定 2026-11-01)。** `ask brief` は、資料に入る候補の、台帳で承認済みの現況のページと施設の情報ページ(有効期間切れ)を確認なしで読み直す(段階85・本人の判断 2026-11-15。1 問 5 ページ・25 秒まで。robots.txt・間隔・`netlog` は `ask research` と同じ)。野鳥の集計も取り直す(1 問 10 リクエストまで。作り直しでは取り直さない)。WebSearch・WebFetch による公開ページの読み取りはこの規則の対象外で、自由に行う(段階34。通信の作法は「段階34の方針」)。
    - テストは通信しない(ソケットは `tests/nonet.py` で禁止、子プロセスも `tests/nonet_child/` で禁止、`BIYORI_UNDER_TEST=1` は `--live` を常に拒否)。テストから子プロセスを起動するのは `tests/helpers.py` の `run_child` / `run_child_env` だけ。
    - Open-Meteo などの `--live` には `BIYORI_ALLOW_LIVE=1`・明示的な `--max-requests`・計測フック(`BIYORI_REQ_LOG`。開発を中止した biyori-hub の `hub/measure/`)が要る(このリポジトリ単独では実通信しない)。
    - **iNaturalist(段階38。利用者の決定 2026-11-01)**: 野鳥の集計(`ask inat-refresh`・`observations inat-refresh`)と写真(`ask photos`・`guide photos-*`)は、yamabiyori が単体で Open-Meteo を取りに行くのと同じ考え方で、単体でも取りに行く。そのときはイキモノビヨリ自身の小さな上限(`ikimonobiyori/netbudget.py`)の下で: 1 回の実行の上限(集計は `inat_refresh.max_requests_per_question` = 10、写真は `photos.max_requests_per_run` = 80、例年この時期の観察記録の集計 `seasonal_obs fetch`・`taxa` は `max_requests_per_run` = 60・間隔 1.5 秒。段階83・84)、同じホストへの間隔 1 秒以上、宣言済みホスト(`api.inaturalist.org`・`static.inaturalist.org`・`inaturalist-open-data.s3.amazonaws.com`、Commons の承認済みホスト)だけ、実行ごとの記録(時刻・種類・ホスト・回数・状態コード)を `IKIMONOBIYORI_DATA_DIR` の下の `netlog/requests.jsonl` に残す。ask の手順(質問のとき)は利用者に確認せずに取りに行く。直接のコマンド(`observations inat-refresh`・`guide photos-*`・`seasonal_obs fetch`・`seasonal_obs taxa`)は `BIYORI_ALLOW_LIVE=1`・`--live`・`--max-requests` が要る。ハブから呼ばれる(`BIYORI_REQ_LOG` がある)ときは、これまでどおりハブの計測フックを使う(`BIYORI_ALLOW_LIVE=1` が要る)。
@@ -74,7 +74,7 @@ Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内�
 
 ### C. 読み方・記録(エージェントが公開ページを読むとき)
 - 公開ページの読み取り(WebSearch・WebFetch)は自由(利用者に確認しない)。1 回の質問で検索・取得は各 8 回が目安(必要なら理由を残して超えてよい)。個人情報・この環境の情報を URL・検索語に入れない。GET・公開ページだけ、同じホストへ 1 秒以上空ける。robots.txt や応答で自動アクセスを拒否されたら読まず、人が開く URL にする。ログイン・フォーム・有料壁は回避しない。WebFetch がなければ `web-fetch` のサブエージェント。
-- **記録を残す(必ず。答えの前に)**: `ask record --batch reads.json`(`--out-dir` を省くとデータ置き場に書く。1 件: subject・spot か name+city・state の原文・state_date(_text)・typical・event・practical・notice・url・publisher・source_class)。読んだ時刻はコードが入れる(`--read-at` は渡さない)。検索で見つけた事実も記録してから使う。場所の表記ゆれは `ask place-alias`。
+- **記録を残す(必ず。答えの前に)**: `ask record --batch reads.json`(`--out-dir` を省くとデータ置き場に書く。1 件: subject・spot か name+city・state の原文・state_date(_text)・typical・event・practical・notice・url・publisher・source_class)。読んだ時刻はコードが入れる(`--read-at` は渡さない)。検索で見つけた事実も記録してから使う。数には何の数かを添える(白鳥の飛来数 8羽など)。場所の表記ゆれは `ask place-alias`。
 - 個別のコマンド(デバッグ用): `ikimonobiyori.ask prepare` → `ikimonobiyori.ask record` → `ikimonobiyori.ask facts` → `ask plan`(plan の `sections` に従う。見出しは節が2つ以上のときだけ)→ `ask skeleton` → `ask polish-check` / `ikimonobiyori.ask verify`(`--reply`)。評価表は `docs/ask-rubric.md`。答えの組み立て(段階48): 結論が先、狙い別の節、今週末の見込みは根拠つき、読めなかった項目は「確認できていません」。
 
 ### D. ガイド型・野草・野鳥の現況
@@ -125,7 +125,7 @@ Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内�
 
 | 作業 | コマンド | 目安 | 出どころ |
 |---|---|---|---|
-| 資料を作る | `ask brief` | 読み直しあり 23.6 秒・なしは未計測 | 11/28・1 回 |
+| 資料を作る | `ask brief` | 読み直しあり 23.6 秒・なしは未計測。野鳥の集計の取り直しあり 31〜32 秒(取り直しなし 8〜20 秒) | 11/28・1 回、12/15・4 回 |
 | 広く調べて答える(検索あり) | 検索〜`ask verify` | 約 3 分(2:09〜3:13) | 11/28・12 回 |
 | 手元の情報で答える(検索なし) | `ask brief`〜`ask verify` | 約 1 分半(1:07〜1:37) | 11/28〜29・4 回 |
 | 写真つきページ(広く調べる) | `ask brief`〜`ask page-reply` | 8〜10 分(8:40・検索なしの回) | 12/4・1 回 |

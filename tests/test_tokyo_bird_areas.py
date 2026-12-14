@@ -102,6 +102,14 @@ class TokyoSpotsWithAddressCoordinates(unittest.TestCase):
             self.assertIn("国土地理院 住所検索", br["source"])
             self.assertEqual((round_coord(br["lat"], prec), round_coord(br["lon"], prec)), (br["lat"], br["lon"]))   # 丸めた値だけ
 
+    def test_inokashira_is_added_with_the_house_number_of_the_park_office(self):
+        s = next(x for x in REAL["spots"] if x["id"] == "obs-yacho-0015")
+        self.assertEqual((s["name"], s["city"]), ("井の頭恩賜公園", "武蔵野市"))
+        self.assertIn("御殿山1-18-31", s["bird_range"]["source"])
+        self.assertIn("国土地理院 住所検索", s["bird_range"]["source"])
+        self.assertIsNone(s["bird_range"]["radius_km"])                  # 半径は既定(前回の 4 か所と同じ)
+        self.assertIn("案内所", s["note"])
+
     def test_tokyo_port_spot_points_to_the_catalog_entry(self):
         s = next(x for x in REAL["spots"] if x["id"] == "obs-yacho-0011")
         self.assertEqual(s["catalog_ref"], "yacho-0001")                  # 今年の現況(レンジャーブログ)は今までどおりカタログから
@@ -117,7 +125,8 @@ class TokyoSpotsWithAddressCoordinates(unittest.TestCase):
 
     def test_places_without_house_numbers_are_not_added(self):
         names = {s["name"] for s in REAL["spots"] if s.get("subject") == "birds"}
-        self.assertNotIn("井の頭恩賜公園", names)                          # 所在地に番地が無い(座標未確認)
+        # 2026-12-16(本人の決定。12/15 の報告 10章 2番): 井の頭恩賜公園は GO TOKYO の所在地(番地まで。公園の案内所)で足した
+        # (前は「所在地に番地が無い(座標未確認)」で足していないことを確かめていた)。不忍池は今までどおり
         self.assertNotIn("不忍池", names)                                  # 台帳に承認済みの上野恩賜公園のページが無い
 
 
