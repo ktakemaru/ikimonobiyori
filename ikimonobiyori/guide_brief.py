@@ -1455,7 +1455,8 @@ def species_hit(words, blob, c=None):
     ws = [w for w in words if w]
     # 聞かれた種の名前そのものに当たる語(「芝桜」の質問の芝桜)は外さない(段階79 第4部の追記)
     b = re.sub(c.get("species_blob_exclude_re") or r"(?!)", lambda m: m.group(0) if any(m.group(0) in w for w in ws) else "", blob or "")
-    return any(w in b for w in ws)
+    from . import season_place as SP
+    return any(SP.word_in(w, b) for w in ws)                # 2026-12-16: 仲間の語(カモ)は前後がカタカナでないときだけ(「ユリカモメ」に当てない)
 
 
 def _narrative(cards, question, cond, cands, sprows, months, c, extra_ok=None):

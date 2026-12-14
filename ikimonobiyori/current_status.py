@@ -792,7 +792,7 @@ def open_records(question, cond, now, env=None, c=None, species_words=None, olde
             text = " ".join(str(r.get(k) or "") for k in ("state", "kind", "name"))
             if sj == "flowers" and r.get("part"):            # 本人の決定(2026-11-28): 場所を分けた記録は、その記録の花としてだけ(「コスモス園」の皇帝ダリアはコスモスではない)
                 text = O.part_kind(r, [], flower_names) or text
-            if words and not any(w in text for w in words):
+            if words and not any(_sp_word_in(w, text) for w in words):   # 2026-12-16: 仲間の語(カモ)は前後がカタカナでないときだけ
                 continue
             name, pref, city = _record_name(r, cands, policy)
             if not name:
@@ -1064,3 +1064,9 @@ def open_step_lines(bid, target, c=None):
                      blocked="・".join(target.get("blocked_domains") or []),
                      known="・".join(target.get("known_prefectures") or []) or "なし",
                      todo="・".join(target.get("todo_groups") or []) or "なし") for x in OC["step_lines"]]
+
+
+def _sp_word_in(w, text):
+    """仲間の語(カモ)は前後がカタカナでないときだけ当てる(season_place.word_in)。"""
+    from . import season_place as SP
+    return SP.word_in(w, text)

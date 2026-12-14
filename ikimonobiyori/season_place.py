@@ -34,6 +34,38 @@ def _catalog_kinds():
     return sorted((k for k in out if k and len(k) >= 2), key=len, reverse=True)
 
 
+_KATA = "ァ-ヺー"
+
+
+def group_members(c=None):
+    """仲間の語 → データにある種(season_place.yaml の group_members)。名所・カード・記録を選ぶときだけに使う(写真の種の読み方には使わない)。"""
+    return (c or cfg()).get("group_members") or {}
+
+
+def word_in(w, text, c=None):
+    """語が文にあるか。仲間の語(カモ)は前後がカタカナでないときだけ(「ユリカモメ」の「カモ」に当てない)。"""
+    if not w or not text:
+        return False
+    if w in group_members(c):
+        return re.search(f"(?<![{_KATA}]){re.escape(w)}(?![{_KATA}])", text) is not None
+    return w in text
+
+
+def _find_kind(k, rest, c):
+    if k in group_members(c):
+        m = re.search(f"(?<![{_KATA}]){re.escape(k)}(?![{_KATA}])", rest)
+        return m.start() if m else -1
+    return rest.find(k)
+
+
+def _with_members(doc, c):
+    """仲間の語の種は、当てる語にデータにある種を足す(「カモ」→ マガモ・コガモ…)。"""
+    mem = group_members(c).get(doc["name"])
+    if mem:
+        doc["match"] = doc["match"] + [m for m in mem if m not in doc["match"]]
+    return doc
+
+
 def _sp_doc(sp):
     return {"name": sp["name"], "match": list(sp["match"]), "words": list(sp.get("words") or sp["match"]), "includes": list(sp.get("includes") or [])}
 
@@ -59,11 +91,11 @@ def resolve_all(question, c=None):
         return keep
     found, rest = [], q                                   # 段階82 第1部: 質問に出たカタログの種をすべて(「ツバキとサザンカ」は 2 つ。出た順)
     for k in _catalog_kinds():
-        i = rest.find(k)
+        i = _find_kind(k, rest, c)                        # 仲間の語(カモ)は前後がカタカナでないときだけ
         if i >= 0:
             found.append((i, k))
-            rest = rest.replace(k, "\0" * len(k))
-    return [{"name": k, "match": [k], "words": [k], "includes": []} for _i, k in sorted(found)]
+            rest = rest[:i] + "\0" * len(k) + rest[i + len(k):] if k in group_members(c) else rest.replace(k, "\0" * len(k))
+    return [_with_members({"name": k, "match": [k], "words": [k], "includes": []}, c) for _i, k in sorted(found)]
 
 
 def resolve_species(question, c=None):
@@ -108,12 +140,13 @@ def _guide_entries():
 
 def _matches(text, match, sp=None, c=None):
     """種の語に当たるか。ほかの種の、より長い語に当たる語(梅の質問の「蝋梅」)は外す(その種が includes にあるときは含める)。"""
-    if not text or not any(m in text for m in match):
+    c0 = c or cfg()
+    if not text or not any(word_in(m, text, c0) for m in match):  # 仲間の語(カモ)は前後がカタカナでないときだけ
         return False
     if sp is None:
         return True
-    c = c or cfg()
-    best = max(len(m) for m in match if m in text)
+    c = c0
+    best = max(len(m) for m in match if word_in(m, text, c))
     inc = set(sp.get("includes") or [])
     for other in c["species"]:
         if other["name"] == sp["name"] or other["name"] in inc:
