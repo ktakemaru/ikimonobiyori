@@ -106,6 +106,15 @@ class TokyoSpotsWithAddressCoordinates(unittest.TestCase):
         s = next(x for x in REAL["spots"] if x["id"] == "obs-yacho-0011")
         self.assertEqual(s["catalog_ref"], "yacho-0001")                  # 今年の現況(レンジャーブログ)は今までどおりカタログから
 
+    def test_tokyo_port_keeps_the_practical_info_of_the_catalog_entry(self):
+        """観察の名所(obs-yacho-0011)にしても、カタログの id(yacho-0001)に付けた実用情報(開園時間・アクセス)が出る。"""
+        now = datetime(2026, 12, 15, 10, 0, tzinfo=JST)
+        with tempfile.TemporaryDirectory() as t:
+            d = O.facts("birds", region="全範囲", dates=D, now=now, origin="東京", env={"IKIMONOBIYORI_DATA_DIR": t})
+        c = next(x for x in d["candidates"] if x["id"] == "obs-yacho-0011")
+        texts = [p["text"] for p in c.get("practical") or []]
+        self.assertTrue(any(x.startswith("開園") for x in texts), texts)
+
     def test_places_without_house_numbers_are_not_added(self):
         names = {s["name"] for s in REAL["spots"] if s.get("subject") == "birds"}
         self.assertNotIn("井の頭恩賜公園", names)                          # 所在地に番地が無い(座標未確認)

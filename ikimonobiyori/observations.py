@@ -2453,6 +2453,7 @@ def facts(subject, *, region=None, dates, now, origin=None, env=None, policy=Non
         if x["prefecture"] is None:                            # 段階73 第3部: 市区町村の代表点の表(guide/places.yaml)に都県があれば、その都県(長野県の答えに飯能市の天覧山が入った不具合)
             x["prefecture"] = prefecture_of_city(g["city"], *[r.get("city") for r in g["rows"]])
     all_f = [fact_for(c, by_c[c["id"]], dates, today, subject, policy, origin, cat_pol, wide) for c in cands]
+    cat_ref = {c["id"]: c.get("catalog_ref") for c in cands if c.get("catalog_ref")}
     for x in extra.values():
         if x["prefecture"] is None and x["area"] is None and len(reg["prefectures"]) == 1 and not reg["areas"]:
             x["prefecture"] = reg["prefectures"][0]         # 都道府県 1 つだけの地域で、記録に場所の手がかりがないとき(従来どおり。複数の都県では、どれか分からないので入れない)
@@ -2486,7 +2487,11 @@ def facts(subject, *, region=None, dates, now, origin=None, env=None, policy=Non
         _today = now.date() if hasattr(now, "date") else now
         f["festivals"] = [x for x in festivals_mod.for_spot(f["id"], _today, subject=subject, tags={"city": f.get("city")})
                           if festival_on_dates(x, dates)]          # 段階67 第2部・第3部: 同じ町のまつり・対象の合うもの・対象の日に関係するものだけ
-        f["practical"] = practical_for_dates((f.get("practical") or []) + festivals_mod.practical_for(f["id"], _today), dates, policy)      # 段階53 第4部: 読めた公式ページの実用情報
+        prac = festivals_mod.practical_for(f["id"], _today)
+        ref = cat_ref.get(f["id"])
+        if ref and ref != f["id"]:                         # 2026-12-15: カタログの名所を参照する観察の名所(東京港野鳥公園)は、カタログの id の実用情報も使う
+            prac += [x for x in festivals_mod.practical_for(ref, _today) if x not in prac]
+        f["practical"] = practical_for_dates((f.get("practical") or []) + prac, dates, policy)      # 段階53 第4部: 読めた公式ページの実用情報
     range_warnings = []
     if subject == "birds":
         inat_cache = {}
