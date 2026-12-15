@@ -196,7 +196,14 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: exact
+    # 住所検索の結果: 神奈川県平塚市寺田縄４９６番地 35.357536, 139.309372(2026-12-16)
+    point:
+      lat: 35.36
+      lon: 139.31
+      elevation_m: null
+      source: "所在地: 花菜ガーデン https://kana-garden.com/ の「神奈川県平塚市寺田縄496-1」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: approved
     tags:
       prefecture: 神奈川県
@@ -833,7 +840,14 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: exact
+    # 住所検索の結果: 神奈川県川崎市川崎区大師町４番 35.534119, 139.729446(2026-12-16)
+    point:
+      lat: 35.53
+      lon: 139.73
+      elevation_m: null
+      source: "所在地: 川崎大師平間寺 https://www.kawasakidaishi.com/ の「神奈川県川崎市川崎区大師町4-48」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: approved
     tags:
       prefecture: 神奈川県
@@ -1044,7 +1058,14 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: exact
+    # 住所検索の結果: 神奈川県横浜市旭区上白根町１４２５番地 35.501602, 139.526138(2026-12-16)
+    point:
+      lat: 35.5
+      lon: 139.53
+      elevation_m: null
+      source: "所在地: 里山ガーデン https://www.satoyama-garden.jp/welcome/ の「神奈川県横浜市旭区上白根町1425-4」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: approved
     tags:
       prefecture: 神奈川県
@@ -1097,7 +1118,14 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: exact
+    # 住所検索の結果: 神奈川県秦野市堀山下１５１３番地 35.424973, 139.168518(2026-12-16)
+    point:
+      lat: 35.42
+      lon: 139.17
+      elevation_m: null
+      source: "所在地: 神奈川県公園協会 https://www.kanagawa-park.or.jp/hadanotokawa/ の「神奈川県秦野市堀山下1513」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: approved
     tags:
       prefecture: 神奈川県
@@ -1146,7 +1174,14 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: exact
+    # 住所検索の結果: 神奈川県川崎市多摩区長尾二丁目８番 35.607861, 139.571274(2026-12-16)
+    point:
+      lat: 35.61
+      lon: 139.57
+      elevation_m: null
+      source: "所在地: 生田緑地ばら苑 https://www.ikuta-rose.jp/open/open.html の「神奈川県川崎市多摩区長尾2丁目8番1号」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: candidate
     tags:
       prefecture: 神奈川県
@@ -1165,7 +1200,14 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 栃木県佐野市町谷町１１２番地 36.324848, 139.631744(2026-12-16)
+    point:
+      lat: 36.32
+      lon: 139.63
+      elevation_m: null
+      source: "所在地: 栃ナビ! https://www.tochinavi.net/spot/home/?id=3375 の「栃木県佐野市町谷町112-1」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-04'
@@ -1176,7 +1218,7 @@ entries:
       terrain: [mountain]
       flower_kinds: [カタクリ]
       care_note: 群生地では、花を採らない（乱掘は群生地が減る原因になる）。柵や園路の外に出て踏み荒らさない。
-      source: Claude Code が付けた(段階44。利用者の指示 2026-11-04。出どころは sources に書いた紹介サイトなど・公式のページ。座標は公式の地図で確認できていないので point を入れない)
+      source: Claude Code が付けた(段階44。利用者の指示 2026-11-04。出どころは sources に書いた紹介サイトなど・公式のページ。座標は住所検索(2026-12-16))
     sources:
       - {url: "https://www.tochinavi.net/spot/home/?id=3375", title: "栃ナビ! 佐野市万葉自然公園 かたくりの里（紹介サイト。所在地 佐野市町谷町112-1・駐車場100台・見頃3月中旬より4月上旬）", checked_on: '2026-11-04'}
       - {url: "https://summer.walkerplus.com/odekake/detail/ar0309s77294/", title: "ウォーカープラス 万葉自然公園 かたくりの里（紹介サイト。毎年3月から4月、約150万株）", checked_on: '2026-11-04'}
@@ -1196,7 +1238,14 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 栃木県日光市所野１５３１番地 36.807148, 139.588699(2026-12-16)
+    point:
+      lat: 36.81
+      lon: 139.59
+      elevation_m: null
+      source: "所在地: 日光市観光協会 https://www.nikko-kankou.org/spot/595 の「栃木県日光市所野1531」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-04'
@@ -1207,7 +1256,7 @@ entries:
       terrain: [highland]
       flower_kinds: [ニッコウキスゲ]
       care_note: 群生地では、花を採らない。ロープや柵の内側に入って踏み荒らさない（植物は踏みつけに弱い）。
-      source: Claude Code が付けた(段階44。利用者の指示 2026-11-04。出どころは sources に書いた紹介サイトなど・公式のページ。座標は公式の地図で確認できていないので point を入れない)
+      source: Claude Code が付けた(段階44。利用者の指示 2026-11-04。出どころは sources に書いた紹介サイトなど・公式のページ。座標は住所検索(2026-12-16))
     sources:
       - {url: "https://www.nikko-kankou.org/spot/595", title: "日光市観光協会（日光旅ナビ）キスゲ平園地（所在地 日光市所野1531。ヤマビルへの注意の記載あり）", checked_on: '2026-11-04'}
       - {url: "https://www.env.go.jp/guide/info/ecojin/park/20210616.html", title: "環境省 find国立公園 日光国立公園（2021年6月16日。霧降高原のニッコウキスゲ、キスゲ平園地）", checked_on: '2026-11-04'}
@@ -1289,7 +1338,14 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 神奈川県相模原市緑区川尻４３０７番地 35.60075, 139.296371(2026-12-16)
+    point:
+      lat: 35.6
+      lon: 139.3
+      elevation_m: null
+      source: "所在地: みんなのカメラ https://www.minnacamera.com/spots/1048 の「神奈川県相模原市緑区川尻4307」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-04'
@@ -1300,7 +1356,7 @@ entries:
       terrain: [mountain]
       flower_kinds: [カタクリ]
       care_note: 群生地では、花を採らない（乱掘は群生地が減る原因になる）。柵や園路の外に出て踏み荒らさない。
-      source: Claude Code が付けた(段階44。利用者の指示 2026-11-04。座標は公式の地図で確認できていないので point を入れない)
+      source: Claude Code が付けた(段階44。利用者の指示 2026-11-04。座標は住所検索(2026-12-16))
     sources:
       - {url: "https://www.minnacamera.com/spots/1048", title: "みんなのカメラ 城山かたくりの里（撮影スポットの紹介サイト。所在地 相模原市緑区川尻4307・開園期間 3月第2土曜〜4月第3日曜・駐車場無料・三脚や機材、足を柵内へ入れない）", checked_on: '2026-11-04'}
     note: "公式（相模原市など）のページは読めなかったので、出どころは紹介サイト1件（仮。公式ではない）。私有林を春の約6週間だけ公開する。入園料は大人500円とも700円とも書かれていて食い違うため、現地で確認する。ペットは入園できない"
@@ -1406,7 +1462,14 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 東京都江東区亀戸三丁目６番１号 35.702053, 139.820358(2026-12-16)
+    point:
+      lat: 35.7
+      lon: 139.82
+      elevation_m: null
+      source: "所在地: 東京観光財団(GO TOKYO) https://www.gotokyo.org/jp/spot/ev197/index.html の「東京都江東区亀戸3丁目6番1号」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-08'
@@ -1416,7 +1479,7 @@ entries:
       city: 江東区
       terrain: [temple_shrine, urban]
       flower_kinds: [藤]
-      source: Claude Code が付けた(段階64 第6部。GO TOKYO(東京観光財団)のページの本文。所在地「東京都江東区亀戸3丁目6番1号」。座標は未確認)
+      source: Claude Code が付けた(段階64 第6部。GO TOKYO(東京観光財団)のページの本文。所在地「東京都江東区亀戸3丁目6番1号」。座標は住所検索(2026-12-16))
     sources:
       - {url: "https://www.gotokyo.org/jp/spot/ev197/index.html", title: "GO TOKYO 亀戸天神社 藤まつり(東京観光財団。2026年の行事は終了と明記)", checked_on: '2026-11-08'}
     note: "GO TOKYO に「藤の花は4月上旬から中旬にかけて咲き始めます。」とある(見頃ではなく咲き始めの時期)。2026年の藤まつり(4/4〜4/30)は行事の期間で、例年の時期には使わない。2027年の日程は未確認"
@@ -1465,7 +1528,14 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 東京都府中市南町六丁目３２番 35.656895, 139.473511(2026-12-16)
+    point:
+      lat: 35.66
+      lon: 139.47
+      elevation_m: null
+      source: "所在地: 府中文化振興財団 https://www.fuchu-cpf.or.jp/museum/hanagoyomi/index.html の「東京都府中市南町6-32」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-08'
@@ -1475,7 +1545,7 @@ entries:
       city: 府中市
       terrain: [garden]
       flower_kinds: [梅, アジサイ, ヒガンバナ]
-      source: Claude Code が付けた(段階64 第6部。GO TOKYO(東京観光財団)のページの本文。所在地「東京都府中市南町6-32」。座標は未確認)
+      source: Claude Code が付けた(段階64 第6部。GO TOKYO(東京観光財団)のページの本文。所在地「東京都府中市南町6-32」。座標は住所検索(2026-12-16))
     sources:
       - {url: "https://www.gotokyo.org/jp/new-and-now/new-and-trending/260209/topics.html", title: "GO TOKYO 東京の冬に咲く梅(2026年2月9日作成。約120品種・1,300本以上)", checked_on: '2026-11-08'}
     note: "梅は約120品種・1,300本以上(GO TOKYO)。ページの「例年2月上旬から3月中旬」は東京全体の記載で、この施設の例年の時期ではないので flower_windows に入れない。梅まつりの期間は今年の行事(2027年は未確認)"
@@ -1503,7 +1573,14 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 栃木県足利市迫間町６０７番地 36.314274, 139.52037(2026-12-16)
+    point:
+      lat: 36.31
+      lon: 139.52
+      elevation_m: null
+      source: "所在地: あしかがフラワーパーク https://www.ashikaga.co.jp/ の「栃木県足利市迫間町607」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-08'
@@ -1513,7 +1590,7 @@ entries:
       city: 足利市
       terrain: [garden]
       flower_kinds: [藤, ツツジ, つつじ, 花菖蒲]
-      source: Claude Code が付けた(段階64 第6部。公式サイトのトップの季節の一覧。所在地「栃木県足利市迫間町607」。座標は未確認)
+      source: Claude Code が付けた(段階64 第6部。公式サイトのトップの季節の一覧。所在地「栃木県足利市迫間町607」。座標は住所検索(2026-12-16))
     sources:
       - {url: "https://www.ashikaga.co.jp/", title: "あしかがフラワーパーク公式(季節の一覧「ふじのはな物語」4月中旬～5月中旬 藤・ツツジ・シャクナゲ)", checked_on: '2026-11-08'}
     note: "公式サイトのトップの季節の一覧に「4月中旬～5月中旬 藤・ツツジ・シャクナゲ」とある(花ごよみのページの時期は画像で、本文の記載なし)。年の記載のない季節の一覧の値"
@@ -1613,7 +1690,14 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 静岡県熱海市梅園町８番１１号 35.097084, 139.060776(2026-12-16)
+    point:
+      lat: 35.1
+      lon: 139.06
+      elevation_m: null
+      source: "所在地: 熱海市観光協会 https://www.ataminews.gr.jp/event/355 の「静岡県熱海市梅園町8-11」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-09'
@@ -1623,7 +1707,7 @@ entries:
       city: 熱海市
       terrain: [garden]
       flower_kinds: [梅, ロウバイ, 水仙]
-      source: Claude Code が付けた(段階65 第2部。熱海市の梅の開花情報(令和6年12月27日更新)と梅園のページ(令和8年3月11日更新)の本文。所在地は未確認。座標は未確認)
+      source: Claude Code が付けた(段階65 第2部。熱海市の梅の開花情報(令和6年12月27日更新)と梅園のページ(令和8年3月11日更新)の本文。座標は住所検索(2026-12-16))
     sources:
       - {url: "https://www.city.atami.lg.jp/hana/1003681/1003692/index.html", title: "熱海市 熱海梅園 梅 開花情報(令和6年12月27日更新。開花時期 1月から3月)", checked_on: '2026-11-09'}
       - {url: "https://www.city.atami.lg.jp/kanko/kankoshisetsu/1001832/1001834.html", title: "熱海市 熱海梅園(令和8年3月11日更新。梅 60品種469本)", checked_on: '2026-11-09'}
@@ -1711,7 +1795,14 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 神奈川県小田原市曽我別所８０７番地 35.303501, 139.183823(2026-12-16)
+    point:
+      lat: 35.3
+      lon: 139.18
+      elevation_m: null
+      source: "所在地: 神奈川県観光協会 https://kanagawa-kankou.or.jp/courses/49 の「神奈川県小田原市曽我別所807-17」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-09'
@@ -1721,7 +1812,7 @@ entries:
       city: 小田原市
       terrain: [garden]
       flower_kinds: [梅]
-      source: Claude Code が付けた(段階65 第2部。小田原市の「小田原の梅」(2023-03-28 更新)の本文。所在地「小田原市曽我別所ほか」。座標は未確認)
+      source: Claude Code が付けた(段階65 第2部。小田原市の「小田原の梅」(2023-03-28 更新)の本文。所在地「小田原市曽我別所ほか」。座標は住所検索(2026-12-16))
     sources:
       - {url: "https://www.city.odawara.kanagawa.jp/kanko/Flower/odawaraplum.html", title: "小田原市 小田原の梅(2023年3月28日更新。曽我梅林 約3万5千本)", checked_on: '2026-11-09'}
       - {url: "https://www.pref.kanagawa.jp/documents/77370/10.pdf", title: "神奈川県 県西地域県政総合センター 散策コースのパンフレット(令和8年3月発行。曽我梅林の梅 1月下旬〜3月上旬)", checked_on: '2026-12-14'}
@@ -1762,7 +1853,14 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 神奈川県鎌倉市長谷三丁目１１番２号 35.312553, 139.53392(2026-12-16)
+    point:
+      lat: 35.31
+      lon: 139.53
+      elevation_m: null
+      source: "所在地: 鎌倉市観光協会 https://www.trip-kamakura.com/advertisement/detail.php?id=130 の「神奈川県鎌倉市長谷3丁目11-2」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-09'
@@ -1773,7 +1871,7 @@ entries:
       terrain: [garden]
       flower_kinds: [アジサイ]
       care_note: あじさい路の順路を守る。
-      source: Claude Code が付けた(段階68 第2部。出典の公式ページの本文を 2026-11-09 に読んだ。座標は未確認)
+      source: Claude Code が付けた(段階68 第2部。出典の公式ページの本文を 2026-11-09 に読んだ。座標は住所検索(2026-12-16))
     sources:
       - {url: "https://www.trip-kamakura.com/advertisement/detail.php?id=130", title: "鎌倉市観光協会 2026年【あじさい情報】鎌倉市内の開花状況について(例年の時期の記載あり)", checked_on: '2026-11-09'}
     note: "あじさい路の有料期間(2026年は6/5から)は行事・運営の期間なので例年の時期に入れない"
@@ -1821,7 +1919,14 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 東京都あきる野市深沢３６８番地 35.745777, 139.202988(2026-12-16)
+    point:
+      lat: 35.75
+      lon: 139.2
+      elevation_m: null
+      source: "所在地: あきる野市観光協会 https://www.akirunokanko.com/?p=338 の「東京都あきる野市深沢368」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-09'
@@ -1832,7 +1937,7 @@ entries:
       terrain: [mountain]
       flower_kinds: [アジサイ]
       care_note: 山の斜面の道から外れない。
-      source: Claude Code が付けた(段階68 第2部。出典の公式ページの本文を 2026-11-09 に読んだ。座標は未確認)
+      source: Claude Code が付けた(段階68 第2部。出典の公式ページの本文を 2026-11-09 に読んだ。座標は住所検索(2026-12-16))
     sources:
       - {url: "https://www.akirunokanko.com/?p=338", title: "あきる野観光協会 南沢あじさい山(約1万株)", checked_on: '2026-11-09'}
     note: "入山料・開山期間は年で違う(記事ごとに金額が違う)ので持たない"
@@ -1939,7 +2044,14 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 東京都葛飾区堀切二丁目１９番 35.742409, 139.82608(2026-12-16)
+    point:
+      lat: 35.74
+      lon: 139.83
+      elevation_m: null
+      source: "所在地: 葛飾区 https://www.city.katsushika.lg.jp/institution/1000096/1006888.html の「東京都葛飾区堀切2-19-1」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-09'
@@ -1949,7 +2061,7 @@ entries:
       city: 葛飾区
       terrain: [garden]
       flower_kinds: [花菖蒲]
-      source: Claude Code が付けた(段階68 第2部。出典の公式ページの本文を 2026-11-09 に読んだ。座標は未確認)
+      source: Claude Code が付けた(段階68 第2部。出典の公式ページの本文を 2026-11-09 に読んだ。座標は住所検索(2026-12-16))
     sources:
       - {url: "https://www.city.katsushika.lg.jp/institution/1000096/1006888.html", title: "葛飾区 施設案内 堀切菖蒲園(2026年6月25日更新)", checked_on: '2026-11-09'}
     note: "葛飾菖蒲まつりの期間は行事なので例年の時期に入れない。入園無料・9時〜17時"
@@ -2417,7 +2529,14 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 山梨県甲府市酒折三丁目４番３号 35.661674, 138.596741(2026-12-16)
+    point:
+      lat: 35.66
+      lon: 138.6
+      elevation_m: null
+      source: "所在地: やまなし観光推進機構 https://www.yamanashi-kankou.jp/special/umenohana.html の「山梨県甲府市酒折3丁目4-3」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-10'
@@ -2429,7 +2548,7 @@ entries:
       - garden
       flower_kinds:
       - 梅
-      source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は未確認)
+      source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は住所検索(2026-12-16))
     sources:
     - url: https://www.yamanashi-kankou.jp/special/umenohana.html
       title: 富士の国やまなし観光ネット 山梨・おすすめ梅の名所(2025年3月1日更新)
@@ -2450,7 +2569,14 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 山梨県甲斐市牛句２８１４番地 35.701252, 138.519135(2026-12-16)
+    point:
+      lat: 35.7
+      lon: 138.52
+      elevation_m: null
+      source: "所在地: やまなし観光推進機構 https://www.yamanashi-kankou.jp/special/umenohana.html の「山梨県甲斐市牛句2814」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-10'
@@ -2462,7 +2588,7 @@ entries:
       - garden
       flower_kinds:
       - 梅
-      source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は未確認)
+      source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は住所検索(2026-12-16))
     sources:
     - url: https://www.yamanashi-kankou.jp/special/umenohana.html
       title: 富士の国やまなし観光ネット 山梨・おすすめ梅の名所(2025年3月1日更新)
@@ -3169,7 +3295,14 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 神奈川県寒川町宮山３２１番地 35.376957, 139.381927(2026-12-16)
+    point:
+      lat: 35.38
+      lon: 139.38
+      elevation_m: null
+      source: "所在地: 寒川町観光協会 https://www.samukawa-kankou.jp/samukawa-winter-himawari/ の「神奈川県高座郡寒川町宮山321」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: approved
     approved_by: user
     approved_at: '2026-11-28'
@@ -3201,7 +3334,14 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 神奈川県湯河原町鍛冶屋９２３番地 35.159801, 139.091064(2026-12-16)
+    point:
+      lat: 35.16
+      lon: 139.09
+      elevation_m: null
+      source: "所在地: 湯河原町観光協会 https://www.yugawara.or.jp/sightseeing/657/ の「神奈川県足柄下郡湯河原町鍛冶屋923」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-12-13'
@@ -3211,7 +3351,7 @@ entries:
       city: 湯河原町
       terrain: [garden]
       flower_kinds: [梅]
-      source: Claude Code が付けた(指示書 followup §4・本人の決定 10 番。湯河原温泉観光協会の幕山公園(湯河原梅林)のページの本文。所在地「神奈川県足柄下郡湯河原町鍛冶屋923」。座標はページに無いので未確認)
+      source: Claude Code が付けた(指示書 followup §4・本人の決定 10 番。湯河原温泉観光協会の幕山公園(湯河原梅林)のページの本文。所在地「神奈川県足柄下郡湯河原町鍛冶屋923」。座標は住所検索(2026-12-16))
     sources:
       - {url: "https://www.yugawara.or.jp/sightseeing/657/", title: "湯河原温泉 公式観光サイト 幕山公園(湯河原梅林)(白梅・紅梅 約4,000本)", checked_on: '2026-12-13'}
     annual_events:   # 公式ページの「例年」の行事の期間(例年の見頃ではない。年つきの日付が無いので events には入れない)

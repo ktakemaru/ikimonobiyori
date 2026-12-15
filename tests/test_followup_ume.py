@@ -21,7 +21,7 @@ class Yugawara(unittest.TestCase):
         self.assertEqual(e["tags"]["flower_kinds"], ["梅"])
         self.assertEqual(e["tags"]["city"], "湯河原町")
         self.assertFalse(e.get("flower_windows"))                       # 行事の期間は例年の時期にしない
-        self.assertNotIn("point", e)                                    # ページに座標が無い(推測で書かない)
+        self.assertIn("国土地理院 住所検索", e["point"]["source"])       # 2026-12-16: ページの所在地を住所検索にかけた座標(推測で書かない)
         ev = e["annual_events"][0]
         self.assertEqual((ev["name"], ev["text"], ev["publisher"]), ("梅の宴", "例年2月上旬〜3月中旬", "湯河原温泉観光協会"))
 
