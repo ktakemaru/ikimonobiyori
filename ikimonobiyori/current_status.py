@@ -56,9 +56,10 @@ def _base(name):
     return re.split(r"[(（]", name or "")[0].strip()
 
 
-def asked_places(question, cands, c):
+def asked_places(question, cands, c, named=()):
     """質問が名前を挙げた山(guide_brief._asked_mountains)と、質問の場所の語と名前が同じ候補。→ [{name, names, site_ref, cands, subjects}]。
-    今ある読み取りの範囲だけ(新しい読み取りを足さない)。地域・エリアだけの質問は対象にしない。"""
+    named: 名所の表の名前で読んだ場所(guide_brief.named_places。2026-12-16)。括弧の前の名前が同じ候補も聞かれた名所にする。
+    地域・エリアだけの質問は対象にしない。"""
     from . import guide_brief as GB
     from . import observations as O
     from . import research as RS
@@ -80,7 +81,7 @@ def asked_places(question, cands, c):
     taken = {O._key(n) for p in out for n in p["names"]}
     for r in cands:
         k = O._key(r.get("name"))
-        if k and k not in taken and any(O._key(w) == k for w in words):
+        if k and k not in taken and (any(O._key(w) == k for w in words) or any(r in GB._named_rows(x["name"], [r]) for x in named)):
             out.append({"name": r["name"], "names": sorted({r["name"], *(r.get("merged_from") or [])}), "site_ref": None,
                         "ids": [(r.get("place_id") or "").split(":", 1)[-1]] if r.get("place_id") else [], "cands": [r]})
             taken.add(k)
@@ -157,12 +158,12 @@ def _existing_current(F_rows, place):
     return [f for f in F_rows if f.get("kind") == "current" and f.get("place") in names]
 
 
-def add_facts(F, question, cond, cands, now, env, c):
+def add_facts(F, question, cond, cands, now, env, c, named=()):
     """聞かれた名所の記録を事実に足し(既にある 1 件は指すだけ)、→ {places: [...]}(資料の current_status の元)。"""
     from . import observations as O
     C = cfg(c)
     policy = O.load_policy()
-    places = asked_places(question, cands, c)
+    places = asked_places(question, cands, c, named)
     out = []
     for p in places:
         recs = place_records(p, cond, now, env, policy)
