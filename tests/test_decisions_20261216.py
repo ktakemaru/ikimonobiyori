@@ -93,5 +93,44 @@ class SearchedByHeading(unittest.TestCase):
             self.assertFalse([x for x in again["research"]["targets"] if x.get("kind") == "open_breadth"])
 
 
+class SeasonByPlace(unittest.TestCase):
+    """#10: 「今は例年の時期」を、名所ごとの時期で判断する。"""
+    A = [{"name": "試験の丘(作り物)", "start": "11-11", "end": "12-20"}, {"name": "試験の丘(作り物)", "start": "04-01", "end": "04-20"}]
+    B = [{"name": "試験の湖(作り物)", "start": "10-21", "end": "12-10"}]
+
+    def line(self, day, rows):
+        from ikimonobiyori import season_place as SP
+        t = SP.cfg()["text"]
+        got = SP.season_line(day, rows, t)
+        if got:
+            self.assertTrue(SP.is_season_line(got, t))
+        return got
+
+    def test_past_and_coming_places_are_named(self):
+        got = self.line(date(2026, 12, 16), self.A + self.B)
+        self.assertTrue(got.startswith("試験の丘(作り物)は、今は例年の時期にあたります。試験の湖(作り物)は、例年の時期は過ぎました。"), got)
+        got = self.line(date(2026, 10, 25), self.A + self.B)
+        self.assertTrue(got.startswith("試験の湖(作り物)は、今は例年の時期にあたります。試験の丘(作り物)は、例年の時期はこれからです。"), got)
+
+    def test_all_in_season_or_none(self):
+        self.assertTrue(self.line(date(2026, 12, 5), self.A + self.B).startswith("今は例年の時期にあたります。"))
+        self.assertIsNone(self.line(date(2026, 8, 1), self.A + self.B))
+
+    def test_many_names_are_shortened(self):
+        rows = [{"name": f"試験{i}", "start": "12-01", "end": "12-31"} for i in range(5)] + self.B
+        self.assertIn("試験0・試験1・試験2など5か所は、今は", self.line(date(2026, 12, 16), rows))
+
+    def test_february_29(self):
+        rows = [{"name": "試験の梅(作り物)", "start": "02-01", "end": "02-29"}] + self.B
+        self.assertIn("試験の梅(作り物)は、例年の時期はこれからです。", self.line(date(2026, 12, 1), rows))
+
+    def test_winter_cherry_brief(self):
+        with _Env():
+            d = GB.build("冬桜はいつ見られる?", now=NOW)
+        txt = [f["content"] for f in d["facts"] if "今は例年の時期" in f["content"]]
+        self.assertEqual(len(txt), 1)
+        self.assertIn("桜山公園は、今は例年の時期にあたります。城峯公園は、例年の時期は過ぎました。", txt[0])
+
+
 if __name__ == "__main__":
     unittest.main()

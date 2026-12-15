@@ -1094,7 +1094,7 @@ def _species_leads(F, sprows, now, c):
     for sp, lines in GM.species_leads(rows or [dict(r, start=None, end=None) for r in sprows], today, c).items():
         lead_re = re.compile("^" + re.escape(sp) + "は、例年.+が目安です。$")
         old_lead = [f for f in F.rows if lead_re.match(f["content"])]
-        old_when = [f for f in F.rows if f["content"] == t["in_season"] or re.match("^" + re.escape(t["off_season"]).replace(r"\{month\}", r"\d+") + "$", f["content"])]
+        old_when = [f for f in F.rows if SP.is_season_line(f["content"], t) or re.match("^" + re.escape(t["off_season"]).replace(r"\{month\}", r"\d+") + "$", f["content"])]
         for olds, new in ((old_lead, lines[0]), (old_when, lines[1] if len(lines) > 1 else "")):
             if new is None or (not new and not olds):
                 continue
