@@ -990,6 +990,40 @@ def _species_facts(F, sprows, cands, cond, c):
                       "reasons": [R["label"]] + ([r["note"]] if r.get("note") else [])})
 
 
+def _place_key(name):
+    from . import observations as O
+    return O._key(re.sub(r"[(（].*$", "", name or ""))
+
+
+def _species_rank_filter(question, cands, sprows, facts, c):
+    """種を名指しした質問で、順位の付いた行(計画の順位)を、聞かれた種の名所だけにする。→ (候補, 外した名前, 聞かれた種の名所の鍵 か None)
+    聞かれた種の名所 = 種の名所の一覧(sprows)にある場所と、現況・例年の目安の事実にその種が出てくる場所。min_places に満たなければ絞らない。
+    種が無い質問・順位の無い経路では何もしない(鍵は None)。"""
+    from . import guide_materials as GM
+    R = c.get("species_rank_filter") or {}
+    if not R or not sprows or not any(r.get("rank") is not None for r in cands):
+        return cands, [], None
+    key = _place_key
+    words = GM.species_match_words(question)
+    asked = {key(r["name"]) for r in sprows} | {key(n) for n in getattr(sprows, "dropped", ()) or ()}
+    for f in facts:
+        if f.get("place") and f["kind"] in ("current", "typical") and key(f["place"]) not in asked:
+            body = re.sub(re.escape(f["place"]), "", f["content"])       # 場所の名前の中の語(梅の名前の公園など)では数えない
+            if species_hit(words, body, c):
+                asked.add(key(f["place"]))
+    have = {key(r["name"]) for r in cands} & asked
+    if len(have) < R["min_places"]["value"]:
+        return cands, [], asked
+    keep = [r for r in cands if r.get("rank") is None or key(r["name"]) in asked]
+    dropped = [r["name"] for r in cands if r not in keep]
+    n = 0
+    for r in keep:
+        if r.get("rank") is not None and dropped:
+            n += 1
+            r["rank"] = n
+    return keep, dropped, asked
+
+
 def _cand_subject(value, c):
     """第1部 1-2(2026-12-16): 名所の材料の対象・テーマの語 → 候補の対象(autumn_leaves・flowers・birds)。
     表(town_candidates.subject_of。wintering_birds・冬鳥は birds)にないものは None のまま(推測で埋めない)。"""
@@ -2038,6 +2072,14 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
             extra = {**extra, "no_this_year": [n for n in extra["no_this_year"] if n not in dropped]}
         if extra and dropped:
             extra = {**extra, "origin_line": None}
+    cands, off_species, asked_places = _species_rank_filter(question, cands, sprows, F.rows, c)   # 2026-12-16: 種を名指しした質問は、その種の名所で順位の表を絞る
+    ranked_names = {r["name"] for r in cands}
+    if off_species:
+        picks = {k: v for k, v in picks.items() if k not in off_species}
+        if extra:
+            extra = {**extra, "no_this_year": [n for n in extra.get("no_this_year") or [] if n not in off_species]}
+            if not any(r.get("rank") is not None for r in cands):
+                extra = {**extra, "origin_line": None}        # 順位の付いた行が残らなければ、選び方の行も出さない
     for r in cands:
         if not r.get("prefecture") or not r.get("city"):      # 段階80 E(提案11): 場所の欄が空の候補は、名所の辞書の都県・市町村で補う
             info = GM.place_info(r["name"])
@@ -2158,6 +2200,11 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
                                 wide=scope == "wide", current_names=[r["name"] for r in cands if r.get("basis") == "current"])   # 本人の返事 3
     _drop_no_current_notes(F.rows, c)                     # 「今年の現況」に事実がある場所の行に「今年の現況は分かりません」を残さない
     _mark_stale(F.rows, cond, now, c)
+    species_note = None
+    if asked_places is not None and not off_species and any(r.get("rank") is not None for r in cands):
+        n_asked = sum(1 for r in cands if r["name"] not in ranked_names or _place_key(r["name"]) in asked_places)     # あとから足した今年の現況の場所も数える
+        if n_asked < c["species_rank_filter"]["min_places"]["value"]:
+            species_note = c["species_rank_filter"]["few_note"].format(species="・".join(GM.species_names(question)), n=n_asked)
     doc = {
         "schema": "ikimonobiyori-guide-brief/1", "generator": generator_info(now), "id": bid, "question": question, "now": now.isoformat(),
         **({"asked": asked, "species_renamed": [list(x) for x in renamed]} if renamed else {}),
@@ -2168,7 +2215,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
         "region": cond.get("region"), "areas": cond.get("area_names"), "subjects": cond.get("subjects"),
         "origin": cond.get("origin"), "origin_source": cond.get("origin_source"),
         "asked_mountain": asked_mountain(question, cands, F.rows, c),      # 2026-11-28: 聞かれた山の名所(山の名前から候補を足した資料だけ。ほかは null)
-        "candidates": cands, "candidates_note": (extra or {}).get("origin_line"),
+        "candidates": cands, "candidates_note": "\n".join(x for x in (species_note, (extra or {}).get("origin_line")) if x) or None,
         "candidate_merges": merges, "candidate_merge_conflicts": merge_conflicts,
         "facts": F.rows, "seasonal_obs": sobs, "cards": cards, "narrative": mat,
         "missing": _missing(question, res, cands, F.rows, cards, extra)

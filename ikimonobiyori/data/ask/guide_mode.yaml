@@ -361,6 +361,11 @@ distance:
 # 段階79 第1部 5: 日付のない今年の現況の事実(ブログの分類の題名「2026年の野鳥公園(45種)」など)を、書き手が「小さな園なので…」のように
 # 読み違えた。いつの記録か分からないことを、事実の文そのものに書く
 current_undated: "{name}: 公式の発信に「{state}」とある({publisher}。いつの記録かは資料にない。今の様子の根拠にしない)"
+# 2026-12-16(仮置き。前回の「決めてほしいこと」3 番): 種を名指しした質問(ロウバイ・白鳥)では、順位の表(1〜12)を聞かれた種の名所で絞る。
+# 聞かれた種の名所が min_places 件に満たないときは絞らず、表の上に few_note の 1 行。開いた質問(「野鳥のおすすめ」)は種が無いので変わらない
+species_rank_filter:
+  min_places: {value: 3, source: "指示書 biyori-day2-20261216 5-3(仮置き)", provisional: true}
+  few_note: "{species}の名所は {n} 件です(少ないので、順位にはほかの場所も入っています)。"
 species_rows:
   routes_skip: [difference, name, event, species_dated, highlights_dated]
   max_known: 12
