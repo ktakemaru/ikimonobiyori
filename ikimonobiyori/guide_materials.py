@@ -62,6 +62,11 @@ def _index():
             put(e.get("name"), e.get("prefecture"), e.get("municipality"), None)
     except (OSError, ValueError, KeyError):
         pass
+    try:                                                   # 2026-12-16: 現況の記録の名前だけにある場所の都県・市区町村(推測で足さない)
+        for e in (yamlcache.load(DATA_FILES_DIR / "ask" / "place_regions.yaml") or {}).get("places") or []:
+            put(e.get("name"), e.get("prefecture"), e.get("city"), None)
+    except (OSError, ValueError):
+        pass
     _INDEX = out
     return out
 

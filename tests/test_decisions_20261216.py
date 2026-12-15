@@ -2,6 +2,7 @@
 import unittest
 from datetime import date, datetime, timedelta, timezone
 
+import helpers as H  # noqa: F401  (通信禁止)
 from test_cand_subject import NOW, SUBJECTS, _Env
 
 from ikimonobiyori import answer_run as AR
@@ -51,6 +52,25 @@ class DatedSpeciesSubject(unittest.TestCase):
                 self.assertTrue(got)
                 self.assertTrue(set(got) <= set(SUBJECTS), (q, got))
                 self.assertIn(want, got)
+
+
+class PlaceRegions(unittest.TestCase):
+    """#7: 現況の記録の名前だけにある場所の都県・市区町村。"""
+
+    def test_hakone_places_have_a_region(self):
+        from ikimonobiyori import guide_materials as GM
+        for n in ("宮ノ下", "旧街道 甘酒茶屋付近", "旧街道甘酒茶屋付近"):
+            i = GM.place_info(n)
+            self.assertEqual((i["prefecture"], i["city"]), ("神奈川県", "箱根町"), n)
+            self.assertIsNone(i.get("point"))
+            self.assertEqual(GB._group_of(i["prefecture"], GB.cfg()), "東京・神奈川")
+
+    def test_every_row_has_a_source(self):
+        from ikimonobiyori import yamlcache
+        from ikimonobiyori.paths import DATA_FILES_DIR
+        for e in yamlcache.load(DATA_FILES_DIR / "ask" / "place_regions.yaml")["places"]:
+            self.assertTrue(all(e.get(k) for k in ("name", "prefecture", "city", "source")), e)
+            self.assertIn("https://", e["source"])
 
 
 if __name__ == "__main__":
