@@ -335,9 +335,25 @@ def _searched_path(env=None):
     return RS.rdir(env) / "current_searched.jsonl"
 
 
+def target_place(bid, place, env=None):
+    """ask research searched --place の名前 → 調べる対象の場所の名前。資料の節「調べる」の見出しの書き方
+    (「東京から行ける範囲の冬桜」= 場所 + の + 対象)でも、その対象の場所(「東京から行ける範囲」)に読み替える(2026-12-16)。
+    場所の名前と同じもの・どの見出しにも当たらないものは、渡されたまま。"""
+    from . import guide_brief as GB
+    try:
+        targets = ((GB.load(bid, env) or {}).get("research") or {}).get("targets") or []
+    except (OSError, ValueError, TypeError):
+        return place
+    name = str(place or "").strip()
+    if any(t.get("where") == name for t in targets):
+        return name
+    return next((t["where"] for t in targets if t.get("where") and name == f"{t['where']}の{t.get('what')}"), place)
+
+
 def note_searched(bid, place, *, found, reason=None, env=None, now=None):
     from . import guide_brief as GB
     doc = GB.load(bid, env)
+    place = target_place(bid, place, env)
     from . import observations as O
     now = now or O.clock_now()
     row = {"at": now.isoformat(timespec="seconds"), "brief": bid, "question": doc.get("question"), "place": place,

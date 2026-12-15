@@ -73,5 +73,25 @@ class PlaceRegions(unittest.TestCase):
             self.assertIn("https://", e["source"])
 
 
+class SearchedByHeading(unittest.TestCase):
+    """#8: 資料の節「調べる」の見出しの名前でも、調べた印を閉じる。"""
+
+    def test_heading_name_closes_the_target(self):
+        from ikimonobiyori import current_status as CS
+        with _Env():
+            doc = GB.build("冬桜はいつ見られる?", now=NOW)
+            GB.save(doc)
+            t = next(x for x in doc["research"]["targets"] if x.get("kind") == "open_breadth")
+            heading = f"{t['where']}の{t['what']}"
+            self.assertIn(f"- {heading}: ", GB.render_md(doc))
+            self.assertEqual(CS.target_place(doc["id"], t["where"]), t["where"])
+            self.assertEqual(CS.target_place(doc["id"], "別の場所(作り物)"), "別の場所(作り物)")
+            row = CS.note_searched(doc["id"], heading, found=False, reason="試験", now=NOW + timedelta(minutes=5))
+            self.assertEqual(row["place"], t["where"])
+            self.assertIn(t["where"], CS.searched_by_brief(doc["id"]))
+            again = GB.build("冬桜はいつ見られる?", now=NOW + timedelta(minutes=10))
+            self.assertFalse([x for x in again["research"]["targets"] if x.get("kind") == "open_breadth"])
+
+
 if __name__ == "__main__":
     unittest.main()

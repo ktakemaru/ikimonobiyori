@@ -1361,6 +1361,7 @@ def main(argv=None, http_get=None):
             if not a.place:
                 print("--place <名所> が要ります", file=sys.stderr)
                 return 2
+            a.place = CS.target_place(a.brief, a.place)  # 2026-12-16: 見出しの名前(「東京から行ける範囲の冬桜」)でも閉じる
             if not a.none_reason:                        # 指示書 weekend-page-sections 第8部: 開いた質問は、手元の都県の外も探してから印を付ける
                 why = CS.open_breadth_unspread(a.brief, a.place)
                 if why:
