@@ -983,11 +983,17 @@ def _species_facts(F, sprows, cands, cond, c):
         km, label = GM.distance_text(r["name"], r.get("km"), cond.get("origin"), estimated=bool(r.get("km_estimated")),
                                      prefecture=r.get("prefecture"), city=r.get("city"), c=c)
         grp = _group_of(r.get("prefecture"), c) or (f"山の地点 {SP_base(r['mountain_site'])}" if r.get("mountain_site") else None)
-        cands.append({"subject": None, "rank": None, "name": r["name"], "chosen": False, "basis": "species", "group": grp,
+        cands.append({"subject": _cand_subject(r.get("subject"), c), "rank": None, "name": r["name"], "chosen": False, "basis": "species", "group": grp,
                       **({"mountain_site": r["mountain_site"]} if r.get("mountain_site") else {}),   # 段階84 第1部 A: 山の地点に結びつく名所(都県の一覧の外でも範囲内)
                       "prefecture": r.get("prefecture"), "city": r.get("city"), "distance_km": km, "distance_text": label,
                       "theme": r["species"], "season": r.get("season"), "note": r.get("note"),
                       "reasons": [R["label"]] + ([r["note"]] if r.get("note") else [])})
+
+
+def _cand_subject(value, c):
+    """第1部 1-2(2026-12-16): 名所の材料の対象・テーマの語 → 候補の対象(autumn_leaves・flowers・birds)。
+    表(town_candidates.subject_of。wintering_birds・冬鳥は birds)にないものは None のまま(推測で埋めない)。"""
+    return c["town_candidates"]["subject_of"].get(value) if value else None
 
 
 def SP_base(name):
@@ -2009,7 +2015,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
         F.add("typical", f"{t['name']}({t['prefecture']}{t.get('municipality') or ''}): 例年 {t['text']}"
               + (f"({'・'.join(t['kinds'])})" if t["kinds"] else ""), place=t["name"], source=t.get("publisher"), url=t["url"],
               source_class=t["source_class"], extra={"_pref": t["prefecture"], "_city": t.get("municipality")})
-        cands.append({"subject": None, "rank": None, "name": t["name"], "chosen": False, "basis": "typical", "group": t["group"],
+        cands.append({"subject": _cand_subject(t.get("theme"), c), "rank": None, "name": t["name"], "chosen": False, "basis": "typical", "group": t["group"],
                       "prefecture": t["prefecture"], "city": t.get("municipality"), "distance_km": t.get("km"), "theme": t.get("theme"),
                       "reasons": [c["typical_candidates"]["label"]]})
     hl = bird_highlights(question, cond, res, months, cands, c)         # 段階79 第2部: 季節の目玉がある観察地
