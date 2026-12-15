@@ -73,6 +73,19 @@ def month_weekend(q, today):
     return [sat, sat + timedelta(days=1)]
 
 
+def year_end(q, now):
+    """「年末年始」→ その期間の日の一覧(12/28〜1/4。data/ask/plan.yaml の dates_default.year_end)。語が無ければ None。
+    期間の前(1/5 以降)に聞かれたら次の暮れ。期間の中なら、答える時刻の境目(today_cutoff)から数えて残りの日だけ。"""
+    c = AP.load_policy()["dates_default"]["year_end"]
+    if not any(w in (q or "") for w in c["words"]):
+        return None
+    first = AP.counting_from(now).date()
+    (sm, sd), (em, ed) = ([int(x) for x in c[k].split("-")] for k in ("start", "end"))
+    y = first.year - 1 if (first.month, first.day) <= (em, ed) else first.year      # 1/1〜1/4 は、前の年の暮れから続く期間の中
+    d, end = max(date(y, sm, sd), first), date(y + 1, em, ed)
+    return [d + timedelta(days=i) for i in range((end - d).days + 1)]
+
+
 def resolve_dates(question, now):
     """質問の文 → (期間の一覧 [[date, ...], ...], 日付の指定がなかったか)。期間が 2 つの質問(「今週末と来週末」)は 2 つ。"""
     got = resolve_dates_info(question, now)
@@ -95,6 +108,9 @@ def resolve_dates_info(question, now):
         return {"periods": periods, "defaulted": defaulted, "weekend_over": bool(rolled and over)}
     if "今週末" in q and "来週末" in q:
         return out([wk1c, wk2] if wk1c != wk2 else [wk2], False, rolled=True)
+    ye = year_end(q, now)                                # 2026-12-16: 「年末年始」は 12/28〜1/4(今週末ではない)
+    if ye:
+        return out([ye], False)
     mw = month_weekend(q, today)                         # 段階85 第3部: 「2月の週末」「2月中旬の週末」は、その月の週末(今週末ではない)
     if mw:
         return out([mw], False)
