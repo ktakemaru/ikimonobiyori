@@ -2259,7 +2259,7 @@ def _dated_species_candidates(cands, res, cond, c):
     for n in sp.get("spots") or []:
         if n and n not in have:
             have.add(n)
-            cands.append({"subject": None, "rank": None, "name": n, "chosen": False, "basis": "species", "group": None,
+            cands.append({"subject": _cand_subject((sp.get("subjects") or {}).get(n), c), "rank": None, "name": n, "chosen": False, "basis": "species", "group": None,
                           "theme": "・".join(sp.get("species") or []) or None, "reasons": [c["species_rows"]["label"]]})
 
 

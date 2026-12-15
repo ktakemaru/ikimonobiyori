@@ -905,7 +905,8 @@ def _dated_route(res, cond, now, env):
         if cond.get("region"):
             prefs = O.resolve(cond["region"], cond["origin"], O.load_policy()).get("prefectures") or None
         got = SP.compose_dated(q, today=now.date(), on=on, origin=cond["origin"], region=cond.get("region"), prefectures=prefs, env=env)
-        res["season_place"] = {"species": got["species_all"], "spots": [r["name"] for r in got["spots"]], "missing": got["missing"]}
+        res["season_place"] = {"species": got["species_all"], "spots": [r["name"] for r in got["spots"]], "missing": got["missing"],
+                               "subjects": {r["name"]: r.get("subject") for r in got["spots"]}}        # 名所の材料の対象(資料の候補の対象に使う)
         nr = got["needs_research"]
     else:
         from . import combo as CB

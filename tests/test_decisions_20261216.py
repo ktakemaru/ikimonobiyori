@@ -2,9 +2,10 @@
 import unittest
 from datetime import date, datetime, timedelta, timezone
 
-import helpers as H  # noqa: F401  (通信禁止)
+from test_cand_subject import NOW, SUBJECTS, _Env
 
 from ikimonobiyori import answer_run as AR
+from ikimonobiyori import guide_brief as GB
 
 JST = timezone(timedelta(hours=9))
 
@@ -36,6 +37,20 @@ class YearEnd(unittest.TestCase):
     def test_other_words_are_unchanged(self):
         self.assertEqual(AR.resolve_dates("今週末のおすすめ", at(2026, 12, 16, 10))[0], [[date(2026, 12, 19), date(2026, 12, 20)]])
         self.assertEqual(AR.resolve_dates("2月の週末、梅を見たい", at(2026, 12, 16, 10))[0], [[date(2027, 2, 13), date(2027, 2, 14)]])
+
+
+class DatedSpeciesSubject(unittest.TestCase):
+    """#1: 日付つきの種の質問の候補にも対象を入れる。"""
+
+    def test_swan_and_ume(self):
+        with _Env():
+            for q, want in (("今週末、ハクチョウが見られる場所は?", "birds"), ("2月の週末、梅を見たい", "flowers")):
+                d = GB.build(q, now=NOW)
+                self.assertEqual(d["route"], "species_dated")
+                got = [r["subject"] for r in d["candidates"]]
+                self.assertTrue(got)
+                self.assertTrue(set(got) <= set(SUBJECTS), (q, got))
+                self.assertIn(want, got)
 
 
 if __name__ == "__main__":
