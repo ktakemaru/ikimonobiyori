@@ -44,7 +44,9 @@
           "properties": {
             "lat": {"type": "number", "minimum": -90, "maximum": 90},
             "lon": {"type": "number", "minimum": -180, "maximum": 180},
-            "elevation_m": {"type": ["number", "null"], "description": "見る場所の標高(山頂ではない)。不明は null"}
+            "elevation_m": {"type": ["number", "null"], "description": "見る場所の標高(山頂ではない)。不明は null"},
+            "source": {"type": "string", "minLength": 1, "description": "座標の出どころ(任意。観察の名所の point.source と同じ書き方: 所在地の出どころと「座標: 国土地理院 住所検索(日付)」)"},
+            "checked_on": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "座標を確かめた日(任意)"}
           }
         },
         "coordinate_source": {"type": "object", "required": ["kind", "checked_on"], "additionalProperties": false, "description": "花の名所の座標の出どころ(段階33)。official_map=承認した通信先の公式の地図 / wikidata=名称と所在で照合した Wikidata の項目(qid)。既存の座標(紅葉・冬鳥・野鳥)には付けない", "properties": {"kind": {"enum": ["official_map", "wikidata"]}, "checked_on": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"}, "qid": {"type": "string", "pattern": "^Q\\d+$"}, "title": {"type": "string", "minLength": 1}, "source_url": {"$ref": "#/$defs/url"}}},

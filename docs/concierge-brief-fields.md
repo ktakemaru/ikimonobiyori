@@ -76,7 +76,7 @@
 
 | 項目 | 意味 | 型 | 入るとき |
 |---|---|---|---|
-| ★ `place_id` | 名所の ID。名所カタログの件は `ikimonobiyori:<カタログの id>`(例 `ikimonobiyori:kouyou-0024`)、観察の名所の件は `ikimonobiyori:<観察の名所の id>`(例 `ikimonobiyori:obs-kouyou-0088`) | 文字列 | 順位つきの候補(今までの形の答えの計画の行の `id` から)。例年の目安・町の名所・種の名所・季節の目玉は `null` |
+| ★ `place_id` | 名所の ID。名所カタログの件は `ikimonobiyori:<カタログの id>`(例 `ikimonobiyori:kouyou-0024`)、観察の名所の件は `ikimonobiyori:<観察の名所の id>`(例 `ikimonobiyori:obs-kouyou-0088`) | 文字列 | 順位つきの候補(今までの形の答えの計画の行の `id` から)。例年の目安・町の名所・種の名所・季節の目玉は、名前・都県・対象がちょうど同じで座標のある名所がカタログ(無ければ観察の名所)に 1 つだけあるときにその ID(2026-12-16)、無ければ `null` |
 | ★ `lat`・`lon` | 緯度・経度。元のデータの値のまま(カタログは各件の `location_precision` の桁で入っている)。野鳥の観察の名所だけは、野鳥のプロファイルの位置の粗さに丸めた値 | 数 | 名所カタログの `point`(承認待ちの件も、順位に使われていれば写す)、観察の名所の `catalog_ref` が指すカタログの `point`、観察の名所の `point`(`point.source` に出典が書かれたものだけ)の順。野鳥の観察の名所(`catalog_ref` が無いもの)は、出典の書かれた `point` か `bird_range` を、プロファイルの `care.location_precision`(野鳥は `area_10km` = 小数 1 桁)に丸めて出す(利用者の決定 2026-11-27。丸め方は提案の出力と同じ `proposals.coarse_precision`・`engine.round_coord`。丸める前の値は資料に入れない。絶対ルール 7) |
 | `coord_source` | 座標を写した元: `catalog`・`catalog_via_spot`・`observation_spot`・`observation_spot_coarsened`(野鳥の観察の名所の座標を丸めたもの) | 文字列 | 座標があるとき |
 | `coord_precision` | 座標の細かさ: 名所カタログ(`catalog`・`catalog_via_spot`)は、その件の `location_precision` の値のまま(`exact`・`area_1km`・`area_10km`)。`observation_spot_coarsened` は丸めた粗さ(野鳥は `area_10km`) | 文字列 | 座標があり、細かさが元のデータに書かれているとき。観察の名所の `point`(`observation_spot`)には細かさが書かれていないので、推測せず `null`。座標が `null` なら `null` |

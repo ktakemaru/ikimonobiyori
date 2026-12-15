@@ -605,6 +605,38 @@ def place_fields_before_merge(cands, c):
     return {r["name"]: _place_of(r, ix, c) for r in cands if r.get("name")}
 
 
+def _same_place_id(r, ix, c):
+    """計画の行の id が無い候補(種の名所・例年の目安)→ 名前・都道府県・対象がちょうど同じで、座標を出せる名所の id。1 つに決まらなければ None。
+    カタログを先に見て、無ければ観察の名所を見る。名前の一部が同じだけのものは当てない(推測しない)。"""
+    of = c["town_candidates"]["subject_of"]
+    if not (r.get("name") and r.get("prefecture") and r.get("subject")):
+        return None
+    for part in ("catalog", "spots"):
+        hit = []
+        for sid, e in ix[part].items():
+            pref = e.get("prefecture") or (e.get("tags") or {}).get("prefecture")
+            subjects = {of.get(s) for s in (e.get("subjects") or [e.get("subject")])}
+            if e.get("name") == r["name"] and pref == r["prefecture"] and r["subject"] in subjects and e.get("status") != "retired" \
+                    and _place_of({PLACE_SRC_KEY: sid}, ix, c)["lat"] is not None:
+                hit.append(sid)
+        if hit:
+            return hit[0] if len(hit) == 1 else None
+    return None
+
+
+def fill_places_by_name(cands, c):
+    """まとめたあとも ID の無い候補に、同じ名所(_same_place_id)の ID と座標を足す。ID・座標のある候補と、ID が食い違った候補は変えない。"""
+    ix = _place_index()
+    for r in cands:
+        if r.get("place_id") or r.get("merged_from"):
+            continue
+        sid = _same_place_id(r, ix, c)
+        if sid:
+            ref = r.get("mountain_site_ref")
+            r.update(_place_of({PLACE_SRC_KEY: sid}, ix, c))
+            r["mountain_site_ref"] = ref
+
+
 def attach_place_fields(cands, merges, pre, c):
     """まとめたあとの候補に項目を足す。まとめた候補は、元の候補の place_id が 1 つにそろえばそれを使い、食い違えばすべて None にする。
     まとめた記録(candidate_merges の 1 件)には、項目を写した元の名前(place_from)と、食い違い(place_conflict)を残す。"""
@@ -2053,6 +2085,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
     pre_place = place_fields_before_merge(cands, c)           # コンシェル向けの項目(候補の ID・座標・山の地点)。まとめる前に名前ごとに
     cands, merges, merge_conflicts = merge_same_candidates(cands, F, c)    # 段階80 の追記5(本人の判断 2026-11-12): 名前の形が違う同じ場所を 1 つに
     attach_place_fields(cands, merges, pre_place, c)
+    fill_places_by_name(cands, c)                             # 種の名所・例年の目安の候補: 名前・都道府県・対象がちょうど同じ名所の ID・座標
     names = [r["name"] for r in cands] + [n for r in cands for n in r.get("merged_from") or []] + _question_places(question, res)
     for card, hit in closures_for(names, months, c):
         cl = card["closure"]
