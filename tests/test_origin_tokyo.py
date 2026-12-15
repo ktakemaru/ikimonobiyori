@@ -97,7 +97,7 @@ class YokohamaStationSaysYokohama(unittest.TestCase):
         b = {r["name"] for r in GB.build("横浜駅から野鳥のおすすめ", now=NOW)["candidates"]}
         self.assertIn("舞岡公園", b)
         u = {r["name"]: r.get("distance_km") for r in GB.build("横浜駅から 梅の名所を教えて", now=NOW)["candidates"]}
-        self.assertEqual((u["湯島天満宮"], u["曽我梅林"]), (29, 48))
+        self.assertEqual((u["湯島天満宮"], u["曽我梅林"]), (29, 44))     # 2026-12-16: 曽我梅林に座標(所在地の住所検索)を足したので、市の代表点からの 48km → 44km
         self.assertIn("距離は横浜からの直線距離です。", classic("横浜駅から 梅の名所を教えて"))
 
 
