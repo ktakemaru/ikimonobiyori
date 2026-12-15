@@ -65,6 +65,16 @@ class PlaceRegions(unittest.TestCase):
             self.assertIsNone(i.get("point"))
             self.assertEqual(GB._group_of(i["prefecture"], GB.cfg()), "東京・神奈川")
 
+    def test_record_without_prefecture_gets_the_group(self):
+        from ikimonobiyori import observations as O
+        rec = {"subject": "autumn_leaves", "name": "宮ノ下", "kind": "紅葉", "state": "また来年", "state_date": "2026-12-14",
+               "url": "https://www.hakone.or.jp/1804", "publisher": "箱根町観光協会", "source_class": "official"}
+        with _Env():
+            O.record([rec], now=NOW - timedelta(hours=1))
+            d = GB.build("年末年始のおすすめを教えて", now=NOW)
+        r = next(x for x in d["candidates"] if x["name"] == "宮ノ下")
+        self.assertEqual((r["prefecture"], r["city"], r["group"]), ("神奈川県", "箱根町", "東京・神奈川"))
+
     def test_every_row_has_a_source(self):
         from ikimonobiyori import yamlcache
         from ikimonobiyori.paths import DATA_FILES_DIR
