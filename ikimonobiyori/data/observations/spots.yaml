@@ -835,6 +835,8 @@ spots:
     prefecture: 千葉県
     city: 千葉市中央区
     area: 房総
+    # 住所検索の結果: 千葉県千葉市中央区弁天三丁目１番 35.618717, 140.116806(2026-12-16)
+    point: {lat: 35.62, lon: 140.12, source: "所在地: 千葉県観光物産協会(ちば観光ナビ) https://maruchiba.jp/feature/detail_48.html の「千葉県千葉市中央区弁天3-1」、座標: 国土地理院 住所検索(2026-12-16)", checked_on: "2026-12-16"}
     typical:
       - {text: "11月中旬～12月上旬", publisher: ちば観光ナビ, url: "https://maruchiba.jp/feature/detail_48.html", year: 2026, source_class: secondary, checked_on: '2026-11-05'}
     pages:
@@ -846,6 +848,8 @@ spots:
     prefecture: 千葉県
     city: 野田市
     area: 房総
+    # 住所検索の結果: 千葉県野田市清水９０６番地 35.96006, 139.85083(2026-12-16)
+    point: {lat: 35.96, lon: 139.85, source: "所在地: 千葉県観光物産協会(ちば観光ナビ) https://maruchiba.jp/feature/detail_48.html の「千葉県野田市清水906」、座標: 国土地理院 住所検索(2026-12-16)", checked_on: "2026-12-16"}
     typical:
       - {text: "11月中旬～12月上旬", publisher: ちば観光ナビ, url: "https://maruchiba.jp/feature/detail_48.html", year: 2026, source_class: secondary, checked_on: '2026-11-05'}
     pages:
@@ -1230,6 +1234,8 @@ spots:
     prefecture: 千葉県
     city: 成田市
     area: 千葉
+    # 住所検索の結果: 千葉県成田市成田１番地 35.785233, 140.317215(2026-12-16)
+    point: {lat: 35.79, lon: 140.32, source: "所在地: 千葉県観光物産協会(ちば観光ナビ) https://www.maruchiba.jp/event/detail_11212.html の「千葉県成田市成田1」、座標: 国土地理院 住所検索(2026-12-16)", checked_on: "2026-12-16"}
     origin: festival
     typical:
     pages:
@@ -1252,6 +1258,8 @@ spots:
     prefecture: 千葉県
     city: 千葉市中央区
     area: 千葉
+    # 住所検索の結果: 千葉県千葉市中央区星久喜町２７８番地 35.601543, 140.15274(2026-12-16)
+    point: {lat: 35.6, lon: 140.15, source: "所在地: 千葉県観光物産協会(ちば観光ナビ) https://www.maruchiba.jp/event/detail_13346.html の「千葉県千葉市中央区星久喜町278」、座標: 国土地理院 住所検索(2026-12-16)", checked_on: "2026-12-16"}
     origin: festival
     typical:
     pages:
@@ -1263,6 +1271,8 @@ spots:
     prefecture: 茨城県
     city: 下妻市
     area: 茨城
+    # 住所検索の結果: 茨城県下妻市大宝６６７番地 36.204762, 139.972137(2026-12-16)
+    point: {lat: 36.2, lon: 139.97, source: "所在地: 茨城県観光物産協会 https://www.ibarakiguide.jp/event.php?mode=detail&code=1394 の「茨城県下妻市大宝667」、座標: 国土地理院 住所検索(2026-12-16)", checked_on: "2026-12-16"}
     origin: festival
     typical:
     pages:
@@ -1274,6 +1284,8 @@ spots:
     prefecture: 茨城県
     city: 石岡市
     area: 茨城
+    # 住所検索の結果: 茨城県石岡市下青柳２００番地 36.212288, 140.170242(2026-12-16)
+    point: {lat: 36.21, lon: 140.17, source: "所在地: いばらきフラワーパーク https://www.flowerpark.or.jp/news-column/moonlight2026/ の「茨城県石岡市下青柳200」、座標: 国土地理院 住所検索(2026-12-16)", checked_on: "2026-12-16"}
     origin: festival
     typical:
     pages:
@@ -1287,6 +1299,8 @@ spots:
     prefecture: 埼玉県
     city: 北本市
     area: 埼玉
+    # 住所検索の結果: 埼玉県北本市荒井五丁目２００番地 36.012245, 139.511261(2026-12-16)
+    bird_range: {lat: 36.01, lon: 139.51, radius_km: null, source: "所在地: 埼玉県自然学習センター http://www.saitama-shizen.info/today/index.html の「埼玉県北本市荒井5-200」、座標: 国土地理院 住所検索(2026-12-16)", checked_on: "2026-12-16"}
     origin: festival
     typical:
     pages:
