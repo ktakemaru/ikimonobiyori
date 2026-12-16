@@ -1739,6 +1739,13 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
+    # 住所検索の結果は大字まで: 埼玉県越生町堂山 35.97179, 139.266434(2026-12-16)。番地の場所とは数 km ずれうるので、area_10km(小数 1 桁)で書く(本人の決定 2026-12-16 夜)
+    point:
+      lat: 36.0
+      lon: 139.3
+      elevation_m: null
+      source: "おおよその位置(大字の代表点)。所在地: 越生町観光協会 https://ogose-kanko.jp/tourist_attractions/ogose-bairin の「埼玉県入間郡越生町堂山113」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -1984,6 +1991,13 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
+    # 住所検索の結果は大字まで: 埼玉県秩父市大宮 35.973343, 139.085327(2026-12-16)。番地の場所とは数 km ずれうるので、area_10km(小数 1 桁)で書く(本人の決定 2026-12-16 夜)
+    point:
+      lat: 36.0
+      lon: 139.1
+      elevation_m: null
+      source: "おおよその位置(大字の代表点)。所在地: 秩父市 https://www.city.chichibu.lg.jp/1853.html の「埼玉県秩父市大宮6360」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -2610,6 +2624,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
+    # 住所検索の結果は大字まで: 山梨県西桂町下暮地 35.535576, 138.832626(2026-12-16)。番地の場所とは数 km ずれうるので、area_10km(小数 1 桁)で書く(本人の決定 2026-12-16 夜)
+    point:
+      lat: 35.5
+      lon: 138.8
+      elevation_m: null
+      source: "おおよその位置(大字の代表点)。所在地: やまなし観光推進機構 https://www.yamanashi-kankou.jp/kankou/spot/tozannosato.html の「山梨県南都留郡西桂町下暮地2833」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -2654,6 +2675,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
+    # 住所検索の結果は大字まで: 千葉県鋸南町保田 35.149078, 139.857834(2026-12-16)。番地の場所とは数 km ずれうるので、area_10km(小数 1 桁)で書く(本人の決定 2026-12-16 夜)
+    point:
+      lat: 35.1
+      lon: 139.9
+      elevation_m: null
+      source: "おおよその位置(大字の代表点)。所在地: 千葉県観光物産協会(ちば観光ナビ) https://maruchiba.jp/spot/detail_10367.html の「千葉県安房郡鋸南町保田560」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -2830,6 +2858,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
+    # 住所検索の結果は大字まで: 栃木県足利市西宮町 36.345867, 139.442505(2026-12-16)。番地の場所とは数 km ずれうるので、area_10km(小数 1 桁)で書く(本人の決定 2026-12-16 夜)
+    point:
+      lat: 36.3
+      lon: 139.4
+      elevation_m: null
+      source: "おおよその位置(大字の代表点)。所在地: 足利市観光協会 https://www.ashikaga-kankou.jp/spot/seikeien の「栃木県足利市西宮町3855」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -2865,6 +2900,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
+    # 住所検索の結果は大字まで: 栃木県鹿沼市上永野 36.528297, 139.549652(2026-12-16)。番地の場所とは数 km ずれうるので、area_10km(小数 1 桁)で書く(本人の決定 2026-12-16 夜)
+    point:
+      lat: 36.5
+      lon: 139.5
+      elevation_m: null
+      source: "おおよその位置(大字の代表点)。所在地: 鹿沼市観光協会 https://kanuma-kanko.jp/purpose/%E8%9D%8B%E6%A2%85%E3%81%AE%E9%87%8C/ の「栃木県鹿沼市上永野273」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -2950,6 +2992,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
+    # 住所検索の結果は大字まで: 長野県長野市七二会 36.629292, 138.079041(2026-12-16)。番地の場所とは数 km ずれうるので、area_10km(小数 1 桁)で書く(本人の決定 2026-12-16 夜)
+    point:
+      lat: 36.6
+      lon: 138.1
+      elevation_m: null
+      source: "おおよその位置(大字の代表点)。所在地: 長野県観光機構(Go NAGANO) https://www.go-nagano.net/nature-and-outdoors/id22801 の「長野県長野市七二会丙1410」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -3085,6 +3134,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
+    # 住所検索の結果は大字まで: 長野県木祖村菅 35.935444, 137.750839(2026-12-16)。番地の場所とは数 km ずれうるので、area_10km(小数 1 桁)で書く(本人の決定 2026-12-16 夜)
+    point:
+      lat: 35.9
+      lon: 137.8
+      elevation_m: null
+      source: "おおよその位置(大字の代表点)。所在地: 長野県観光機構(Go NAGANO) https://www.go-nagano.net/nature-and-outdoors/id22801 の「長野県木曽郡木祖村菅500」、座標: 国土地理院 住所検索(2026-12-16)"
+      checked_on: '2026-12-16'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
