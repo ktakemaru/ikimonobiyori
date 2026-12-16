@@ -770,6 +770,35 @@ def fill_places_by_name(cands, c):
                      coord_precision=pt["precision"])       # 野鳥の場所の表(丸めた値だけが書いてある)
 
 
+def lower_past_leaves(cands, cond, now, c):
+    """先の期間の質問で、時期を過ぎた紅葉の候補を並びのうしろへ下げる(外さない。guide_mode.yaml の far_past_leaves)。→ 下げた数。
+    下げた候補には out_of_season: true と理由を付け、「選んだ」を外す。点数と順位の数字は変えない。"""
+    L = c.get("far_past_leaves")
+    days = [date.fromisoformat(str(x)[:10]) for p in cond.get("periods") or [] for x in p or []]
+    if not L or not days or (min(days) - now.date()).days < L["min_days_ahead"]["value"]:
+        return 0
+
+    def past(r):
+        if r.get("subject") not in L["subjects"] or r.get("basis") != "current":
+            return False
+        if r.get("outlook") in L["past_outlooks"]:
+            return True
+        cur = r.get("current_date")
+        return (r.get("outlook") is None or r["outlook"] in L["unknown_outlooks"]) and bool(cur) \
+            and (min(days) - date.fromisoformat(str(cur)[:10])).days >= L["stale_days"]["value"]
+    low = [r for r in cands if past(r)]
+    if not low or len(low) == len(cands):
+        return 0
+    for r in low:
+        r.update(out_of_season=True, chosen=False)
+        if r.get("rank") is not None:
+            r["not_chosen_reason"] = L["reason"]
+        else:
+            r["reasons"] = list(dict.fromkeys([*(r.get("reasons") or []), L["reason"]]))
+    cands[:] = [r for r in cands if not r.get("out_of_season")] + low
+    return len(low)
+
+
 def _one_distance(rows, cands):
     """「名所(都県市区町村) 約4km」の形の事実の行の距離を、候補の距離に合わせる(市区町村の代表点から測った値が残らないように)。
     その形の行だけ。出典の文の中の距離(「駅から約4km」など)は変えない。候補に距離が無ければ変えない。"""
@@ -2375,6 +2404,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
             sp_names, sp_words = CS._open_species(question)
             targets = PS.attach(targets, cond, now, env, species_words=sp_words if sp_names else None,
                                 wide=scope == "wide", current_names=[r["name"] for r in cands if r.get("basis") == "current"])   # 本人の返事 3
+    lower_past_leaves(cands, cond, now, c)                # 先の期間の質問: 時期を過ぎた紅葉を、外さずに並びのうしろへ(2026-12-16 夜)
     _one_distance(F.rows, cands)                          # 同じ場所の距離を、候補の表と事実の行で 1 つにそろえる(2026-12-16)
     _drop_no_current_notes(F.rows, c)                     # 「今年の現況」に事実がある場所の行に「今年の現況は分かりません」を残さない
     _mark_stale(F.rows, cond, now, c)

@@ -363,6 +363,16 @@ distance:
 current_undated: "{name}: 公式の発信に「{state}」とある({publisher}。いつの記録かは資料にない。今の様子の根拠にしない)"
 # 2026-12-16(仮置き。前回の「決めてほしいこと」3 番): 種を名指しした質問(ロウバイ・白鳥)では、順位の表(1〜12)を聞かれた種の名所で絞る。
 # 聞かれた種の名所が min_places 件に満たないときは絞らず、表の上に few_note の 1 行。開いた質問(「野鳥のおすすめ」)は種が無いので変わらない
+# 2026-12-16 夜(本人の決定。14 番): 年末年始など先の期間の質問で、時期を過ぎた紅葉の候補を、外さずに並びのうしろへ下げる(コンシェルの季節外れの名所と同じ考え方)。
+# 点数・順位の数字は変えない。下げるのは、見込みが「過ぎている」ものと、見込みが分からず現況の日付が対象の日より stale_days 日以上前のもの。
+# 下げない候補が 1 つも無ければ、何もしない(紅葉だけを聞いた質問など)
+far_past_leaves:
+  subjects: [autumn_leaves]
+  min_days_ahead: {value: 8, source: "現況の新しさの区分(7 日以内 = やや古い)。対象の初日が 8 日以上先なら、今日の現況もその日には古い", provisional: true}
+  stale_days: {value: 14, source: "14 日より先の日は現況で答えない決まり(CLAUDE.md E)と同じ日数", provisional: true}
+  past_outlooks: [見頃を過ぎている見込み]
+  unknown_outlooks: [見込みは不明]
+  reason: 対象の日には時期を過ぎている見込み(並びを下げた)
 species_rank_filter:
   min_places: {value: 3, source: "指示書 biyori-day2-20261216 5-3(仮置き)", provisional: true}
   few_note: "{species}の名所は {n} 件です(少ないので、順位にはほかの場所も入っています)。"
