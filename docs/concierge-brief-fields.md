@@ -82,6 +82,7 @@
 | `coord_precision` | 座標の細かさ: 名所カタログ(`catalog`・`catalog_via_spot`)は、その件の `location_precision` の値のまま(`exact`・`area_1km`・`area_10km`)。`observation_spot_coarsened` は丸めた粗さ(野鳥は `area_10km`) | 文字列 | 座標があり、細かさが元のデータに書かれているとき。観察の名所の `point`(`observation_spot`)には細かさが書かれていないので、推測せず `null`。座標が `null` なら `null` |
 | ★ `mountain_site_ref` | 山の地点との結びつき `yamabiyori:mNNN`(sites.yaml の `site_ref` の値。2026-11-27 に `site_ref` から名前を変えた) | 文字列 | カタログの件の `site_ref`(`yamabiyori:` で始まるもの)、観察の名所の `mountain_site_ref`(資料の候補を作るときだけ読む項目。2026-11-27 に足した)、種の名所の `mountain_site`(段階84 第1部 A)の順。観察の名所の `catalog_ref` が指すカタログの件の `site_ref` は借りない。観察の名所の値は sites.yaml にある山だけ使う。今データに結びつきがあるのは 7 件(下の表)。名前が山と同じでも、データに結びつきが無ければ `null` |
 
+- 2026-12-17 から: 手元の今年の現況だけからあとで足した候補(熱海梅園の紅葉・本埜白鳥の郷など)にも、6 つの項目が必ずある(それまでは項目そのものが無かった)。名前・都県が同じ別の対象の名所カタログの件からは、座標だけを写す(`place_id` は `null`)。元のデータに座標が無ければ `null`。
 - `out_of_season`(2026-12-16): 先の期間の質問で、時期を過ぎた紅葉の候補にだけ `true` が付く(ほかの候補には項目が無い)。候補の一覧のうしろへ下げてあり、`rank`・`score` は元のまま。
 - 同じ名所でも対象ごとに別の ID がある(三溪園: 紅葉 `obs-kouyou-0002`・花 `obs-hana-0001`)。候補の ID は、候補を作った計画の行の ID。
 - 提案の出力 `biyori-proposal/1` の `place.site_ref` は名所そのものの ID(`ikimonobiyori:<id>`)で、資料の `place_id` に当たる。資料の山の地点との結びつきは、それと区別するため `mountain_site_ref` という名前にした(資料の候補に `site_ref` という項目は無い)。提案の `place.lat`・`lon` は位置の粗さで丸めた値なので、資料の座標と違うことがある。

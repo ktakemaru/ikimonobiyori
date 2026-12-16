@@ -770,6 +770,32 @@ def fill_places_by_name(cands, c):
                      coord_precision=pt["precision"])       # 野鳥の場所の表(丸めた値だけが書いてある)
 
 
+def add_missing_place_fields(cands, c):
+    """あとから足した候補(手元の今年の現況だけから足した名所)にも、コンシェル向けの項目をほかの候補と同じだけ持たせる(2026-12-17)。→ 足した候補の数。
+    項目が無い候補だけ。まず fill_places_by_name(名前・都道府県・対象が同じ名所の ID・座標)、それでも座標が無ければ、名前と都道府県が
+    ちょうど同じ別の対象の名所カタログの件の座標だけを写す(ID は対象が違うので入れない)。野鳥(位置を丸める対象)の候補・件には使わない。"""
+    added = [r for r in cands if any(k not in r for k in PLACE_KEYS)]
+    if not added:
+        return 0
+    for r in added:
+        r.pop(PLACE_SRC_KEY, None)
+        for k in PLACE_KEYS:
+            r.setdefault(k, None)
+    fill_places_by_name(added, c)
+    K, catalog = c["concierge_fields"], _place_index()["catalog"]
+    coarse = set(K["spot_coords_coarsen_subjects"])
+    for r in added:
+        if r["lat"] is not None or r["place_id"] or r.get("subject") in coarse or not r.get("prefecture"):
+            continue
+        hit = [e for e in catalog.values()
+               if e.get("name") == r["name"] and (e.get("tags") or {}).get("prefecture") == r["prefecture"] and e.get("status") != "retired"
+               and _point(e.get("point")) and not coarse & set(e.get("subjects") or [])]
+        if len(hit) == 1:
+            r["lat"], r["lon"] = _point(hit[0]["point"])
+            r["coord_source"], r["coord_precision"] = K["coord_source"]["catalog"], hit[0].get("location_precision")
+    return len(added)
+
+
 def lower_past_leaves(cands, cond, now, c):
     """先の期間の質問で、時期を過ぎた紅葉の候補を並びのうしろへ下げる(外さない。guide_mode.yaml の far_past_leaves)。→ 下げた数。
     下げた候補には out_of_season: true と理由を付け、「選んだ」を外す。点数と順位の数字は変えない。"""
@@ -2404,6 +2430,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
             sp_names, sp_words = CS._open_species(question)
             targets = PS.attach(targets, cond, now, env, species_words=sp_words if sp_names else None,
                                 wide=scope == "wide", current_names=[r["name"] for r in cands if r.get("basis") == "current"])   # 本人の返事 3
+    add_missing_place_fields(cands, c)                    # あとから足した候補にも、ID・座標の欄を(2026-12-17)
     lower_past_leaves(cands, cond, now, c)                # 先の期間の質問: 時期を過ぎた紅葉を、外さずに並びのうしろへ(2026-12-16 夜)
     _one_distance(F.rows, cands)                          # 同じ場所の距離を、候補の表と事実の行で 1 つにそろえる(2026-12-16)
     _drop_no_current_notes(F.rows, c)                     # 「今年の現況」に事実がある場所の行に「今年の現況は分かりません」を残さない

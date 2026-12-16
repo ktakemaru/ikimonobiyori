@@ -52,6 +52,37 @@ class BirdPoints(unittest.TestCase):
             self.assertEqual((x["lat"], x["lon"]), GB._coarsened((x["lat"], x["lon"]), x["precision"]), x["name"])
 
 
+class AddedCandidates(unittest.TestCase):
+    """手元の今年の現況だけからあとで足した候補にも、ID・座標の欄がある(2026-12-17)。"""
+    def fill(self, name, prefecture, subject):
+        r = {"name": name, "prefecture": prefecture, "subject": subject, "basis": "current"}
+        self.assertEqual(GB.add_missing_place_fields([r], GB.cfg()), 1)
+        self.assertLessEqual(set(GB.PLACE_KEYS), set(r))
+        return r
+
+    def test_other_subject_gives_the_point_only(self):
+        r = self.fill("熱海梅園", "静岡県", "autumn_leaves")
+        self.assertEqual((r["lat"], r["lon"], r["coord_source"], r["place_id"]), (35.1, 139.06, "catalog", None))
+
+    def test_same_subject_gives_the_id(self):
+        r = self.fill("箱根美術館", "神奈川県", "autumn_leaves")
+        self.assertIsNotNone(r["lat"])
+        self.assertTrue(r["place_id"].startswith("ikimonobiyori:obs-kouyou-"))
+
+    def test_birds_are_rounded(self):
+        self.assertEqual(self.fill("本埜白鳥の郷", "千葉県", "birds")["lat"], 35.8)
+
+    def test_unknown_place_is_null(self):
+        for name, pref, subject in (("長嶺大池", "新潟県", "birds"), ("宮ノ下", "神奈川県", "autumn_leaves"), ("熱海梅園", "千葉県", "autumn_leaves"),
+                                    ("熱海梅園", "静岡県", "birds")):
+            self.assertEqual({self.fill(name, pref, subject)[k] for k in GB.PLACE_KEYS}, {None}, name)
+
+    def test_complete_candidates_are_left_alone(self):
+        r = {"name": "熱海梅園", "prefecture": "静岡県", "subject": "autumn_leaves", **dict.fromkeys(GB.PLACE_KEYS)}
+        self.assertEqual(GB.add_missing_place_fields([r], GB.cfg()), 0)
+        self.assertIsNone(r["lat"])
+
+
 class OneDistance(unittest.TestCase):
     def test_names_with_and_without_the_bracket_share_one_point(self):
         a, b = GM.place_info("手賀沼"), GM.place_info("手賀沼(我孫子市鳥の博物館の周辺)")
