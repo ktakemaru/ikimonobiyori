@@ -1107,7 +1107,7 @@ entries:
     - url: https://kanagawa-park.or.jp/sakaigawa/
       title: 県立境川遊水地公園(神奈川県公園協会)
       checked_on: '2026-10-31'
-    note: 年間イベントは PDF のみ(未取得)。座標未確認(公式の地図で確認できていないので point を入れない)
+    note: 年間イベントは PDF のみ(未取得)。野鳥の観察の名所と同じ場所で、野鳥の位置は粗く丸める決まりなので、正確な座標は付けない(本人の決定 2026-12-16 夜)
     approved_by: claude_code_provisional
     approved_at: '2026-10-31'
     status_sources:
