@@ -82,10 +82,11 @@
 | `coord_precision` | 座標の細かさ: 名所カタログ(`catalog`・`catalog_via_spot`)は、その件の `location_precision` の値のまま(`exact`・`area_1km`・`area_10km`)。`observation_spot_coarsened` は丸めた粗さ(野鳥は `area_10km`) | 文字列 | 座標があり、細かさが元のデータに書かれているとき。観察の名所の `point`(`observation_spot`)には細かさが書かれていないので、推測せず `null`。座標が `null` なら `null` |
 | ★ `mountain_site_ref` | 山の地点との結びつき `yamabiyori:mNNN`(sites.yaml の `site_ref` の値。2026-11-27 に `site_ref` から名前を変えた) | 文字列 | カタログの件の `site_ref`(`yamabiyori:` で始まるもの)、観察の名所の `mountain_site_ref`(資料の候補を作るときだけ読む項目。2026-11-27 に足した)、種の名所の `mountain_site`(段階84 第1部 A)の順。観察の名所の `catalog_ref` が指すカタログの件の `site_ref` は借りない。観察の名所の値は sites.yaml にある山だけ使う。今データに結びつきがあるのは 7 件(下の表)。名前が山と同じでも、データに結びつきが無ければ `null` |
 
+- `out_of_season`(2026-12-16): 先の期間の質問で、時期を過ぎた紅葉の候補にだけ `true` が付く(ほかの候補には項目が無い)。候補の一覧のうしろへ下げてあり、`rank`・`score` は元のまま。
 - 同じ名所でも対象ごとに別の ID がある(三溪園: 紅葉 `obs-kouyou-0002`・花 `obs-hana-0001`)。候補の ID は、候補を作った計画の行の ID。
 - 提案の出力 `biyori-proposal/1` の `place.site_ref` は名所そのものの ID(`ikimonobiyori:<id>`)で、資料の `place_id` に当たる。資料の山の地点との結びつきは、それと区別するため `mountain_site_ref` という名前にした(資料の候補に `site_ref` という項目は無い)。提案の `place.lat`・`lon` は位置の粗さで丸めた値なので、資料の座標と違うことがある。
 - 候補をまとめたとき(`candidate_merges`): まとめた記録の 1 件に、項目を写した元の候補の名前 `place_from` を入れる。元の候補の `place_id`(または `mountain_site_ref`)が食い違えば、候補の 6 つの項目を `null` にし、`place_conflict`(`members`・`reason`)を残す。
-- 出発地からの距離(`distance_km`)は今までのまま(足した座標から計算し直さない)。8 つの資料では、足した座標から出した直線の距離との差はどれも 2km 未満だった(野鳥の丸めた座標は、丸めの分だけずれうる。15 の資料で最大 3km(舞岡公園))。
+- 出発地からの距離(`distance_km`)は今までのまま(足した座標から計算し直さない)。2026-12-16 から: 名所の座標があれば、いつもその座標(同じ場所に 2 つあれば細かいほう)から測る(1 つの資料の中で距離を 1 つにするため)。8 つの資料では、足した座標から出した直線の距離との差はどれも 2km 未満だった(野鳥の丸めた座標は、丸めの分だけずれうる。15 の資料で最大 3km(舞岡公園))。
 
 2026-11-27(2 回目。指示書 `docs/brief-concierge-fields-2-instructions.md`)に足したデータ(座標の値は足していない。リポジトリの中の件どうしを結んだだけ):
 

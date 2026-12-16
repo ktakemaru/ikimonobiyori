@@ -36,7 +36,7 @@ def _index():
         cur = out.setdefault(name, {"prefecture": None, "city": None, "point": None})
         cur["prefecture"] = cur["prefecture"] or pref
         cur["city"] = cur["city"] or city
-        if pt and pt.get("lat") is not None and pt.get("lon") is not None and not cur["point"]:
+        if pt and pt.get("lat") is not None and pt.get("lon") is not None and finer(pt, cur["point"]):
             cur["point"] = {"lat": pt["lat"], "lon": pt["lon"]}
     for p in sorted((DATA_FILES_DIR / "catalog").glob("*.yaml")):
         if p.name == "policy.yaml":
@@ -55,15 +55,57 @@ def _index():
         sp = {}
     for e in sp.get("spots") or []:
         if isinstance(e, dict):
-            put(e.get("name"), e.get("prefecture"), e.get("city"), e.get("point") or e.get("bird_range"))
+            put(e.get("name"), e.get("prefecture"), e.get("city"), e.get("point"))
+            if not (out.get(e.get("name")) or {}).get("point"):      # 野鳥の観察の範囲は、ほかに座標が無いときだけ(資料に出す丸めた座標と距離を合わせる)
+                put(e.get("name"), None, None, e.get("bird_range"))
     try:
         from . import guide
         for e in guide.build()[0]:
             put(e.get("name"), e.get("prefecture"), e.get("municipality"), None)
     except (OSError, ValueError, KeyError):
         pass
+    try:                                                   # 2026-12-16: 現況の記録の名前だけにある場所の都県・市区町村(推測で足さない)
+        for e in (yamlcache.load(DATA_FILES_DIR / "ask" / "place_regions.yaml") or {}).get("places") or []:
+            put(e.get("name"), e.get("prefecture"), e.get("city"), None)
+    except (OSError, ValueError):
+        pass
+    for e in cfg()["concierge_fields"].get("bird_points") or []:      # 座標の件が無い野鳥の場所(丸めた値)
+        put(e["name"], e["prefecture"], None, {"lat": e["lat"], "lon": e["lon"]})
+    try:                                                   # 沼・湖などの中心(名前がちょうど同じ名所にだけ。都県が合うもの)
+        for a in (yamlcache.load(DATA_FILES_DIR / "ask" / "areas.yaml") or {}).get("pending_areas") or []:
+            cur = out.get(a.get("name"))
+            if cur and (cur["prefecture"] is None or cur["prefecture"] in (a.get("prefectures") or [])):
+                put(a["name"], None, None, a.get("center"))
+    except (OSError, ValueError):
+        pass
+    _share_points(out)
     _INDEX = out
     return out
+
+
+def finer(a, b):
+    """座標 a が b より細かい(小数の桁が多い)か。b が無ければ真。同じ桁なら偽(先に見つけたほうを使う)。"""
+    def digits(pt):
+        return max(len(repr(float(pt[k])).partition(".")[2].rstrip("0")) for k in ("lat", "lon"))
+    return not (b and b.get("lat") is not None and b.get("lon") is not None) or digits(a) > digits(b)
+
+
+def _share_points(index):
+    """「手賀沼」と「手賀沼(我孫子市鳥の博物館の周辺)」のように、後ろの括弧だけが違う同じ都県の名前で、座標をいちばん細かいものにそろえる
+    (1 つの資料の中で、同じ場所の距離を 1 つにする。2026-12-16)。括弧つきの名前に自分の座標が無いものは、広い沼の中の別の地点かもしれないのでそろえない。"""
+    groups = {}
+    for name, e in index.items():
+        base = re.sub(r"[((][^()()]*[))]$", "", name)
+        if e["prefecture"] and (e["point"] or base == name):
+            groups.setdefault((base, e["prefecture"]), []).append(e)
+    for es in groups.values():
+        best = None
+        for e in es:
+            if e["point"] and finer(e["point"], best):
+                best = e["point"]
+        if len(es) > 1 and best:
+            for e in es:
+                e["point"] = dict(best)
 
 
 def _city_parts(city):
@@ -266,16 +308,17 @@ def straight_km(name, origin, *, prefecture=None, city=None):
 
 
 def distance_text(name, km, origin, *, estimated=False, prefecture=None, city=None, c=None):
-    """資料に出す距離の語。→ (km か None, 語)。見積もりの距離は使わず、直線の距離を出し直す。"""
+    """資料に出す距離の語。→ (km か None, 語)。見積もりの距離は使わず、直線の距離を出し直す。
+    名所の座標があれば、いつもその座標(いちばん細かいもの)から計算する(同じ場所の距離を 1 つにする。2026-12-16)。"""
     c = c or cfg()
     D = c["distance"]
     info = place_info(name)
     pref = prefecture or info.get("prefecture")
     ct = city or info.get("city")
     pt = info.get("point")
-    if estimated or km is None:
+    if estimated or km is None or pt:
         km2, basis, pt2 = straight_km(name, origin, prefecture=pref, city=ct)
-        km = km2
+        km = km2 if km2 is not None or estimated else km
         pt = pt2 or pt
     if across_bay(pref, ct, pt, origin, c):
         return None, D["across_bay_label"]
@@ -448,8 +491,9 @@ def species_leads(sprows, today, c=None):
             lines.append(T["lead_groups"].format(name=sp, parts=T["sep"].join(parts)))
         else:
             lines.append(SP.lead_text(sp, rows, t))     # ume-places §2: 離れた時期は分けて書く(今までの形の答えと同じ)
-        if any(SP._in_window(today, r["start"], r["end"]) for r in rows):
-            lines.append(t["in_season"])
+        when = SP.season_line(today, rows, t)         # 2026-12-16: 名所ごとの時期で判断する
+        if when:
+            lines.append(when)
         else:
             nm = SP._next_month(today, rows)
             if nm:

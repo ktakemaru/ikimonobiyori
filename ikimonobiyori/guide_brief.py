@@ -292,6 +292,133 @@ def asked_mountain(question, cands, facts, c):
     return None
 
 
+# ---- 名所の名前を挙げた質問(2026-12-16 の指示書 5-4。仮置き) ----
+
+def _spot_key(name):
+    from . import observations as O
+    return O._key(re.sub(r"[(（].*$", "", name or ""))
+
+
+def named_places(question, c=None, env=None):
+    """質問の文 → 名指しされた場所の一覧 [{name: 名所の表の名前(括弧の前), word: 質問に出た語}](出てくる順)。
+    名所の表(guide_materials の索引。都県の分かるもの)の名前・別名辞書の別名・省いた言い方(named_place.drop_words)に当てる。
+    山(山の仕組みが受け持つ)・エリア・地域・市区町村と同じ名前と、出発地として挙げた名前は入れない。長い名前を先に当てる。"""
+    from . import areas as AREAS
+    from . import guide_materials as GM
+    from . import observations as O
+    from . import research as RS
+    from . import sources as S
+    c = c or cfg()
+    N = c.get("named_place") or {}
+    q = question or ""
+    if not N.get("enabled") or not q:
+        return []
+    mountains = {x for n in _place_index()["mountains"] for x in (n, re.split(r"[(（]", n)[0].strip())}
+    regions = {x for r in S.load_regions()["regions"] for x in [r["name"], *(r.get("aliases") or [])]}
+    munis = RS._municipalities()
+    table = {}
+    for n, info in GM._index().items():
+        base = re.split(r"[(（]", n)[0].strip()
+        if not info.get("prefecture") or not base:
+            continue
+        table.setdefault(base, base)
+        short = base
+        for w in N.get("drop_words") or []:
+            short = short.replace(w, "")
+        table.setdefault(short, base)
+    for a, o in O.place_alias_table(env).items():
+        base = re.split(r"[(（]", o)[0].strip()
+        if base in table:
+            table[re.split(r"[(（]", a)[0].strip()] = table[base]
+    hits, taken = [], []
+    before = re.compile("(?:" + "|".join(map(re.escape, N["before_words"])) + ")$")
+    after = re.compile("(?:" + "|".join(map(re.escape, N["after_words"])) + ")")
+    part = re.compile(r"[一-龥々ァ-ヶー]")
+    for w in sorted(table, key=len, reverse=True):
+        if len(w) < N["min_chars"] or w not in q or w in mountains or w in regions or AREAS.resolve(w) \
+                or any(w + s in munis for s in ("", "市", "町", "村", "区")) or OR.mentions_as_origin(q, w):
+            continue
+        for m in re.finditer(re.escape(w), q):
+            a, b = m.span()
+            if any(x < b and a < y for x, y in taken):
+                continue
+            if a and part.match(q[a - 1]) and not before.search(q[:a]):
+                continue
+            if b < len(q) and part.match(q[b]) and not after.match(q[b:]):
+                continue
+            taken.append((a, b))
+            hits.append((a, {"name": table[w], "word": w}))
+    out = []
+    for _a, h in sorted(hits, key=lambda x: x[0]):
+        if h["name"] not in [x["name"] for x in out]:
+            out.append(h)
+    return out
+
+
+def _named_rows(name, cands):
+    """名指しの場所 → 候補のうち同じ場所の行(括弧の前の名前か、まとめた名前が同じもの)。"""
+    return [r for r in cands if any(_spot_key(n) == _spot_key(name) for n in [r.get("name"), *(r.get("merged_from") or [])])]
+
+
+def _named_place_cands(question, cond, cands, picks, workdir, c, env=None):
+    """名指しの場所が候補に無ければ末尾に足す(計画の順位にあれば計画の行の形、無ければ聞かれた場所の行)。→ 名指しの場所の一覧。"""
+    N = c.get("named_place") or {}
+    if not N.get("enabled") or cond.get("route") not in (N.get("routes") or []) or cond.get("area_names") or cond.get("region"):
+        return []
+    from . import guide_materials as GM
+    named = named_places(question, c, env)
+    p = Path(workdir) / "answer_plan.json"
+    parts = _plan_parts(json.loads(p.read_text(encoding="utf-8"))) if named and p.exists() else []
+    for x in named:
+        if _named_rows(x["name"], cands):
+            continue
+        hit = next(((r, sj) for sj, rk, _pk, _ny in parts for r in rk
+                    if isinstance(r, dict) and r.get("name") and _spot_key(r["name"]) == _spot_key(x["name"])), None)
+        if hit is not None:
+            row = _plan_row(hit[0], picks, hit[1])
+        else:
+            info = next((GM.place_info(n) for n in GM._index() if _spot_key(n) == _spot_key(x["name"]) and GM.place_info(n).get("prefecture")), {})
+            subs = cond.get("subjects") or []
+            row = {"subject": subs[0] if len(subs) == 1 else None, "rank": None, "name": x["name"], "chosen": False, "basis": "town",
+                   "prefecture": info.get("prefecture"), "city": info.get("city"), "reasons": [N["tag"]]}
+        row[N["mark_key"]] = N["mark_value"]
+        cands.append(row)
+    return named
+
+
+def asked_place(named, cands, facts, sobs, c):
+    """資料の asked_place(asked_mountain と同じ形)。→ {name, word, candidates: [{name, outlook, facts}], this_year: 今年の情報があるか,
+    obs: [地域の観察記録の id]} の一覧。名指しの場所が無ければ None。新しい値は作らず、候補と事実に今ある値を写すだけ。"""
+    have = places_with_current(facts)
+    out = []
+    for x in named:
+        rows = _named_rows(x["name"], cands)
+        if not rows:
+            continue
+        names = {n for r in rows for n in [r["name"], *(r.get("merged_from") or [])]} | {x["name"]}
+        out.append({"name": x["name"], "word": x["word"],
+                    "candidates": [{"name": r["name"], "outlook": r.get("outlook"), "facts": [f["id"] for f in _brought_facts(r, facts)]} for r in rows],
+                    "this_year": any(_has_current(n, have) for n in names),
+                    "obs": list(dict.fromkeys(i for r in rows for i in r.get("seasonal_obs_ids") or []))})
+    return out or None
+
+
+def _asked_place_md(doc, c):
+    """資料の先頭の節「聞かれた場所」。"""
+    A = c["named_place"]["section"]
+    rows = {r["name"]: r for r in doc["candidates"]}
+    fx = {f["id"]: f for f in doc["facts"]}
+    L = [A["heading"], "", A["lead"], ""]
+    for p in doc["asked_place"]:
+        for x in p["candidates"]:
+            if x["name"] in rows:
+                L.append(_cand_md(rows[x["name"]]))
+            L += [_fact_md(fx[i]) for i in x.get("facts") or [] if i in fx]
+        if not p["this_year"]:
+            L.append("- " + A["no_current"].format(place=p["name"]) + (A["obs_ref"].format(ids="・".join(p["obs"])) if p["obs"] else ""))
+    return L + [""]
+
+
 def _mountain_named_ranked(question, cond, cands, picks, workdir, c):
     """計画の順位(上限より下も含む全部)にある、質問の山の名所を、計画の行と同じ形で候補の末尾に足す。→ 計画の順位に無かった組。"""
     M = c.get("mountain_named_candidates") or {}
@@ -635,6 +762,51 @@ def fill_places_by_name(cands, c):
             ref = r.get("mountain_site_ref")
             r.update(_place_of({PLACE_SRC_KEY: sid}, ix, c))
             r["mountain_site_ref"] = ref
+            continue
+        pt = next((x for x in c["concierge_fields"].get("bird_points") or []
+                   if (x["name"], x["prefecture"]) == (r.get("name"), r.get("prefecture"))), None)
+        if pt and r.get("subject") in c["concierge_fields"]["spot_coords_coarsen_subjects"] and r.get("lat") is None:
+            r.update(lat=pt["lat"], lon=pt["lon"], coord_source=c["concierge_fields"]["coord_source"]["spot_coarsened"],
+                     coord_precision=pt["precision"])       # 野鳥の場所の表(丸めた値だけが書いてある)
+
+
+def lower_past_leaves(cands, cond, now, c):
+    """先の期間の質問で、時期を過ぎた紅葉の候補を並びのうしろへ下げる(外さない。guide_mode.yaml の far_past_leaves)。→ 下げた数。
+    下げた候補には out_of_season: true と理由を付け、「選んだ」を外す。点数と順位の数字は変えない。"""
+    L = c.get("far_past_leaves")
+    days = [date.fromisoformat(str(x)[:10]) for p in cond.get("periods") or [] for x in p or []]
+    if not L or not days or (min(days) - now.date()).days < L["min_days_ahead"]["value"]:
+        return 0
+
+    def past(r):
+        if r.get("subject") not in L["subjects"] or r.get("basis") != "current":
+            return False
+        if r.get("outlook") in L["past_outlooks"]:
+            return True
+        cur = r.get("current_date")
+        return (r.get("outlook") is None or r["outlook"] in L["unknown_outlooks"]) and bool(cur) \
+            and (min(days) - date.fromisoformat(str(cur)[:10])).days >= L["stale_days"]["value"]
+    low = [r for r in cands if past(r)]
+    if not low or len(low) == len(cands):
+        return 0
+    for r in low:
+        r.update(out_of_season=True, chosen=False)
+        if r.get("rank") is not None:
+            r["not_chosen_reason"] = L["reason"]
+        else:
+            r["reasons"] = list(dict.fromkeys([*(r.get("reasons") or []), L["reason"]]))
+    cands[:] = [r for r in cands if not r.get("out_of_season")] + low
+    return len(low)
+
+
+def _one_distance(rows, cands):
+    """「名所(都県市区町村) 約4km」の形の事実の行の距離を、候補の距離に合わせる(市区町村の代表点から測った値が残らないように)。
+    その形の行だけ。出典の文の中の距離(「駅から約4km」など)は変えない。候補に距離が無ければ変えない。"""
+    km = {r["name"]: r["distance_km"] for r in cands if r.get("name") and r.get("distance_km") is not None}
+    for f in rows:
+        name = f.get("place")
+        if name in km and isinstance(f.get("content"), str):
+            f["content"] = re.sub(rf"^({re.escape(name)}\([^()]*\) 約)\d+(?=km)", lambda m: m.group(1) + str(int(round(km[name]))), f["content"])
 
 
 def attach_place_fields(cands, merges, pre, c):
@@ -1022,6 +1194,40 @@ def _species_facts(F, sprows, cands, cond, c):
                       "reasons": [R["label"]] + ([r["note"]] if r.get("note") else [])})
 
 
+def _place_key(name):
+    from . import observations as O
+    return O._key(re.sub(r"[(（].*$", "", name or ""))
+
+
+def _species_rank_filter(question, cands, sprows, facts, c):
+    """種を名指しした質問で、順位の付いた行(計画の順位)を、聞かれた種の名所だけにする。→ (候補, 外した名前, 聞かれた種の名所の鍵 か None)
+    聞かれた種の名所 = 種の名所の一覧(sprows)にある場所と、現況・例年の目安の事実にその種が出てくる場所。min_places に満たなければ絞らない。
+    種が無い質問・順位の無い経路では何もしない(鍵は None)。"""
+    from . import guide_materials as GM
+    R = c.get("species_rank_filter") or {}
+    if not R or not sprows or not any(r.get("rank") is not None for r in cands):
+        return cands, [], None
+    key = _place_key
+    words = GM.species_match_words(question)
+    asked = {key(r["name"]) for r in sprows} | {key(n) for n in getattr(sprows, "dropped", ()) or ()}
+    for f in facts:
+        if f.get("place") and f["kind"] in ("current", "typical") and key(f["place"]) not in asked:
+            body = re.sub(re.escape(f["place"]), "", f["content"])       # 場所の名前の中の語(梅の名前の公園など)では数えない
+            if species_hit(words, body, c):
+                asked.add(key(f["place"]))
+    have = {key(r["name"]) for r in cands} & asked
+    if len(have) < R["min_places"]["value"]:
+        return cands, [], asked
+    keep = [r for r in cands if r.get("rank") is None or key(r["name"]) in asked]
+    dropped = [r["name"] for r in cands if r not in keep]
+    n = 0
+    for r in keep:
+        if r.get("rank") is not None and dropped:
+            n += 1
+            r["rank"] = n
+    return keep, dropped, asked
+
+
 def _cand_subject(value, c):
     """第1部 1-2(2026-12-16): 名所の材料の対象・テーマの語 → 候補の対象(autumn_leaves・flowers・birds)。
     表(town_candidates.subject_of。wintering_birds・冬鳥は birds)にないものは None のまま(推測で埋めない)。"""
@@ -1126,7 +1332,7 @@ def _species_leads(F, sprows, now, c):
     for sp, lines in GM.species_leads(rows or [dict(r, start=None, end=None) for r in sprows], today, c).items():
         lead_re = re.compile("^" + re.escape(sp) + "は、例年.+が目安です。$")
         old_lead = [f for f in F.rows if lead_re.match(f["content"])]
-        old_when = [f for f in F.rows if f["content"] == t["in_season"] or re.match("^" + re.escape(t["off_season"]).replace(r"\{month\}", r"\d+") + "$", f["content"])]
+        old_when = [f for f in F.rows if SP.is_season_line(f["content"], t) or re.match("^" + re.escape(t["off_season"]).replace(r"\{month\}", r"\d+") + "$", f["content"])]
         for olds, new in ((old_lead, lines[0]), (old_when, lines[1] if len(lines) > 1 else "")):
             if new is None or (not new and not olds):
                 continue
@@ -2010,6 +2216,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
     F = _Facts(c, pending)
     cands, picks, extra = _candidates(work, c)
     m_rest = _mountain_named_ranked(question, cond, cands, picks, work, c)   # 2026-11-28: 山の名前を挙げた質問で、その山の名所(計画の順位にあるもの)
+    named = _named_place_cands(question, cond, cands, picks, work, c, env)   # 2026-12-16: 名所の名前を挙げた質問
     fpath = work / "facts.json"
     known_pubs = _plan_facts(F, work, cands, picks, extra)
     if (cond.get("route") in (c.get("alt_place_routes") or [])) and cond.get("area_names") and not cands:
@@ -2070,6 +2277,14 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
             extra = {**extra, "no_this_year": [n for n in extra["no_this_year"] if n not in dropped]}
         if extra and dropped:
             extra = {**extra, "origin_line": None}
+    cands, off_species, asked_places = _species_rank_filter(question, cands, sprows, F.rows, c)   # 2026-12-16: 種を名指しした質問は、その種の名所で順位の表を絞る
+    ranked_names = {r["name"] for r in cands}
+    if off_species:
+        picks = {k: v for k, v in picks.items() if k not in off_species}
+        if extra:
+            extra = {**extra, "no_this_year": [n for n in extra.get("no_this_year") or [] if n not in off_species]}
+            if not any(r.get("rank") is not None for r in cands):
+                extra = {**extra, "origin_line": None}        # 順位の付いた行が残らなければ、選び方の行も出さない
     for r in cands:
         if not r.get("prefecture") or not r.get("city"):      # 段階80 E(提案11): 場所の欄が空の候補は、名所の辞書の都県・市町村で補う
             info = GM.place_info(r["name"])
@@ -2077,7 +2292,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
             r["city"] = r.get("city") or info.get("city")
         r.setdefault("basis", "current" if r.get("current_state") and (r.get("current_date") or r.get("subject") == "birds"
                                             or not (_plan_policy().get("undated_current") or {}).get("as_typical")) else "typical")   # 続き 第2部: 日付の無い現況は「例年の目安」
-        r.setdefault("group", _group_of(r.get("prefecture"), c))
+        r["group"] = r.get("group") or _group_of(r.get("prefecture"), c)   # 日付つきの種の質問の候補は空で入っている(2026-12-16 夜)
         if "distance_text" not in r:                          # 段階78 第1部 2・3: 直線と明記。見積もりの距離は出さない。東京湾の向こう側は数字なし
             km, label = GM.distance_text(r["name"], r.get("distance_km"), cond.get("origin"), estimated=bool(r.get("distance_estimated")),
                                          prefecture=r.get("prefecture"), city=r.get("city"), c=c)
@@ -2163,7 +2378,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
     from . import current_status as CS
     cs_block = None
     if CS.on(c):                                          # 指示書 docs/current-status-instructions.md 第 2〜5 部: 聞かれた名所の今年の現況(場所ごと・出どころごと)
-        cs_block = CS.build_block(CS.add_facts(F, question, cond, cands, now, env, c), question, cond, now, env, c)
+        cs_block = CS.build_block(CS.add_facts(F, question, cond, cands, now, env, c, named=named), question, cond, now, env, c)
         targets += CS.research_targets(cs_block, {**cond, "route": res.get("route") or cond.get("route")}, now, c)   # 第 4 部
         if not cs_block["places"] and CS.is_open(question, {**cond, "route": res.get("route") or cond.get("route")}, [], towns or q_areas, c):
             ob = CS.add_open_facts(F, question, cond, cands, now, env, c)   # 指示書 open-question-breadth 第 1 部: 開いた質問の手元の今年の現況と、広く探す対象
@@ -2175,7 +2390,11 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
             targets += [] if researched_open or off else CS.open_targets(ob, question, now, env, c)   # 段階82 第3部 4: 同じ質問で調べるのは 1 回だけ。本人の返事 4: 時期の外の種の質問は広く探さない
             for r in cands:
                 if "distance_text" not in r:                  # 足した候補にも、ほかの候補と同じ距離の語・地域の組
-                    r.setdefault("group", _group_of(r.get("prefecture"), c))
+                    if not r.get("prefecture") or not r.get("city"):      # 2026-12-16: 都県・市区町村が空の記録(箱根の宮ノ下など)も、名所の辞書で補う
+                        info = GM.place_info(r["name"])
+                        r["prefecture"] = r.get("prefecture") or info.get("prefecture")
+                        r["city"] = r.get("city") or info.get("city")
+                    r["group"] = r.get("group") or _group_of(r.get("prefecture"), c)
                     km, label = GM.distance_text(r["name"], r.get("distance_km"), cond.get("origin"), prefecture=r.get("prefecture"), city=r.get("city"), c=c)
                     r["distance_km"], r["distance_text"] = km, label
         elif not cs_block["places"]:
@@ -2185,8 +2404,15 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
             sp_names, sp_words = CS._open_species(question)
             targets = PS.attach(targets, cond, now, env, species_words=sp_words if sp_names else None,
                                 wide=scope == "wide", current_names=[r["name"] for r in cands if r.get("basis") == "current"])   # 本人の返事 3
+    lower_past_leaves(cands, cond, now, c)                # 先の期間の質問: 時期を過ぎた紅葉を、外さずに並びのうしろへ(2026-12-16 夜)
+    _one_distance(F.rows, cands)                          # 同じ場所の距離を、候補の表と事実の行で 1 つにそろえる(2026-12-16)
     _drop_no_current_notes(F.rows, c)                     # 「今年の現況」に事実がある場所の行に「今年の現況は分かりません」を残さない
     _mark_stale(F.rows, cond, now, c)
+    species_note = None
+    if asked_places is not None and not off_species and any(r.get("rank") is not None for r in cands):
+        n_asked = sum(1 for r in cands if r["name"] not in ranked_names or _place_key(r["name"]) in asked_places)     # あとから足した今年の現況の場所も数える
+        if n_asked < c["species_rank_filter"]["min_places"]["value"]:
+            species_note = c["species_rank_filter"]["few_note"].format(species="・".join(GM.species_names(question)), n=n_asked)
     doc = {
         "schema": "ikimonobiyori-guide-brief/1", "generator": generator_info(now), "id": bid, "question": question, "now": now.isoformat(),
         **({"asked": asked, "species_renamed": [list(x) for x in renamed]} if renamed else {}),
@@ -2197,7 +2423,8 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
         "region": cond.get("region"), "areas": cond.get("area_names"), "subjects": cond.get("subjects"),
         "origin": cond.get("origin"), "origin_source": cond.get("origin_source"),
         "asked_mountain": asked_mountain(question, cands, F.rows, c),      # 2026-11-28: 聞かれた山の名所(山の名前から候補を足した資料だけ。ほかは null)
-        "candidates": cands, "candidates_note": (extra or {}).get("origin_line"),
+        **({"asked_place": ap} if (ap := asked_place(named, cands, F.rows, sobs, c)) else {}),     # 2026-12-16: 聞かれた場所(あるときだけ)
+        "candidates": cands, "candidates_note": "\n".join(x for x in (species_note, (extra or {}).get("origin_line")) if x) or None,
         "candidate_merges": merges, "candidate_merge_conflicts": merge_conflicts,
         "facts": F.rows, "seasonal_obs": sobs, "cards": cards, "narrative": mat,
         "missing": _missing(question, res, cands, F.rows, cards, extra)
@@ -2292,7 +2519,7 @@ def _dated_species_candidates(cands, res, cond, c):
     for n in sp.get("spots") or []:
         if n and n not in have:
             have.add(n)
-            cands.append({"subject": None, "rank": None, "name": n, "chosen": False, "basis": "species", "group": None,
+            cands.append({"subject": _cand_subject((sp.get("subjects") or {}).get(n), c), "rank": None, "name": n, "chosen": False, "basis": "species", "group": None,
                           "theme": "・".join(sp.get("species") or []) or None, "reasons": [c["species_rows"]["label"]]})
 
 
@@ -2902,7 +3129,8 @@ def _cand_md(r):
         return (f"- [{r.get('subject') or ''}・今年の現況あり・{r.get('group') or ''}] {r['name']}({_loc(r)} {_dist(r)})"
                 + (f"・{st}" if st else "") + "・" + "、".join(r.get("reasons") or []))
     if r.get("rank") is None:
-        tag = "種の名所" if r.get("basis") == "species" else "季節の目玉" if r.get("basis") == "highlight" else "例年の目安"
+        N = cfg().get("named_place") or {}
+        tag = N["tag"] if N and r.get("basis") == "town" and r.get(N["mark_key"]) == N["mark_value"] else "種の名所" if r.get("basis") == "species" else "季節の目玉" if r.get("basis") == "highlight" else "例年の目安"
         return (f"- [{tag}・{r.get('group') or ''}] {r['name']}({_loc(r)} {_dist(r)})"
                 + (f"・{r['theme']}" if r.get("theme") else "") + (f"・{r['note']}" if r.get("note") else "")
                 + (cfg()["reserve"]["obs_ref"].format(ids="・".join(r["seasonal_obs_ids"])) if r.get("seasonal_obs_ids") else ""))
@@ -3134,6 +3362,8 @@ def render_md(doc):
                 L.append(_cand_md(rows[x["name"]]))
             L += [_fact_md(fx[i]) for i in x.get("facts") or [] if i in fx]
         L.append("")
+    if doc.get("asked_place"):
+        L += _asked_place_md(doc, cfg())
     from . import current_status as CS
     L += CS.md_lines(doc, _fact_md)                        # 指示書 current-status 第 2〜5 部: 聞かれた名所の今年の現況(場所ごと・出どころごと。記録があるときだけ)
     L += CS.open_md_lines(doc, _fact_md)                   # 指示書 open-question-breadth 第 1 部: 開いた質問の手元の今年の現況(新しい順)

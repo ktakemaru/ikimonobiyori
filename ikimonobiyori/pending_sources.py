@@ -322,6 +322,10 @@ def _km(row, origin):
     from . import origins
     pl = row.get("place") or {}
     pt = {"lat": pl["lat"], "lon": pl["lon"]} if pl.get("lat") is not None else None
+    from . import guide_materials as GM
+    known = GM.place_info(pl.get("name")).get("point")    # 候補の距離と同じ座標(いちばん細かいもの。2026-12-16)
+    if known and GM.finer(known, pt):
+        pt = known
     if pt is None and pl.get("city"):
         pt = origins.municipal_point(pl["city"])
     if pt is None:

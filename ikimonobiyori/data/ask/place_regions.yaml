@@ -1,0 +1,17 @@
+# 名所の一覧(カタログ・観察の名所・ガイドのカタログ)に無いが、読んだ現況の記録の名前として候補に出る場所の、都道府県と市区町村(2026-12-16)。
+# 無いと、候補の地域の組が空になる。推測で足さない: 発行元の公式の記録に都道府県・市区町村が書かれているものだけ。座標は書かない。
+schema: ikimono-place-regions/1
+places:
+  - {name: 宮ノ下, prefecture: 神奈川県, city: 箱根町, source: "箱根町観光協会 https://www.hakone.or.jp/1804"}
+  - {name: 箱根 宮ノ下, prefecture: 神奈川県, city: 箱根町, source: "箱根町観光協会 https://www.hakone.or.jp/1804"}
+  - {name: 旧街道 甘酒茶屋付近, prefecture: 神奈川県, city: 箱根町, source: "箱根町観光協会 https://www.hakone.or.jp/1804"}
+  - {name: 旧街道甘酒茶屋付近, prefecture: 神奈川県, city: 箱根町, source: "箱根町観光協会 https://www.hakone.or.jp/1804"}
+  - {name: 箱根 旧街道甘酒茶屋付近, prefecture: 神奈川県, city: 箱根町, source: "箱根町観光協会 https://www.hakone.or.jp/1804"}
+  - {name: 箱根湯本, prefecture: 神奈川県, city: 箱根町, source: "箱根町観光協会 https://www.hakone.or.jp/1804"}
+  - {name: 元箱根, prefecture: 神奈川県, city: 箱根町, source: "箱根町観光協会 https://www.hakone.or.jp/1804"}
+  - {name: 安国論寺, prefecture: 神奈川県, city: 鎌倉市, source: "鎌倉市観光協会 https://www.trip-kamakura.com/advertisement/detail.php?id=158"}
+  - {name: 一条恵観山荘, prefecture: 神奈川県, city: 鎌倉市, source: "鎌倉市観光協会 https://www.trip-kamakura.com/advertisement/detail.php?id=158"}
+  - {name: 西丹沢ビジターセンター, prefecture: 神奈川県, city: 山北町, source: "神奈川県自然環境保全センター https://www.pref.kanagawa.jp/docs/f4y/02yama/kanagawaparkranger/leaves/r810kouyou.html"}
+  - {name: 三浦海岸の河津桜並木, prefecture: 神奈川県, city: 三浦市, source: "三浦市観光協会 https://miura-info.ne.jp/23rd-sakura-festival/"}
+  - {name: 養沢川(徳雲院周辺), prefecture: 東京都, city: あきる野市, source: "あきる野市観光協会 https://www.akirunokanko.com/?p=1251"}
+  - {name: 荒川河川敷・わんど広場(足立区), prefecture: 東京都, city: 足立区, source: "足立区 https://www.city.adachi.tokyo.jp/kankyo/kurashi/kankyo/08kouza1226.html"}

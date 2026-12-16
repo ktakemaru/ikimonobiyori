@@ -855,6 +855,7 @@ spots:
     pages:
       - {url: "https://maruchiba.jp/feature/detail_48.html", publisher: ちば観光ナビ, source_class: secondary}
     search: "清水公園 紅葉 色づき"
+  # 座標: 野鳥の観察の名所と同じ場所で、野鳥の位置は粗く丸める決まりなので、正確な座標は付けない(本人の決定 2026-12-16 夜)
   - id: obs-kouyou-0056
     subject: autumn_leaves
     name: "石神井公園"
@@ -1079,6 +1080,7 @@ spots:
     area: 都内
     search: "神代植物公園 紅葉 色づき"
     trees: {species: "モミジ", color: "紅色", count: 150, publisher: 東京都公園協会, url: "https://www.tokyo-park.or.jp/special/kouyou/index.html", year: 2025, source_class: official, checked_on: "2026-11-05", note: "2025年版ページの原文"}
+  # 座標: 野鳥の観察の名所と同じ場所で、野鳥の位置は粗く丸める決まりなので、正確な座標は付けない(本人の決定 2026-12-16 夜)
   - id: obs-kouyou-0079
     subject: autumn_leaves
     name: "井の頭恩賜公園"

@@ -5,6 +5,7 @@
 時期の早い順の名所の一覧を作る。**今の日付で候補を絞らない**(時期の外でも名所を出し、次の時期を 1 文で書く)。
 範囲(出発地から 250km 前後)の外と、都県の指定の外は出さない。事実は記録・カタログの値だけ(一般知識から作らない)。
 語と文は data/ask/season_place.yaml。"""
+import calendar
 import re
 from datetime import date
 from urllib.parse import urlparse
@@ -659,6 +660,48 @@ def _next_month(today, rows):
     return best.month if best else None
 
 
+def _md_date(y, md):
+    """(年, "MM-DD") → date。2/29 は、うるう年でなければその月の最後の日。"""
+    mo, d = _month_of(md), int(md[3:])
+    return date(y, mo, min(d, calendar.monthrange(y, mo)[1]))
+
+
+def season_line(today, rows, t):
+    """「今は例年の時期にあたります」の 1 行。名所ごとの時期で判断し、時期の中の名所と外の名所があれば名前で分けて書く(2026-12-16)。
+    時期の中の名所が 1 つも無ければ None(off_season の文にする)。rows は時期(start・end)のある名所の行。"""
+    inside, outside = [], {}
+    for r in rows:
+        if _in_window(today, r["start"], r["end"]):
+            inside.append(r.get("name"))
+            continue
+        if not r.get("name"):                                # 名前の無い行は分けて書けない(全体の文のまま)
+            continue
+        starts = [_md_date(y, r["start"]) for y in (today.year, today.year + 1)]
+        ends = [_md_date(y, r["end"]) for y in (today.year - 1, today.year)]
+        ahead, behind = min(d for d in starts if d > today) - today, today - max(d for d in ends if d < today)
+        if r["name"] not in outside or min(ahead, behind) < outside[r["name"]][0]:      # 時期が 2 つある名所は、今日に近いほう
+            outside[r["name"]] = (min(ahead, behind), "past" if behind <= ahead else "next")
+    if not inside:
+        return None
+    if None in inside:
+        return t["in_season"]
+    inside = list(dict.fromkeys(inside))
+    m = t["in_season_mixed"]
+
+    def names(xs):
+        s = m["sep"].join(xs[: m["names_max"]])
+        return m["more"].format(names=s, n=len(xs)) if len(xs) > m["names_max"] else s
+    parts = [m[k].format(names=names(xs)) for k in ("past", "next")
+             for xs in [[n for n, v in outside.items() if v[1] == k and n not in inside]] if xs]
+    return m["now"].format(names=names(inside)) + "".join(parts) + m["tail"] if parts else t["in_season"]
+
+
+def is_season_line(text, t):
+    """season_line が書いた行(全体の文・名所ごとに分けた文)か。"""
+    m = t["in_season_mixed"]
+    return text == t["in_season"] or (text.endswith(m["tail"]) and m["now"].format(names="") in text)
+
+
 def _species_part(sp, rows, n_out, *, today, origin, region, prefectures, table, c):
     """1 つの種の節 → (行, 出典の URL, 紹介サイトを含むか)。"""
     t = c["text"]
@@ -677,8 +720,9 @@ def _species_part(sp, rows, n_out, *, today, origin, region, prefectures, table,
         lines.append(t["lead_birds"].format(name=sp["name"]))
     elif wins:
         lines.append(lead_text(sp["name"], wins, t))                     # 段階78 の追記 4・ume-places §2: 年をまたぐ時期も、離れた時期は分けて(資料の側と同じ計算)
-        if any(_in_window(today, r["start"], r["end"]) for r in wins):
-            lines.append(t["in_season"])
+        when = season_line(today, wins, t)
+        if when:
+            lines.append(when)
         else:
             nm = _next_month(today, wins)
             if nm:
@@ -916,8 +960,8 @@ def _dated_parts(sps, on, *, today, origin, region=None, prefectures=None, env=N
                                      table=False, c=c)
         if fit:
             lead = dc["lead_birds"] if is_bird else dc["lead_in"]
-            drop = {t["in_season"], t["lead_birds"].format(name=sp["name"])}
-            part = [lead.format(name=sp["name"], days=days)] + [x for x in part if x not in drop and not x.startswith(sp["name"] + "は、例年")
+            drop = {t["lead_birds"].format(name=sp["name"])}
+            part = [lead.format(name=sp["name"], days=days)] + [x for x in part if x not in drop and not is_season_line(x, t) and not x.startswith(sp["name"] + "は、例年")
                                                                and not x.startswith("今は時期の外")]
         elif off:
             nm = _next_month(on[0], off)
