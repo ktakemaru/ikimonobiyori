@@ -1126,7 +1126,7 @@ def _species_leads(F, sprows, now, c):
     for sp, lines in GM.species_leads(rows or [dict(r, start=None, end=None) for r in sprows], today, c).items():
         lead_re = re.compile("^" + re.escape(sp) + "は、例年.+が目安です。$")
         old_lead = [f for f in F.rows if lead_re.match(f["content"])]
-        old_when = [f for f in F.rows if f["content"] == t["in_season"] or re.match("^" + re.escape(t["off_season"]).replace(r"\{month\}", r"\d+") + "$", f["content"])]
+        old_when = [f for f in F.rows if SP.is_season_line(f["content"], t) or re.match("^" + re.escape(t["off_season"]).replace(r"\{month\}", r"\d+") + "$", f["content"])]
         for olds, new in ((old_lead, lines[0]), (old_when, lines[1] if len(lines) > 1 else "")):
             if new is None or (not new and not olds):
                 continue
@@ -2175,7 +2175,11 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
             targets += [] if researched_open or off else CS.open_targets(ob, question, now, env, c)   # 段階82 第3部 4: 同じ質問で調べるのは 1 回だけ。本人の返事 4: 時期の外の種の質問は広く探さない
             for r in cands:
                 if "distance_text" not in r:                  # 足した候補にも、ほかの候補と同じ距離の語・地域の組
-                    r.setdefault("group", _group_of(r.get("prefecture"), c))
+                    if not r.get("prefecture") or not r.get("city"):      # 2026-12-16: 都県・市区町村が空の記録(箱根の宮ノ下など)も、名所の辞書で補う
+                        info = GM.place_info(r["name"])
+                        r["prefecture"] = r.get("prefecture") or info.get("prefecture")
+                        r["city"] = r.get("city") or info.get("city")
+                    r["group"] = r.get("group") or _group_of(r.get("prefecture"), c)
                     km, label = GM.distance_text(r["name"], r.get("distance_km"), cond.get("origin"), prefecture=r.get("prefecture"), city=r.get("city"), c=c)
                     r["distance_km"], r["distance_text"] = km, label
         elif not cs_block["places"]:
@@ -2292,7 +2296,7 @@ def _dated_species_candidates(cands, res, cond, c):
     for n in sp.get("spots") or []:
         if n and n not in have:
             have.add(n)
-            cands.append({"subject": None, "rank": None, "name": n, "chosen": False, "basis": "species", "group": None,
+            cands.append({"subject": _cand_subject((sp.get("subjects") or {}).get(n), c), "rank": None, "name": n, "chosen": False, "basis": "species", "group": None,
                           "theme": "・".join(sp.get("species") or []) or None, "reasons": [c["species_rows"]["label"]]})
 
 

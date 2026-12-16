@@ -62,6 +62,11 @@ def _index():
             put(e.get("name"), e.get("prefecture"), e.get("municipality"), None)
     except (OSError, ValueError, KeyError):
         pass
+    try:                                                   # 2026-12-16: 現況の記録の名前だけにある場所の都県・市区町村(推測で足さない)
+        for e in (yamlcache.load(DATA_FILES_DIR / "ask" / "place_regions.yaml") or {}).get("places") or []:
+            put(e.get("name"), e.get("prefecture"), e.get("city"), None)
+    except (OSError, ValueError):
+        pass
     _INDEX = out
     return out
 
@@ -448,8 +453,9 @@ def species_leads(sprows, today, c=None):
             lines.append(T["lead_groups"].format(name=sp, parts=T["sep"].join(parts)))
         else:
             lines.append(SP.lead_text(sp, rows, t))     # ume-places §2: 離れた時期は分けて書く(今までの形の答えと同じ)
-        if any(SP._in_window(today, r["start"], r["end"]) for r in rows):
-            lines.append(t["in_season"])
+        when = SP.season_line(today, rows, t)         # 2026-12-16: 名所ごとの時期で判断する
+        if when:
+            lines.append(when)
         else:
             nm = SP._next_month(today, rows)
             if nm:
