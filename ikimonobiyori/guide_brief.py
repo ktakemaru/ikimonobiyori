@@ -2263,7 +2263,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
             r["city"] = r.get("city") or info.get("city")
         r.setdefault("basis", "current" if r.get("current_state") and (r.get("current_date") or r.get("subject") == "birds"
                                             or not (_plan_policy().get("undated_current") or {}).get("as_typical")) else "typical")   # 続き 第2部: 日付の無い現況は「例年の目安」
-        r.setdefault("group", _group_of(r.get("prefecture"), c))
+        r["group"] = r.get("group") or _group_of(r.get("prefecture"), c)   # 日付つきの種の質問の候補は空で入っている(2026-12-16 夜)
         if "distance_text" not in r:                          # 段階78 第1部 2・3: 直線と明記。見積もりの距離は出さない。東京湾の向こう側は数字なし
             km, label = GM.distance_text(r["name"], r.get("distance_km"), cond.get("origin"), estimated=bool(r.get("distance_estimated")),
                                          prefecture=r.get("prefecture"), city=r.get("city"), c=c)
