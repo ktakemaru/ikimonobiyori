@@ -2863,7 +2863,8 @@ entries:
       source_year: null
       note: '神川町: 冬桜(約600本)は10月下旬から12月上旬にかけて咲く'
   - id: hana-0079
-    name: 宝登山ロウバイ園
+    # 2026-12-17: 「宝登山ロウバイ園」(長瀞町観光協会の呼び名)と同じ場所。運営の秩父鉄道の名前と時期にそろえた(別名は ask/place_aliases.yaml)
+    name: 長瀞宝登山臘梅園
     subjects:
     - flowers
     timing_type: managed
@@ -2882,19 +2883,22 @@ entries:
       - ロウバイ
       source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は未確認)
     sources:
+    - url: https://www.chichibu-railway.co.jp/nagatorowinter/
+      title: 秩父鉄道(宝登山ロープウェイ) 長瀞宝登山臘梅園
+      checked_on: '2026-11-11'
     - url: https://www.nagatoro.gr.jp/spot/spot_flower/
       title: 長瀞町観光協会 はなごよみ
       checked_on: '2026-11-10'
     flower_windows:
     - kind: ロウバイ
-      start: 12-21
+      start: 01-11
       end: 02-28
-      source_url: https://www.nagatoro.gr.jp/spot/spot_flower/
-      source_host: www.nagatoro.gr.jp
+      source_url: https://www.chichibu-railway.co.jp/nagatorowinter/
+      source_host: www.chichibu-railway.co.jp
       source_class: secondary
       unapproved_host: true
       source_year: null
-      note: '長瀞町観光協会: 12月下旬から咲き始め、2月下旬まで(3種類3000本)'
+      note: '秩父鉄道: 見頃は1月中旬〜2月下旬(早咲きは12月上旬から咲き始める。2026-11-11 に本文を読んだ)。長瀞町観光協会 https://www.nagatoro.gr.jp/spot/spot_flower/ は「12月下旬から咲き始め、2月下旬まで(3種類3000本)」。早すぎる案内にならないよう、秩父鉄道の見頃を使う'
   - id: hana-0080
     name: 宝登山梅百花園
     subjects:
