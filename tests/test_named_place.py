@@ -23,6 +23,13 @@ class Names(unittest.TestCase):
                         ("今週末、昭和記念公園に行きたい", "国営昭和記念公園"), ("新宿御苑の紅葉は今どう?", "新宿御苑")):
             self.assertEqual(self.names(q), [want], q)
 
+    def test_first_half_of_the_name(self):
+        """2026-12-17(I5。仮置き): 名所の表の名前の前半だけの呼び方。2 つ以上に当たるもの・地域の名前は当てない。"""
+        self.assertEqual(self.names("葛西臨海公園で今見られる鳥は?"), ["葛西臨海公園 鳥類園"])
+        self.assertEqual(self.names("羊山公園の花は今どう?"), ["羊山公園 芝桜の丘"])
+        for q in ("城山公園の花は?", "軽井沢の紅葉", "河口湖の紅葉", "葛西臨海公園駅の近くの鳥"):
+            self.assertEqual(self.names(q), [], q)
+
     def test_not_a_named_place(self):
         for q in ("今週末のおすすめ", "野鳥のおすすめ", "白鳥を見に行きたい", "箱根の紅葉", "長瀞の紅葉", "高尾山の紅葉", "芝公園駅の近くの紅葉",
                   "新宿御苑から行ける紅葉"):
