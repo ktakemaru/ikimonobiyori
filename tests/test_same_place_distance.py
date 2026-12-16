@@ -36,6 +36,17 @@ class BirdPoints(unittest.TestCase):
         self.assertIsNone(flower["lat"])
         self.assertIsNone(other["lat"])
 
+    def test_motono(self):
+        """本埜白鳥の郷(本人の確認 2026-12-17): 距離は小数 2 桁の位置から測り、資料には小数 1 桁に丸めた座標だけを出す。"""
+        r = self.row(name="本埜白鳥の郷", prefecture="千葉県")
+        GB.fill_places_by_name([r], GB.cfg())
+        self.assertEqual((r["lat"], r["lon"], r["coord_precision"]), (35.8, 140.2, "area_10km"))
+        self.assertEqual(GM.place_info("本埜白鳥の郷")["point"], {"lat": 35.82, "lon": 140.22})
+        for x in GB.cfg()["concierge_fields"]["bird_points"]:
+            if x.get("bird_range"):
+                pt = x["bird_range"]
+                self.assertEqual((x["lat"], x["lon"]), GB._coarsened((pt["lat"], pt["lon"]), x["precision"]), x["name"])
+
     def test_table_holds_rounded_values_only(self):
         for x in GB.cfg()["concierge_fields"]["bird_points"]:
             self.assertEqual((x["lat"], x["lon"]), GB._coarsened((x["lat"], x["lon"]), x["precision"]), x["name"])

@@ -69,8 +69,9 @@ def _index():
             put(e.get("name"), e.get("prefecture"), e.get("city"), None)
     except (OSError, ValueError):
         pass
-    for e in cfg()["concierge_fields"].get("bird_points") or []:      # 座標の件が無い野鳥の場所(丸めた値)
-        put(e["name"], e["prefecture"], None, {"lat": e["lat"], "lon": e["lon"]})
+    for e in cfg()["concierge_fields"].get("bird_points") or []:      # 座標の件が無い野鳥の場所(bird_range があれば距離はそこから測る)
+        pt = e.get("bird_range") or e
+        put(e["name"], e["prefecture"], None, {"lat": pt["lat"], "lon": pt["lon"]})
     try:                                                   # 沼・湖などの中心(名前がちょうど同じ名所にだけ。都県が合うもの)
         for a in (yamlcache.load(DATA_FILES_DIR / "ask" / "areas.yaml") or {}).get("pending_areas") or []:
             cur = out.get(a.get("name"))

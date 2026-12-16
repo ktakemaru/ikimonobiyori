@@ -725,9 +725,17 @@ concierge_fields:
   spot_coords_coarsen_subjects: [birds, wintering_birds]
   # 名所カタログ・観察の名所に座標の件が無い、野鳥の見られる場所の座標(2026-12-16 夜 本人の決定: 野鳥の決まりどおり粗く丸めて付ける)。
   # 丸めた値(area_10km = 小数 1 桁)だけを書く。名前と都県がちょうど同じ野鳥の候補にだけ使う。
-  # 本埜白鳥の郷(印西市笠神)は、国土地理院の住所検索(2026-12-16 夜・1 回)の結果が 0 件だったので、書いていない(推測で埋めない)
+  # 元の座標が小数 2 桁で分かる場所は bird_range に書く(観察の名所の bird_range と同じ)。距離は bird_range から測り、資料には丸めた lat・lon だけを出す
   bird_points:
     - {name: 多々良沼, prefecture: 群馬県, lat: 36.3, lon: 139.5, precision: area_10km, source: "data/ask/areas.yaml の多々良沼(Wikidata Q11430587)を小数 1 桁に丸めた", checked_on: "2026-12-16"}
+    - name: 本埜白鳥の郷
+      prefecture: 千葉県
+      lat: 35.8
+      lon: 140.2
+      precision: area_10km
+      source: "bird_range を小数 1 桁に丸めた"
+      bird_range: {lat: 35.82, lon: 140.22, source: "本人の確認(地図上の位置。2026-12-17)"}
+      checked_on: "2026-12-17"
   merge_conflict_reason: まとめた候補の元の ID が食い違うので、ID・座標を入れていない
   git:
     timeout_s: 5                            # commit を読む git の待ち時間の上限(仮の値。超えたら null)
