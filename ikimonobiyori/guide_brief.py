@@ -762,6 +762,22 @@ def fill_places_by_name(cands, c):
             ref = r.get("mountain_site_ref")
             r.update(_place_of({PLACE_SRC_KEY: sid}, ix, c))
             r["mountain_site_ref"] = ref
+            continue
+        pt = next((x for x in c["concierge_fields"].get("bird_points") or []
+                   if (x["name"], x["prefecture"]) == (r.get("name"), r.get("prefecture"))), None)
+        if pt and r.get("subject") in c["concierge_fields"]["spot_coords_coarsen_subjects"] and r.get("lat") is None:
+            r.update(lat=pt["lat"], lon=pt["lon"], coord_source=c["concierge_fields"]["coord_source"]["spot_coarsened"],
+                     coord_precision=pt["precision"])       # 野鳥の場所の表(丸めた値だけが書いてある)
+
+
+def _one_distance(rows, cands):
+    """「名所(都県市区町村) 約4km」の形の事実の行の距離を、候補の距離に合わせる(市区町村の代表点から測った値が残らないように)。
+    その形の行だけ。出典の文の中の距離(「駅から約4km」など)は変えない。候補に距離が無ければ変えない。"""
+    km = {r["name"]: r["distance_km"] for r in cands if r.get("name") and r.get("distance_km") is not None}
+    for f in rows:
+        name = f.get("place")
+        if name in km and isinstance(f.get("content"), str):
+            f["content"] = re.sub(rf"^({re.escape(name)}\([^()]*\) 約)\d+(?=km)", lambda m: m.group(1) + str(int(round(km[name]))), f["content"])
 
 
 def attach_place_fields(cands, merges, pre, c):
