@@ -187,6 +187,22 @@ def with_alt(text, html):
     return RS.drop_truncated(text, alts, _v(X["truncated_min_chars"]))[: max(mx - len(block), 0)] + block
 
 
+# ブログの一覧の、投稿の日時だけの行(「2026年12月7日 08時00分」)。題はその 1 つ上の行
+_POST_LINE = re.compile(r"\s*(\d{4})年(\d{1,2})月(\d{1,2})日[ \t\u3000]+\d{1,2}[時:]\d{2}分?\s*")
+
+
+def mark_posts(text):
+    """記事が続けて並ぶページの控えに、記事の区切りと投稿の日付を足す。前の記事の本文の日付を、次の記事の日付と読み違えないように
+    (2026-12-17。本埜白鳥の郷の「200羽、目前!」は 12/7 の投稿なのに、すぐ上の記事の「12月13日の様子」の日付で記録された)。本文は変えない。"""
+    out = []
+    for line in text.split(NL):
+        m = _POST_LINE.fullmatch(line)
+        if m and out:
+            out.insert(-1, f"【ここから別の記事: {int(m[1])}年{int(m[2])}月{int(m[3])}日の投稿】")
+        out.append(line)
+    return NL.join(out)
+
+
 def _text_path(url, env=None):
     return data_path(cfg()["dir"], env) / "pages" / (hashlib.sha1(url.encode("utf-8")).hexdigest()[:16] + ".txt")
 
@@ -289,7 +305,7 @@ def run(targets, *, now, env=None, http_get=None, clock=time.monotonic, sleep=ti
                         continue
                     tp = _text_path(url, env)
                     tp.parent.mkdir(parents=True, exist_ok=True)
-                    tp.write_text(text[: _v(C["max_text_chars"])], encoding="utf-8")
+                    tp.write_text(mark_posts(text)[: _v(C["max_text_chars"])], encoding="utf-8")
                     out["pages"].append({**row, "result": "changed", "detail": "前回の記録の状態の語か日付がページにない", "text_path": str(tp)})
                     continue                             # 読んだ時刻は残さない(記録するまで、次の質問でも読み直す)
                 recs = _latest_records(t.get("subject"), url, env)
@@ -300,7 +316,7 @@ def run(targets, *, now, env=None, http_get=None, clock=time.monotonic, sleep=ti
                     continue
                 tp = _text_path(url, env)
                 tp.parent.mkdir(parents=True, exist_ok=True)
-                tp.write_text(text[: _v(C["max_text_chars"])], encoding="utf-8")
+                tp.write_text(mark_posts(text)[: _v(C["max_text_chars"])], encoding="utf-8")
                 out["pages"].append({**row, "result": "changed", "detail": "前回の記録の原文がページにない", "text_path": str(tp),
                                      **({"alt_text": True} if alt_page else {})})
             except Exception as ex:                       # 通信の失敗・上限は、古い記録のまま続ける
