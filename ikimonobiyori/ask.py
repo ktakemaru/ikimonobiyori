@@ -940,6 +940,7 @@ def main(argv=None, http_get=None):
     p.add_argument("--out-dir", help="作業フォルダ(省くと直前の計画。24時間より前・なければ作らない)")
     p.add_argument("--open", action="store_true", help="手元のブラウザで開く")
     p.add_argument("--answer", default=None, help="答えの文章のファイル(省略: 作業フォルダの final.txt か answer.txt)。ページの結論・順位に使う")
+    p.add_argument("--include-candidate-photos", action="store_true", help="見本だけ: まだ承認していない場所の写真も「[仮] 未承認の写真」と付けて載せる(公開しない)")
     p = sub.add_parser("photo-review", help="段階82 第4部: 写真の点検。list(未点検・点検済みの一覧)/ set --name <和名> --verdict ok|ng [--reason]")
     p.add_argument("action", choices=["list", "set", "none"])   # none: 合う写真がなかった種を写真なしにする(取り直さない)
     p.add_argument("--name", default=None)
@@ -1105,7 +1106,7 @@ def main(argv=None, http_get=None):
             if a.step == "photos":
                 _out(GAP.ensure_photos(GAP.species(g)))
                 return 0
-            doc = GAP.make(g, _clock())
+            doc = GAP.make(g, _clock(), candidates=getattr(a, "include_candidate_photos", False))
             if not doc["check"]["ok"]:                   # 指示書 weekend-page-sections 第5部: 確かめに外れたページは公開しない
                 print(GAP.sec_cfg()["check"]["stop_line"], file=sys.stderr)
                 for e in doc["check"]["errors"]:
