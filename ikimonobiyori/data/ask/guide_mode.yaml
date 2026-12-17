@@ -370,6 +370,8 @@ far_past_leaves:
   subjects: [autumn_leaves]
   min_days_ahead: {value: 8, source: "現況の新しさの区分(7 日以内 = やや古い)。対象の初日が 8 日以上先なら、今日の現況もその日には古い", provisional: true}
   stale_days: {value: 14, source: "14 日より先の日は現況で答えない決まり(CLAUDE.md E)と同じ日数", provisional: true}
+  # 2026-12-17 夜(本人の決定 D15): 近い期間(今週末など)でも、現況の日付が対象の初日より、この日数以上前の紅葉はうしろへ下げる(10/31 の「色づき始め」が今週末の 2 位に残った)
+  near_stale_days: {value: 30, source: "本人の決定 2026-12-17(聞かれた期間より 30 日以上前)", provisional: false}
   past_outlooks: [見頃を過ぎている見込み]
   unknown_outlooks: [見込みは不明]
   reason: 対象の日には時期を過ぎている見込み(並びを下げた)

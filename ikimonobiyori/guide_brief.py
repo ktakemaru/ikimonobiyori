@@ -805,21 +805,28 @@ def add_missing_place_fields(cands, c):
 
 
 def lower_past_leaves(cands, cond, now, c):
-    """先の期間の質問で、時期を過ぎた紅葉の候補を並びのうしろへ下げる(外さない。guide_mode.yaml の far_past_leaves)。→ 下げた数。
+    """時期を過ぎた紅葉の候補を並びのうしろへ下げる(外さない。guide_mode.yaml の far_past_leaves)。→ 下げた数。
+    先の期間(初日が min_days_ahead 日以上先)は、見込みが「過ぎている」ものと、見込みが分からず現況が stale_days 日以上前のもの。
+    近い期間(今週末など)は、見込みによらず、現況の日付が near_stale_days 日以上前のものだけ(本人の決定 2026-12-17)。
     下げた候補には out_of_season: true と理由を付け、「選んだ」を外す。点数と順位の数字は変えない。"""
     L = c.get("far_past_leaves")
     days = [date.fromisoformat(str(x)[:10]) for p in cond.get("periods") or [] for x in p or []]
-    if not L or not days or (min(days) - now.date()).days < L["min_days_ahead"]["value"]:
+    if not L or not days:
         return 0
+    near = (min(days) - now.date()).days < L["min_days_ahead"]["value"]
+
+    def older(r, key):
+        cur = r.get("current_date")
+        return bool(cur) and (min(days) - date.fromisoformat(str(cur)[:10])).days >= L[key]["value"]
 
     def past(r):
         if r.get("subject") not in L["subjects"] or r.get("basis") != "current":
             return False
+        if near:
+            return older(r, "near_stale_days")
         if r.get("outlook") in L["past_outlooks"]:
             return True
-        cur = r.get("current_date")
-        return (r.get("outlook") is None or r["outlook"] in L["unknown_outlooks"]) and bool(cur) \
-            and (min(days) - date.fromisoformat(str(cur)[:10])).days >= L["stale_days"]["value"]
+        return (r.get("outlook") is None or r["outlook"] in L["unknown_outlooks"]) and older(r, "stale_days")
     low = [r for r in cands if past(r)]
     if not low or len(low) == len(cands):
         return 0
@@ -2439,7 +2446,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
             targets = PS.attach(targets, cond, now, env, species_words=sp_words if sp_names else None,
                                 wide=scope == "wide", current_names=[r["name"] for r in cands if r.get("basis") == "current"])   # 本人の返事 3
     add_missing_place_fields(cands, c)                    # あとから足した候補にも、ID・座標の欄を(2026-12-17)
-    lower_past_leaves(cands, cond, now, c)                # 先の期間の質問: 時期を過ぎた紅葉を、外さずに並びのうしろへ(2026-12-16 夜)
+    lower_past_leaves(cands, cond, now, c)                # 時期を過ぎた紅葉を、外さずに並びのうしろへ(先の期間 2026-12-16 夜、近い期間 2026-12-17 夜)
     _one_distance(F.rows, cands)                          # 同じ場所の距離を、候補の表と事実の行で 1 つにそろえる(2026-12-16)
     _drop_no_current_notes(F.rows, c)                     # 「今年の現況」に事実がある場所の行に「今年の現況は分かりません」を残さない
     _mark_stale(F.rows, cond, now, c)

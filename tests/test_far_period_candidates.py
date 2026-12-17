@@ -37,13 +37,25 @@ class FarPastLeaves(unittest.TestCase):
         self.assertEqual((rows[2]["rank"], rows[2]["score"], rows[2]["chosen"], rows[2]["out_of_season"]), (1, 22.0, False, True))
         self.assertIn("時期を過ぎている見込み", GB._cand_md({"group": "", "prefecture": "", "city": "", **rows[4]}))
 
-    def test_near_period_and_leaves_only_are_unchanged(self):
+    def test_near_period_lowers_only_old_records_and_leaves_only_is_unchanged(self):
+        # 2026-12-17 本人の決定(D15): 近い期間でも、現況が 30 日以上前の紅葉(10/31)はうしろへ下げる(前は「近い期間は変えない」)。ほかは変えない
         rows = self.rows()
-        self.assertEqual(GB.lower_past_leaves(rows, {"periods": [["2026-12-19", "2026-12-20"]]}, NOW, GB.cfg()), 0)
-        self.assertEqual(rows, self.rows())
+        self.assertEqual(GB.lower_past_leaves(rows, {"periods": [["2026-12-19", "2026-12-20"]]}, NOW, GB.cfg()), 1)
+        self.assertEqual([r["name"] for r in rows], ["過ぎた", "終盤", "花", "足した紅葉", "古い色づき"])
+        self.assertEqual(rows[:4], self.rows()[1:])
+        self.assertEqual((rows[4]["rank"], rows[4]["score"], rows[4]["chosen"], rows[4]["out_of_season"]), (1, 22.0, False, True))
         only = [r for r in self.rows() if r["name"] in ("古い色づき", "過ぎた")]
         self.assertEqual(GB.lower_past_leaves(only, {"periods": [["2026-12-28"]]}, NOW, GB.cfg()), 0)
         self.assertTrue(only[0]["chosen"])
+
+
+class NearBoundary(unittest.TestCase):
+    def test_thirty_days_is_the_line_and_the_outlook_does_not_matter(self):
+        base = {"subject": "autumn_leaves", "basis": "current", "chosen": True, "outlook": "見頃を過ぎている見込み"}
+        rows = [{**base, "name": "30日前", "current_date": "2026-11-19"}, {**base, "name": "29日前", "current_date": "2026-11-20"},
+                {**base, "name": "日付なし", "current_date": None}, {**base, "name": "例年だけ", "basis": "typical", "current_date": None}]
+        self.assertEqual(GB.lower_past_leaves(rows, {"periods": [["2026-12-19", "2026-12-20"]]}, NOW, GB.cfg()), 1)
+        self.assertEqual([r["name"] for r in rows], ["29日前", "日付なし", "例年だけ", "30日前"])
 
 
 if __name__ == "__main__":
