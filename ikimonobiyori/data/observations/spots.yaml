@@ -74,6 +74,8 @@ spots:
     prefecture: 神奈川県
     city: 南足柄市
     area: 足柄
+    # 住所検索の結果: 神奈川県南足柄市大雄町1157番地 35.30188, 139.075195(2026-12-17)
+    point: {lat: 35.3, lon: 139.08, source: "所在地: ウォーカープラス https://koyo.walkerplus.com/detail/ar0314e154527/map.html の「神奈川県南足柄市大雄町1157」、座標: 国土地理院 住所検索(2026-12-17)", checked_on: "2026-12-17"}
     typical:
       - {text: "11月中旬～11月下旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e154527/", year: 2026, source_class: secondary, checked_on: '2026-11-01'}
     pages:
@@ -103,6 +105,8 @@ spots:
     prefecture: 神奈川県
     city: 箱根町
     area: 箱根
+    # 住所検索の結果: 神奈川県箱根町強羅 35.248638, 139.039078(2026-12-17)。大字の代表点で、実際の場所とは数 km ずれうるので小数 1 桁で書く
+    point: {lat: 35.2, lon: 139.0, source: "おおよその位置(大字の代表点)。所在地: ウォーカープラス https://koyo.walkerplus.com/detail/ar0314e13129/map.html の「神奈川県足柄下郡箱根町強羅」、座標: 国土地理院 住所検索(2026-12-17)", checked_on: "2026-12-17"}
     typical:
       - {text: "11月中旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e13129/", year: 2026, source_class: secondary, checked_on: '2026-11-01'}
     pages:
@@ -123,6 +127,8 @@ spots:
     prefecture: 神奈川県
     city: 横浜市金沢区
     area: 横浜
+    # 住所検索の結果: 神奈川県横浜市金沢区釜利谷東五丁目15番1号 35.350033, 139.605927(2026-12-17)
+    point: {lat: 35.35, lon: 139.61, source: "所在地: ウォーカープラス https://koyo.walkerplus.com/detail/ar0314e154538/map.html の「神奈川県横浜市金沢区釜利谷東5-15-1」、座標: 国土地理院 住所検索(2026-12-17)", checked_on: "2026-12-17"}
     typical:
       - {text: "11月中旬～12月中旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e154538/", year: 2026, source_class: secondary, checked_on: '2026-11-01'}
     pages:
@@ -248,6 +254,8 @@ spots:
     prefecture: 神奈川県
     city: 横浜市鶴見区
     area: 横浜
+    # 住所検索の結果: 神奈川県横浜市鶴見区三ツ池公園1番 35.522442, 139.661118(2026-12-17)
+    point: {lat: 35.52, lon: 139.66, source: "所在地: ウォーカープラス https://koyo.walkerplus.com/detail/ar0314e392382/map.html の「神奈川県横浜市鶴見区三ツ池公園1-1」、座標: 国土地理院 住所検索(2026-12-17)", checked_on: "2026-12-17"}
     typical:
       - {text: "11月中旬～12月上旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e392382/", year: 2026, source_class: secondary, checked_on: '2026-11-01'}
     pages:
@@ -259,6 +267,8 @@ spots:
     prefecture: 神奈川県
     city: 横浜市中区
     area: 横浜
+    # 住所検索の結果: 神奈川県横浜市中区根岸台 35.422935, 139.638306(2026-12-17)。大字の代表点で、実際の場所とは数 km ずれうるので小数 1 桁で書く
+    point: {lat: 35.4, lon: 139.6, source: "おおよその位置(大字の代表点)。所在地: ウォーカープラス https://koyo.walkerplus.com/detail/ar0314e393173/map.html の「神奈川県横浜市中区根岸台」、座標: 国土地理院 住所検索(2026-12-17)", checked_on: "2026-12-17"}
     typical:
       - {text: "11月上旬～12月上旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e393173/", year: 2026, source_class: secondary, checked_on: '2026-11-01'}
     pages:
@@ -270,6 +280,8 @@ spots:
     prefecture: 神奈川県
     city: 横浜市保土ケ谷区
     area: 横浜
+    # 住所検索の結果: 神奈川県横浜市保土ケ谷区花見台4番 35.452229, 139.581009(2026-12-17)
+    point: {lat: 35.45, lon: 139.58, source: "所在地: ウォーカープラス https://koyo.walkerplus.com/detail/ar0314e393062/map.html の「神奈川県横浜市保土ケ谷区花見台4-2」、座標: 国土地理院 住所検索(2026-12-17)", checked_on: "2026-12-17"}
     typical:
       - {text: "11月下旬～12月上旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e393062/", year: 2026, source_class: secondary, checked_on: '2026-11-01'}
     pages:
@@ -281,6 +293,8 @@ spots:
     prefecture: 神奈川県
     city: 横浜市港南区
     area: 横浜
+    # 住所検索の結果: 神奈川県横浜市港南区上大岡東三丁目12番 35.40432, 139.606659(2026-12-17)
+    point: {lat: 35.4, lon: 139.61, source: "所在地: ウォーカープラス https://koyo.walkerplus.com/detail/ar0314e392572/map.html の「神奈川県横浜市港南区上大岡東3-12-1」、座標: 国土地理院 住所検索(2026-12-17)", checked_on: "2026-12-17"}
     typical:
       - {text: "11月中旬～12月上旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e392572/", year: 2026, source_class: secondary, checked_on: '2026-11-01'}
     pages:
@@ -331,6 +345,8 @@ spots:
     prefecture: 神奈川県
     city: 横浜市中区
     area: 横浜
+    # 住所検索の結果: 神奈川県横浜市中区横浜公園 35.443569, 139.640152(2026-12-17)
+    point: {lat: 35.44, lon: 139.64, source: "おおよその位置(町丁目の代表点)。所在地: ウォーカープラス https://koyo.walkerplus.com/detail/ar0314e373745/map.html の「神奈川県横浜市中区横浜公園」、座標: 国土地理院 住所検索(2026-12-17)", checked_on: "2026-12-17"}
     typical:
       - {text: "11月下旬～12月上旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e373745/", year: 2026, source_class: secondary, checked_on: "2026-11-04"}
     pages:
@@ -353,6 +369,8 @@ spots:
     prefecture: 神奈川県
     city: 横浜市中区
     area: 横浜
+    # 住所検索の結果: 神奈川県横浜市中区山手町113番地 35.438686, 139.655563(2026-12-17)
+    point: {lat: 35.44, lon: 139.66, source: "所在地: ウォーカープラス https://koyo.walkerplus.com/detail/ar0314e394675/map.html の「神奈川県横浜市中区山手町113」、座標: 国土地理院 住所検索(2026-12-17)", checked_on: "2026-12-17"}
     events:
       - {name: "秋の和室公開2026", kind: 紅葉, start: "2026-11-25", end: "2026-12-18", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e394675/", source_class: secondary, checked_on: "2026-11-04"}
     pages:
@@ -364,6 +382,8 @@ spots:
     prefecture: 神奈川県
     city: 箱根町
     area: 箱根
+    # 住所検索の結果: 神奈川県箱根町小涌谷503番地 35.238365, 139.047836(2026-12-17)
+    point: {lat: 35.24, lon: 139.05, source: "所在地: ウォーカープラス https://koyo.walkerplus.com/detail/ar0314e322489/map.html の「神奈川県足柄下郡箱根町小涌谷503」、座標: 国土地理院 住所検索(2026-12-17)", checked_on: "2026-12-17"}
     typical:
       - {text: "11月中旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e322489/", year: 2026, source_class: secondary, checked_on: "2026-11-04"}
     pages:
@@ -386,6 +406,8 @@ spots:
     prefecture: 神奈川県
     city: 鎌倉市
     area: 鎌倉
+    # 住所検索の結果: 神奈川県鎌倉市二階堂710番地 35.329872, 139.573288(2026-12-17)
+    point: {lat: 35.33, lon: 139.57, source: "所在地: ウォーカープラス https://koyo.walkerplus.com/detail/ar0314e12674/map.html の「神奈川県鎌倉市二階堂710」、座標: 国土地理院 住所検索(2026-12-17)", checked_on: "2026-12-17"}
     typical:
       - {text: "12月中旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e12674/", year: 2026, source_class: secondary, checked_on: "2026-11-04"}
     pages:
@@ -408,6 +430,8 @@ spots:
     prefecture: 神奈川県
     city: 鎌倉市
     area: 鎌倉
+    # 住所検索の結果: 神奈川県鎌倉市二階堂421番地 35.331772, 139.563766(2026-12-17)
+    point: {lat: 35.33, lon: 139.56, source: "所在地: ウォーカープラス https://koyo.walkerplus.com/detail/ar0314e322485/map.html の「神奈川県鎌倉市二階堂421」、座標: 国土地理院 住所検索(2026-12-17)", checked_on: "2026-12-17"}
     typical:
       - {text: "11月下旬～12月中旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e322485/", year: 2026, source_class: secondary, checked_on: "2026-11-04"}
     pages:
@@ -419,6 +443,8 @@ spots:
     prefecture: 神奈川県
     city: 鎌倉市
     area: 鎌倉
+    # 住所検索の結果: 神奈川県鎌倉市山ノ内409番地 35.337715, 139.545715(2026-12-17)
+    point: {lat: 35.34, lon: 139.55, source: "所在地: ウォーカープラス https://koyo.walkerplus.com/detail/ar0314e322949/map.html の「神奈川県鎌倉市山ノ内409」、座標: 国土地理院 住所検索(2026-12-17)", checked_on: "2026-12-17"}
     typical:
       - {text: "11月中旬～12月上旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e322949/", year: 2026, source_class: secondary, checked_on: "2026-11-04"}
     pages:
@@ -479,6 +505,8 @@ spots:
     prefecture: 東京都
     city: 千代田区
     area: 都内
+    # 住所検索の結果: 東京都千代田区九段北三丁目1番 35.694405, 139.742813(2026-12-17)
+    point: {lat: 35.69, lon: 139.74, source: "所在地: ウォーカープラス https://koyo.walkerplus.com/detail/ar0313e154522/map.html の「東京都千代田区九段北3-1-1」、座標: 国土地理院 住所検索(2026-12-17)", checked_on: "2026-12-17"}
     typical:
       - {text: "11月下旬～12月上旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0313e154522/", year: 2026, source_class: secondary, checked_on: "2026-11-04"}
     pages:
@@ -490,6 +518,8 @@ spots:
     prefecture: 東京都
     city: 千代田区
     area: 都内
+    # 住所検索の結果: 東京都千代田区千代田1番 35.683659, 139.754089(2026-12-17)
+    point: {lat: 35.68, lon: 139.75, source: "所在地: ウォーカープラス https://koyo.walkerplus.com/detail/ar0313e393170/map.html の「東京都千代田区千代田区1-1」、座標: 国土地理院 住所検索(2026-12-17)", checked_on: "2026-12-17"}
     typical:
       - {text: "11月中旬～12月中旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0313e393170/", year: 2026, source_class: secondary, checked_on: "2026-11-04"}
     pages:
@@ -501,6 +531,8 @@ spots:
     prefecture: 東京都
     city: 千代田区
     area: 都内
+    # 住所検索の結果: 東京都千代田区北の丸公園1番 35.692169, 139.749619(2026-12-17)
+    point: {lat: 35.69, lon: 139.75, source: "所在地: ウォーカープラス https://koyo.walkerplus.com/detail/ar0313e612281/map.html の「東京都千代田区北の丸公園1-1」、座標: 国土地理院 住所検索(2026-12-17)", checked_on: "2026-12-17"}
     typical:
       - {text: "11月下旬～12月上旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0313e612281/", year: 2026, source_class: secondary, checked_on: "2026-11-04"}
     pages:
@@ -551,6 +583,8 @@ spots:
     prefecture: 東京都
     city: 港区
     area: 都内
+    # 住所検索の結果: 東京都港区白金台五丁目21番 35.636604, 139.719666(2026-12-17)
+    point: {lat: 35.64, lon: 139.72, source: "所在地: ウォーカープラス https://koyo.walkerplus.com/detail/ar0313e154523/map.html の「東京都港区白金台5-21-9」、座標: 国土地理院 住所検索(2026-12-17)", checked_on: "2026-12-17"}
     typical:
       - {text: "12月上旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0313e154523/", year: 2026, source_class: secondary, checked_on: "2026-11-04"}
     pages:
@@ -562,6 +596,8 @@ spots:
     prefecture: 東京都
     city: 港区
     area: 都内
+    # 住所検索の結果: 東京都港区南麻布五丁目7番 35.652203, 139.725845(2026-12-17)
+    point: {lat: 35.65, lon: 139.73, source: "所在地: ウォーカープラス https://koyo.walkerplus.com/detail/ar0313e372621/map.html の「東京都港区南麻布5-7-29」、座標: 国土地理院 住所検索(2026-12-17)", checked_on: "2026-12-17"}
     typical:
       - {text: "11月中旬～12月上旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0313e372621/", year: 2026, source_class: secondary, checked_on: "2026-11-04"}
     pages:
