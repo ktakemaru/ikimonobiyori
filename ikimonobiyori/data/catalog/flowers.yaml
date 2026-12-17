@@ -1432,6 +1432,13 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
+    # 住所検索の結果: 埼玉県日高市高麗本郷 35.892082, 139.297821(2026-12-17)。大字の代表点で、実際の場所とは数 km ずれうるので area_10km(小数 1 桁)で書く
+    point:
+      lat: 35.9
+      lon: 139.3
+      elevation_m: null
+      source: "おおよその位置(大字の代表点)。所在地: 埼玉県 https://www.pref.saitama.lg.jp/a1008/nigiwai-spot/spot5.html の「日高市大字高麗本郷地内」、座標: 国土地理院 住所検索(2026-12-17)"
+      checked_on: '2026-12-17'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -1443,7 +1450,7 @@ entries:
       terrain: [river]
       flower_kinds: [曼珠沙華]
       care_note: 群生地では、花を採らない。柵や順路の外に入って踏み荒らさない。
-      source: Claude Code が付けた(段階64 第6部。埼玉県のページの本文。所在地「日高市大字高麗本郷地内」。座標は未確認)
+      source: Claude Code が付けた(段階64 第6部。埼玉県のページの本文。所在地「日高市大字高麗本郷地内」。座標は住所検索(2026-12-17))
     sources:
       - {url: "https://www.pref.saitama.lg.jp/a1008/nigiwai-spot/spot5.html", title: "埼玉県【日高市】巾着田/高麗川(情報の出典は日高市ホームページと明記)", checked_on: '2026-11-08'}
     note: "埼玉県のページに「曼珠沙華の例年の見ごろは、9月中旬から10月上旬です。」とある"
@@ -1498,6 +1505,13 @@ entries:
     subjects: [flowers]
     timing_type: calendar
     kind: area
+    # 住所検索の結果: 山梨県笛吹市芦川町上芦川 35.549503, 138.714813(2026-12-17)。大字の代表点で、実際の場所とは数 km ずれうるので area_10km(小数 1 桁)で書く
+    point:
+      lat: 35.5
+      lon: 138.7
+      elevation_m: null
+      source: "おおよその位置(大字の代表点)。所在地: やまなし観光推進機構 https://www.yamanashi-kankou.jp/fuefuki/event/ashigawa-suzuran.html の「笛吹市芦川町上芦川 すずらん群生地」、座標: 国土地理院 住所検索(2026-12-17)"
+      checked_on: '2026-12-17'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -1509,7 +1523,7 @@ entries:
       terrain: [highland]
       flower_kinds: [スズラン]
       care_note: 群生地では、花を採らない。踏み荒らさない(スズランは有毒。触れた手で目や口に触れない)。
-      source: Claude Code が付けた(段階64 第6部。やまなし観光推進機構のページの本文。所在地「笛吹市芦川町上芦川 すずらん群生地」。座標は未確認)
+      source: Claude Code が付けた(段階64 第6部。やまなし観光推進機構のページの本文。所在地「笛吹市芦川町上芦川 すずらん群生地」。座標は住所検索(2026-12-17))
     sources:
       - {url: "https://www.yamanashi-kankou.jp/fuefuki/event/ashigawa-suzuran.html", title: "富士の国やまなし観光ネット すずらんの花見頃(2025年6月6日現在の情報と明記)", checked_on: '2026-11-08'}
     note: "本文に「例年の見頃は5月中旬～6月上旬。」とある(題名は5月中旬〜5月下旬だが、本文の例年の値を使う)"
@@ -1768,6 +1782,13 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
+    # 住所検索の結果: 茨城県水戸市見川一丁目１２５１番地 36.371742, 140.447662(2026-12-17)。大字の代表点で、実際の場所とは数 km ずれうるので area_10km(小数 1 桁)で書く
+    point:
+      lat: 36.4
+      lon: 140.4
+      elevation_m: null
+      source: "おおよその位置(公園の管理事務所の場所)。所在地: 偕楽園公園センター https://ibaraki-kairakuen.jp/zukan/ の「茨城県水戸市見川 1-1251」、座標: 国土地理院 住所検索(2026-12-17)"
+      checked_on: '2026-12-17'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -1778,7 +1799,7 @@ entries:
       city: 水戸市
       terrain: [garden]
       flower_kinds: [梅]
-      source: Claude Code が付けた(段階65 第2部。偕楽園の公式サイトの梅図鑑の本文。座標は未確認)
+      source: Claude Code が付けた(段階65 第2部。偕楽園の公式サイトの梅図鑑の本文。座標は住所検索(2026-12-17))
     sources:
       - {url: "https://ibaraki-kairakuen.jp/zukan/", title: "偕楽園 梅図鑑(約100品種・3000本)", checked_on: '2026-11-09'}
       - {url: "https://mitokoumon.com/specialtopics/useful/umeinfo/", title: "水戸観光コンベンション協会 「梅」の楽しみ方(早咲き・中咲き・遅咲きの開花目安)", checked_on: '2026-12-14'}
@@ -1963,6 +1984,13 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
+    # 住所検索の結果: 山梨県富士河口湖町浅川 35.508926, 138.776489(2026-12-17)。大字の代表点で、実際の場所とは数 km ずれうるので area_10km(小数 1 桁)で書く
+    point:
+      lat: 35.5
+      lon: 138.8
+      elevation_m: null
+      source: "おおよその位置(大字の代表点)。所在地: やまなし観光推進機構 https://www.yamanashi-kankou.jp/kankou/spot/p1_5028.html の「富士河口湖町浅川」、座標: 国土地理院 住所検索(2026-12-17)"
+      checked_on: '2026-12-17'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -1973,7 +2001,7 @@ entries:
       city: 富士河口湖町
       terrain: [mountain]
       flower_kinds: [アジサイ]
-      source: Claude Code が付けた(段階68 第2部。出典の公式ページの本文を 2026-11-09 に読んだ。座標は未確認)
+      source: Claude Code が付けた(段階68 第2部。出典の公式ページの本文を 2026-11-09 に読んだ。座標は住所検索(2026-12-17))
     sources:
       - {url: "https://www.yamanashi-kankou.jp/kankou/spot/p1_5028.html", title: "富士の国やまなし観光ネット 河口湖天上山公園(2024年10月10日現在)", checked_on: '2026-11-09'}
     flower_windows:
@@ -2094,7 +2122,14 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 東京都千代田区麹町一丁目２番地 35.684517, 139.744659(2026-12-17)
+    point:
+      lat: 35.68
+      lon: 139.74
+      elevation_m: null
+      source: "所在地: 千代田区観光協会 https://visit-chiyoda.tokyo/app/spot/detail/800 の「東京都千代田区麹町1-2」、座標: 国土地理院 住所検索(2026-12-17)"
+      checked_on: '2026-12-17'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-09'
@@ -2104,7 +2139,7 @@ entries:
       city: 千代田区
       terrain: [garden]
       flower_kinds: [桜, 菜の花]
-      source: Claude Code が付けた(段階68 第2部。出典の公式ページの本文を 2026-11-09 に読んだ。座標は未確認)
+      source: Claude Code が付けた(段階68 第2部。出典の公式ページの本文を 2026-11-09 に読んだ。座標は住所検索(2026-12-17))
     sources:
       - {url: "https://visit-chiyoda.tokyo/app/spot/detail/800", title: "千代田区観光協会 Visit Chiyoda 千鳥ヶ淵公園(約170本の桜)", checked_on: '2026-11-09'}
     note: "千代田のさくらまつり・ライトアップの期間は行事なので例年の時期に入れない"
@@ -2152,7 +2187,14 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 長野県富士見町富士見６６６６番地 35.91357, 138.193344(2026-12-17)
+    point:
+      lat: 35.91
+      lon: 138.19
+      elevation_m: null
+      source: "所在地: 富士見町 https://www.town.fujimi.lg.jp/site/kanko/nyukasa.html の「長野県諏訪郡富士見町富士見6666-703番地」、座標: 国土地理院 住所検索(2026-12-17)"
+      checked_on: '2026-12-17'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-09'
@@ -2163,7 +2205,7 @@ entries:
       terrain: [wetland]
       flower_kinds: [スズラン]
       care_note: 木道から外れない。
-      source: Claude Code が付けた(段階68 第2部。出典の公式ページの本文を 2026-11-09 に読んだ。座標は未確認)
+      source: Claude Code が付けた(段階68 第2部。出典の公式ページの本文を 2026-11-09 に読んだ。座標は住所検索(2026-12-17))
     sources:
       - {url: "https://www.town.fujimi.lg.jp/site/kanko/nyukasa.html", title: "富士見町 花の宝庫 入笠湿原・入笠山(2021年12月6日更新)", checked_on: '2026-11-09'}
     note: "すずらん祭りの期間は行事なので例年の時期に入れない。株数は町とスキー場の運営会社で100万・120万と表記が違う"
@@ -2182,6 +2224,13 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
+    # 住所検索の結果: 静岡県下田市須崎 34.662666, 138.97171(2026-12-17)。大字の代表点で、実際の場所とは数 km ずれうるので area_10km(小数 1 桁)で書く
+    point:
+      lat: 34.7
+      lon: 139.0
+      elevation_m: null
+      source: "おおよその位置(大字の代表点)。所在地: 下田市 https://www.city.shimoda.shizuoka.jp/category/100500hanameguri/110732.html の「須崎・爪木崎」、座標: 国土地理院 住所検索(2026-12-17)"
+      checked_on: '2026-12-17'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -2192,7 +2241,7 @@ entries:
       city: 下田市
       terrain: [coast]
       flower_kinds: [水仙]
-      source: Claude Code が付けた(段階68 第2部。出典の公式ページの本文を 2026-11-09 に読んだ。座標は未確認)
+      source: Claude Code が付けた(段階68 第2部。出典の公式ページの本文を 2026-11-09 に読んだ。座標は住所検索(2026-12-17))
     sources:
       - {url: "https://www.city.shimoda.shizuoka.jp/category/100500hanameguri/110732.html", title: "下田市 水仙(2023年3月5日更新。須崎半島爪木崎に300万本の野水仙)", checked_on: '2026-11-09'}
     note: "水仙まつりは毎年12月20日〜1月31日(行事の期間。例年の見ごろとは別)。2026〜27年の開催の告知は確認できず(下田市観光協会のフォトコンテストの応募期間 2026/12/20〜2027/1/31 は行事の期間ではない)"
@@ -2337,6 +2386,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
+    # 住所検索の結果: 群馬県高崎市箕郷町善地 36.414745, 138.92897(2026-12-17)。大字の代表点で、実際の場所とは数 km ずれうるので area_10km(小数 1 桁)で書く
+    point:
+      lat: 36.4
+      lon: 138.9
+      elevation_m: null
+      source: "おおよその位置(大字の代表点)。所在地: 高崎市 https://www.city.takasaki.gunma.jp/site/sightseeing/6436.html の「群馬県高崎市箕郷町善地・富岡」、座標: 国土地理院 住所検索(2026-12-17)"
+      checked_on: '2026-12-17'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -2349,7 +2405,7 @@ entries:
       - garden
       flower_kinds:
       - 梅
-      source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は未確認)
+      source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は住所検索(2026-12-17))
     sources:
     - url: https://www.city.takasaki.gunma.jp/site/sightseeing/6436.html
       title: 高崎市 箕郷梅林(2025年12月24日更新)
@@ -2371,7 +2427,14 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 群馬県高崎市上里見町１０７２番地 36.372799, 138.892227(2026-12-17)
+    point:
+      lat: 36.37
+      lon: 138.89
+      elevation_m: null
+      source: "所在地: 高崎市 https://www.city.takasaki.gunma.jp/site/sightseeing/4639.html の「群馬県高崎市上里見町1072-1」、座標: 国土地理院 住所検索(2026-12-17)"
+      checked_on: '2026-12-17'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-10'
@@ -2383,7 +2446,7 @@ entries:
       - garden
       flower_kinds:
       - 梅
-      source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は未確認)
+      source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は住所検索(2026-12-17))
     sources:
     - url: https://www.city.takasaki.gunma.jp/site/sightseeing/4639.html
       title: 高崎市 榛名梅林(2023年12月18日更新)
@@ -2405,7 +2468,14 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 群馬県安中市西上秋間６７８番地 36.351994, 138.827194(2026-12-17)
+    point:
+      lat: 36.35
+      lon: 138.83
+      elevation_m: null
+      source: "所在地: 安中市 https://www.city.annaka.lg.jp/page/2080.html の「群馬県安中市西上秋間678-1」、座標: 国土地理院 住所検索(2026-12-17)"
+      checked_on: '2026-12-17'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-10'
@@ -2417,7 +2487,7 @@ entries:
       - garden
       flower_kinds:
       - 梅
-      source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は未確認)
+      source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は住所検索(2026-12-17))
     sources:
     - url: https://www.city.annaka.lg.jp/page/2080.html
       title: 安中市 秋間梅林、秋間梅林祭(2026年2月16日更新)
@@ -2443,6 +2513,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
+    # 住所検索の結果: 静岡県伊豆市修善寺 34.968681, 138.886063(2026-12-17)。大字の代表点で、実際の場所とは数 km ずれうるので area_10km(小数 1 桁)で書く
+    point:
+      lat: 35.0
+      lon: 138.9
+      elevation_m: null
+      source: "おおよその位置(大字の代表点)。所在地: 伊豆市観光情報サイト https://kanko.city.izu.shizuoka.jp/sightseeing/shuzenjibairin の「静岡県伊豆市修善寺」、座標: 国土地理院 住所検索(2026-12-17)"
+      checked_on: '2026-12-17'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -2455,7 +2532,7 @@ entries:
       - garden
       flower_kinds:
       - 梅
-      source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は未確認)
+      source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は住所検索(2026-12-17))
     sources:
     - url: https://kanko.city.izu.shizuoka.jp/annual-events/annual-events-1231/
       title: 伊豆市観光協会 修善寺梅林
@@ -2786,7 +2863,8 @@ entries:
       source_year: null
       note: '神川町: 冬桜(約600本)は10月下旬から12月上旬にかけて咲く'
   - id: hana-0079
-    name: 宝登山ロウバイ園
+    # 2026-12-17: 「宝登山ロウバイ園」(長瀞町観光協会の呼び名)と同じ場所。運営の秩父鉄道の名前と時期にそろえた(別名は ask/place_aliases.yaml)
+    name: 長瀞宝登山臘梅園
     subjects:
     - flowers
     timing_type: managed
@@ -2805,19 +2883,22 @@ entries:
       - ロウバイ
       source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は未確認)
     sources:
+    - url: https://www.chichibu-railway.co.jp/nagatorowinter/
+      title: 秩父鉄道(宝登山ロープウェイ) 長瀞宝登山臘梅園
+      checked_on: '2026-11-11'
     - url: https://www.nagatoro.gr.jp/spot/spot_flower/
       title: 長瀞町観光協会 はなごよみ
       checked_on: '2026-11-10'
     flower_windows:
     - kind: ロウバイ
-      start: 12-21
+      start: 01-11
       end: 02-28
-      source_url: https://www.nagatoro.gr.jp/spot/spot_flower/
-      source_host: www.nagatoro.gr.jp
+      source_url: https://www.chichibu-railway.co.jp/nagatorowinter/
+      source_host: www.chichibu-railway.co.jp
       source_class: secondary
       unapproved_host: true
       source_year: null
-      note: '長瀞町観光協会: 12月下旬から咲き始め、2月下旬まで(3種類3000本)'
+      note: '秩父鉄道: 見頃は1月中旬〜2月下旬(早咲きは12月上旬から咲き始める。2026-11-11 に本文を読んだ)。長瀞町観光協会 https://www.nagatoro.gr.jp/spot/spot_flower/ は「12月下旬から咲き始め、2月下旬まで(3種類3000本)」。早すぎる案内にならないよう、秩父鉄道の見頃を使う'
   - id: hana-0080
     name: 宝登山梅百花園
     subjects:
@@ -3033,6 +3114,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
+    # 住所検索の結果: 長野県松本市赤怒田 36.310066, 138.012863(2026-12-17)。大字の代表点で、実際の場所とは数 km ずれうるので area_10km(小数 1 桁)で書く
+    point:
+      lat: 36.3
+      lon: 138.0
+      elevation_m: null
+      source: "おおよその位置(大字の代表点)。所在地: 長野県観光機構 https://www.go-nagano.net/nature-and-outdoors/id22801 の「長野県松本市赤怒田」、座標: 国土地理院 住所検索(2026-12-17)"
+      checked_on: '2026-12-17'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -3045,7 +3133,7 @@ entries:
       - mountain
       flower_kinds:
       - 福寿草
-      source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は未確認)
+      source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は住所検索(2026-12-17))
     sources:
     - url: https://www.go-nagano.net/nature-and-outdoors/id22801
       title: Go! NAGANO 長野県の福寿草の名所(2026年3月16日更新。例年の見頃)
@@ -3067,6 +3155,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
+    # 住所検索の結果: 長野県辰野町澤底 35.981682, 138.029434(2026-12-17)。大字の代表点で、実際の場所とは数 km ずれうるので area_10km(小数 1 桁)で書く
+    point:
+      lat: 36.0
+      lon: 138.0
+      elevation_m: null
+      source: "おおよその位置(大字の代表点)。所在地: 長野県観光機構 https://www.go-nagano.net/nature-and-outdoors/id22801 の「長野県上伊那郡辰野町沢底」、座標: 国土地理院 住所検索(2026-12-17)"
+      checked_on: '2026-12-17'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -3079,7 +3174,7 @@ entries:
       - mountain
       flower_kinds:
       - 福寿草
-      source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は未確認)
+      source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は住所検索(2026-12-17))
     sources:
     - url: https://www.go-nagano.net/nature-and-outdoors/id22801
       title: Go! NAGANO 長野県の福寿草の名所(2026年3月16日更新。例年の見頃)
@@ -3101,6 +3196,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
+    # 住所検索の結果: 長野県木島平村往郷 36.860405, 138.46431(2026-12-17)。大字の代表点で、実際の場所とは数 km ずれうるので area_10km(小数 1 桁)で書く
+    point:
+      lat: 36.9
+      lon: 138.5
+      elevation_m: null
+      source: "おおよその位置(大字の代表点)。所在地: 長野県観光機構 https://www.go-nagano.net/nature-and-outdoors/id22801 の「長野県下高井郡木島平村往郷」、座標: 国土地理院 住所検索(2026-12-17)"
+      checked_on: '2026-12-17'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -3113,7 +3215,7 @@ entries:
       - mountain
       flower_kinds:
       - 福寿草
-      source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は未確認)
+      source: Claude Code が付けた(段階73 第3部。出典の公式ページの本文を 2026-11-10 に読んだ。座標は住所検索(2026-12-17))
     sources:
     - url: https://www.go-nagano.net/nature-and-outdoors/id22801
       title: Go! NAGANO 長野県の福寿草の名所(2026年3月16日更新。例年の見頃)
@@ -3215,7 +3317,14 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 東京都台東区上野公園５番２０号 35.714279, 139.773529(2026-12-17)
+    point:
+      lat: 35.71
+      lon: 139.77
+      elevation_m: null
+      source: "所在地: 東京都公園協会 https://www.tokyo-park.or.jp/park/ueno/index.html の「東京都台東区上野公園5-20」、座標: 国土地理院 住所検索(2026-12-17)"
+      checked_on: '2026-12-17'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-11'
@@ -3225,7 +3334,7 @@ entries:
       city: 台東区
       terrain: [urban]
       flower_kinds: [ソメイヨシノ, 寒桜]
-      source: Claude Code が付けた(段階78 第6部。出典の公式ページの本文を 2026-11-11 に読んだ。座標は未確認)
+      source: Claude Code が付けた(段階78 第6部。出典の公式ページの本文を 2026-11-11 に読んだ。座標は住所検索(2026-12-17))
     sources:
       - {url: "https://www.kensetsu.metro.tokyo.lg.jp/jimusho/toubuk/ueno/midokoro/shizen", title: "上野恩賜公園 公式ホームページ(東京都建設局) 自然がいっぱい(桜の種類ごとの見頃)", checked_on: '2026-11-11'}
     flower_windows:
@@ -3304,7 +3413,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    point:   # 同じ名所の紅葉のカタログ(kouyou-0023)の座標を小数 2 桁に丸めた値
+      lat: 35.69
+      lon: 139.71
+      elevation_m: null
+      source: "同じ名所の紅葉のカタログ kouyou-0023 の座標(小数 2 桁に丸めた)"
+      checked_on: '2026-12-17'
+    location_precision: area_1km
     status: approved
     approved_by: user
     approved_at: '2026-11-28'

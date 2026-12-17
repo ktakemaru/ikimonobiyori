@@ -326,6 +326,14 @@ def named_places(question, c=None, env=None):
         for w in N.get("drop_words") or []:
             short = short.replace(w, "")
         table.setdefault(short, base)
+    heads = {}                                            # 2026-12-17(仮置き): 「葛西臨海公園」= 葛西臨海公園 鳥類園。空白の前が施設の名前で終わり、1 つに決まるものだけ
+    for base in set(table.values()):
+        head = base.split()[0]
+        if head != base and head.endswith(tuple(N.get("head_suffixes") or [])):
+            heads.setdefault(head, []).append(base)
+    for head, bases in heads.items():
+        if len(bases) == 1:
+            table.setdefault(head, bases[0])
     for a, o in O.place_alias_table(env).items():
         base = re.split(r"[(（]", o)[0].strip()
         if base in table:
