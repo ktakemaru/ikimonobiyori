@@ -1,0 +1,63 @@
+# 場所の代表写真の方針(ikimonobiyori/place_photos.py・fetch/place_photos.py・tools/place_photos.py。コードに値を持たない)。
+# 本人の決定(2026-12-17 夜): 場所の代表写真を Wikidata の代表画像(P18)と Wikimedia Commons から取り、承認した写真の縮小版と作者・ライセンスをこのリポジトリに載せる。
+# 種の代表写真(data/guide/policy.yaml の photos)の決まり(写真をコミットしない)とは別。ライセンスの判定・作者の表記の決まりは photos.commons と同じものを使う。
+schema: ikimono-place-photos-policy/1
+data_file: place_photos.yaml              # 場所ごとの写真の情報(status: candidate = 候補 / approved = 承認 / rejected = 却下)
+data_schema: ikimono-place-photos/1
+statuses: [candidate, approved, rejected]
+places_dir: places                        # 承認した場所の写真 <spot_id>.<拡張子>(このフォルダからの相対)
+species_dir: species                      # 承認した場所の種のアイコン <taxon_id>.<拡張子>
+credits_file: CREDITS.md
+extensions: {jpeg: jpg, png: png, webp: webp}
+cache_dir: guide/place_photos             # 画像のキャッシュ(IKIMONOBIYORI_DATA_DIR の下)。<spot_id>_<幅>.<拡張子>
+max_total_bytes: {value: 31457280, source: "本人の決定 2026-12-17(リポジトリの写真のフォルダは 30MB まで。超えるときはコマンドが止まる)", provisional: false}
+fetch_width: {value: 960, source: "本人の指示 2026-12-17(Wikimedia の標準の幅 500・960 のうち、640px に縮められるほう)", provisional: false}
+photo_width: {value: 640, source: "本人の指示 2026-12-17(場所の写真は幅 640px)", provisional: false}
+icon_px: {value: 96, source: "本人の指示 2026-12-17(種のアイコンは 96px。短いほうの辺)", provisional: false}
+jpeg_quality: {value: 82, source: "仮置き。640px で 1 枚 150KB 以下を目安", provisional: true}
+max_file_bytes: {value: 153600, source: "本人の指示 2026-12-17(1 枚 150KB 以下を目安。超えたら知らせるだけ)", provisional: false}
+# ページを作るときに手元に無ければ、承認した写真だけを配信元の小さい大きさで取る(縮小の部品を使わないため)
+page_fetch_width: {value: 500, source: "Wikimedia の標準の幅", provisional: true}
+max_image_bytes: {value: 3000000, source: "仮置き。幅 960px の写真 1 枚の上限(超えたら使わない)", provisional: true}
+max_icons_per_place: {value: 6, source: "仮置き。場所の写真の下に並べる種のアイコンの数(今の場所ごとの写真の上限と別)", provisional: true}
+
+# 名所と Wikidata の項目が同じ場所かの確かめ
+match:
+  near_km: {value: 2, source: "本人の指示 2026-12-17(台帳の座標との距離が 2km 以内)", provisional: false}
+  wide_km: {value: 5, source: "本人の指示 2026-12-17(広い公園・山は 5km まで)", provisional: false}
+  max_from_tokyo_km: {value: 250, source: "本人の指示 2026-12-17(座標の無い名所は、東京駅から 250km 以内で都県が合うもの)", provisional: false}
+  wide_words: [山, 岳, 高原, 渓谷, 渓, 湖, 峡, 沼, 海岸, 公園, 遊水地, 湿原]   # 名前(括弧の前)がこの語で終わるか、山の地点と結びつく名所は広い場所とみなす(仮)
+  coarse_precisions: [area_10km]          # この粗さの座標は距離の確かめに使えない(都県で確かめる)
+  bird_decimals: {value: 1, source: "CLAUDE.md 絶対ルール 7(野鳥の位置は小数 1 桁)", provisional: false}
+  other_decimals: {value: 4, source: "仮置き。Wikidata の座標(CC0)を参考として書くときの桁", provisional: true}
+
+# 通信(tools/place_photos.py fetch だけ。--live・--max-requests・BIYORI_ALLOW_LIVE=1 が要る)
+net:
+  user_agent: "ikimonobiyori/{version} (https://github.com/ktakemaru/ikimonobiyori)"   # 本人の指示 2026-12-17(Wikimedia の決まり: 名前と連絡先)
+  min_interval_s: {value: 1.2, source: "本人の指示 2026-12-17(1 件ずつ、1 秒以上)", provisional: false}
+  max_requests_per_run: {value: 300, source: "本人の指示 2026-12-17(1 回の実行の問い合わせの上限の既定)", provisional: false}
+  batch: {value: 50, source: "Wikidata の wbgetentities・Commons の imageinfo の 1 回の上限", provisional: false}
+  search_limit: {value: 3, source: "本人の指示 2026-12-17(名前の検索は上位 3 件まで)", provisional: false}
+  category_limit: {value: 50, source: "仮置き。カテゴリの中の候補を見る数", provisional: true}
+  geo_radius_m: {value: 300, source: "本人の指示 2026-12-17(位置検索は半径 300m)", provisional: false}
+  geo_limit: {value: 20, source: "仮置き。位置検索で見る候補の数", provisional: true}
+  throttle_waits_s: {value: [30, 60, 120], source: "本人の指示 2026-12-17(429 は Retry-After、無ければ 30・60・120 秒待つ。同じ要求は最大 4 回)", provisional: false}
+  busy_codes: [ratelimited, maxlag, cirrussearch-too-busy-error]       # HTTP 200 のまま混雑を知らせる API の応答(429 と同じ待ち方をする)
+  throttle_max_wait_s: {value: 300, source: "仮置き。Retry-After がこれより長いときは待たずに、その場所を飛ばす", provisional: true}
+  throttle_stop_after: {value: 2, source: "仮置き。4 回とも 429 だった要求が続けてこの数になったら、その種類の通信をやめる", provisional: true}
+
+# Wikidata で探す名前: 名前(括弧の前)のほかに、空白のあとの部分(「鎌倉 長谷寺」→「長谷寺」)と、この形の末尾を外した名前(「爪木崎の水仙」→「爪木崎」)でも探す。
+# どの名前でも、台帳の座標か都県で同じ場所と確かめられたものだけ使う
+query_suffix_re: 'の(水仙|梅|桜|紅葉|アジサイ|あじさい|菜の花|福寿草|ロウバイ|彼岸花|ツツジ|つつじ|桜並木|イチョウ並木)$'
+
+# 候補の選び方(カテゴリ・位置検索)
+pick:
+  nearby_note: "近くで撮られた写真(この場所そのものかは未確認)"     # 位置検索の写真で、ファイル名・説明に場所の名前が無いもの
+  # ファイル名・説明・カテゴリのこの語は使わない(地図・図・古い絵・文書)
+  deny_re: '(?i)\bmaps?\b|地図|案内図|路線図|\bplan of\b|\bdiagram|\blogo\b|\bcoat of arms\b|\bstamps?\b|切手|ukiyo-?e|浮世絵|woodblock|版画|錦絵|\bprints?\b|\bpaintings?\b|\bdrawing|\bengraving|Hiroshige|広重|Hokusai|北斎|Hasui|巴水|\bposter|\bpdf\b|航空写真|aerial photograph|国土地理院'
+  min_width: {value: 640, source: "仮置き。元の写真の幅がこれより小さいものは候補にしない", provisional: true}
+  landscape_min: {value: 1.2, source: "仮置き。幅 / 高さ がこれ以上の写真を先に見る(ページで横幅いっぱいに出すため)", provisional: true}
+  landscape_max: {value: 2.4, source: "仮置き。これより横に長い写真(パノラマ)は後に見る", provisional: true}
+
+# 見本だけで使う印(承認していない写真)
+candidate_mark: "[仮] 未承認の写真"

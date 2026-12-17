@@ -1,0 +1,5961 @@
+# 場所の代表写真の情報(tools/place_photos.py が書く)。status: candidate = 候補(答えに出さない) / approved = 承認 / rejected = 却下。
+# 写真は Wikimedia Commons(作者・ライセンスは 1 件ごと)。wikidata_coord は参考(CC0。野鳥の名所は小数 1 桁)で、名所の台帳の座標ではない。
+schema: ikimono-place-photos/1
+places:
+- spot_id: g-64d2858e99
+  also: []
+  name: 湯島天満宮
+  names:
+  - 湯島天満宮
+  prefecture: 東京都
+  wikidata: Q335606
+  commons_category: Yushima Tenman-gū
+  photo:
+    file: YushimaTenmangu.JPG
+    source: wikidata_p18
+    author: Dennis Boller
+    license: CC BY-SA 3.0
+    taken: 2008-04
+    page: https://commons.wikimedia.org/wiki/File:YushimaTenmangu.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/YushimaTenmangu.JPG/960px-YushimaTenmangu.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7078
+  - 139.7682
+  note: ''
+- spot_id: hana-0051
+  also: []
+  name: 偕楽園
+  names:
+  - 偕楽園
+  prefecture: 茨城県
+  wikidata: Q71952
+  commons_category: Kairaku-en
+  photo:
+    file: Kairaku-en, Ibaraki 24.jpg
+    source: wikidata_p18
+    author: Σ64
+    license: CC BY 4.0
+    taken: '2019-03-09'
+    page: https://commons.wikimedia.org/wiki/File:Kairaku-en,_Ibaraki_24.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Kairaku-en%2C_Ibaraki_24.jpg/960px-Kairaku-en%2C_Ibaraki_24.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.3731
+  - 140.4562
+  note: ''
+- spot_id: hana-0052
+  also:
+  - g-d94bd8ad9f
+  name: 曽我梅林
+  names:
+  - 曽我梅林
+  prefecture: 神奈川県
+  wikidata: Q105448979
+  commons_category: Soga Plum Grove
+  photo:
+    file: Soga-bairin 20210211 01.jpg
+    source: commons_category
+    author: 妖精書士
+    license: CC0
+    taken: '2021-02-11'
+    page: https://commons.wikimedia.org/wiki/File:Soga-bairin_20210211_01.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Soga-bairin_20210211_01.jpg/960px-Soga-bairin_20210211_01.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.2994
+  - 139.1931
+  note: ''
+- spot_id: yacho-0001
+  also:
+  - obs-yacho-0011
+  - g-6550e587c1
+  name: 東京港野鳥公園
+  names:
+  - 東京港野鳥公園
+  prefecture: 東京都
+  wikidata: Q11525002
+  commons_category: Tokyo Port Wild Bird Park
+  photo:
+    file: Tokyo Port Wild Bird Park 06.jpg
+    source: wikidata_p18
+    author: resource70
+    license: CC BY 3.0
+    taken: '2010-12-19'
+    page: https://commons.wikimedia.org/wiki/File:Tokyo_Port_Wild_Bird_Park_06.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Tokyo_Port_Wild_Bird_Park_06.jpg/960px-Tokyo_Port_Wild_Bird_Park_06.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6
+  - 139.8
+  note: ''
+- spot_id: hana-0045
+  also: []
+  name: 府中市郷土の森博物館
+  names:
+  - 府中市郷土の森博物館
+  prefecture: 東京都
+  wikidata: Q3788904
+  commons_category: Kyodo no Mori Museum
+  photo:
+    file: Kyodo no Mori Historic Buildings.jpg
+    source: wikidata_p18
+    author: Bryanmackinnon
+    license: Public domain
+    taken: '2008'
+    page: https://commons.wikimedia.org/wiki/File:Kyodo_no_Mori_Historic_Buildings.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Kyodo_no_Mori_Historic_Buildings.jpg/960px-Kyodo_no_Mori_Historic_Buildings.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6561
+  - 139.4736
+  note: ''
+- spot_id: hana-0049
+  also: []
+  name: 熱海梅園
+  names:
+  - 熱海梅園
+  prefecture: 静岡県
+  wikidata: Q60987689
+  commons_category: Atami Baien
+  photo:
+    file: Atami baien - March 7 2021 various 14 33 47 137000.jpeg
+    source: wikidata_p18
+    author: Nesnad
+    license: CC BY 4.0
+    taken: '2021-03-07'
+    page: https://commons.wikimedia.org/wiki/File:Atami_baien_-_March_7_2021_various_14_33_47_137000.jpeg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Atami_baien_-_March_7_2021_various_14_33_47_137000.jpeg/960px-Atami_baien_-_March_7_2021_various_14_33_47_137000.jpeg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.0973
+  - 139.0605
+  note: ''
+- spot_id: g-01fcdf72d4
+  also: []
+  name: 池上梅園
+  names:
+  - 池上梅園
+  prefecture: 東京都
+  wikidata: Q20043077
+  commons_category: Ikegami Baien
+  photo:
+    file: Ikegami baien entrance ota 2015.jpg
+    source: wikidata_p18
+    author: Kentin
+    license: CC BY-SA 4.0
+    taken: '2015'
+    page: https://commons.wikimedia.org/wiki/File:Ikegami_baien_entrance_ota_2015.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Ikegami_baien_entrance_ota_2015.jpg/960px-Ikegami_baien_entrance_ota_2015.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.5813
+  - 139.7028
+  note: ''
+- spot_id: kouyou-0023
+  also:
+  - hana-0094
+  - g-4a6dca3e7f
+  name: 新宿御苑
+  names:
+  - 新宿御苑
+  prefecture: 東京都
+  wikidata: Q776863
+  commons_category: Shinjuku Gyo-en
+  photo:
+    file: Shinjuku Gyoen National Garden - sakura 3.JPG
+    source: wikidata_p18
+    author: Kakidai
+    license: CC BY-SA 3.0
+    taken: '2017'
+    page: https://commons.wikimedia.org/wiki/File:Shinjuku_Gyoen_National_Garden_-_sakura_3.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Shinjuku_Gyoen_National_Garden_-_sakura_3.JPG/960px-Shinjuku_Gyoen_National_Garden_-_sakura_3.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6872
+  - 139.7106
+  note: ''
+- spot_id: hana-0027
+  also:
+  - obs-hana-0004
+  name: くりはま花の国
+  names:
+  - くりはま花の国
+  prefecture: 神奈川県
+  wikidata: Q11265644
+  commons_category: Kurihama Hana-no-Kuni Flower World
+  photo:
+    file: Kurihama Hana-no-Kuni Flower World part12.JPG
+    source: wikidata_p18
+    author: Mizunoumi
+    license: CC BY-SA 3.0
+    taken: null
+    page: https://commons.wikimedia.org/wiki/File:Kurihama_Hana-no-Kuni_Flower_World_part12.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Kurihama_Hana-no-Kuni_Flower_World_part12.JPG/960px-Kurihama_Hana-no-Kuni_Flower_World_part12.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.2209
+  - 139.704
+  note: ''
+- spot_id: yacho-0003
+  also:
+  - g-6fe61f68dd
+  name: 谷津干潟
+  names:
+  - 谷津干潟
+  prefecture: 千葉県
+  wikidata: Q3554940
+  commons_category: Yatsu Higata
+  photo:
+    file: Yatsu-Higata.jpg
+    source: wikidata_p18
+    author: Helion~jawiki at Japanese Wikipedia
+    license: CC BY-SA 3.0
+    taken: '2003-02-01'
+    page: https://commons.wikimedia.org/wiki/File:Yatsu-Higata.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Yatsu-Higata.jpg/960px-Yatsu-Higata.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7
+  - 140.0
+  note: ''
+- spot_id: hakucho-0001
+  also: []
+  name: 瓢湖(阿賀野市)
+  names:
+  - 瓢湖
+  prefecture: 新潟県
+  wikidata: Q3214939
+  commons_category: Lake Hyo
+  photo:
+    file: Lake Hyouko.jpg
+    source: wikidata_p18
+    author: けんち
+    license: CC BY 3.0
+    taken: '2005-02-12'
+    page: https://commons.wikimedia.org/wiki/File:Lake_Hyouko.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/d/d0/Lake_Hyouko.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 37.8
+  - 139.2
+  note: ''
+- spot_id: kouyou-0006
+  also: []
+  name: 塩原温泉郷(紅の吊橋付近)
+  names:
+  - 塩原温泉郷
+  prefecture: 栃木県
+  wikidata: Q11428634
+  commons_category: Shiobara Onsenkyō
+  photo:
+    file: Yuppo no Sato.JPG
+    source: wikidata_p18
+    author: Abasaa
+    license: Public domain
+    taken: '2014-08-31'
+    page: https://commons.wikimedia.org/wiki/File:Yuppo_no_Sato.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Yuppo_no_Sato.JPG/960px-Yuppo_no_Sato.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.9685
+  - 139.8231
+  note: ''
+- spot_id: kouyou-0007
+  also: []
+  name: 吹割の滝
+  names:
+  - 吹割の滝
+  prefecture: 群馬県
+  wikidata: Q11416484
+  commons_category: Fukiware Falls
+  photo:
+    file: Fukiware Falls 01.jpg
+    source: wikidata_p18
+    author: Σ64
+    license: CC BY 3.0
+    taken: '2009-09-16'
+    page: https://commons.wikimedia.org/wiki/File:Fukiware_Falls_01.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Fukiware_Falls_01.jpg/960px-Fukiware_Falls_01.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.7022
+  - 139.2074
+  note: ''
+- spot_id: kouyou-0011
+  also: []
+  name: 御岳昇仙峡(仙娥滝付近)
+  names:
+  - 御岳昇仙峡
+  prefecture: 山梨県
+  wikidata: Q9336171
+  commons_category: Shōsenkyō
+  photo:
+    file: Kakuenpou in autumn.jpg
+    source: wikidata_p18
+    author: Captain76
+    license: CC BY-SA 3.0
+    taken: '2009-10-31'
+    page: https://commons.wikimedia.org/wiki/File:Kakuenpou_in_autumn.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Kakuenpou_in_autumn.jpg/960px-Kakuenpou_in_autumn.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.745
+  - 138.5664
+  note: ''
+- spot_id: kouyou-0014
+  also: []
+  name: 袋田の滝
+  names:
+  - 袋田の滝
+  prefecture: 茨城県
+  wikidata: Q37321
+  commons_category: Fukuroda Falls
+  photo:
+    file: Fukuroda Falls - 袋田の滝(ふくろだのたき).jpg
+    source: wikidata_p18
+    author: TANAKA Juuyoh (田中十洋)
+    license: CC BY 2.0
+    taken: '2009-08-13'
+    page: https://commons.wikimedia.org/wiki/File:Fukuroda_Falls_-_%E8%A2%8B%E7%94%B0%E3%81%AE%E6%BB%9D(%E3%81%B5%E3%81%8F%E3%82%8D%E3%81%A0%E3%81%AE%E3%81%9F%E3%81%8D).jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Fukuroda_Falls_-_%E8%A2%8B%E7%94%B0%E3%81%AE%E6%BB%9D%28%E3%81%B5%E3%81%8F%E3%82%8D%E3%81%A0%E3%81%AE%E3%81%9F%E3%81%8D%29.jpg/960px-Fukuroda_Falls_-_%E8%A2%8B%E7%94%B0%E3%81%AE%E6%BB%9D%28%E3%81%B5%E3%81%8F%E3%82%8D%E3%81%A0%E3%81%AE%E3%81%9F%E3%81%8D%29.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.7642
+  - 140.4074
+  note: ''
+- spot_id: kouyou-0015
+  also: []
+  name: 筑波山(筑波山神社・宮脇駅周辺)
+  names:
+  - 筑波山
+  prefecture: 茨城県
+  wikidata: Q1754619
+  commons_category: Mount Tsukuba
+  photo:
+    file: Mount Tsukuba seen from the WSW (2006).jpg
+    source: wikidata_p18
+    author: RESPITE
+    license: Public domain
+    taken: '2006-10-10'
+    page: https://commons.wikimedia.org/wiki/File:Mount_Tsukuba_seen_from_the_WSW_(2006).jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mount_Tsukuba_seen_from_the_WSW_%282006%29.jpg/960px-Mount_Tsukuba_seen_from_the_WSW_%282006%29.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.2258
+  - 140.105
+  note: ''
+- spot_id: kouyou-0019
+  also: []
+  name: 寸又峡(夢のつり橋)
+  names:
+  - 寸又峡
+  prefecture: 静岡県
+  wikidata: Q11457662
+  commons_category: null
+  photo:
+    file: Yume-no-Tsuribashi (40896906290).jpg
+    source: wikidata_p18
+    author: Tetsuji Sakakibara from Tokyo, Japan
+    license: CC BY-SA 2.0
+    taken: '2018-06-10'
+    page: https://commons.wikimedia.org/wiki/File:Yume-no-Tsuribashi_(40896906290).jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Yume-no-Tsuribashi_%2840896906290%29.jpg/960px-Yume-no-Tsuribashi_%2840896906290%29.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.1788
+  - 138.1058
+  note: ''
+- spot_id: kouyou-0020
+  also: []
+  name: 大山(大山寺)
+  names:
+  - 大山
+  prefecture: 神奈川県
+  wikidata: Q386518
+  commons_category: Oyama (Kanagawa)
+  photo:
+    file: Mt.Oyama from Mt.Sannoto 01.jpg
+    source: wikidata_p18
+    author: Σ64
+    license: CC BY-SA 3.0
+    taken: '2007-11-23'
+    page: https://commons.wikimedia.org/wiki/File:Mt.Oyama_from_Mt.Sannoto_01.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Mt.Oyama_from_Mt.Sannoto_01.jpg/960px-Mt.Oyama_from_Mt.Sannoto_01.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4408
+  - 139.2311
+  note: ''
+- spot_id: kouyou-0022
+  also:
+  - g-f36e81927d
+  name: 六義園
+  names:
+  - 六義園
+  prefecture: 東京都
+  wikidata: Q1889010
+  commons_category: Rikugi-en
+  photo:
+    file: Bunkyo Rikugien Panoramic View In Late Autumn 1.JPG
+    source: wikidata_p18
+    author: 京浜にけ
+    license: CC BY-SA 3.0
+    taken: '2010'
+    page: https://commons.wikimedia.org/wiki/File:Bunkyo_Rikugien_Panoramic_View_In_Late_Autumn_1.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Bunkyo_Rikugien_Panoramic_View_In_Late_Autumn_1.JPG/960px-Bunkyo_Rikugien_Panoramic_View_In_Late_Autumn_1.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7331
+  - 139.7467
+  note: ''
+- spot_id: kouyou-0025
+  also:
+  - obs-kouyou-0053
+  name: 養老渓谷(粟又の滝)
+  names:
+  - 養老渓谷
+  prefecture: 千葉県
+  wikidata: Q8062663
+  commons_category: Yoro Ravine
+  photo:
+    file: 弘文洞跡養老渓谷P1010122.jpg
+    source: wikidata_p18
+    author: 白蛇の騎士
+    license: CC BY-SA 3.0
+    taken: 2004-03
+    page: https://commons.wikimedia.org/wiki/File:%E5%BC%98%E6%96%87%E6%B4%9E%E8%B7%A1%E9%A4%8A%E8%80%81%E6%B8%93%E8%B0%B7P1010122.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/4/41/%E5%BC%98%E6%96%87%E6%B4%9E%E8%B7%A1%E9%A4%8A%E8%80%81%E6%B8%93%E8%B0%B7P1010122.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.2575
+  - 140.16
+  note: ''
+- spot_id: kouyou-0013
+  also: []
+  name: 長瀞(月の石もみじ公園)
+  names:
+  - 長瀞
+  prefecture: 埼玉県
+  wikidata: Q11653371
+  commons_category: Nagatoro (gorge)
+  photo:
+    file: Nagatorokeikoku1.jpg
+    source: wikidata_p18
+    author: hiyang.on.flickr
+    license: CC BY 2.0
+    taken: '2008-05-23'
+    page: https://commons.wikimedia.org/wiki/File:Nagatorokeikoku1.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Nagatorokeikoku1.jpg/960px-Nagatorokeikoku1.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.0918
+  - 139.117
+  note: ''
+- spot_id: kouyou-0024
+  also:
+  - hana-0004
+  - g-2fed93a32b
+  - g-af868f1743
+  name: 国営昭和記念公園(日本庭園)
+  names:
+  - 国営昭和記念公園
+  prefecture: 東京都
+  wikidata: Q3915473
+  commons_category: Showa Commemorative National Government Park
+  photo:
+    file: Showa Commemorative National Government Park 1.JPG
+    source: wikidata_p18
+    author: Kakidai
+    license: CC BY-SA 4.0
+    taken: '2015-09-28'
+    page: https://commons.wikimedia.org/wiki/File:Showa_Commemorative_National_Government_Park_1.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Showa_Commemorative_National_Government_Park_1.JPG/960px-Showa_Commemorative_National_Government_Park_1.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7074
+  - 139.3943
+  note: ''
+- spot_id: kouyou-0028
+  also: []
+  name: 瀬戸合峡
+  names:
+  - 瀬戸合峡
+  prefecture: 栃木県
+  wikidata: Q11566594
+  commons_category: null
+  photo:
+    file: Setoaikyou2005autumn.JPG
+    source: wikidata_p18
+    author: Kanohara (talk)
+    license: Public domain
+    taken: '2005-11-03'
+    page: https://commons.wikimedia.org/wiki/File:Setoaikyou2005autumn.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Setoaikyou2005autumn.JPG/960px-Setoaikyou2005autumn.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.8769
+  - 139.5217
+  note: ''
+- spot_id: kouyou-0032
+  also:
+  - g-69f6bbe0c4
+  name: 小石川後楽園
+  names:
+  - 小石川後楽園
+  prefecture: 東京都
+  wikidata: Q1778881
+  commons_category: Koishikawa Korakuen
+  photo:
+    file: Koishikawa Korakuen (2008.09).JPG
+    source: wikidata_p18
+    author: Lombroso
+    license: Public domain
+    taken: '2008-09-24'
+    page: https://commons.wikimedia.org/wiki/File:Koishikawa_Korakuen_(2008.09).JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Koishikawa_Korakuen_%282008.09%29.JPG/960px-Koishikawa_Korakuen_%282008.09%29.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7056
+  - 139.7492
+  note: ''
+- spot_id: kouyou-0035
+  also: []
+  name: 恩賜箱根公園
+  names:
+  - 恩賜箱根公園
+  prefecture: 神奈川県
+  wikidata: Q11492299
+  commons_category: Onshi Hakone Park
+  photo:
+    file: View of Mount HakoneKomagatake from Onshi-Hakone-Koen Park.jpg
+    source: wikidata_p18
+    author: Quercus acuta
+    license: CC0
+    taken: '2016-07-11'
+    page: https://commons.wikimedia.org/wiki/File:View_of_Mount_HakoneKomagatake_from_Onshi-Hakone-Koen_Park.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/View_of_Mount_HakoneKomagatake_from_Onshi-Hakone-Koen_Park.jpg/960px-View_of_Mount_HakoneKomagatake_from_Onshi-Hakone-Koen_Park.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.1964
+  - 139.0259
+  note: ''
+- spot_id: kouyou-0042
+  also: []
+  name: 小網ダム
+  names:
+  - 小網ダム
+  prefecture: 栃木県
+  wikidata: Q111912913
+  commons_category: Koami Dam
+  photo:
+    file: Koami Dam right view.jpg
+    source: wikidata_p18
+    author: 'Photo: Qurren (talk), with LUMIX FX35 compact digital camera.'
+    license: CC BY-SA 3.0
+    taken: '2009-09-13'
+    page: https://commons.wikimedia.org/wiki/File:Koami_Dam_right_view.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Koami_Dam_right_view.jpg/960px-Koami_Dam_right_view.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.8839
+  - 139.7025
+  note: ''
+- spot_id: kouyou-0044
+  also: []
+  name: 平家の里
+  names:
+  - 平家の里
+  prefecture: 栃木県
+  wikidata: Q111215407
+  commons_category: Heike no Sato (Nikko)
+  photo:
+    file: Heike-no-sato.JPG
+    source: wikidata_p18
+    author: Abasaa
+    license: Public domain
+    taken: '2017-11-05'
+    page: https://commons.wikimedia.org/wiki/File:Heike-no-sato.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Heike-no-sato.JPG/960px-Heike-no-sato.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.9614
+  - 139.5849
+  note: ''
+- spot_id: kouyou-0046
+  also: []
+  name: 日光の社寺(世界遺産)
+  names:
+  - 日光の社寺
+  prefecture: 栃木県
+  wikidata: Q1063133
+  commons_category: Shrines and temples of Nikko
+  photo:
+    file: Nikko toshogu shrine.jpg
+    source: wikidata_p18
+    author: Koichi Sato
+    license: CC BY-SA 4.0
+    taken: '2017-10-12'
+    page: https://commons.wikimedia.org/wiki/File:Nikko_toshogu_shrine.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Nikko_toshogu_shrine.jpg/960px-Nikko_toshogu_shrine.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.7565
+  - 139.5994
+  note: ''
+- spot_id: kouyou-0048
+  also: []
+  name: 湯西川水の郷
+  names:
+  - 湯西川水の郷
+  prefecture: 栃木県
+  wikidata: Q111086202
+  commons_category: null
+  photo:
+    file: Butterfly Museum of Art, Yunishigawa Mizunosato.jpg
+    source: commons_geosearch
+    author: Miyuki Meinaka
+    license: CC BY-SA 4.0
+    taken: '2022-02-25'
+    page: https://commons.wikimedia.org/wiki/File:Butterfly_Museum_of_Art,_Yunishigawa_Mizunosato.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Butterfly_Museum_of_Art%2C_Yunishigawa_Mizunosato.jpg/960px-Butterfly_Museum_of_Art%2C_Yunishigawa_Mizunosato.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.9672
+  - 139.6097
+  note: ''
+- spot_id: kouyou-0001
+  also: []
+  name: 奥日光 湯ノ湖
+  names:
+  - 奥日光 湯ノ湖
+  prefecture: 栃木県
+  wikidata: Q11563442
+  commons_category: Lake Yu
+  photo:
+    file: 200731 Yunoko Nikko Tochigi pref Japan07s3.jpg
+    source: wikidata_p18
+    author: 663highland
+    license: CC BY-SA 4.0
+    taken: '2020-07-31'
+    page: https://commons.wikimedia.org/wiki/File:200731_Yunoko_Nikko_Tochigi_pref_Japan07s3.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/200731_Yunoko_Nikko_Tochigi_pref_Japan07s3.jpg/960px-200731_Yunoko_Nikko_Tochigi_pref_Japan07s3.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.7997
+  - 139.4246
+  note: ''
+- spot_id: kouyou-0002
+  also: []
+  name: 奥日光 戦場ヶ原(赤沼付近)
+  names:
+  - 奥日光 戦場ヶ原
+  prefecture: 栃木県
+  wikidata: Q6133107
+  commons_category: Senjōgahara Plateau
+  photo:
+    file: Senjōgahara 01.jpg
+    source: wikidata_p18
+    author: Satoru Kikuchi from Banff, Canada
+    license: CC BY 2.0
+    taken: '2006'
+    page: https://commons.wikimedia.org/wiki/File:Senj%C5%8Dgahara_01.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Senj%C5%8Dgahara_01.jpg/960px-Senj%C5%8Dgahara_01.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.7785
+  - 139.4428
+  note: ''
+- spot_id: kouyou-0008
+  also: []
+  name: 竜神大吊橋(竜神峡)
+  names:
+  - 竜神大吊橋
+  prefecture: 茨城県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: kouyou-0010
+  also: []
+  name: 軽井沢 雲場池
+  names:
+  - 軽井沢 雲場池
+  prefecture: 長野県
+  wikidata: Q11660047
+  commons_category: Kumoba-ike
+  photo:
+    file: Kumoba-ike03s2048.jpg
+    source: wikidata_p18
+    author: 663highland
+    license: CC BY 2.5
+    taken: '2005-06-05'
+    page: https://commons.wikimedia.org/wiki/File:Kumoba-ike03s2048.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Kumoba-ike03s2048.jpg/960px-Kumoba-ike03s2048.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.3517
+  - 138.6269
+  note: ''
+- spot_id: kouyou-0012
+  also: []
+  name: 河口湖 もみじ回廊
+  names:
+  - 河口湖 もみじ回廊
+  prefecture: 山梨県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Oishi, Fujikawaguchiko, Minamitsuru District, Yamanashi Prefecture 401-0305, Japan - panoramio (5).jpg
+    source: commons_geosearch
+    author: 運転太郎
+    license: CC BY 3.0
+    taken: '2014'
+    page: https://commons.wikimedia.org/wiki/File:Oishi,_Fujikawaguchiko,_Minamitsuru_District,_Yamanashi_Prefecture_401-0305,_Japan_-_panoramio_(5).jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Oishi%2C_Fujikawaguchiko%2C_Minamitsuru_District%2C_Yamanashi_Prefecture_401-0305%2C_Japan_-_panoramio_%285%29.jpg/960px-Oishi%2C_Fujikawaguchiko%2C_Minamitsuru_District%2C_Yamanashi_Prefecture_401-0305%2C_Japan_-_panoramio_%285%29.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: kouyou-0018
+  also: []
+  name: 箱根 強羅(箱根美術館)
+  names:
+  - 箱根 強羅
+  prefecture: 神奈川県
+  wikidata: Q28683865
+  commons_category: null
+  photo:
+    file: Hakone-Tozan-Goura-Sta-inside.jpg
+    source: commons_geosearch
+    author: Cassiopeia sweet
+    license: Public domain
+    taken: '2007'
+    page: https://commons.wikimedia.org/wiki/File:Hakone-Tozan-Goura-Sta-inside.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Hakone-Tozan-Goura-Sta-inside.jpg/960px-Hakone-Tozan-Goura-Sta-inside.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.2479
+  - 139.0387
+  note: ''
+- spot_id: kouyou-0021
+  also:
+  - hana-0054
+  name: 鎌倉 長谷寺
+  names:
+  - 鎌倉 長谷寺
+  prefecture: 神奈川県
+  wikidata: Q1034293
+  commons_category: Hase-dera (Kamakura)
+  photo:
+    file: 230128 Hasedera Kamakura Kanagawa pref Japan04s3.jpg
+    source: wikidata_p18
+    author: 663highland
+    license: CC BY-SA 4.0
+    taken: '2023-01-28'
+    page: https://commons.wikimedia.org/wiki/File:230128_Hasedera_Kamakura_Kanagawa_pref_Japan04s3.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/230128_Hasedera_Kamakura_Kanagawa_pref_Japan04s3.jpg/960px-230128_Hasedera_Kamakura_Kanagawa_pref_Japan04s3.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.3125
+  - 139.533
+  note: ''
+- spot_id: kouyou-0003
+  also: []
+  name: 中禅寺湖・いろは坂(中禅寺温泉付近)
+  names:
+  - 中禅寺湖・いろは坂
+  prefecture: 栃木県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Kegon Taki.jpg
+    source: commons_geosearch
+    author: Jordy Meow
+    license: CC BY-SA 3.0
+    taken: '2014-04-11'
+    page: https://commons.wikimedia.org/wiki/File:Kegon_Taki.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Kegon_Taki.jpg/960px-Kegon_Taki.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: kouyou-0026
+  also: []
+  name: 奥日光 竜頭滝
+  names:
+  - 奥日光 竜頭滝
+  prefecture: 栃木県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Senjogahara field (10022692596).jpg
+    source: commons_geosearch
+    author: Takashi Hososhima
+    license: CC BY-SA 2.0
+    taken: '2013-09-29'
+    page: https://commons.wikimedia.org/wiki/File:Senjogahara_field_(10022692596).jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Senjogahara_field_%2810022692596%29.jpg/960px-Senjogahara_field_%2810022692596%29.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: kouyou-0027
+  also: []
+  name: 日塩もみじライン
+  names:
+  - 日塩もみじライン
+  prefecture: 栃木県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: kouyou-0029
+  also:
+  - hana-0036
+  name: 霧降高原 キスゲ平園地
+  names:
+  - 霧降高原 キスゲ平園地
+  prefecture: 栃木県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: kouyou-0030
+  also: []
+  name: 谷川岳 天神平(谷川岳ヨッホ)
+  names:
+  - 谷川岳 天神平
+  prefecture: 群馬県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Mount Tanigawa hiking (51983873676).jpg
+    source: commons_geosearch
+    author: Raita Futo from Tokyo, Japan
+    license: CC BY 2.0
+    taken: '2020-10-18'
+    page: https://commons.wikimedia.org/wiki/File:Mount_Tanigawa_hiking_(51983873676).jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Mount_Tanigawa_hiking_%2851983873676%29.jpg/960px-Mount_Tanigawa_hiking_%2851983873676%29.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: kouyou-0031
+  also: []
+  name: 白馬 八方尾根(うさぎ平周辺)
+  names:
+  - 白馬 八方尾根
+  prefecture: 長野県
+  wikidata: Q4251293
+  commons_category: Hakuba Happoone Winter Resort
+  photo:
+    file: Hakuba Happo-one Winter Resort.JPG
+    source: wikidata_p18
+    author: Ski Mania
+    license: Public domain
+    taken: '2013-01-05'
+    page: https://commons.wikimedia.org/wiki/File:Hakuba_Happo-one_Winter_Resort.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Hakuba_Happo-one_Winter_Resort.JPG/960px-Hakuba_Happo-one_Winter_Resort.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.7021
+  - 137.8371
+  note: ''
+- spot_id: kouyou-0033
+  also: []
+  name: 箱根 湖尻
+  names:
+  - 箱根 湖尻
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: View from Hakone Ropeway 2010-08-05.jpg
+    source: commons_geosearch
+    author: Rog01
+    license: CC BY-SA 2.0
+    taken: '2010-08-05'
+    page: https://commons.wikimedia.org/wiki/File:View_from_Hakone_Ropeway_2010-08-05.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/View_from_Hakone_Ropeway_2010-08-05.jpg/960px-View_from_Hakone_Ropeway_2010-08-05.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: kouyou-0034
+  also: []
+  name: 箱根 仙石原(長安寺)
+  names:
+  - 箱根 仙石原
+  prefecture: 神奈川県
+  wikidata: Q11378164
+  commons_category: null
+  photo:
+    file: Mt.Kami from Mt.Kintoki 04.jpg
+    source: wikidata_p18
+    author: Σ64
+    license: CC BY 3.0
+    taken: '2010'
+    page: https://commons.wikimedia.org/wiki/File:Mt.Kami_from_Mt.Kintoki_04.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Mt.Kami_from_Mt.Kintoki_04.jpg/960px-Mt.Kami_from_Mt.Kintoki_04.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.2696
+  - 139.0103
+  note: ''
+- spot_id: kouyou-0058
+  also: []
+  name: 六方沢(六方沢橋)
+  names:
+  - 六方沢
+  prefecture: 栃木県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: 六方沢橋からの風景 - panoramio.jpg
+    source: commons_geosearch
+    author: くろふね
+    license: CC BY 3.0
+    taken: '2015-10-18'
+    page: https://commons.wikimedia.org/wiki/File:%E5%85%AD%E6%96%B9%E6%B2%A2%E6%A9%8B%E3%81%8B%E3%82%89%E3%81%AE%E9%A2%A8%E6%99%AF_-_panoramio.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/%E5%85%AD%E6%96%B9%E6%B2%A2%E6%A9%8B%E3%81%8B%E3%82%89%E3%81%AE%E9%A2%A8%E6%99%AF_-_panoramio.jpg/960px-%E5%85%AD%E6%96%B9%E6%B2%A2%E6%A9%8B%E3%81%8B%E3%82%89%E3%81%AE%E9%A2%A8%E6%99%AF_-_panoramio.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: kouyou-0045
+  also: []
+  name: 日光だいや川公園
+  names:
+  - 日光だいや川公園
+  prefecture: 栃木県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: kouyou-0047
+  also: []
+  name: 杉並木公園
+  names:
+  - 杉並木公園
+  prefecture: 栃木県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: kouyou-0049
+  also: []
+  name: 蛇王の滝
+  names:
+  - 蛇王の滝
+  prefecture: 栃木県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Jao Falls - panoramio.jpg
+    source: commons_geosearch
+    author: taro gen
+    license: CC BY 3.0
+    taken: '2009'
+    page: https://commons.wikimedia.org/wiki/File:Jao_Falls_-_panoramio.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Jao_Falls_-_panoramio.jpg/960px-Jao_Falls_-_panoramio.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0064
+  also: []
+  name: 爪木崎の水仙
+  names:
+  - 爪木崎の水仙
+  prefecture: 静岡県
+  wikidata: Q11569441
+  commons_category: Cape Tsumeki
+  photo:
+    file: Cape Tsumeki 20121010 a.jpg
+    source: wikidata_p18
+    author: Batholith
+    license: Public domain
+    taken: '2012-10-10'
+    page: https://commons.wikimedia.org/wiki/File:Cape_Tsumeki_20121010_a.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Cape_Tsumeki_20121010_a.jpg/960px-Cape_Tsumeki_20121010_a.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 34.658
+  - 138.987
+  note: ''
+- spot_id: g-ec2d15e8d9
+  also: []
+  name: 本埜白鳥の郷
+  names:
+  - 本埜白鳥の郷
+  prefecture: 千葉県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: kouyou-0050
+  also: []
+  name: 足尾 銀山平
+  names:
+  - 足尾 銀山平
+  prefecture: 栃木県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Sarutahiko-jinja (Nikko, Tochigi).jpg
+    source: commons_geosearch
+    author: 'photo: Qurren (talk) Taken with Canon IXY 10S (Digital IXUS 210)'
+    license: CC BY-SA 3.0
+    taken: '2013-06-16'
+    page: https://commons.wikimedia.org/wiki/File:Sarutahiko-jinja_(Nikko,_Tochigi).jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Sarutahiko-jinja_%28Nikko%2C_Tochigi%29.jpg/960px-Sarutahiko-jinja_%28Nikko%2C_Tochigi%29.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: kouyou-0051
+  also: []
+  name: 霧降滝
+  names:
+  - 霧降滝
+  prefecture: 栃木県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Tokorono, Nikko, Tochigi Prefecture 321-1421, Japan - panoramio.jpg
+    source: commons_geosearch
+    author: taro gen
+    license: CC BY 3.0
+    taken: '2010'
+    page: https://commons.wikimedia.org/wiki/File:Tokorono,_Nikko,_Tochigi_Prefecture_321-1421,_Japan_-_panoramio.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Tokorono%2C_Nikko%2C_Tochigi_Prefecture_321-1421%2C_Japan_-_panoramio.jpg/960px-Tokorono%2C_Nikko%2C_Tochigi_Prefecture_321-1421%2C_Japan_-_panoramio.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: kouyou-0052
+  also: []
+  name: 鬼怒楯岩大吊橋
+  names:
+  - 鬼怒楯岩大吊橋
+  prefecture: 栃木県
+  wikidata: Q29841167
+  commons_category: Kinu-Tateiwa Suspension Bridge
+  photo:
+    file: Kinu-Tateiwa Ō-Tsuribashi bridge.jpg
+    source: wikidata_p18
+    author: 掬茶
+    license: CC BY-SA 3.0
+    taken: '2010-09-04'
+    page: https://commons.wikimedia.org/wiki/File:Kinu-Tateiwa_%C5%8C-Tsuribashi_bridge.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Kinu-Tateiwa_%C5%8C-Tsuribashi_bridge.jpg/960px-Kinu-Tateiwa_%C5%8C-Tsuribashi_bridge.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.8207
+  - 139.7085
+  note: ''
+- spot_id: kouyou-0053
+  also: []
+  name: 鬼怒沼
+  names:
+  - 鬼怒沼
+  prefecture: 栃木県
+  wikidata: Q11673475
+  commons_category: Kinunuma
+  photo:
+    file: Kinunumayama.jpg
+    source: wikidata_p18
+    author: Anonymous Powered
+    license: CC BY-SA 3.0
+    taken: '2000-11-05'
+    page: https://commons.wikimedia.org/wiki/File:Kinunumayama.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Kinunumayama.jpg/960px-Kinunumayama.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.8722
+  - 139.3639
+  note: ''
+- spot_id: kouyou-0054
+  also: []
+  name: 龍王峡
+  names:
+  - 龍王峡
+  prefecture: 栃木県
+  wikidata: Q11679305
+  commons_category: Ryuokyo
+  photo:
+    file: 250725 Ryuokyo Nikko Tochigi pref Japan15s3.jpg
+    source: wikidata_p18
+    author: 663highland
+    license: CC BY-SA 4.0
+    taken: '2025-07-25'
+    page: https://commons.wikimedia.org/wiki/File:250725_Ryuokyo_Nikko_Tochigi_pref_Japan15s3.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/250725_Ryuokyo_Nikko_Tochigi_pref_Japan15s3.jpg/960px-250725_Ryuokyo_Nikko_Tochigi_pref_Japan15s3.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.8633
+  - 139.7131
+  note: ''
+- spot_id: kouyou-0059
+  also: []
+  name: 鬼怒川温泉 丸山
+  names:
+  - 鬼怒川温泉 丸山
+  prefecture: 栃木県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: 鬼怒川公園駅 特急列車スペーシア 20131012 - panoramio.jpg
+    source: commons_geosearch
+    author: 690 Noda
+    license: CC BY 3.0
+    taken: '2013'
+    page: https://commons.wikimedia.org/wiki/File:%E9%AC%BC%E6%80%92%E5%B7%9D%E5%85%AC%E5%9C%92%E9%A7%85_%E7%89%B9%E6%80%A5%E5%88%97%E8%BB%8A%E3%82%B9%E3%83%9A%E3%83%BC%E3%82%B7%E3%82%A2_20131012_-_panoramio.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/%E9%AC%BC%E6%80%92%E5%B7%9D%E5%85%AC%E5%9C%92%E9%A7%85_%E7%89%B9%E6%80%A5%E5%88%97%E8%BB%8A%E3%82%B9%E3%83%9A%E3%83%BC%E3%82%B7%E3%82%A2_20131012_-_panoramio.jpg/960px-%E9%AC%BC%E6%80%92%E5%B7%9D%E5%85%AC%E5%9C%92%E9%A7%85_%E7%89%B9%E6%80%A5%E5%88%97%E8%BB%8A%E3%82%B9%E3%83%9A%E3%83%BC%E3%82%B7%E3%82%A2_20131012_-_panoramio.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: kouyou-0063
+  also: []
+  name: 金石水管橋(長瀞)
+  names:
+  - 金石水管橋
+  prefecture: 埼玉県
+  wikidata: Q20043675
+  commons_category: null
+  photo:
+    file: Nagatoro Arakawa Kanaisisuikankyou 4.jpg
+    source: wikidata_p18
+    author: 京浜にけ
+    license: CC BY-SA 3.0
+    taken: null
+    page: https://commons.wikimedia.org/wiki/File:Nagatoro_Arakawa_Kanaisisuikankyou_4.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/2/21/Nagatoro_Arakawa_Kanaisisuikankyou_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.1051
+  - 139.1129
+  note: ''
+- spot_id: kouyou-0064
+  also: []
+  name: 白鳥橋(長瀞)
+  names:
+  - 白鳥橋
+  prefecture: 埼玉県
+  wikidata: Q17993675
+  commons_category: null
+  photo:
+    file: Nagatoro Siratoribasi 1.jpg
+    source: wikidata_p18
+    author: 京浜にけ
+    license: CC BY-SA 3.0
+    taken: null
+    page: https://commons.wikimedia.org/wiki/File:Nagatoro_Siratoribasi_1.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/8/8a/Nagatoro_Siratoribasi_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.1323
+  - 139.1262
+  note: ''
+- spot_id: kouyou-0065
+  also: []
+  name: 埼玉県立自然の博物館
+  names:
+  - 埼玉県立自然の博物館
+  prefecture: 埼玉県
+  wikidata: Q11426751
+  commons_category: Saitama Museum of Natural History
+  photo:
+    file: Ngatoro Saitamakenritu sizennohakubutukan 1.jpg
+    source: wikidata_p18
+    author: 京浜にけ
+    license: CC BY-SA 3.0
+    taken: null
+    page: https://commons.wikimedia.org/wiki/File:Ngatoro_Saitamakenritu_sizennohakubutukan_1.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/6/65/Ngatoro_Saitamakenritu_sizennohakubutukan_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.0874
+  - 139.1159
+  note: ''
+- spot_id: yacho-0002
+  also:
+  - obs-yacho-0010
+  - g-9d8db3cffd
+  name: 葛西臨海公園 鳥類園
+  names:
+  - 葛西臨海公園 鳥類園
+  prefecture: 東京都
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: yacho-0004
+  also:
+  - obs-yacho-0003
+  - g-8f96ff6859
+  name: 横浜自然観察の森
+  names:
+  - 横浜自然観察の森
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: yacho-0005
+  also:
+  - g-774a95768f
+  name: 手賀沼(我孫子市鳥の博物館の周辺)
+  names:
+  - 手賀沼
+  prefecture: 千葉県
+  wikidata: Q3215223
+  commons_category: Lake Tega
+  photo:
+    file: Lake Tega.JPG
+    source: wikidata_p18
+    author: EXECUTOR
+    license: Public domain
+    taken: '2013'
+    page: https://commons.wikimedia.org/wiki/File:Lake_Tega.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Lake_Tega.JPG/960px-Lake_Tega.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.9
+  - 140.0
+  note: ''
+- spot_id: hana-0001
+  also: []
+  name: 国営ひたち海浜公園
+  names:
+  - 国営ひたち海浜公園
+  prefecture: 茨城県
+  wikidata: Q10855585
+  commons_category: Hitachi Seaside Park
+  photo:
+    file: Nemophila and Ferris Wheel in Hitachi Seaside Park.jpg
+    source: wikidata_p18
+    author: Miyuki Meinaka
+    license: CC BY-SA 4.0
+    taken: '2021-04-23'
+    page: https://commons.wikimedia.org/wiki/File:Nemophila_and_Ferris_Wheel_in_Hitachi_Seaside_Park.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Nemophila_and_Ferris_Wheel_in_Hitachi_Seaside_Park.jpg/960px-Nemophila_and_Ferris_Wheel_in_Hitachi_Seaside_Park.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.4006
+  - 140.5914
+  note: ''
+- spot_id: hana-0002
+  also:
+  - obs-kouyou-0083
+  name: 旧古河庭園
+  names:
+  - 旧古河庭園
+  prefecture: 東京都
+  wikidata: Q3082256
+  commons_category: Kyu-Furukawa Gardens
+  photo:
+    file: Kyu-Furukawa Tei (House)2.jpg
+    source: wikidata_p18
+    author: Wiiii
+    license: CC BY-SA 3.0
+    taken: 2009-04
+    page: https://commons.wikimedia.org/wiki/File:Kyu-Furukawa_Tei_(House)2.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Kyu-Furukawa_Tei_%28House%292.jpg/960px-Kyu-Furukawa_Tei_%28House%292.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.743
+  - 139.7467
+  note: ''
+- spot_id: hana-0003
+  also:
+  - obs-kouyou-0078
+  - g-6b3980ef77
+  name: 神代植物公園
+  names:
+  - 神代植物公園
+  prefecture: 東京都
+  wikidata: Q606827
+  commons_category: Jindai Botanical Garden
+  photo:
+    file: Jindai Plants Park 2.jpg
+    source: wikidata_p18
+    author: ITA-ATU
+    license: CC BY-SA 3.0
+    taken: '2009-04-28'
+    page: https://commons.wikimedia.org/wiki/File:Jindai_Plants_Park_2.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Jindai_Plants_Park_2.jpg/960px-Jindai_Plants_Park_2.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6714
+  - 139.5459
+  note: ''
+- spot_id: hana-0005
+  also: []
+  name: 京成バラ園
+  names:
+  - 京成バラ園
+  prefecture: 千葉県
+  wikidata: Q16626563
+  commons_category: null
+  photo:
+    file: Keisei Rose Garden1.jpg
+    source: wikidata_p18
+    author: TANAKA Juuyoh (田中十洋) さん https://www.flickr.com/photos/tanaka_juuyoh/
+    license: CC BY 2.0
+    taken: '2010-06-02'
+    page: https://commons.wikimedia.org/wiki/File:Keisei_Rose_Garden1.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Keisei_Rose_Garden1.jpg/960px-Keisei_Rose_Garden1.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.731
+  - 140.0875
+  note: ''
+- spot_id: hana-0006
+  also:
+  - obs-hana-0003
+  name: 花菜ガーデン
+  names:
+  - 花菜ガーデン
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Kanagawa Prefectural Hiratsuka Support School 2023 Sep 26 05-37PM.jpeg
+    source: commons_geosearch
+    author: Nesnad
+    license: CC BY 4.0
+    taken: '2023-09-26'
+    page: https://commons.wikimedia.org/wiki/File:Kanagawa_Prefectural_Hiratsuka_Support_School_2023_Sep_26_05-37PM.jpeg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Kanagawa_Prefectural_Hiratsuka_Support_School_2023_Sep_26_05-37PM.jpeg/960px-Kanagawa_Prefectural_Hiratsuka_Support_School_2023_Sep_26_05-37PM.jpeg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: hana-0007
+  also: []
+  name: 港の見える丘公園
+  names:
+  - 港の見える丘公園
+  prefecture: 神奈川県
+  wikidata: Q11563016
+  commons_category: Harbor View Park (Yokohama)
+  photo:
+    file: Harbor View Park (Yokohama) Observation deck.jpg
+    source: wikidata_p18
+    author: 妖精書士
+    license: CC0
+    taken: '2017-06-04'
+    page: https://commons.wikimedia.org/wiki/File:Harbor_View_Park_(Yokohama)_Observation_deck.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Harbor_View_Park_%28Yokohama%29_Observation_deck.jpg/960px-Harbor_View_Park_%28Yokohama%29_Observation_deck.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4399
+  - 139.655
+  note: ''
+- spot_id: hana-0008
+  also:
+  - obs-hana-0002
+  name: 横浜イングリッシュガーデン
+  names:
+  - 横浜イングリッシュガーデン
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0009
+  also: []
+  name: 山下公園
+  names:
+  - 山下公園
+  prefecture: 神奈川県
+  wikidata: Q5372158
+  commons_category: Yamashita Park
+  photo:
+    file: Parque Yamashita 2.JPG
+    source: wikidata_p18
+    author: 外国人
+    license: CC BY 3.0
+    taken: '2009'
+    page: https://commons.wikimedia.org/wiki/File:Parque_Yamashita_2.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Parque_Yamashita_2.JPG/960px-Parque_Yamashita_2.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4458
+  - 139.6498
+  note: ''
+- spot_id: hana-0010
+  also: []
+  name: 山手イタリア山庭園
+  names:
+  - 山手イタリア山庭園
+  prefecture: 神奈川県
+  wikidata: Q11468699
+  commons_category: Yamate Italian Garden
+  photo:
+    file: Yamate Italian garden.JPG
+    source: wikidata_p18
+    author: User:妖精書士
+    license: Public domain
+    taken: '2008-04-12'
+    page: https://commons.wikimedia.org/wiki/File:Yamate_Italian_garden.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Yamate_Italian_garden.JPG/960px-Yamate_Italian_garden.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4367
+  - 139.6436
+  note: ''
+- spot_id: hana-0011
+  also: []
+  name: 八景島 丘の広場バラ園
+  names:
+  - 八景島 丘の広場バラ園
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0012
+  also: []
+  name: 野毛山公園
+  names:
+  - 野毛山公園
+  prefecture: 神奈川県
+  wikidata: Q11645748
+  commons_category: Nogeyama Park
+  photo:
+    file: Nogeyama Zoo.JPG
+    source: wikidata_p18
+    author: Dddeco
+    license: CC BY 2.5
+    taken: '2007-12-16'
+    page: https://commons.wikimedia.org/wiki/File:Nogeyama_Zoo.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Nogeyama_Zoo.JPG/960px-Nogeyama_Zoo.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4458
+  - 139.6236
+  note: ''
+- spot_id: hana-0013
+  also: []
+  name: 横浜市こども植物園
+  names:
+  - 横浜市こども植物園
+  prefecture: 神奈川県
+  wikidata: Q8054635
+  commons_category: Yokohama Municipal Children's Botanical Garden
+  photo:
+    file: Yokohama Municipal Children's Botanical Garden 20180429-02.jpg
+    source: wikidata_p18
+    author: 妖精書士
+    license: CC0
+    taken: '2018-04-29'
+    page: https://commons.wikimedia.org/wiki/File:Yokohama_Municipal_Children%27s_Botanical_Garden_20180429-02.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Yokohama_Municipal_Children%27s_Botanical_Garden_20180429-02.jpg/960px-Yokohama_Municipal_Children%27s_Botanical_Garden_20180429-02.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4333
+  - 139.577
+  note: ''
+- spot_id: hana-0014
+  also: []
+  name: 日比谷花壇大船フラワーセンター
+  names:
+  - 日比谷花壇大船フラワーセンター
+  prefecture: 神奈川県
+  wikidata: Q5963016
+  commons_category: Kanagawa Prefectural Ofuna Botanical Garden
+  photo:
+    file: Kanagawa Prefectural Flower Center Ofuna Botanical Garden.JPG
+    source: wikidata_p18
+    author: Abasaa
+    license: Public domain
+    taken: '2012'
+    page: https://commons.wikimedia.org/wiki/File:Kanagawa_Prefectural_Flower_Center_Ofuna_Botanical_Garden.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Kanagawa_Prefectural_Flower_Center_Ofuna_Botanical_Garden.JPG/960px-Kanagawa_Prefectural_Flower_Center_Ofuna_Botanical_Garden.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.348
+  - 139.5208
+  note: ''
+- spot_id: hana-0015
+  also: []
+  name: 小田原フラワーガーデン
+  names:
+  - 小田原フラワーガーデン
+  prefecture: 神奈川県
+  wikidata: Q97311103
+  commons_category: Odawara Flower Garden
+  photo:
+    file: 小田原フラワーガーデン - panoramio.jpg
+    source: wikidata_p18
+    author: sepi-wan
+    license: CC BY-SA 3.0
+    taken: '2010'
+    page: https://commons.wikimedia.org/wiki/File:%E5%B0%8F%E7%94%B0%E5%8E%9F%E3%83%95%E3%83%A9%E3%83%AF%E3%83%BC%E3%82%AC%E3%83%BC%E3%83%87%E3%83%B3_-_panoramio.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/%E5%B0%8F%E7%94%B0%E5%8E%9F%E3%83%95%E3%83%A9%E3%83%AF%E3%83%BC%E3%82%AC%E3%83%BC%E3%83%87%E3%83%B3_-_panoramio.jpg/960px-%E5%B0%8F%E7%94%B0%E5%8E%9F%E3%83%95%E3%83%A9%E3%83%AF%E3%83%BC%E3%82%AC%E3%83%BC%E3%83%87%E3%83%B3_-_panoramio.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.2806
+  - 139.129
+  note: ''
+- spot_id: hana-0016
+  also: []
+  name: 箱根強羅公園ローズガーデン
+  names:
+  - 箱根強羅公園ローズガーデン
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0017
+  also: []
+  name: あやせローズガーデン
+  names:
+  - あやせローズガーデン
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0018
+  also: []
+  name: 相模川ローズガーデン
+  names:
+  - 相模川ローズガーデン
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0019
+  also: []
+  name: ヴェルニー公園
+  names:
+  - ヴェルニー公園
+  prefecture: 神奈川県
+  wikidata: Q11352164
+  commons_category: Verny Park
+  photo:
+    file: Verny Park 2010 0427 part3.JPG
+    source: commons_category
+    author: Mizunoumi
+    license: CC BY-SA 3.0
+    taken: '2010-04-27'
+    page: https://commons.wikimedia.org/wiki/File:Verny_Park_2010_0427_part3.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/c/c6/Verny_Park_2010_0427_part3.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.2836
+  - 139.6587
+  note: 代表画像は使わない(写真が小さい)
+- spot_id: hana-0020
+  also: []
+  name: 平塚市総合公園バラ園
+  names:
+  - 平塚市総合公園バラ園
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0021
+  also:
+  - obs-kouyou-0002
+  - obs-hana-0001
+  name: 三溪園
+  names:
+  - 三溪園
+  prefecture: 神奈川県
+  wikidata: Q4249885
+  commons_category: Sankei-en
+  photo:
+    file: Sankeien Rinshukaku and Teisha Bridge.jpg
+    source: wikidata_p18
+    author: Urashimataro
+    license: Public domain
+    taken: '2009-11-01'
+    page: https://commons.wikimedia.org/wiki/File:Sankeien_Rinshukaku_and_Teisha_Bridge.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Sankeien_Rinshukaku_and_Teisha_Bridge.jpg/960px-Sankeien_Rinshukaku_and_Teisha_Bridge.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4169
+  - 139.66
+  note: ''
+- spot_id: hana-0022
+  also: []
+  name: 小田原城
+  names:
+  - 小田原城
+  prefecture: 神奈川県
+  wikidata: Q1013437
+  commons_category: Odawara Castle
+  photo:
+    file: Odawara-jo.jpg
+    source: wikidata_p18
+    author: Akonnchiroll
+    license: CC BY 4.0
+    taken: '2024-02-14'
+    page: https://commons.wikimedia.org/wiki/File:Odawara-jo.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Odawara-jo.jpg/960px-Odawara-jo.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.2508
+  - 139.1536
+  note: ''
+- spot_id: hana-0023
+  also: []
+  name: 大雄町 花咲く里山(ざる菊まつり)
+  names:
+  - 大雄町 花咲く里山
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0024
+  also: []
+  name: 川崎大師 菊花展
+  names:
+  - 川崎大師 菊花展
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Kawasakidaishi 川崎大師 - panoramio.jpg
+    source: commons_geosearch
+    author: Yoshio Kohara
+    license: CC BY 3.0
+    taken: '2012'
+    page: https://commons.wikimedia.org/wiki/File:Kawasakidaishi_%E5%B7%9D%E5%B4%8E%E5%A4%A7%E5%B8%AB_-_panoramio.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Kawasakidaishi_%E5%B7%9D%E5%B4%8E%E5%A4%A7%E5%B8%AB_-_panoramio.jpg/960px-Kawasakidaishi_%E5%B7%9D%E5%B4%8E%E5%A4%A7%E5%B8%AB_-_panoramio.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: hana-0025
+  also: []
+  name: 平塚八幡宮 菊花展
+  names:
+  - 平塚八幡宮 菊花展
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0026
+  also: []
+  name: 土屋ざる菊園
+  names:
+  - 土屋ざる菊園
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0028
+  also: []
+  name: 長井海の手公園 ソレイユの丘
+  names:
+  - 長井海の手公園 ソレイユの丘
+  prefecture: 神奈川県
+  wikidata: Q11651467
+  commons_category: Nagai Uminote Park
+  photo:
+    file: Nagai umi-no-te park soleil-no-oka 01.jpg
+    source: commons_category
+    author: 投稿者
+    license: CC BY-SA 3.0
+    taken: '2005'
+    page: https://commons.wikimedia.org/wiki/File:Nagai_umi-no-te_park_soleil-no-oka_01.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Nagai_umi-no-te_park_soleil-no-oka_01.jpg/960px-Nagai_umi-no-te_park_soleil-no-oka_01.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.1942
+  - 139.6114
+  note: ''
+- spot_id: hana-0029
+  also: []
+  name: イシックス馬入のお花畑
+  names:
+  - イシックス馬入のお花畑
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0030
+  also: []
+  name: 里山ガーデン
+  names:
+  - 里山ガーデン
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0031
+  also:
+  - obs-yacho-0001
+  name: 県立境川遊水地公園
+  names:
+  - 県立境川遊水地公園
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0032
+  also: []
+  name: 秦野戸川公園
+  names:
+  - 秦野戸川公園
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0034
+  also: []
+  name: 生田緑地ばら苑
+  names:
+  - 生田緑地ばら苑
+  prefecture: 神奈川県
+  wikidata: Q11574811
+  commons_category: Ikuta Ryokuchi
+  photo:
+    file: Model 42 2047 of JNR.jpg
+    source: commons_category
+    author: Lover of Romance
+    license: CC BY-SA 3.0
+    taken: '2008-04-04'
+    page: https://commons.wikimedia.org/wiki/File:Model_42_2047_of_JNR.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Model_42_2047_of_JNR.jpg/960px-Model_42_2047_of_JNR.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6094
+  - 139.5581
+  note: 代表画像は使わない(作者の表記がない)
+- spot_id: hana-0035
+  also: []
+  name: 万葉自然公園 かたくりの里（三毳山）
+  names:
+  - 万葉自然公園 かたくりの里
+  prefecture: 栃木県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0037
+  also: []
+  name: 霧ヶ峰（車山肩・富士見台・八島ヶ原湿原）
+  names:
+  - 霧ヶ峰
+  prefecture: 長野県
+  wikidata: Q3695499
+  commons_category: Kirigamine
+  photo:
+    file: Kirigamine seen from the east 2018-03-04.jpg
+    source: wikidata_p18
+    author: Koda6029
+    license: CC BY-SA 4.0
+    taken: '2018-03-04'
+    page: https://commons.wikimedia.org/wiki/File:Kirigamine_seen_from_the_east_2018-03-04.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Kirigamine_seen_from_the_east_2018-03-04.jpg/960px-Kirigamine_seen_from_the_east_2018-03-04.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.1
+  - 138.167
+  note: ''
+- spot_id: hana-0038
+  also: []
+  name: 尾瀬（大江湿原）
+  names:
+  - 尾瀬
+  prefecture: 福島県
+  wikidata: Q2043091
+  commons_category: Ozegahara
+  photo:
+    file: Mt.Hiuchigatake 11.jpg
+    source: wikidata_p18
+    author: Σ64
+    license: CC BY 3.0
+    taken: '2011-07-02'
+    page: https://commons.wikimedia.org/wiki/File:Mt.Hiuchigatake_11.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Mt.Hiuchigatake_11.jpg/960px-Mt.Hiuchigatake_11.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.937
+  - 139.251
+  note: ''
+- spot_id: hana-0039
+  also: []
+  name: 城山かたくりの里
+  names:
+  - 城山かたくりの里
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: ISS019-E-7108 - View of Earth.jpg
+    source: commons_geosearch
+    author: Earth Science and Remote Sensing Unit, Lyndon B. Johnson Space Center
+    license: Public domain
+    taken: '2009-04-14'
+    page: https://commons.wikimedia.org/wiki/File:ISS019-E-7108_-_View_of_Earth.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/ISS019-E-7108_-_View_of_Earth.jpg/960px-ISS019-E-7108_-_View_of_Earth.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: hana-0040
+  also: []
+  name: 弟冨士カタクリ園・大塚カタクリの里
+  names:
+  - 弟冨士カタクリ園・大塚カタクリの里
+  prefecture: 埼玉県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0041
+  also: []
+  name: 筑波実験植物園
+  names:
+  - 筑波実験植物園
+  prefecture: 茨城県
+  wikidata: Q3162410
+  commons_category: Tsukuba Botanical Garden
+  photo:
+    file: TBG entrance.jpg
+    source: wikidata_p18
+    author: Miyuki Meinaka
+    license: Public domain
+    taken: '2012-06-03'
+    page: https://commons.wikimedia.org/wiki/File:TBG_entrance.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/TBG_entrance.jpg/960px-TBG_entrance.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.1014
+  - 140.112
+  note: ''
+- spot_id: hana-0042
+  also: []
+  name: 巾着田曼珠沙華公園
+  names:
+  - 巾着田曼珠沙華公園
+  prefecture: 埼玉県
+  wikidata: Q136390865
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.8825
+  - 139.3115
+  note: ''
+- spot_id: hana-0043
+  also: []
+  name: 亀戸天神社
+  names:
+  - 亀戸天神社
+  prefecture: 東京都
+  wikidata: Q11370953
+  commons_category: Kameido-tenjinsha
+  photo:
+    file: Kameido Tenjin 20130506e.jpg
+    source: wikidata_p18
+    author: 掬茶 This photo was taken with Fujifilm FinePix F550EXR
+    license: CC BY-SA 4.0
+    taken: '2013'
+    page: https://commons.wikimedia.org/wiki/File:Kameido_Tenjin_20130506e.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Kameido_Tenjin_20130506e.jpg/960px-Kameido_Tenjin_20130506e.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7028
+  - 139.8208
+  note: ''
+- spot_id: hana-0044
+  also: []
+  name: 芦川のすずらん群生地
+  names:
+  - 芦川のすずらん群生地
+  prefecture: 山梨県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0046
+  also: []
+  name: あしかがフラワーパーク
+  names:
+  - あしかがフラワーパーク
+  prefecture: 栃木県
+  wikidata: Q11257294
+  commons_category: Ashikaga Flower Park
+  photo:
+    file: Ashikaga Flower Park Flower Stage In Late Autumn 1.jpg
+    source: wikidata_p18
+    author: ja:User:京浜にけ
+    license: CC BY-SA 3.0
+    taken: '2010-11-19'
+    page: https://commons.wikimedia.org/wiki/File:Ashikaga_Flower_Park_Flower_Stage_In_Late_Autumn_1.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Ashikaga_Flower_Park_Flower_Stage_In_Late_Autumn_1.jpg/960px-Ashikaga_Flower_Park_Flower_Stage_In_Late_Autumn_1.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.315
+  - 139.522
+  note: ''
+- spot_id: hana-0047
+  also: []
+  name: 吾妻山公園
+  names:
+  - 吾妻山公園
+  prefecture: 神奈川県
+  wikidata: Q11416623
+  commons_category: Azumayama Park (Ninomiya)
+  photo:
+    file: Azumayama.JPG
+    source: wikidata_p18
+    author: koukoukun
+    license: CC BY-SA 3.0
+    taken: '2009-02-11'
+    page: https://commons.wikimedia.org/wiki/File:Azumayama.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Azumayama.JPG/960px-Azumayama.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.2992
+  - 139.25
+  note: ''
+- spot_id: hana-0048
+  also: []
+  name: 寄ロウバイ園
+  names:
+  - 寄ロウバイ園
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0050
+  also: []
+  name: 越生梅林
+  names:
+  - 越生梅林
+  prefecture: 埼玉県
+  wikidata: Q11636583
+  commons_category: Ogose Plum Grove
+  photo:
+    file: Ogose bairin1.JPG
+    source: wikidata_p18
+    author: Ebiebi2
+    license: Public domain
+    taken: '2010'
+    page: https://commons.wikimedia.org/wiki/File:Ogose_bairin1.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Ogose_bairin1.JPG/960px-Ogose_bairin1.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.9725
+  - 139.2742
+  note: ''
+- spot_id: hana-0053
+  also: []
+  name: 権現堂桜堤
+  names:
+  - 権現堂桜堤
+  prefecture: 埼玉県
+  wikidata: Q11542313
+  commons_category: null
+  photo:
+    file: Satte Gongendo Bank In Spling 2.jpg
+    source: wikidata_p18
+    author: 京浜にけ at Japanese Wikipedia
+    license: CC BY-SA 3.0
+    taken: null
+    page: https://commons.wikimedia.org/wiki/File:Satte_Gongendo_Bank_In_Spling_2.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Satte_Gongendo_Bank_In_Spling_2.jpg/960px-Satte_Gongendo_Bank_In_Spling_2.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.0904
+  - 139.7256
+  note: ''
+- spot_id: hana-0055
+  also:
+  - obs-kouyou-0041
+  name: 明月院
+  names:
+  - 明月院
+  prefecture: 神奈川県
+  wikidata: Q3304613
+  commons_category: Meigetsuin
+  photo:
+    file: Meigetsu-in Kamakura Main-Hall.jpg
+    source: wikidata_p18
+    author: Tarourashima
+    license: Public domain
+    taken: '2008-03-28'
+    page: https://commons.wikimedia.org/wiki/File:Meigetsu-in_Kamakura_Main-Hall.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Meigetsu-in_Kamakura_Main-Hall.jpg/960px-Meigetsu-in_Kamakura_Main-Hall.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.3349
+  - 139.5514
+  note: ''
+- spot_id: hana-0056
+  also: []
+  name: 南沢あじさい山
+  names:
+  - 南沢あじさい山
+  prefecture: 東京都
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0057
+  also: []
+  name: 河口湖天上山公園
+  names:
+  - 河口湖天上山公園
+  prefecture: 山梨県
+  wikidata: Q140290526
+  commons_category: Tenjoyama Park
+  photo:
+    file: Mt. Fuji Panoramic Ropeway.jpg
+    source: wikidata_p18
+    author: sergejf
+    license: CC BY 2.0
+    taken: '2024'
+    page: https://commons.wikimedia.org/wiki/File:Mt._Fuji_Panoramic_Ropeway.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Mt._Fuji_Panoramic_Ropeway.jpg/960px-Mt._Fuji_Panoramic_Ropeway.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.5035
+  - 138.777
+  note: ''
+- spot_id: hana-0058
+  also: []
+  name: 羊山公園 芝桜の丘
+  names:
+  - 羊山公園 芝桜の丘
+  prefecture: 埼玉県
+  wikidata: Q28690451
+  commons_category: null
+  photo:
+    file: 羊山公園の芝桜の丘 (Phlox subulata in Chichibu) 02 May, 2010 - panoramio.jpg
+    source: wikidata_p18
+    author: Hiroaki Kaneko
+    license: CC BY-SA 3.0
+    taken: '2010'
+    page: https://commons.wikimedia.org/wiki/File:%E7%BE%8A%E5%B1%B1%E5%85%AC%E5%9C%92%E3%81%AE%E8%8A%9D%E6%A1%9C%E3%81%AE%E4%B8%98_(Phlox_subulata_in_Chichibu)_02_May,_2010_-_panoramio.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/0/06/%E7%BE%8A%E5%B1%B1%E5%85%AC%E5%9C%92%E3%81%AE%E8%8A%9D%E6%A1%9C%E3%81%AE%E4%B8%98_%28Phlox_subulata_in_Chichibu%29_02_May%2C_2010_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.9812
+  - 139.0887
+  note: ''
+- spot_id: hana-0059
+  also: []
+  name: 座間のひまわり畑
+  names:
+  - 座間のひまわり畑
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0060
+  also: []
+  name: 堀切菖蒲園
+  names:
+  - 堀切菖蒲園
+  prefecture: 東京都
+  wikidata: Q11427321
+  commons_category: Horikiri Iris Garden
+  photo:
+    file: 堀切菖蒲園 - panoramio.jpg
+    source: wikidata_p18
+    author: くろふね
+    license: CC BY 3.0
+    taken: '2014'
+    page: https://commons.wikimedia.org/wiki/File:%E5%A0%80%E5%88%87%E8%8F%96%E8%92%B2%E5%9C%92_-_panoramio.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/%E5%A0%80%E5%88%87%E8%8F%96%E8%92%B2%E5%9C%92_-_panoramio.jpg/960px-%E5%A0%80%E5%88%87%E8%8F%96%E8%92%B2%E5%9C%92_-_panoramio.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7424
+  - 139.826
+  note: ''
+- spot_id: hana-0061
+  also: []
+  name: 千鳥ヶ淵公園
+  names:
+  - 千鳥ヶ淵公園
+  prefecture: 東京都
+  wikidata: Q6631821
+  commons_category: Chidorigafuchi Park
+  photo:
+    file: Chidorigafuchi Park 01.jpg
+    source: wikidata_p18
+    author: 青空白帆
+    license: CC BY 2.1 jp
+    taken: '2008'
+    page: https://commons.wikimedia.org/wiki/File:Chidorigafuchi_Park_01.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Chidorigafuchi_Park_01.jpg/960px-Chidorigafuchi_Park_01.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.686
+  - 139.745
+  note: ''
+- spot_id: hana-0062
+  also: []
+  name: 古代蓮の里
+  names:
+  - 古代蓮の里
+  prefecture: 埼玉県
+  wikidata: Q11410920
+  commons_category: Kodai Hasu no Sato
+  photo:
+    file: Gyoda Kodaihasu-no-sato Ancient Lotus Pond 1.jpg
+    source: wikidata_p18
+    author: 京浜にけ
+    license: CC BY-SA 3.0
+    taken: '2011-07-15'
+    page: https://commons.wikimedia.org/wiki/File:Gyoda_Kodaihasu-no-sato_Ancient_Lotus_Pond_1.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Gyoda_Kodaihasu-no-sato_Ancient_Lotus_Pond_1.jpg/960px-Gyoda_Kodaihasu-no-sato_Ancient_Lotus_Pond_1.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.1321
+  - 139.5001
+  note: ''
+- spot_id: hana-0063
+  also: []
+  name: 入笠湿原
+  names:
+  - 入笠湿原
+  prefecture: 長野県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0065
+  also:
+  - g-c225e0395a
+  name: 河津川沿いの桜並木
+  names:
+  - 河津川沿いの桜並木
+  prefecture: 静岡県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0066
+  also:
+  - g-cd57aa9365
+  - g-fd369d77cf
+  name: 桜山公園
+  names:
+  - 桜山公園
+  prefecture: 群馬県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0067
+  also: []
+  name: 箕郷梅林
+  names:
+  - 箕郷梅林
+  prefecture: 群馬県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0068
+  also: []
+  name: 榛名梅林
+  names:
+  - 榛名梅林
+  prefecture: 群馬県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: 榛名梅林 - panoramio.jpg
+    source: commons_geosearch
+    author: Yobito KAYANUMA
+    license: CC BY-SA 3.0
+    taken: '2007'
+    page: https://commons.wikimedia.org/wiki/File:%E6%A6%9B%E5%90%8D%E6%A2%85%E6%9E%97_-_panoramio.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/%E6%A6%9B%E5%90%8D%E6%A2%85%E6%9E%97_-_panoramio.jpg/960px-%E6%A6%9B%E5%90%8D%E6%A2%85%E6%9E%97_-_panoramio.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0069
+  also: []
+  name: 秋間梅林
+  names:
+  - 秋間梅林
+  prefecture: 群馬県
+  wikidata: Q11595874
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.3504
+  - 138.8309
+  note: ''
+- spot_id: hana-0070
+  also: []
+  name: 修善寺梅林
+  names:
+  - 修善寺梅林
+  prefecture: 静岡県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0071
+  also: []
+  name: 修禅寺(修善寺寒桜)
+  names:
+  - 修禅寺
+  prefecture: 静岡県
+  wikidata: Q11386345
+  commons_category: Shuzenji
+  photo:
+    file: 181124 Shuzenji Izu Shizuoka pref Japan03s3.jpg
+    source: wikidata_p18
+    author: 663highland
+    license: CC BY-SA 4.0
+    taken: '2018-11-24'
+    page: https://commons.wikimedia.org/wiki/File:181124_Shuzenji_Izu_Shizuoka_pref_Japan03s3.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/181124_Shuzenji_Izu_Shizuoka_pref_Japan03s3.jpg/960px-181124_Shuzenji_Izu_Shizuoka_pref_Japan03s3.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 34.9715
+  - 138.9276
+  note: ''
+- spot_id: hana-0072
+  also: []
+  name: 佐鳴湖公園
+  names:
+  - 佐鳴湖公園
+  prefecture: 静岡県
+  wikidata: Q11385139
+  commons_category: Lake Sanaru
+  photo:
+    file: LakeSanaru2.JPG
+    source: wikidata_p18
+    author: sewmew
+    license: Public domain
+    taken: '2010-05-20'
+    page: https://commons.wikimedia.org/wiki/File:LakeSanaru2.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/LakeSanaru2.JPG/960px-LakeSanaru2.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 34.7106
+  - 137.6903
+  note: ''
+- spot_id: hana-0073
+  also: []
+  name: 不老園
+  names:
+  - 不老園
+  prefecture: 山梨県
+  wikidata: Q11361843
+  commons_category: Furoen
+  photo:
+    file: Furoen Kabuto-iwa.JPG
+    source: commons_category
+    author: Sakaori (talk)
+    license: CC BY-SA 3.0
+    taken: '2011-03-04'
+    page: https://commons.wikimedia.org/wiki/File:Furoen_Kabuto-iwa.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Furoen_Kabuto-iwa.JPG/960px-Furoen_Kabuto-iwa.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6624
+  - 138.5973
+  note: ''
+- spot_id: hana-0074
+  also: []
+  name: 梅の里(敷島総合公園)
+  names:
+  - 梅の里
+  prefecture: 山梨県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Kamijo-Seki irrigation waterway.JPG
+    source: commons_geosearch
+    author: さかおり (talk)
+    license: CC BY-SA 3.0
+    taken: '2011-02-02'
+    page: https://commons.wikimedia.org/wiki/File:Kamijo-Seki_irrigation_waterway.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Kamijo-Seki_irrigation_waterway.JPG/960px-Kamijo-Seki_irrigation_waterway.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: hana-0075
+  also: []
+  name: とうざんの里
+  names:
+  - とうざんの里
+  prefecture: 山梨県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0076
+  also: []
+  name: 江月水仙ロード
+  names:
+  - 江月水仙ロード
+  prefecture: 千葉県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0077
+  also: []
+  name: 白間津のお花畑
+  names:
+  - 白間津のお花畑
+  prefecture: 千葉県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0078
+  also:
+  - g-313288ecab
+  - g-a0ba9c9b0a
+  name: 城峯公園
+  names:
+  - 城峯公園
+  prefecture: 埼玉県
+  wikidata: Q21653306
+  commons_category: null
+  photo:
+    file: 城峯公園 - panoramio (1).jpg
+    source: wikidata_p18
+    author: 高橋文武
+    license: CC BY 3.0
+    taken: '2014'
+    page: https://commons.wikimedia.org/wiki/File:%E5%9F%8E%E5%B3%AF%E5%85%AC%E5%9C%92_-_panoramio_(1).jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/%E5%9F%8E%E5%B3%AF%E5%85%AC%E5%9C%92_-_panoramio_%281%29.jpg/960px-%E5%9F%8E%E5%B3%AF%E5%85%AC%E5%9C%92_-_panoramio_%281%29.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.1238
+  - 139.0245
+  note: ''
+- spot_id: hana-0079
+  also:
+  - g-318dac63cd
+  name: 長瀞宝登山臘梅園
+  names:
+  - 長瀞宝登山臘梅園
+  prefecture: 埼玉県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0080
+  also: []
+  name: 宝登山梅百花園
+  names:
+  - 宝登山梅百花園
+  prefecture: 埼玉県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0081
+  also: []
+  name: 西渓園
+  names:
+  - 西渓園
+  prefecture: 栃木県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0082
+  also: []
+  name: 蝋梅の里(上永野)
+  names:
+  - 蝋梅の里
+  prefecture: 栃木県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0083
+  also: []
+  name: 筑波山梅林
+  names:
+  - 筑波山梅林
+  prefecture: 茨城県
+  wikidata: Q24868685
+  commons_category: Tsukubasan bairin
+  photo:
+    file: 筑波山梅林.JPG
+    source: wikidata_p18
+    author: H.Nakajima
+    license: CC BY-SA 4.0
+    taken: '2016-01-17'
+    page: https://commons.wikimedia.org/wiki/File:%E7%AD%91%E6%B3%A2%E5%B1%B1%E6%A2%85%E6%9E%97.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/%E7%AD%91%E6%B3%A2%E5%B1%B1%E6%A2%85%E6%9E%97.JPG/960px-%E7%AD%91%E6%B3%A2%E5%B1%B1%E6%A2%85%E6%9E%97.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.2142
+  - 140.0909
+  note: ''
+- spot_id: hana-0084
+  also: []
+  name: 七二会小坂の福寿草
+  names:
+  - 七二会小坂の福寿草
+  prefecture: 長野県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0085
+  also: []
+  name: 赤怒田福寿草群生地
+  names:
+  - 赤怒田福寿草群生地
+  prefecture: 長野県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0086
+  also: []
+  name: 沢底の福寿草
+  names:
+  - 沢底の福寿草
+  prefecture: 長野県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0087
+  also: []
+  name: 原大沢地区の福寿草群生地
+  names:
+  - 原大沢地区の福寿草群生地
+  prefecture: 長野県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0088
+  also: []
+  name: 福寿草の里(木祖村)
+  names:
+  - 福寿草の里
+  prefecture: 長野県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0089
+  also: []
+  name: 熊谷桜堤
+  names:
+  - 熊谷桜堤
+  prefecture: 埼玉県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0090
+  also: []
+  name: 赤城南面千本桜
+  names:
+  - 赤城南面千本桜
+  prefecture: 群馬県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0091
+  also:
+  - obs-kouyou-0070
+  name: 上野恩賜公園
+  names:
+  - 上野恩賜公園
+  prefecture: 東京都
+  wikidata: Q746216
+  commons_category: Ueno Park
+  photo:
+    file: UenoPark Hanami.jpg
+    source: wikidata_p18
+    author: The original uploader was Sdalu at English Wikipedia.
+    license: CC BY-SA 3.0
+    taken: '2004'
+    page: https://commons.wikimedia.org/wiki/File:UenoPark_Hanami.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/9/9b/UenoPark_Hanami.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7122
+  - 139.7711
+  note: ''
+- spot_id: hana-0092
+  also: []
+  name: 秩父市上町(押堀川沿い)
+  names:
+  - 秩父市上町
+  prefecture: 埼玉県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hana-0093
+  also:
+  - obs-yacho-0007
+  name: 県立相模原公園
+  names:
+  - 県立相模原公園
+  prefecture: 神奈川県
+  wikidata: Q11582097
+  commons_category: Sagamihara Park
+  photo:
+    file: Green House of Sagamihara park.jpg
+    source: commons_category
+    author: JuanGotoh
+    license: CC BY-SA 3.0
+    taken: '2011'
+    page: https://commons.wikimedia.org/wiki/File:Green_House_of_Sagamihara_park.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Green_House_of_Sagamihara_park.jpg/960px-Green_House_of_Sagamihara_park.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.5
+  - 139.4
+  note: ''
+- spot_id: hana-0095
+  also: []
+  name: さむかわ冬のひまわり
+  names:
+  - さむかわ冬のひまわり
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: 寒川神社の噴水 - panoramio.jpg
+    source: commons_geosearch
+    author: 運転太郎
+    license: CC BY 3.0
+    taken: '2015'
+    page: https://commons.wikimedia.org/wiki/File:%E5%AF%92%E5%B7%9D%E7%A5%9E%E7%A4%BE%E3%81%AE%E5%99%B4%E6%B0%B4_-_panoramio.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/%E5%AF%92%E5%B7%9D%E7%A5%9E%E7%A4%BE%E3%81%AE%E5%99%B4%E6%B0%B4_-_panoramio.jpg/960px-%E5%AF%92%E5%B7%9D%E7%A5%9E%E7%A4%BE%E3%81%AE%E5%99%B4%E6%B0%B4_-_panoramio.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: hana-0096
+  also:
+  - g-7c05b2b2f9
+  name: 湯河原梅林
+  names:
+  - 湯河原梅林
+  prefecture: 神奈川県
+  wikidata: Q85880092
+  commons_category: Makuyama Park
+  photo:
+    file: Plum Festival @ Makuyama Park (13099097995).jpg
+    source: wikidata_p18
+    author: Guilhem Vellut from Annecy, France
+    license: CC BY 2.0
+    taken: '2014-03-11'
+    page: https://commons.wikimedia.org/wiki/File:Plum_Festival_@_Makuyama_Park_(13099097995).jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Plum_Festival_%40_Makuyama_Park_%2813099097995%29.jpg/960px-Plum_Festival_%40_Makuyama_Park_%2813099097995%29.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.1669
+  - 139.089
+  note: ''
+- spot_id: hakucho-0002
+  also: []
+  name: 安曇野(犀川白鳥湖・御宝田遊水池)
+  names:
+  - 安曇野
+  prefecture: 長野県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: hakucho-0003
+  also: []
+  name: 多々良沼(館林市)
+  names:
+  - 多々良沼
+  prefecture: 群馬県
+  wikidata: Q11430587
+  commons_category: Tataranuma
+  photo:
+    file: Tataranuma swan.JPG
+    source: wikidata_p18
+    author: Taketarou
+    license: CC BY-SA 3.0
+    taken: null
+    page: https://commons.wikimedia.org/wiki/File:Tataranuma_swan.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Tataranuma_swan.JPG/960px-Tataranuma_swan.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.3
+  - 139.5
+  note: ''
+- spot_id: hakucho-0005
+  also: []
+  name: 白鳥の郷公苑(三条市)
+  names:
+  - 白鳥の郷公苑
+  prefecture: 新潟県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-kouyou-0001
+  also: []
+  name: 箱根美術館
+  names:
+  - 箱根美術館
+  prefecture: 神奈川県
+  wikidata: Q11284659
+  commons_category: Hakone Museum of Art
+  photo:
+    file: Koen-Kami Station - Hakone, Kanagawa, Japan - DSC07975.jpg
+    source: commons_category
+    author: Daderot
+    license: CC0
+    taken: '2018-04-12'
+    page: https://commons.wikimedia.org/wiki/File:Koen-Kami_Station_-_Hakone,_Kanagawa,_Japan_-_DSC07975.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Koen-Kami_Station_-_Hakone%2C_Kanagawa%2C_Japan_-_DSC07975.jpg/960px-Koen-Kami_Station_-_Hakone%2C_Kanagawa%2C_Japan_-_DSC07975.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.2482
+  - 139.0427
+  note: 代表画像は使わない(写真が小さい)
+- spot_id: obs-kouyou-0003
+  also:
+  - obs-yacho-0006
+  name: 生田緑地
+  names:
+  - 生田緑地
+  prefecture: 神奈川県
+  wikidata: Q11574811
+  commons_category: Ikuta Ryokuchi
+  photo:
+    file: Ikuta Ryokuchi3.jpg
+    source: commons_category
+    author: 江戸村のとくぞう (Edomura no Tokuzo)
+    license: CC BY-SA 4.0
+    taken: '2016-07-30'
+    page: https://commons.wikimedia.org/wiki/File:Ikuta_Ryokuchi3.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Ikuta_Ryokuchi3.jpg/960px-Ikuta_Ryokuchi3.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6
+  - 139.6
+  note: 代表画像は使わない(作者の表記がない)
+- spot_id: obs-kouyou-0004
+  also: []
+  name: 奥湯河原
+  names:
+  - 奥湯河原
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-kouyou-0005
+  also: []
+  name: 鶴岡八幡宮
+  names:
+  - 鶴岡八幡宮
+  prefecture: 神奈川県
+  wikidata: Q701403
+  commons_category: Tsurugaoka Hachiman-gū
+  photo:
+    file: Tsurugaoka Hachimangu 001.jpg
+    source: wikidata_p18
+    author: Ocdp
+    license: CC0
+    taken: '2017'
+    page: https://commons.wikimedia.org/wiki/File:Tsurugaoka_Hachimangu_001.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Tsurugaoka_Hachimangu_001.jpg/960px-Tsurugaoka_Hachimangu_001.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.3261
+  - 139.5564
+  note: ''
+- spot_id: obs-kouyou-0006
+  also: []
+  name: 万葉公園(湯河原)
+  names:
+  - 万葉公園
+  prefecture: 神奈川県
+  wikidata: Q97377088
+  commons_category: Man'yō Park (Yugawara)
+  photo:
+    file: Man'yō Park -Yugawara Onsen.jpg
+    source: wikidata_p18
+    author: Tighten up! from Tokyo, Japan
+    license: CC BY 2.0
+    taken: '2009-11-30'
+    page: https://commons.wikimedia.org/wiki/File:Man%27y%C5%8D_Park_-Yugawara_Onsen.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Man%27y%C5%8D_Park_-Yugawara_Onsen.jpg/960px-Man%27y%C5%8D_Park_-Yugawara_Onsen.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.145
+  - 139.0716
+  note: ''
+- spot_id: obs-kouyou-0007
+  also: []
+  name: 大雄山最乗寺
+  names:
+  - 大雄山最乗寺
+  prefecture: 神奈川県
+  wikidata: Q11515473
+  commons_category: Saijo-ji
+  photo:
+    file: Daiyuzan Saijoji Temple 04.jpg
+    source: wikidata_p18
+    author: Σ64
+    license: CC BY-SA 3.0
+    taken: '2013-04-01'
+    page: https://commons.wikimedia.org/wiki/File:Daiyuzan_Saijoji_Temple_04.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Daiyuzan_Saijoji_Temple_04.jpg/960px-Daiyuzan_Saijoji_Temple_04.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.3019
+  - 139.0756
+  note: ''
+- spot_id: obs-kouyou-0008
+  also: []
+  name: アネスト岩田 ターンパイク箱根
+  names:
+  - アネスト岩田 ターンパイク箱根
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-kouyou-0009
+  also: []
+  name: 震生湖
+  names:
+  - 震生湖
+  prefecture: 神奈川県
+  wikidata: Q11660676
+  commons_category: Lake Shinsei
+  photo:
+    file: Lake.Shinseiko0.JPG
+    source: wikidata_p18
+    author: No machine-readable author provided. FlyMeToFullmoon assumed (based on copyright claims).
+    license: Public domain
+    taken: '2006'
+    page: https://commons.wikimedia.org/wiki/File:Lake.Shinseiko0.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Lake.Shinseiko0.JPG/960px-Lake.Shinseiko0.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.3603
+  - 139.2108
+  note: ''
+- spot_id: obs-kouyou-0010
+  also: []
+  name: 箱根強羅公園
+  names:
+  - 箱根強羅公園
+  prefecture: 神奈川県
+  wikidata: Q11487751
+  commons_category: Gora Park
+  photo:
+    file: 211126 Gora Park Hakone Japan01s3.jpg
+    source: wikidata_p18
+    author: 663highland
+    license: CC BY-SA 4.0
+    taken: '2021-11-26'
+    page: https://commons.wikimedia.org/wiki/File:211126_Gora_Park_Hakone_Japan01s3.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/211126_Gora_Park_Hakone_Japan01s3.jpg/960px-211126_Gora_Park_Hakone_Japan01s3.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.2486
+  - 139.0451
+  note: ''
+- spot_id: obs-kouyou-0011
+  also: []
+  name: BIOTOPIA
+  names:
+  - BIOTOPIA
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-kouyou-0012
+  also: []
+  name: 横浜市立金沢動物園
+  names:
+  - 横浜市立金沢動物園
+  prefecture: 神奈川県
+  wikidata: Q11543159
+  commons_category: Yokohama Municipal Kanazawa Zoo
+  photo:
+    file: Kanazawa-Shizen-Koen Park 07.jpg
+    source: wikidata_p18
+    author: Quercus acuta
+    license: CC0
+    taken: '2017-05-29'
+    page: https://commons.wikimedia.org/wiki/File:Kanazawa-Shizen-Koen_Park_07.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Kanazawa-Shizen-Koen_Park_07.jpg/960px-Kanazawa-Shizen-Koen_Park_07.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.3501
+  - 139.5994
+  note: ''
+- spot_id: obs-kouyou-0013
+  also: []
+  name: 相模湖「嵐山」
+  names:
+  - 相模湖「嵐山」
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-kouyou-0014
+  also: []
+  name: 丹沢湖
+  names:
+  - 丹沢湖
+  prefecture: 神奈川県
+  wikidata: Q3133109
+  commons_category: Lake Tanzawa
+  photo:
+    file: Autumn at Lake Tanzawa.jpg
+    source: wikidata_p18
+    author: Big Ben in Japan
+    license: CC BY-SA 2.0
+    taken: '2023-11-18'
+    page: https://commons.wikimedia.org/wiki/File:Autumn_at_Lake_Tanzawa.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Autumn_at_Lake_Tanzawa.jpg/960px-Autumn_at_Lake_Tanzawa.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4133
+  - 139.0456
+  note: ''
+- spot_id: obs-kouyou-0015
+  also: []
+  name: 弘法山
+  names:
+  - 弘法山
+  prefecture: 神奈川県
+  wikidata: Q10871905
+  commons_category: Mount Kōbō
+  photo:
+    file: Mt.kobouyama-弘法山-2010-11-20.JPG
+    source: wikidata_p18
+    author: Arashiyama
+    license: CC BY-SA 3.0
+    taken: '2010-11-20'
+    page: https://commons.wikimedia.org/wiki/File:Mt.kobouyama-%E5%BC%98%E6%B3%95%E5%B1%B1-2010-11-20.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Mt.kobouyama-%E5%BC%98%E6%B3%95%E5%B1%B1-2010-11-20.JPG/960px-Mt.kobouyama-%E5%BC%98%E6%B3%95%E5%B1%B1-2010-11-20.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.3751
+  - 139.2503
+  note: ''
+- spot_id: obs-kouyou-0016
+  also: []
+  name: 小田急 山のホテル
+  names:
+  - 小田急 山のホテル
+  prefecture: 神奈川県
+  wikidata: Q22118207
+  commons_category: Odakyu Hotel de Yama
+  photo:
+    file: JAP Hakone Lake Ashi Hotel de Yama.jpg
+    source: wikidata_p18
+    author: Grueslayer
+    license: CC BY-SA 4.0
+    taken: '2014-09-21'
+    page: https://commons.wikimedia.org/wiki/File:JAP_Hakone_Lake_Ashi_Hotel_de_Yama.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/JAP_Hakone_Lake_Ashi_Hotel_de_Yama.jpg/960px-JAP_Hakone_Lake_Ashi_Hotel_de_Yama.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.2046
+  - 139.0216
+  note: ''
+- spot_id: obs-kouyou-0017
+  also: []
+  name: 源氏山公園
+  names:
+  - 源氏山公園
+  prefecture: 神奈川県
+  wikidata: Q30931102
+  commons_category: Genjiyama Park (Kamakura)
+  photo:
+    file: Genjiyama Park.jpg
+    source: wikidata_p18
+    author: Syced
+    license: CC0
+    taken: '2024'
+    page: https://commons.wikimedia.org/wiki/File:Genjiyama_Park.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Genjiyama_Park.jpg/960px-Genjiyama_Park.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.3248
+  - 139.5463
+  note: ''
+- spot_id: obs-kouyou-0018
+  also: []
+  name: 中川温泉
+  names:
+  - 中川温泉
+  prefecture: 神奈川県
+  wikidata: Q11364900
+  commons_category: null
+  photo:
+    file: Nakagawa Onsen.JPG
+    source: wikidata_p18
+    author: 妖精書士
+    license: CC BY-SA 3.0
+    taken: '2013-04-26'
+    page: https://commons.wikimedia.org/wiki/File:Nakagawa_Onsen.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Nakagawa_Onsen.JPG/960px-Nakagawa_Onsen.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4422
+  - 139.0489
+  note: ''
+- spot_id: obs-kouyou-0019
+  also: []
+  name: 大山寺・大山阿夫利神社下社
+  names:
+  - 大山寺・大山阿夫利神社下社
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-kouyou-0020
+  also: []
+  name: 県立相模原公園 メタセコイア並木
+  names:
+  - 県立相模原公園 メタセコイア並木
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-kouyou-0021
+  also: []
+  name: 箱根(芦ノ湖)
+  names:
+  - 箱根
+  prefecture: 神奈川県
+  wikidata: Q11603343
+  commons_category: null
+  photo:
+    file: Hakone Sekisho.jpg
+    source: wikidata_p18
+    author: Steph Gray from London, United Kingdom
+    license: CC BY-SA 2.0
+    taken: '2007-04-12'
+    page: https://commons.wikimedia.org/wiki/File:Hakone_Sekisho.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Hakone_Sekisho.jpg/960px-Hakone_Sekisho.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.1926
+  - 139.0261
+  note: ''
+- spot_id: obs-kouyou-0023
+  also: []
+  name: 箱根(湯本)
+  names:
+  - 箱根
+  prefecture: 神奈川県
+  wikidata: Q11603343
+  commons_category: null
+  photo:
+    file: Hakone Sekisho.jpg
+    source: wikidata_p18
+    author: Steph Gray from London, United Kingdom
+    license: CC BY-SA 2.0
+    taken: '2007-04-12'
+    page: https://commons.wikimedia.org/wiki/File:Hakone_Sekisho.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Hakone_Sekisho.jpg/960px-Hakone_Sekisho.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.1926
+  - 139.0261
+  note: ''
+- spot_id: obs-kouyou-0022
+  also: []
+  name: 大涌谷
+  names:
+  - 大涌谷
+  prefecture: 神奈川県
+  wikidata: Q1134429
+  commons_category: Ōwakudani
+  photo:
+    file: 大涌谷 - panoramio.jpg
+    source: wikidata_p18
+    author: ohkubo
+    license: CC BY-SA 3.0
+    taken: '2009'
+    page: https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E6%B6%8C%E8%B0%B7_-_panoramio.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/%E5%A4%A7%E6%B6%8C%E8%B0%B7_-_panoramio.jpg/960px-%E5%A4%A7%E6%B6%8C%E8%B0%B7_-_panoramio.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.2419
+  - 139.0207
+  note: ''
+- spot_id: obs-kouyou-0024
+  also: []
+  name: 県立三ツ池公園
+  names:
+  - 県立三ツ池公園
+  prefecture: 神奈川県
+  wikidata: Q11589004
+  commons_category: Mitsuike Park
+  photo:
+    file: Mitsuike Park01a.jpg
+    source: wikidata_p18
+    author: Space key
+    license: CC BY-SA 3.0
+    taken: '2012-04-08'
+    page: https://commons.wikimedia.org/wiki/File:Mitsuike_Park01a.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Mitsuike_Park01a.jpg/960px-Mitsuike_Park01a.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.5229
+  - 139.6603
+  note: ''
+- spot_id: obs-kouyou-0025
+  also: []
+  name: 根岸森林公園
+  names:
+  - 根岸森林公園
+  prefecture: 神奈川県
+  wikidata: Q11536319
+  commons_category: Negishi Forest Park
+  photo:
+    file: Negishi forest park.jpg
+    source: wikidata_p18
+    author: Yamaguchi Yoshiaki
+    license: CC BY-SA 2.0
+    taken: '2010-05-03'
+    page: https://commons.wikimedia.org/wiki/File:Negishi_forest_park.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Negishi_forest_park.jpg/960px-Negishi_forest_park.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4231
+  - 139.6386
+  note: ''
+- spot_id: obs-kouyou-0026
+  also: []
+  name: 保土ケ谷公園
+  names:
+  - 保土ケ谷公園
+  prefecture: 神奈川県
+  wikidata: Q11385709
+  commons_category: Hodogaya Park
+  photo:
+    file: Hodogaya Park in Yokohama Japan.JPG
+    source: wikidata_p18
+    author: ソースは私
+    license: CC BY-SA 4.0
+    taken: '2014-11-27'
+    page: https://commons.wikimedia.org/wiki/File:Hodogaya_Park_in_Yokohama_Japan.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Hodogaya_Park_in_Yokohama_Japan.JPG/960px-Hodogaya_Park_in_Yokohama_Japan.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4542
+  - 139.5839
+  note: ''
+- spot_id: obs-kouyou-0027
+  also: []
+  name: 久良岐公園
+  names:
+  - 久良岐公園
+  prefecture: 神奈川県
+  wikidata: Q11369665
+  commons_category: Kuraki Park
+  photo:
+    file: Kuraki Park1.JPG
+    source: wikidata_p18
+    author: 妖精書士 (talk)
+    license: Public domain
+    taken: '2009-04-05'
+    page: https://commons.wikimedia.org/wiki/File:Kuraki_Park1.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Kuraki_Park1.JPG/960px-Kuraki_Park1.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4054
+  - 139.6074
+  note: ''
+- spot_id: obs-kouyou-0028
+  also: []
+  name: 日本大通り
+  names:
+  - 日本大通り
+  prefecture: 神奈川県
+  wikidata: Q11507884
+  commons_category: Nihon O-dori
+  photo:
+    file: Kanagawa prefectural office02s3200.jpg
+    source: wikidata_p18
+    author: 663highland
+    license: CC BY 2.5
+    taken: '2007-03-24'
+    page: https://commons.wikimedia.org/wiki/File:Kanagawa_prefectural_office02s3200.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Kanagawa_prefectural_office02s3200.jpg/960px-Kanagawa_prefectural_office02s3200.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4467
+  - 139.6418
+  note: ''
+- spot_id: obs-kouyou-0029
+  also: []
+  name: 丹沢 大山(山頂付近)
+  names:
+  - 丹沢 大山
+  prefecture: 神奈川県
+  wikidata: Q386518
+  commons_category: Oyama (Kanagawa)
+  photo:
+    file: Mt.Oyama from Mt.Sannoto 01.jpg
+    source: wikidata_p18
+    author: Σ64
+    license: CC BY-SA 3.0
+    taken: '2007-11-23'
+    page: https://commons.wikimedia.org/wiki/File:Mt.Oyama_from_Mt.Sannoto_01.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Mt.Oyama_from_Mt.Sannoto_01.jpg/960px-Mt.Oyama_from_Mt.Sannoto_01.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4408
+  - 139.2311
+  note: ''
+- spot_id: obs-kouyou-0030
+  also: []
+  name: 丹沢 塔ノ岳
+  names:
+  - 丹沢 塔ノ岳
+  prefecture: 神奈川県
+  wikidata: Q8214183
+  commons_category: Mount To
+  photo:
+    file: Mt.Tohnodake from sannotoh.JPG
+    source: wikidata_p18
+    author: Σ64
+    license: CC BY-SA 3.0
+    taken: '2005-11-03'
+    page: https://commons.wikimedia.org/wiki/File:Mt.Tohnodake_from_sannotoh.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Mt.Tohnodake_from_sannotoh.JPG/960px-Mt.Tohnodake_from_sannotoh.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4542
+  - 139.1633
+  note: ''
+- spot_id: obs-kouyou-0031
+  also: []
+  name: 横浜公園
+  names:
+  - 横浜公園
+  prefecture: 神奈川県
+  wikidata: Q11542924
+  commons_category: Yokohama Park
+  photo:
+    file: Yokohama Park.jpg
+    source: wikidata_p18
+    author: Space key
+    license: CC BY-SA 3.0
+    taken: '2011-04-19'
+    page: https://commons.wikimedia.org/wiki/File:Yokohama_Park.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Yokohama_Park.jpg/960px-Yokohama_Park.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4443
+  - 139.6404
+  note: ''
+- spot_id: obs-kouyou-0032
+  also: []
+  name: 山下公園通り
+  names:
+  - 山下公園通り
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-kouyou-0033
+  also: []
+  name: 大佛次郎記念館
+  names:
+  - 大佛次郎記念館
+  prefecture: 神奈川県
+  wikidata: Q11432376
+  commons_category: The Osaragi Jiro Memorial Museum
+  photo:
+    file: The Osaragi Jiro Memorial musieum Out.jpg
+    source: wikidata_p18
+    author: Syohei Arai
+    license: CC BY-SA 4.0
+    taken: '2014-02-22'
+    page: https://commons.wikimedia.org/wiki/File:The_Osaragi_Jiro_Memorial_musieum_Out.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/The_Osaragi_Jiro_Memorial_musieum_Out.jpg/960px-The_Osaragi_Jiro_Memorial_musieum_Out.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4393
+  - 139.6552
+  note: ''
+- spot_id: obs-kouyou-0034
+  also: []
+  name: 箱根小涌園 蓬莱園
+  names:
+  - 箱根小涌園 蓬莱園
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-kouyou-0035
+  also: []
+  name: 出山鉄橋(早川橋梁)
+  names:
+  - 出山鉄橋
+  prefecture: 神奈川県
+  wikidata: Q11511325
+  commons_category: Hayakawa Bridge (Hakone Tozan Line)
+  photo:
+    file: Hakone-Tozan-Hayakawa-Bridge.jpg
+    source: wikidata_p18
+    author: Cassiopeia sweet
+    license: Public domain
+    taken: '2007'
+    page: https://commons.wikimedia.org/wiki/File:Hakone-Tozan-Hayakawa-Bridge.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Hakone-Tozan-Hayakawa-Bridge.jpg/960px-Hakone-Tozan-Hayakawa-Bridge.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.2343
+  - 139.0871
+  note: ''
+- spot_id: obs-kouyou-0036
+  also: []
+  name: 瑞泉寺
+  names:
+  - 瑞泉寺
+  prefecture: 神奈川県
+  wikidata: Q967723
+  commons_category: Zuisen-ji
+  photo:
+    file: Zuisenji Main Hall Kamakura.jpg
+    source: wikidata_p18
+    author: Urashimataro
+    license: Public domain
+    taken: '2008-05-03'
+    page: https://commons.wikimedia.org/wiki/File:Zuisenji_Main_Hall_Kamakura.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Zuisenji_Main_Hall_Kamakura.jpg/960px-Zuisenji_Main_Hall_Kamakura.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.3271
+  - 139.5754
+  note: ''
+- spot_id: obs-kouyou-0037
+  also: []
+  name: 海蔵寺
+  names:
+  - 海蔵寺
+  prefecture: 神奈川県
+  wikidata: Q11559209
+  commons_category: Kaizō-ji
+  photo:
+    file: Kaizo-ji Kamakura Main Hall.jpg
+    source: wikidata_p18
+    author: Tarourashima
+    license: Public domain
+    taken: '2008-05-23'
+    page: https://commons.wikimedia.org/wiki/File:Kaizo-ji_Kamakura_Main_Hall.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Kaizo-ji_Kamakura_Main_Hall.jpg/960px-Kaizo-ji_Kamakura_Main_Hall.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.3289
+  - 139.5451
+  note: ''
+- spot_id: obs-kouyou-0038
+  also: []
+  name: 覚園寺
+  names:
+  - 覚園寺
+  prefecture: 神奈川県
+  wikidata: Q11630317
+  commons_category: Kakuon-ji
+  photo:
+    file: Kakuonji gate.jpg
+    source: wikidata_p18
+    author: Urashimataro
+    license: Public domain
+    taken: '2009'
+    page: https://commons.wikimedia.org/wiki/File:Kakuonji_gate.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Kakuonji_gate.jpg/960px-Kakuonji_gate.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.3319
+  - 139.5637
+  note: ''
+- spot_id: obs-kouyou-0039
+  also: []
+  name: 円覚寺
+  names:
+  - 円覚寺
+  prefecture: 神奈川県
+  wikidata: Q954860
+  commons_category: Engaku-ji
+  photo:
+    file: Engakuji-Shariden-M9239.jpg
+    source: wikidata_p18
+    author: Fg2
+    license: Public domain
+    taken: 2008-11
+    page: https://commons.wikimedia.org/wiki/File:Engakuji-Shariden-M9239.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Engakuji-Shariden-M9239.jpg/960px-Engakuji-Shariden-M9239.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.3377
+  - 139.5475
+  note: ''
+- spot_id: obs-kouyou-0040
+  also: []
+  name: 浄智寺
+  names:
+  - 浄智寺
+  prefecture: 神奈川県
+  wikidata: Q1504539
+  commons_category: Jochi-ji
+  photo:
+    file: Jochi-ji Main Hall.jpg
+    source: wikidata_p18
+    author: Naokijp
+    license: CC BY-SA 4.0
+    taken: '2020'
+    page: https://commons.wikimedia.org/wiki/File:Jochi-ji_Main_Hall.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Jochi-ji_Main_Hall.jpg/960px-Jochi-ji_Main_Hall.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.3334
+  - 139.5463
+  note: ''
+- spot_id: obs-kouyou-0042
+  also: []
+  name: 建長寺
+  names:
+  - 建長寺
+  prefecture: 神奈川県
+  wikidata: Q1396078
+  commons_category: Kenchoji
+  photo:
+    file: Kenchoji Sanmon 2009.jpg
+    source: wikidata_p18
+    author: Wiiii
+    license: CC BY-SA 3.0
+    taken: '2009'
+    page: https://commons.wikimedia.org/wiki/File:Kenchoji_Sanmon_2009.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Kenchoji_Sanmon_2009.jpg/960px-Kenchoji_Sanmon_2009.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.3318
+  - 139.5553
+  note: ''
+- spot_id: obs-kouyou-0043
+  also: []
+  name: 日比谷公園
+  names:
+  - 日比谷公園
+  prefecture: 東京都
+  wikidata: Q1378533
+  commons_category: Hibiya Park
+  photo:
+    file: Hibiya Park09bs3200.jpg
+    source: wikidata_p18
+    author: 663highland
+    license: CC BY 2.5
+    taken: '2007-06-02'
+    page: https://commons.wikimedia.org/wiki/File:Hibiya_Park09bs3200.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Hibiya_Park09bs3200.jpg/960px-Hibiya_Park09bs3200.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6715
+  - 139.7554
+  note: ''
+- spot_id: obs-kouyou-0044
+  also: []
+  name: 靖国神社
+  names:
+  - 靖国神社
+  prefecture: 東京都
+  wikidata: Q242803
+  commons_category: Yasukuni Shrine
+  photo:
+    file: 2018 Haiden (Yasukuni Shrine).jpg
+    source: wikidata_p18
+    author: Kakidai
+    license: CC BY-SA 4.0
+    taken: null
+    page: https://commons.wikimedia.org/wiki/File:2018_Haiden_(Yasukuni_Shrine).jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/2018_Haiden_%28Yasukuni_Shrine%29.jpg/960px-2018_Haiden_%28Yasukuni_Shrine%29.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.694
+  - 139.7427
+  note: ''
+- spot_id: obs-kouyou-0045
+  also: []
+  name: 皇居東御苑
+  names:
+  - 皇居東御苑
+  prefecture: 東京都
+  wikidata: Q6631907
+  commons_category: East Gardens of Tokyo Imperial Palace
+  photo:
+    file: Fileフユザクラ 皇居東御苑で撮影 -Pcs34560 IMG31626.jpg
+    source: commons_category
+    author: pcs34560
+    license: Public domain
+    taken: '2020'
+    page: https://commons.wikimedia.org/wiki/File:File%E3%83%95%E3%83%A6%E3%82%B6%E3%82%AF%E3%83%A9_%E7%9A%87%E5%B1%85%E6%9D%B1%E5%BE%A1%E8%8B%91%E3%81%A7%E6%92%AE%E5%BD%B1_-Pcs34560_IMG31626.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/File%E3%83%95%E3%83%A6%E3%82%B6%E3%82%AF%E3%83%A9_%E7%9A%87%E5%B1%85%E6%9D%B1%E5%BE%A1%E8%8B%91%E3%81%A7%E6%92%AE%E5%BD%B1_-Pcs34560_IMG31626.jpg/960px-File%E3%83%95%E3%83%A6%E3%82%B6%E3%82%AF%E3%83%A9_%E7%9A%87%E5%B1%85%E6%9D%B1%E5%BE%A1%E8%8B%91%E3%81%A7%E6%92%AE%E5%BD%B1_-Pcs34560_IMG31626.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6875
+  - 139.7575
+  note: 代表画像は使わない(ライセンスが許可外・不明(Attribution))
+- spot_id: obs-kouyou-0046
+  also:
+  - g-65354893b4
+  name: 北の丸公園
+  names:
+  - 北の丸公園
+  prefecture: 東京都
+  wikidata: Q1075966
+  commons_category: Kitanomaru Park
+  photo:
+    file: Kitanomaru Park 01.jpg
+    source: wikidata_p18
+    author: Gary Bembridge from London/ New York, UK
+    license: CC BY 2.0
+    taken: '2008-07-02'
+    page: https://commons.wikimedia.org/wiki/File:Kitanomaru_Park_01.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Kitanomaru_Park_01.jpg/960px-Kitanomaru_Park_01.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6915
+  - 139.7511
+  note: ''
+- spot_id: obs-kouyou-0047
+  also: []
+  name: 浜離宮恩賜庭園
+  names:
+  - 浜離宮恩賜庭園
+  prefecture: 東京都
+  wikidata: Q1033333
+  commons_category: Hama-rikyū Garden
+  photo:
+    file: Cherry blossom in Hama-rikyu garden in Tokyo 3.jpg
+    source: commons_category
+    author: Dudva
+    license: CC BY-SA 4.0
+    taken: '2023-04-10'
+    page: https://commons.wikimedia.org/wiki/File:Cherry_blossom_in_Hama-rikyu_garden_in_Tokyo_3.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Cherry_blossom_in_Hama-rikyu_garden_in_Tokyo_3.jpg/960px-Cherry_blossom_in_Hama-rikyu_garden_in_Tokyo_3.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.66
+  - 139.762
+  note: 代表画像は使わない(作者の表記がない)
+- spot_id: obs-kouyou-0048
+  also: []
+  name: 芝公園
+  names:
+  - 芝公園
+  prefecture: 東京都
+  wikidata: Q42311591
+  commons_category: Shiba Park
+  photo:
+    file: Tokyo Tower (9155613789).jpg
+    source: wikidata_p18
+    author: Guilhem Vellut from Annecy, France
+    license: CC BY 2.0
+    taken: '2013-06-27'
+    page: https://commons.wikimedia.org/wiki/File:Tokyo_Tower_(9155613789).jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Tokyo_Tower_%289155613789%29.jpg/960px-Tokyo_Tower_%289155613789%29.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6561
+  - 139.7483
+  note: ''
+- spot_id: obs-kouyou-0049
+  also: []
+  name: 国立科学博物館附属自然教育園
+  names:
+  - 国立科学博物館附属自然教育園
+  prefecture: 東京都
+  wikidata: Q5557026
+  commons_category: Institute for Nature Study, Tokyo
+  photo:
+    file: Pond - Institute for Nature Study, Tokyo - DSC02096.JPG
+    source: wikidata_p18
+    author: Daderot
+    license: CC0
+    taken: '2014-04-14'
+    page: https://commons.wikimedia.org/wiki/File:Pond_-_Institute_for_Nature_Study,_Tokyo_-_DSC02096.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Pond_-_Institute_for_Nature_Study%2C_Tokyo_-_DSC02096.JPG/960px-Pond_-_Institute_for_Nature_Study%2C_Tokyo_-_DSC02096.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.636
+  - 139.7213
+  note: ''
+- spot_id: obs-kouyou-0050
+  also: []
+  name: 東京都庭園美術館
+  names:
+  - 東京都庭園美術館
+  prefecture: 東京都
+  wikidata: Q743773
+  commons_category: Tokyo Metropolitan Teien Art Museum
+  photo:
+    file: Tokyo Metropolitan Teien Art Museum.jpg
+    source: wikidata_p18
+    author: Wiiii
+    license: CC BY-SA 3.0
+    taken: null
+    page: https://commons.wikimedia.org/wiki/File:Tokyo_Metropolitan_Teien_Art_Museum.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Tokyo_Metropolitan_Teien_Art_Museum.jpg/960px-Tokyo_Metropolitan_Teien_Art_Museum.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6369
+  - 139.7193
+  note: ''
+- spot_id: obs-kouyou-0051
+  also: []
+  name: 有栖川宮記念公園
+  names:
+  - 有栖川宮記念公園
+  prefecture: 東京都
+  wikidata: Q4791114
+  commons_category: Arisugawa-no-miya Memorial Park
+  photo:
+    file: Arisugawa2.jpg
+    source: wikidata_p18
+    author: Irina Gelbukh
+    license: CC BY-SA 3.0
+    taken: '2011-06-14'
+    page: https://commons.wikimedia.org/wiki/File:Arisugawa2.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Arisugawa2.jpg/960px-Arisugawa2.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.652
+  - 139.7256
+  note: ''
+- spot_id: obs-kouyou-0052
+  also: []
+  name: 旧芝離宮恩賜庭園
+  names:
+  - 旧芝離宮恩賜庭園
+  prefecture: 東京都
+  wikidata: Q3266874
+  commons_category: Kyu Shiba-rikyu Gardens
+  photo:
+    file: Kyu Shiba Rikyu Garden (9195439423).jpg
+    source: commons_category
+    author: Guilhem Vellut from Annecy, France
+    license: CC BY 2.0
+    taken: '2013-07-02'
+    page: https://commons.wikimedia.org/wiki/File:Kyu_Shiba_Rikyu_Garden_(9195439423).jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Kyu_Shiba_Rikyu_Garden_%289195439423%29.jpg/960px-Kyu_Shiba_Rikyu_Garden_%289195439423%29.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.655
+  - 139.759
+  note: 代表画像は使わない(作者の表記がない)
+- spot_id: obs-hana-0005
+  also: []
+  name: 山手西洋館(山手ローズウィーク)
+  names:
+  - 山手西洋館
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-yacho-0002
+  also: []
+  name: 舞岡公園
+  names:
+  - 舞岡公園
+  prefecture: 神奈川県
+  wikidata: Q11613617
+  commons_category: Maioka Park
+  photo:
+    file: 舞岡公園 - panoramio.jpg
+    source: wikidata_p18
+    author: koji_h
+    license: CC BY 3.0
+    taken: '2009'
+    page: https://commons.wikimedia.org/wiki/File:%E8%88%9E%E5%B2%A1%E5%85%AC%E5%9C%92_-_panoramio.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/%E8%88%9E%E5%B2%A1%E5%85%AC%E5%9C%92_-_panoramio.jpg/960px-%E8%88%9E%E5%B2%A1%E5%85%AC%E5%9C%92_-_panoramio.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4
+  - 139.6
+  note: ''
+- spot_id: obs-yacho-0004
+  also:
+  - g-a8e874aedd
+  - g-cd6996cee9
+  name: 県立座間谷戸山公園
+  names:
+  - 県立座間谷戸山公園
+  prefecture: 神奈川県
+  wikidata: Q11486167
+  commons_category: Zama Yatoyama Park
+  photo:
+    file: Pond in Yatoyama.jpg
+    source: wikidata_p18
+    author: Necco128
+    license: CC BY-SA 3.0
+    taken: '2011-10-29'
+    page: https://commons.wikimedia.org/wiki/File:Pond_in_Yatoyama.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Pond_in_Yatoyama.jpg/960px-Pond_in_Yatoyama.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.5
+  - 139.4
+  note: ''
+- spot_id: obs-yacho-0005
+  also: []
+  name: 鶴見川多目的遊水地
+  names:
+  - 鶴見川多目的遊水地
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-yacho-0009
+  also:
+  - obs-kouyou-0067
+  - g-fb7756b6b5
+  name: 水元公園
+  names:
+  - 水元公園
+  prefecture: 東京都
+  wikidata: Q3541303
+  commons_category: Mizumoto Park
+  photo:
+    file: Mizumoto-koen 001,Katsushika,Tokyo.JPG
+    source: wikidata_p18
+    author: Los688
+    license: Public domain
+    taken: '2008-09-14'
+    page: https://commons.wikimedia.org/wiki/File:Mizumoto-koen_001,Katsushika,Tokyo.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Mizumoto-koen_001%2CKatsushika%2CTokyo.JPG/960px-Mizumoto-koen_001%2CKatsushika%2CTokyo.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.8
+  - 139.9
+  note: ''
+- spot_id: obs-yacho-0012
+  also:
+  - obs-kouyou-0056
+  - g-8aee58f71f
+  name: 石神井公園
+  names:
+  - 石神井公園
+  prefecture: 東京都
+  wikidata: Q4388784
+  commons_category: Shakujii Park
+  photo:
+    file: Nerima Syakujii park sampoji pond.jpg
+    source: wikidata_p18
+    author: Ribbon
+    license: CC BY-SA 3.0
+    taken: '2007-04-30'
+    page: https://commons.wikimedia.org/wiki/File:Nerima_Syakujii_park_sampoji_pond.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Nerima_Syakujii_park_sampoji_pond.jpg/960px-Nerima_Syakujii_park_sampoji_pond.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7
+  - 139.6
+  note: ''
+- spot_id: obs-yacho-0013
+  also: []
+  name: 明治神宮
+  names:
+  - 明治神宮
+  prefecture: 東京都
+  wikidata: Q287165
+  commons_category: Meiji Shrine
+  photo:
+    file: Courtyard of Meiji Shrine 20190717.jpg
+    source: wikidata_p18
+    author: Tokuzo in Edomura
+    license: CC BY-SA 4.0
+    taken: '2019-07-17'
+    page: https://commons.wikimedia.org/wiki/File:Courtyard_of_Meiji_Shrine_20190717.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Courtyard_of_Meiji_Shrine_20190717.jpg/960px-Courtyard_of_Meiji_Shrine_20190717.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7
+  - 139.7
+  note: ''
+- spot_id: obs-yacho-0014
+  also:
+  - g-8909f28d50
+  name: 多摩川河口
+  names:
+  - 多摩川河口
+  prefecture: 東京都
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-yacho-0015
+  also:
+  - obs-kouyou-0079
+  - g-bbd23443f8
+  name: 井の頭恩賜公園
+  names:
+  - 井の頭恩賜公園
+  prefecture: 東京都
+  wikidata: Q1200884
+  commons_category: Inokashira Park
+  photo:
+    file: Cherry blossoms at Inokashira Park.jpg
+    source: wikidata_p18
+    author: Fizzerfung
+    license: CC BY-SA 4.0
+    taken: '2023-03-25'
+    page: https://commons.wikimedia.org/wiki/File:Cherry_blossoms_at_Inokashira_Park.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Cherry_blossoms_at_Inokashira_Park.jpg/960px-Cherry_blossoms_at_Inokashira_Park.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7
+  - 139.6
+  note: ''
+- spot_id: obs-kouyou-0054
+  also: []
+  name: 千葉公園
+  names:
+  - 千葉公園
+  prefecture: 千葉県
+  wikidata: Q11405927
+  commons_category: Chiba Park
+  photo:
+    file: Tiba Koen-3.JPG
+    source: wikidata_p18
+    author: 江戸村のとくぞう
+    license: CC BY-SA 3.0
+    taken: '2010-06-29'
+    page: https://commons.wikimedia.org/wiki/File:Tiba_Koen-3.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Tiba_Koen-3.JPG/960px-Tiba_Koen-3.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6206
+  - 140.1166
+  note: ''
+- spot_id: obs-kouyou-0055
+  also: []
+  name: 清水公園
+  names:
+  - 清水公園
+  prefecture: 千葉県
+  wikidata: Q770229
+  commons_category: Shimizu Park (Noda)
+  photo:
+    file: Shimizu Park (Noda) 201905.jpg
+    source: wikidata_p18
+    author: Suikotei
+    license: CC BY-SA 4.0
+    taken: '2019-05-18'
+    page: https://commons.wikimedia.org/wiki/File:Shimizu_Park_(Noda)_201905.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Shimizu_Park_%28Noda%29_201905.jpg/960px-Shimizu_Park_%28Noda%29_201905.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.9598
+  - 139.8499
+  note: ''
+- spot_id: obs-kouyou-0057
+  also:
+  - g-f7874d3806
+  name: 光が丘公園
+  names:
+  - 光が丘公園
+  prefecture: 東京都
+  wikidata: Q6631678
+  commons_category: Hikarigaoka Park (Tokyo)
+  photo:
+    file: Hikarigaoka Park.jpg
+    source: wikidata_p18
+    author: 星組背番号10
+    license: CC BY-SA 3.0
+    taken: '2009-04-19'
+    page: https://commons.wikimedia.org/wiki/File:Hikarigaoka_Park.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Hikarigaoka_Park.jpg/960px-Hikarigaoka_Park.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.8
+  - 139.6
+  note: ''
+- spot_id: obs-kouyou-0058
+  also: []
+  name: 砧公園
+  names:
+  - 砧公園
+  prefecture: 東京都
+  wikidata: Q4388776
+  commons_category: Kinuta Park
+  photo:
+    file: Kinuta Park 04.jpg
+    source: wikidata_p18
+    author: koji_h
+    license: CC BY-SA 3.0
+    taken: '2008-04-29'
+    page: https://commons.wikimedia.org/wiki/File:Kinuta_Park_04.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/8/8b/Kinuta_Park_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6302
+  - 139.6211
+  note: ''
+- spot_id: obs-kouyou-0059
+  also: []
+  name: 林試の森公園
+  names:
+  - 林試の森公園
+  prefecture: 東京都
+  wikidata: Q11533314
+  commons_category: Rinshinomori Park
+  photo:
+    file: Rinshi no mori park meguro shinagawa.JPG
+    source: wikidata_p18
+    author: Kamemaru2000
+    license: CC BY-SA 3.0
+    taken: '2009'
+    page: https://commons.wikimedia.org/wiki/File:Rinshi_no_mori_park_meguro_shinagawa.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Rinshi_no_mori_park_meguro_shinagawa.JPG/960px-Rinshi_no_mori_park_meguro_shinagawa.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6249
+  - 139.7035
+  note: ''
+- spot_id: obs-kouyou-0060
+  also: []
+  name: 善福寺川緑地・和田堀公園
+  names:
+  - 善福寺川緑地・和田堀公園
+  prefecture: 東京都
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-kouyou-0061
+  also: []
+  name: 木場公園
+  names:
+  - 木場公園
+  prefecture: 東京都
+  wikidata: Q6403923
+  commons_category: Kiba Park
+  photo:
+    file: Kibaparkview-andskytree-2011.jpg
+    source: wikidata_p18
+    author: Nesnad
+    license: CC BY-SA 3.0
+    taken: '2011-09-15'
+    page: https://commons.wikimedia.org/wiki/File:Kibaparkview-andskytree-2011.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Kibaparkview-andskytree-2011.jpg/960px-Kibaparkview-andskytree-2011.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6763
+  - 139.8084
+  note: ''
+- spot_id: obs-kouyou-0062
+  also: []
+  name: 城北中央公園
+  names:
+  - 城北中央公園
+  prefecture: 東京都
+  wikidata: Q11271573
+  commons_category: Jōhoku Chūō Park
+  photo:
+    file: Johoku-Chuo-Park-2010.jpg
+    source: wikidata_p18
+    author: Koujigenba
+    license: CC BY-SA 3.0
+    taken: '2010-04-07'
+    page: https://commons.wikimedia.org/wiki/File:Johoku-Chuo-Park-2010.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Johoku-Chuo-Park-2010.jpg/960px-Johoku-Chuo-Park-2010.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7567
+  - 139.6728
+  note: ''
+- spot_id: obs-kouyou-0063
+  also: []
+  name: 舎人公園
+  names:
+  - 舎人公園
+  prefecture: 東京都
+  wikidata: Q3567665
+  commons_category: Toneri Park
+  photo:
+    file: Toneri-park.jpg
+    source: wikidata_p18
+    author: Nyao148 at Japanese Wikipedia
+    license: CC BY-SA 3.0
+    taken: 2008-04
+    page: https://commons.wikimedia.org/wiki/File:Toneri-park.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Toneri-park.jpg/960px-Toneri-park.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.799
+  - 139.7688
+  note: ''
+- spot_id: obs-kouyou-0064
+  also: []
+  name: 戸山公園
+  names:
+  - 戸山公園
+  prefecture: 東京都
+  wikidata: Q10950260
+  commons_category: Toyama park
+  photo:
+    file: HakoneYama2005-6ToyamaKoen.jpg
+    source: wikidata_p18
+    author: No machine-readable author provided. Kinori assumed (based on copyright claims).
+    license: Public domain
+    taken: '2005'
+    page: https://commons.wikimedia.org/wiki/File:HakoneYama2005-6ToyamaKoen.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/HakoneYama2005-6ToyamaKoen.jpg/960px-HakoneYama2005-6ToyamaKoen.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7053
+  - 139.7046
+  note: ''
+- spot_id: obs-kouyou-0065
+  also: []
+  name: 大泉中央公園
+  names:
+  - 大泉中央公園
+  prefecture: 東京都
+  wikidata: Q17221056
+  commons_category: Oizumi Chuo Park
+  photo:
+    file: 都立大泉中央公園の冬 - panoramio.jpg
+    source: wikidata_p18
+    author: yofukashi
+    license: CC BY 3.0
+    taken: '2012'
+    page: https://commons.wikimedia.org/wiki/File:%E9%83%BD%E7%AB%8B%E5%A4%A7%E6%B3%89%E4%B8%AD%E5%A4%AE%E5%85%AC%E5%9C%92%E3%81%AE%E5%86%AC_-_panoramio.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/%E9%83%BD%E7%AB%8B%E5%A4%A7%E6%B3%89%E4%B8%AD%E5%A4%AE%E5%85%AC%E5%9C%92%E3%81%AE%E5%86%AC_-_panoramio.jpg/960px-%E9%83%BD%E7%AB%8B%E5%A4%A7%E6%B3%89%E4%B8%AD%E5%A4%AE%E5%85%AC%E5%9C%92%E3%81%AE%E5%86%AC_-_panoramio.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.775
+  - 139.5983
+  note: ''
+- spot_id: obs-kouyou-0066
+  also: []
+  name: 蘆花恒春園
+  names:
+  - 蘆花恒春園
+  prefecture: 東京都
+  wikidata: Q11625161
+  commons_category: Roka Koshun-en Gardens
+  photo:
+    file: 蘆花恒春園 11.jpg
+    source: wikidata_p18
+    author: NMaia
+    license: CC BY-SA 4.0
+    taken: '2021'
+    page: https://commons.wikimedia.org/wiki/File:%E8%98%86%E8%8A%B1%E6%81%92%E6%98%A5%E5%9C%92_11.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/%E8%98%86%E8%8A%B1%E6%81%92%E6%98%A5%E5%9C%92_11.jpg/960px-%E8%98%86%E8%8A%B1%E6%81%92%E6%98%A5%E5%9C%92_11.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6622
+  - 139.6114
+  note: ''
+- spot_id: obs-kouyou-0068
+  also: []
+  name: 代々木公園
+  names:
+  - 代々木公園
+  prefecture: 東京都
+  wikidata: Q1204253
+  commons_category: Yoyogi Park
+  photo:
+    file: Cherry blossom at Yoyogi Park during covid-19 2.jpg
+    source: wikidata_p18
+    author: Syced
+    license: CC0
+    taken: '2021'
+    page: https://commons.wikimedia.org/wiki/File:Cherry_blossom_at_Yoyogi_Park_during_covid-19_2.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Cherry_blossom_at_Yoyogi_Park_during_covid-19_2.jpg/960px-Cherry_blossom_at_Yoyogi_Park_during_covid-19_2.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.672
+  - 139.6977
+  note: ''
+- spot_id: obs-kouyou-0069
+  also: []
+  name: 駒沢オリンピック公園
+  names:
+  - 駒沢オリンピック公園
+  prefecture: 東京都
+  wikidata: Q2021485
+  commons_category: Komazawa Olympic Park
+  photo:
+    file: Komazawa 1.jpg
+    source: commons_category
+    author: stadium_lover
+    license: CC BY-SA 3.0
+    taken: '2009'
+    page: https://commons.wikimedia.org/wiki/File:Komazawa_1.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/6/6e/Komazawa_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6251
+  - 139.6619
+  note: 代表画像は使わない(作者の表記がない)
+- spot_id: obs-kouyou-0071
+  also: []
+  name: 小金井公園
+  names:
+  - 小金井公園
+  prefecture: 東京都
+  wikidata: Q2856049
+  commons_category: Koganei Park
+  photo:
+    file: Koganei-Park.jpg
+    source: wikidata_p18
+    author: Itasan
+    license: CC BY 3.0
+    taken: '2007-04-08'
+    page: https://commons.wikimedia.org/wiki/File:Koganei-Park.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Koganei-Park.jpg/960px-Koganei-Park.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7158
+  - 139.5126
+  note: ''
+- spot_id: obs-kouyou-0072
+  also: []
+  name: 陵南公園
+  names:
+  - 陵南公園
+  prefecture: 東京都
+  wikidata: Q11658424
+  commons_category: Ryonan Park
+  photo:
+    file: Minamiasakawa-bashi -01.jpg
+    source: commons_category
+    author: Aimaimyi
+    license: CC BY-SA 3.0
+    taken: '2011'
+    page: https://commons.wikimedia.org/wiki/File:Minamiasakawa-bashi_-01.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Minamiasakawa-bashi_-01.jpg/960px-Minamiasakawa-bashi_-01.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6491
+  - 139.2892
+  note: ''
+- spot_id: obs-kouyou-0073
+  also: []
+  name: 府中の森公園
+  names:
+  - 府中の森公園
+  prefecture: 東京都
+  wikidata: Q11486010
+  commons_category: Fuchu-no-mori Park
+  photo:
+    file: Fuchunomorikoen.jpg
+    source: wikidata_p18
+    author: っ
+    license: CC BY-SA 3.0
+    taken: 2006-01
+    page: https://commons.wikimedia.org/wiki/File:Fuchunomorikoen.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Fuchunomorikoen.jpg/960px-Fuchunomorikoen.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.675
+  - 139.4917
+  note: ''
+- spot_id: obs-kouyou-0074
+  also: []
+  name: 武蔵野公園
+  names:
+  - 武蔵野公園
+  prefecture: 東京都
+  wikidata: Q11546393
+  commons_category: Musashino Park
+  photo:
+    file: Hakenandaze.jpg
+    source: wikidata_p18
+    author: Waka moana
+    license: CC BY-SA 3.0
+    taken: null
+    page: https://commons.wikimedia.org/wiki/File:Hakenandaze.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/5/5f/Hakenandaze.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.688
+  - 139.5204
+  note: ''
+- spot_id: obs-kouyou-0075
+  also: []
+  name: 東大和南公園
+  names:
+  - 東大和南公園
+  prefecture: 東京都
+  wikidata: Q85881232
+  commons_category: null
+  photo:
+    file: Higashiyamato-Minami Park.jpg
+    source: wikidata_p18
+    author: DiKnK8713
+    license: CC BY-SA 4.0
+    taken: '2019'
+    page: https://commons.wikimedia.org/wiki/File:Higashiyamato-Minami_Park.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Higashiyamato-Minami_Park.jpg/960px-Higashiyamato-Minami_Park.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7343
+  - 139.422
+  note: ''
+- spot_id: obs-kouyou-0076
+  also: []
+  name: 狭山公園
+  names:
+  - 狭山公園
+  prefecture: 東京都
+  wikidata: Q21653212
+  commons_category: null
+  photo:
+    file: Sayama Park, Higashiyamato, Tokyo, Japan.JPG
+    source: wikidata_p18
+    author: 'User: (WT-shared) Shoestring at wts wikivoyage'
+    license: CC BY-SA 4.0
+    taken: 2010-09
+    page: https://commons.wikimedia.org/wiki/File:Sayama_Park,_Higashiyamato,_Tokyo,_Japan.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/9/94/Sayama_Park%2C_Higashiyamato%2C_Tokyo%2C_Japan.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7616
+  - 139.4415
+  note: ''
+- spot_id: obs-kouyou-0077
+  also: []
+  name: 桜ヶ丘公園
+  names:
+  - 桜ヶ丘公園
+  prefecture: 東京都
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Orthetrum melania melania - WATANABE Hitoshi 渡辺仁 - 403613814.jpeg
+    source: commons_geosearch
+    author: WATANABE Hitoshi 渡辺仁
+    license: CC BY 4.0
+    taken: '2024-07-06'
+    page: https://commons.wikimedia.org/wiki/File:Orthetrum_melania_melania_-_WATANABE_Hitoshi_%E6%B8%A1%E8%BE%BA%E4%BB%81_-_403613814.jpeg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Orthetrum_melania_melania_-_WATANABE_Hitoshi_%E6%B8%A1%E8%BE%BA%E4%BB%81_-_403613814.jpeg/960px-Orthetrum_melania_melania_-_WATANABE_Hitoshi_%E6%B8%A1%E8%BE%BA%E4%BB%81_-_403613814.jpeg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-kouyou-0080
+  also: []
+  name: 野山北・六道山公園
+  names:
+  - 野山北・六道山公園
+  prefecture: 東京都
+  wikidata: Q6631515
+  commons_category: null
+  photo:
+    file: Satoyamaminkah.JPG
+    source: wikidata_p18
+    author: four horsemen
+    license: CC BY-SA 3.0
+    taken: '2009-11-01'
+    page: https://commons.wikimedia.org/wiki/File:Satoyamaminkah.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Satoyamaminkah.JPG/960px-Satoyamaminkah.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7659
+  - 139.3798
+  note: ''
+- spot_id: obs-kouyou-0081
+  also: []
+  name: 小宮公園
+  names:
+  - 小宮公園
+  prefecture: 東京都
+  wikidata: Q11459681
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6733
+  - 139.3406
+  note: ''
+- spot_id: obs-kouyou-0082
+  also:
+  - g-34f9b908c4
+  name: 向島百花園
+  names:
+  - 向島百花園
+  prefecture: 東京都
+  wikidata: Q7076776
+  commons_category: Mukojima-Hyakkaen Garden
+  photo:
+    file: Mukojima1.jpg
+    source: wikidata_p18
+    author: Irina Gelbukh
+    license: CC BY-SA 3.0
+    taken: '2011-06-29'
+    page: https://commons.wikimedia.org/wiki/File:Mukojima1.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Mukojima1.jpg/960px-Mukojima1.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7242
+  - 139.8154
+  note: ''
+- spot_id: obs-kouyou-0084
+  also: []
+  name: 殿ヶ谷戸庭園
+  names:
+  - 殿ヶ谷戸庭園
+  prefecture: 東京都
+  wikidata: Q7076787
+  commons_category: Tonogayato Garden
+  photo:
+    file: Tonogayato1.jpg
+    source: wikidata_p18
+    author: Irina Gelbukh
+    license: CC BY-SA 3.0
+    taken: '2011-06-24'
+    page: https://commons.wikimedia.org/wiki/File:Tonogayato1.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Tonogayato1.jpg/960px-Tonogayato1.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.699
+  - 139.482
+  note: ''
+- spot_id: obs-kouyou-0085
+  also: []
+  name: 旧岩崎邸庭園
+  names:
+  - 旧岩崎邸庭園
+  prefecture: 東京都
+  wikidata: Q1358767
+  commons_category: Old Iwasaki House, Tokyo
+  photo:
+    file: Former Iwasaki Family House and Garden 2010.jpg
+    source: wikidata_p18
+    author: Wiiii
+    license: CC BY-SA 3.0
+    taken: '2010'
+    page: https://commons.wikimedia.org/wiki/File:Former_Iwasaki_Family_House_and_Garden_2010.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Former_Iwasaki_Family_House_and_Garden_2010.jpg/960px-Former_Iwasaki_Family_House_and_Garden_2010.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7097
+  - 139.7678
+  note: ''
+- spot_id: obs-kouyou-0086
+  also: []
+  name: 清澄庭園
+  names:
+  - 清澄庭園
+  prefecture: 東京都
+  wikidata: Q4388146
+  commons_category: Kiyosumi Teien
+  photo:
+    file: Kiyosumi-1.JPG
+    source: wikidata_p18
+    author: Irina Gelbukh
+    license: CC BY-SA 3.0
+    taken: null
+    page: https://commons.wikimedia.org/wiki/File:Kiyosumi-1.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Kiyosumi-1.JPG/960px-Kiyosumi-1.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6799
+  - 139.7977
+  note: ''
+- spot_id: obs-kouyou-0087
+  also: []
+  name: 町田薬師池公園
+  names:
+  - 町田薬師池公園
+  - 薬師池公園
+  - 町田薬師池公園四季彩の杜
+  prefecture: 東京都
+  wikidata: Q6632026
+  commons_category: Yakushi-ike Park
+  photo:
+    file: Cherry blossoms Yakushiike Park.jpg
+    source: wikidata_p18
+    author: NRRH
+    license: CC BY-SA 3.0
+    taken: '2003-04-01'
+    page: https://commons.wikimedia.org/wiki/File:Cherry_blossoms_Yakushiike_Park.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Cherry_blossoms_Yakushiike_Park.jpg/960px-Cherry_blossoms_Yakushiike_Park.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.5789
+  - 139.4478
+  note: ''
+- spot_id: obs-kouyou-0088
+  also: []
+  name: 高尾山
+  names:
+  - 高尾山
+  - 高尾山もみじまつり
+  prefecture: 東京都
+  wikidata: Q1329959
+  commons_category: Mount Takao
+  photo:
+    file: Mount Takao hike in January 9.jpg
+    source: wikidata_p18
+    author: Syced
+    license: CC0
+    taken: '2024'
+    page: https://commons.wikimedia.org/wiki/File:Mount_Takao_hike_in_January_9.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Mount_Takao_hike_in_January_9.jpg/960px-Mount_Takao_hike_in_January_9.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6253
+  - 139.2436
+  note: ''
+- spot_id: obs-kouyou-0089
+  also: []
+  name: 御岳山
+  names:
+  - 御岳山
+  - 御岳山 天空もみじまつり
+  - 天空もみじまつり
+  prefecture: 東京都
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Mt.Hinode.jpg
+    source: commons_geosearch
+    author: Ans_jpn
+    license: CC BY-SA 3.0
+    taken: '2008-11-22'
+    page: https://commons.wikimedia.org/wiki/File:Mt.Hinode.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/9/9c/Mt.Hinode.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: obs-kouyou-0090
+  also: []
+  name: 八王子いちょう祭り(甲州街道)
+  names:
+  - 八王子いちょう祭り
+  prefecture: 東京都
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-kouyou-0091
+  also: []
+  name: 華厳滝
+  names:
+  - 華厳滝
+  prefecture: 栃木県
+  wikidata: Q37580
+  commons_category: Kegon falls
+  photo:
+    file: Kegon Taki.jpg
+    source: wikidata_p18
+    author: Jordy Meow
+    license: CC BY-SA 3.0
+    taken: '2014-04-11'
+    page: https://commons.wikimedia.org/wiki/File:Kegon_Taki.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Kegon_Taki.jpg/960px-Kegon_Taki.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.7379
+  - 139.502
+  note: ''
+- spot_id: obs-hana-0006
+  also: []
+  name: 成田山新勝寺
+  names:
+  - 成田山新勝寺
+  prefecture: 千葉県
+  wikidata: Q3083875
+  commons_category: Shinshoji
+  photo:
+    file: 120803 Narita-san Shinsho-ji Narita Chiba pref Japan01n.jpg
+    source: wikidata_p18
+    author: 663highland
+    license: CC BY 2.5
+    taken: '2012-08-03'
+    page: https://commons.wikimedia.org/wiki/File:120803_Narita-san_Shinsho-ji_Narita_Chiba_pref_Japan01n.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/120803_Narita-san_Shinsho-ji_Narita_Chiba_pref_Japan01n.jpg/960px-120803_Narita-san_Shinsho-ji_Narita_Chiba_pref_Japan01n.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7861
+  - 140.3183
+  note: ''
+- spot_id: obs-hana-0007
+  also: []
+  name: 笠間稲荷神社
+  names:
+  - 笠間稲荷神社
+  prefecture: 茨城県
+  wikidata: Q704876
+  commons_category: Kasama Inari-jinja
+  photo:
+    file: Kasama-RD-2Feb2010.JPG
+    source: wikidata_p18
+    author: Dinakarr
+    license: CC BY-SA 3.0
+    taken: '2010-01-02'
+    page: https://commons.wikimedia.org/wiki/File:Kasama-RD-2Feb2010.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/6/6f/Kasama-RD-2Feb2010.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.3861
+  - 140.254
+  note: ''
+- spot_id: obs-hana-0008
+  also: []
+  name: 千葉市都市緑化植物園
+  names:
+  - 千葉市都市緑化植物園
+  prefecture: 千葉県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Svinekotelet (6294318720).jpg
+    source: commons_geosearch
+    author: cyclonebill from Copenhagen, Denmark
+    license: CC BY-SA 2.0
+    taken: '2011-10-23'
+    page: https://commons.wikimedia.org/wiki/File:Svinekotelet_(6294318720).jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Svinekotelet_%286294318720%29.jpg/960px-Svinekotelet_%286294318720%29.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: obs-hana-0009
+  also: []
+  name: 大宝八幡宮(下妻市菊まつり)
+  names:
+  - 大宝八幡宮
+  prefecture: 茨城県
+  wikidata: Q106551996
+  commons_category: null
+  photo:
+    file: Daiho Hachiman-gu Honden.jpg
+    source: wikidata_p18
+    author: MChew
+    license: CC BY-SA 4.0
+    taken: '2018-09-12'
+    page: https://commons.wikimedia.org/wiki/File:Daiho_Hachiman-gu_Honden.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Daiho_Hachiman-gu_Honden.jpg/960px-Daiho_Hachiman-gu_Honden.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.2047
+  - 139.9716
+  note: ''
+- spot_id: obs-hana-0010
+  also: []
+  name: いばらきフラワーパーク
+  names:
+  - いばらきフラワーパーク
+  prefecture: 茨城県
+  wikidata: Q16616298
+  commons_category: Ibaraki Flower Park
+  photo:
+    file: Ibaraki Flower Park 20160507.jpg
+    source: wikidata_p18
+    author: Coptic Light
+    license: CC BY-SA 4.0
+    taken: '2016-05-07'
+    page: https://commons.wikimedia.org/wiki/File:Ibaraki_Flower_Park_20160507.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Ibaraki_Flower_Park_20160507.jpg/960px-Ibaraki_Flower_Park_20160507.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.2128
+  - 140.1722
+  note: ''
+- spot_id: obs-yacho-0008
+  also: []
+  name: 北本自然観察公園
+  names:
+  - 北本自然観察公園
+  - 埼玉県自然学習センター
+  prefecture: 埼玉県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-kouyou-0115
+  also: []
+  name: トーベ・ヤンソンあけぼの子どもの森公園
+  names:
+  - トーベ・ヤンソンあけぼの子どもの森公園
+  - あけぼの子どもの森公園
+  prefecture: 埼玉県
+  wikidata: Q21652340
+  commons_category: null
+  photo:
+    file: Akebono-kodomonomori-park,hanno.JPG
+    source: wikidata_p18
+    author: 麒麟檸檬
+    license: CC BY-SA 3.0
+    taken: '2013-09-29'
+    page: https://commons.wikimedia.org/wiki/File:Akebono-kodomonomori-park,hanno.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Akebono-kodomonomori-park%2Channo.JPG/960px-Akebono-kodomonomori-park%2Channo.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.8305
+  - 139.3442
+  note: ''
+- spot_id: obs-kouyou-0104
+  also: []
+  name: 西沢渓谷周辺
+  names:
+  - 西沢渓谷周辺
+  - 西沢渓谷
+  prefecture: 山梨県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-kouyou-0105
+  also: []
+  name: 上日川峠(大菩薩周辺)
+  names:
+  - 上日川峠
+  - 大菩薩
+  - 大菩薩嶺
+  prefecture: 山梨県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Kandatenjinja shrine.JPG
+    source: commons_geosearch
+    author: さかおり (talk)
+    license: CC BY-SA 3.0
+    taken: '2010-05-14'
+    page: https://commons.wikimedia.org/wiki/File:Kandatenjinja_shrine.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Kandatenjinja_shrine.JPG/960px-Kandatenjinja_shrine.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: obs-kouyou-0106
+  also: []
+  name: 恵林寺周辺
+  names:
+  - 恵林寺周辺
+  - 恵林寺
+  prefecture: 山梨県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Kandatenjinja shrine.JPG
+    source: commons_geosearch
+    author: さかおり (talk)
+    license: CC BY-SA 3.0
+    taken: '2010-05-14'
+    page: https://commons.wikimedia.org/wiki/File:Kandatenjinja_shrine.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Kandatenjinja_shrine.JPG/960px-Kandatenjinja_shrine.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: obs-kouyou-0107
+  also: []
+  name: 日川渓谷竜門峡
+  names:
+  - 日川渓谷竜門峡
+  - 竜門峡
+  prefecture: 山梨県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Kandatenjinja shrine.JPG
+    source: commons_geosearch
+    author: さかおり (talk)
+    license: CC BY-SA 3.0
+    taken: '2010-05-14'
+    page: https://commons.wikimedia.org/wiki/File:Kandatenjinja_shrine.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Kandatenjinja_shrine.JPG/960px-Kandatenjinja_shrine.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: obs-kouyou-0108
+  also: []
+  name: もみじトンネル
+  names:
+  - もみじトンネル
+  prefecture: 山梨県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: EneosGasStation.JPG
+    source: commons_geosearch
+    author: KDashy
+    license: Public domain
+    taken: '2007'
+    page: https://commons.wikimedia.org/wiki/File:EneosGasStation.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/EneosGasStation.JPG/960px-EneosGasStation.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: obs-kouyou-0109
+  also: []
+  name: 紅葉台
+  names:
+  - 紅葉台
+  prefecture: 山梨県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: (Other), Narusawa, Minamitsuru District, Yamanashi Prefecture 401-0320, Japan - panoramio (9).jpg
+    source: commons_geosearch
+    author: 運転太郎
+    license: CC BY 3.0
+    taken: '2014'
+    page: https://commons.wikimedia.org/wiki/File:(Other),_Narusawa,_Minamitsuru_District,_Yamanashi_Prefecture_401-0320,_Japan_-_panoramio_(9).jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/%28Other%29%2C_Narusawa%2C_Minamitsuru_District%2C_Yamanashi_Prefecture_401-0320%2C_Japan_-_panoramio_%289%29.jpg/960px-%28Other%29%2C_Narusawa%2C_Minamitsuru_District%2C_Yamanashi_Prefecture_401-0320%2C_Japan_-_panoramio_%289%29.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: obs-kouyou-0110
+  also: []
+  name: 富士山5合目
+  names:
+  - 富士山5合目
+  prefecture: 山梨県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Fujiyoshida - Fujiyoshida6774.jpg
+    source: commons_geosearch
+    author: lumoplank
+    license: CC0
+    taken: '2025-11-11'
+    page: https://commons.wikimedia.org/wiki/File:Fujiyoshida_-_Fujiyoshida6774.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Fujiyoshida_-_Fujiyoshida6774.jpg/960px-Fujiyoshida_-_Fujiyoshida6774.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: obs-kouyou-0111
+  also: []
+  name: ふじさんミュージアムパーク
+  names:
+  - ふじさんミュージアムパーク
+  prefecture: 山梨県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Fujiyoshida - Fujiyoshida6774.jpg
+    source: commons_geosearch
+    author: lumoplank
+    license: CC0
+    taken: '2025-11-11'
+    page: https://commons.wikimedia.org/wiki/File:Fujiyoshida_-_Fujiyoshida6774.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Fujiyoshida_-_Fujiyoshida6774.jpg/960px-Fujiyoshida_-_Fujiyoshida6774.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: obs-kouyou-0112
+  also: []
+  name: 道の駅富士吉田周辺
+  names:
+  - 道の駅富士吉田周辺
+  - 道の駅富士吉田
+  prefecture: 山梨県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Fujiyoshida - Fujiyoshida6774.jpg
+    source: commons_geosearch
+    author: lumoplank
+    license: CC0
+    taken: '2025-11-11'
+    page: https://commons.wikimedia.org/wiki/File:Fujiyoshida_-_Fujiyoshida6774.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Fujiyoshida_-_Fujiyoshida6774.jpg/960px-Fujiyoshida_-_Fujiyoshida6774.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: obs-kouyou-0113
+  also: []
+  name: 山中湖文学の森周辺
+  names:
+  - 山中湖文学の森周辺
+  - 山中湖文学の森
+  prefecture: 山梨県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Yamanaka, Yamanakako, Minamitsuru District, Yamanashi Prefecture 401-0501, Japan - panoramio (2).jpg
+    source: commons_geosearch
+    author: 運転太郎
+    license: CC BY 3.0
+    taken: '2014'
+    page: https://commons.wikimedia.org/wiki/File:Yamanaka,_Yamanakako,_Minamitsuru_District,_Yamanashi_Prefecture_401-0501,_Japan_-_panoramio_(2).jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Yamanaka%2C_Yamanakako%2C_Minamitsuru_District%2C_Yamanashi_Prefecture_401-0501%2C_Japan_-_panoramio_%282%29.jpg/960px-Yamanaka%2C_Yamanakako%2C_Minamitsuru_District%2C_Yamanashi_Prefecture_401-0501%2C_Japan_-_panoramio_%282%29.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: obs-kouyou-0114
+  also: []
+  name: 旭日丘湖畔緑地公園
+  names:
+  - 旭日丘湖畔緑地公園
+  - 山中湖
+  prefecture: 山梨県
+  wikidata: Q1203756
+  commons_category: Lake Yamanaka
+  photo:
+    file: Lake Yamanaka from Prefectural Road.JPG
+    source: commons_category
+    author: Yones
+    license: Public domain
+    taken: '2008-10-12'
+    page: https://commons.wikimedia.org/wiki/File:Lake_Yamanaka_from_Prefectural_Road.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Lake_Yamanaka_from_Prefectural_Road.JPG/960px-Lake_Yamanaka_from_Prefectural_Road.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4167
+  - 138.875
+  note: 代表画像は使わない(ライセンスが許可外・不明(Attribution))
+- spot_id: obs-kouyou-0094
+  also: []
+  name: 中津峡
+  names:
+  - 中津峡
+  prefecture: 埼玉県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-kouyou-0095
+  also: []
+  name: 三峰山
+  names:
+  - 三峰山
+  prefecture: 埼玉県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-kouyou-0096
+  also: []
+  name: 大血川渓谷
+  names:
+  - 大血川渓谷
+  prefecture: 埼玉県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-kouyou-0097
+  also: []
+  name: 秩父グリーンミューズパーク
+  names:
+  - 秩父グリーンミューズパーク
+  prefecture: 埼玉県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-kouyou-0098
+  also: []
+  name: 国営武蔵丘陵森林公園
+  names:
+  - 国営武蔵丘陵森林公園
+  prefecture: 埼玉県
+  wikidata: Q11420638
+  commons_category: Musashi Kyuryo National Government Park
+  photo:
+    file: Musashi Kyuryo Nationnal Government Park South Gate 1.JPG
+    source: wikidata_p18
+    author: 京浜にけ at Japanese Wikipedia
+    license: CC BY-SA 3.0
+    taken: '2010'
+    page: https://commons.wikimedia.org/wiki/File:Musashi_Kyuryo_Nationnal_Government_Park_South_Gate_1.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Musashi_Kyuryo_Nationnal_Government_Park_South_Gate_1.JPG/960px-Musashi_Kyuryo_Nationnal_Government_Park_South_Gate_1.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.0863
+  - 139.37
+  note: ''
+- spot_id: obs-kouyou-0099
+  also: []
+  name: 名栗湖 有間渓谷
+  names:
+  - 名栗湖 有間渓谷
+  prefecture: 埼玉県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Seibu 4000 series box seat and its surroundings Tc4017 20250213-DSC 2456.jpg
+    source: commons_geosearch
+    author: SEMISAYAMASHI
+    license: CC BY-SA 4.0
+    taken: '2025'
+    page: https://commons.wikimedia.org/wiki/File:Seibu_4000_series_box_seat_and_its_surroundings_Tc4017_20250213-DSC_2456.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Seibu_4000_series_box_seat_and_its_surroundings_Tc4017_20250213-DSC_2456.jpg/960px-Seibu_4000_series_box_seat_and_its_surroundings_Tc4017_20250213-DSC_2456.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: obs-kouyou-0100
+  also: []
+  name: 鳥居観音
+  names:
+  - 鳥居観音
+  prefecture: 埼玉県
+  wikidata: null
+  commons_category: null
+  photo:
+    file: Seibu 4000 series box seat and its surroundings Tc4017 20250213-DSC 2456.jpg
+    source: commons_geosearch
+    author: SEMISAYAMASHI
+    license: CC BY-SA 4.0
+    taken: '2025'
+    page: https://commons.wikimedia.org/wiki/File:Seibu_4000_series_box_seat_and_its_surroundings_Tc4017_20250213-DSC_2456.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Seibu_4000_series_box_seat_and_its_surroundings_Tc4017_20250213-DSC_2456.jpg/960px-Seibu_4000_series_box_seat_and_its_surroundings_Tc4017_20250213-DSC_2456.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: 近くで撮られた写真(この場所そのものかは未確認)
+- spot_id: obs-kouyou-0101
+  also: []
+  name: メッツァ
+  names:
+  - メッツァ
+  prefecture: 埼玉県
+  wikidata: Q21654949
+  commons_category: Metsä (theme park)
+  photo:
+    file: Moominvalley Park 2019e.jpg
+    source: wikidata_p18
+    author: 江戸村のとくぞう
+    license: CC BY-SA 4.0
+    taken: '2019-07-03'
+    page: https://commons.wikimedia.org/wiki/File:Moominvalley_Park_2019e.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Moominvalley_Park_2019e.jpg/960px-Moominvalley_Park_2019e.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.8725
+  - 139.3293
+  note: ''
+- spot_id: obs-kouyou-0102
+  also: []
+  name: 大宮公園
+  names:
+  - 大宮公園
+  prefecture: 埼玉県
+  wikidata: Q5356064
+  commons_category: Omiya Park
+  photo:
+    file: Omiya park 002.JPG
+    source: wikidata_p18
+    author: Ocdp
+    license: CC0
+    taken: '2013-05-04'
+    page: https://commons.wikimedia.org/wiki/File:Omiya_park_002.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Omiya_park_002.JPG/960px-Omiya_park_002.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.919
+  - 139.631
+  note: ''
+- spot_id: obs-kouyou-0103
+  also: []
+  name: 別所沼公園
+  names:
+  - 別所沼公園
+  prefecture: 埼玉県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: obs-kouyou-0093
+  also: []
+  name: 陣馬山
+  names:
+  - 陣馬山
+  prefecture: 神奈川県
+  wikidata: Q6921518
+  commons_category: Mount Jinba
+  photo:
+    file: View from Mt.Jinba 07-4 01.jpg
+    source: wikidata_p18
+    author: Σ64
+    license: CC BY-SA 3.0
+    taken: '2007-04-15'
+    page: https://commons.wikimedia.org/wiki/File:View_from_Mt.Jinba_07-4_01.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/View_from_Mt.Jinba_07-4_01.jpg/960px-View_from_Mt.Jinba_07-4_01.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6522
+  - 139.1667
+  note: ''
+- spot_id: obs-kouyou-0092
+  also: []
+  name: 狭山丘陵（湖畔への路）
+  names:
+  - 狭山丘陵
+  - 狭山丘陵いきものふれあいの里センター
+  - 狭山湖畔
+  prefecture: 埼玉県
+  wikidata: Q11571728
+  commons_category: null
+  photo:
+    file: Sayama-from-rokudousan.JPG
+    source: wikidata_p18
+    author: Nyao148
+    license: CC BY-SA 3.0
+    taken: null
+    page: https://commons.wikimedia.org/wiki/File:Sayama-from-rokudousan.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Sayama-from-rokudousan.JPG/960px-Sayama-from-rokudousan.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7817
+  - 139.4342
+  note: ''
+- spot_id: g-00e0df55e2
+  also: []
+  name: 渡良瀬遊水地
+  names:
+  - 渡良瀬遊水地
+  prefecture: 栃木県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: g-03191977ee
+  also: []
+  name: 越辺川(川島町)
+  names:
+  - 越辺川
+  prefecture: 埼玉県
+  wikidata: Q11636637
+  commons_category: Oppe River
+  photo:
+    file: Kawajima Oppe River And Spider Lily 1.jpg
+    source: wikidata_p18
+    author: 京浜にけ at Japanese Wikipedia
+    license: CC BY-SA 3.0
+    taken: '2011-10-04'
+    page: https://commons.wikimedia.org/wiki/File:Kawajima_Oppe_River_And_Spider_Lily_1.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Kawajima_Oppe_River_And_Spider_Lily_1.jpg/960px-Kawajima_Oppe_River_And_Spider_Lily_1.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.0
+  - 139.3
+  note: ''
+- spot_id: g-131e9a4128
+  also: []
+  name: 秋ヶ瀬公園
+  names:
+  - 秋ヶ瀬公園
+  prefecture: 埼玉県
+  wikidata: Q4700903
+  commons_category: null
+  photo:
+    file: Saitama Akigase Park 1.JPG
+    source: wikidata_p18
+    author: 京浜にけ
+    license: CC BY-SA 3.0
+    taken: '2010-07-10'
+    page: https://commons.wikimedia.org/wiki/File:Saitama_Akigase_Park_1.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Saitama_Akigase_Park_1.JPG/960px-Saitama_Akigase_Park_1.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.8
+  - 139.6
+  note: ''
+- spot_id: g-1c29763a98
+  also: []
+  name: 五行川白鳥飛来地
+  names:
+  - 五行川白鳥飛来地
+  prefecture: 栃木県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: g-1c303ec185
+  also: []
+  name: 大島公園(伊豆大島 椿まつり)
+  names:
+  - 大島公園
+  prefecture: 東京都
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: g-1fdecc5fd5
+  also: []
+  name: 葛西海浜公園
+  names:
+  - 葛西海浜公園
+  prefecture: 東京都
+  wikidata: Q49509425
+  commons_category: Kasai Kaihin Park
+  photo:
+    file: Kasai Marine Park 2022.jpg
+    source: wikidata_p18
+    author: しんぎんぐきゃっと
+    license: CC BY-SA 4.0
+    taken: '2022-09-14'
+    page: https://commons.wikimedia.org/wiki/File:Kasai_Marine_Park_2022.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Kasai_Marine_Park_2022.jpg/960px-Kasai_Marine_Park_2022.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6
+  - 139.9
+  note: ''
+- spot_id: g-28c7d2d0ec
+  also: []
+  name: 秩父ミューズパーク
+  names:
+  - 秩父ミューズパーク
+  prefecture: 埼玉県
+  wikidata: Q11596106
+  commons_category: Chichibu Muse Park
+  photo:
+    file: Chichibu Muse-Park1.JPG
+    source: wikidata_p18
+    author: Ebiebi2
+    license: CC BY-SA 3.0
+    taken: '2013-11-14'
+    page: https://commons.wikimedia.org/wiki/File:Chichibu_Muse-Park1.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Chichibu_Muse-Park1.JPG/960px-Chichibu_Muse-Park1.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.9917
+  - 139.0493
+  note: ''
+- spot_id: g-2aa88bae76
+  also: []
+  name: 自然教育園
+  names:
+  - 自然教育園
+  prefecture: 東京都
+  wikidata: Q5557026
+  commons_category: Institute for Nature Study, Tokyo
+  photo:
+    file: Pond - Institute for Nature Study, Tokyo - DSC02096.JPG
+    source: wikidata_p18
+    author: Daderot
+    license: CC0
+    taken: '2014-04-14'
+    page: https://commons.wikimedia.org/wiki/File:Pond_-_Institute_for_Nature_Study,_Tokyo_-_DSC02096.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Pond_-_Institute_for_Nature_Study%2C_Tokyo_-_DSC02096.JPG/960px-Pond_-_Institute_for_Nature_Study%2C_Tokyo_-_DSC02096.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6
+  - 139.7
+  note: ''
+- spot_id: g-3848f354bf
+  also: []
+  name: 亀戸中央公園
+  names:
+  - 亀戸中央公園
+  prefecture: 東京都
+  wikidata: Q6631871
+  commons_category: Kameido chuo Park
+  photo:
+    file: Kameido chuo park entrance koto tokyo 2009.JPG
+    source: wikidata_p18
+    author: User:Kentin
+    license: CC BY-SA 3.0
+    taken: 2009-04
+    page: https://commons.wikimedia.org/wiki/File:Kameido_chuo_park_entrance_koto_tokyo_2009.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Kameido_chuo_park_entrance_koto_tokyo_2009.JPG/960px-Kameido_chuo_park_entrance_koto_tokyo_2009.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7012
+  - 139.8361
+  note: ''
+- spot_id: g-3ca63141f5
+  also: []
+  name: 高尾梅郷
+  names:
+  - 高尾梅郷
+  prefecture: 東京都
+  wikidata: Q21653446
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6399
+  - 139.26
+  note: ''
+- spot_id: g-406f1a6a6d
+  also: []
+  name: 抱湖園
+  names:
+  - 抱湖園
+  prefecture: 千葉県
+  wikidata: Q65269078
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.0959
+  - 140.0539
+  note: ''
+- spot_id: g-46af45bc29
+  also: []
+  name: 市川市動植物園 大町公園(自然観察園)
+  names:
+  - 市川市動植物園 大町公園
+  prefecture: 千葉県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: g-52c3ab96e5
+  also: []
+  name: 三浦海岸の河津桜
+  names:
+  - 三浦海岸の河津桜
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: g-5c5ee4cc45
+  also: []
+  name: 妙岐ノ鼻・和田公園(霞ヶ浦)
+  names:
+  - 妙岐ノ鼻・和田公園
+  prefecture: 茨城県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: g-5da79dd6d3
+  also: []
+  name: 熊谷市江南地域
+  names:
+  - 熊谷市江南地域
+  prefecture: 埼玉県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: g-6378109810
+  also: []
+  name: 稲波干拓
+  names:
+  - 稲波干拓
+  prefecture: 茨城県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: g-66ac72027e
+  also: []
+  name: 山中湖花の都公園
+  names:
+  - 山中湖花の都公園
+  prefecture: 山梨県
+  wikidata: Q3126659
+  commons_category: Yamanakako Hananomiyako Flower Park
+  photo:
+    file: 花の都公園 - panoramio.jpg
+    source: wikidata_p18
+    author: funk bass
+    license: CC BY 3.0
+    taken: '2009'
+    page: https://commons.wikimedia.org/wiki/File:%E8%8A%B1%E3%81%AE%E9%83%BD%E5%85%AC%E5%9C%92_-_panoramio.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/%E8%8A%B1%E3%81%AE%E9%83%BD%E5%85%AC%E5%9C%92_-_panoramio.jpg/960px-%E8%8A%B1%E3%81%AE%E9%83%BD%E5%85%AC%E5%9C%92_-_panoramio.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.4403
+  - 138.8475
+  note: ''
+- spot_id: g-684890478d
+  also: []
+  name: 大塚池公園
+  names:
+  - 大塚池公園
+  prefecture: 茨城県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: g-796edbc8ca
+  also: []
+  name: 皇居周辺(北の丸公園・お濠)
+  names:
+  - 皇居周辺
+  prefecture: 東京都
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: g-a75ad6be74
+  also: []
+  name: 皇居周辺(乾濠・代官町通り・東御苑)
+  names:
+  - 皇居周辺
+  prefecture: 東京都
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: g-7eeca0c6ed
+  also: []
+  name: 羽根木公園
+  names:
+  - 羽根木公園
+  prefecture: 東京都
+  wikidata: Q11610224
+  commons_category: Hanegi Park
+  photo:
+    file: Hanegikouen-Umebayashi.jpg
+    source: wikidata_p18
+    author: Tokyo-Walk
+    license: CC BY-SA 3.0
+    taken: '2014-06-11'
+    page: https://commons.wikimedia.org/wiki/File:Hanegikouen-Umebayashi.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Hanegikouen-Umebayashi.jpg/960px-Hanegikouen-Umebayashi.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6581
+  - 139.655
+  note: ''
+- spot_id: g-84b8be3d20
+  also: []
+  name: 奥日光(戦場ヶ原・中禅寺湖)
+  names:
+  - 奥日光
+  prefecture: 栃木県
+  wikidata: Q11445815
+  commons_category: null
+  photo:
+    file: Okunikko.JPG
+    source: wikidata_p18
+    author: BehBeh
+    license: Public domain
+    taken: null
+    page: https://commons.wikimedia.org/wiki/File:Okunikko.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/c/ce/Okunikko.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.8
+  - 139.4
+  note: ''
+- spot_id: g-8734878638
+  also: []
+  name: 西平畑公園
+  names:
+  - 西平畑公園
+  prefecture: 神奈川県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: g-8fd53c31c1
+  also: []
+  name: 白鳥の里(北浦)
+  names:
+  - 白鳥の里
+  prefecture: 茨城県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: g-905d954297
+  also: []
+  name: 夕やけ小やけふれあいの里
+  names:
+  - 夕やけ小やけふれあいの里
+  prefecture: 東京都
+  wikidata: Q11430159
+  commons_category: null
+  photo:
+    file: Yuuyake Koyake Fureainosato 1.jpg
+    source: wikidata_p18
+    author: 103momo (talk · contribs)
+    license: CC BY-SA 3.0
+    taken: '2009-11-03'
+    page: https://commons.wikimedia.org/wiki/File:Yuuyake_Koyake_Fureainosato_1.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/0/09/Yuuyake_Koyake_Fureainosato_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6696
+  - 139.2164
+  note: ''
+- spot_id: g-931267a892
+  also: []
+  name: ホテル椿山荘東京
+  names:
+  - ホテル椿山荘東京
+  prefecture: 東京都
+  wikidata: Q5911367
+  commons_category: Hotel Chinzanso Tokyo
+  photo:
+    file: Garden and Hotel of Chinzan-sō 01 - Apr 6, 2019.jpg
+    source: wikidata_p18
+    author: Zengame
+    license: CC BY 2.0
+    taken: '2019-04-06'
+    page: https://commons.wikimedia.org/wiki/File:Garden_and_Hotel_of_Chinzan-s%C5%8D_01_-_Apr_6,_2019.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Garden_and_Hotel_of_Chinzan-s%C5%8D_01_-_Apr_6%2C_2019.jpg/960px-Garden_and_Hotel_of_Chinzan-s%C5%8D_01_-_Apr_6%2C_2019.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7111
+  - 139.7269
+  note: ''
+- spot_id: g-9578a150ee
+  also: []
+  name: 谷保天満宮
+  names:
+  - 谷保天満宮
+  prefecture: 東京都
+  wikidata: Q3571318
+  commons_category: Yaho Temman-gū
+  photo:
+    file: Yaho Tenmangu.jpg
+    source: wikidata_p18
+    author: Binh Giang
+    license: Public domain
+    taken: '2002-09-20'
+    page: https://commons.wikimedia.org/wiki/File:Yaho_Tenmangu.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Yaho_Tenmangu.jpg/960px-Yaho_Tenmangu.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.6802
+  - 139.444
+  note: ''
+- spot_id: g-a8c5f0aafc
+  also: []
+  name: 菅生沼
+  names:
+  - 菅生沼
+  prefecture: 茨城県
+  wikidata: Q11619339
+  commons_category: Sugao-numa
+  photo:
+    file: Sugaonuma.JPG
+    source: wikidata_p18
+    author: Ktakobo at Japanese Wikipedia
+    license: CC BY-SA 3.0
+    taken: '2009-05-04'
+    page: https://commons.wikimedia.org/wiki/File:Sugaonuma.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Sugaonuma.JPG/960px-Sugaonuma.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 36.0
+  - 139.9
+  note: ''
+- spot_id: g-adae064599
+  also: []
+  name: 古徳沼
+  names:
+  - 古徳沼
+  prefecture: 茨城県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: g-b8f6d230db
+  also: []
+  name: 岩本山公園
+  names:
+  - 岩本山公園
+  prefecture: 静岡県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: g-c35158e21e
+  also: []
+  name: 不忍池
+  names:
+  - 不忍池
+  prefecture: 東京都
+  wikidata: Q5365093
+  commons_category: Shinobazu Pond
+  photo:
+    file: Shinobazu Pond (left side; Ueno Zoo).jpg
+    source: commons_category
+    author: Souka Kinmei
+    license: CC BY 4.0
+    taken: '2026-11-11'
+    page: https://commons.wikimedia.org/wiki/File:Shinobazu_Pond_(left_side;_Ueno_Zoo).jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Shinobazu_Pond_%28left_side%3B_Ueno_Zoo%29.jpg/960px-Shinobazu_Pond_%28left_side%3B_Ueno_Zoo%29.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.7
+  - 139.8
+  note: 代表画像は使わない(地図・図・絵などの語がある)
+- spot_id: g-c359e1d868
+  also: []
+  name: 源氏ぼたるの里
+  names:
+  - 源氏ぼたるの里
+  prefecture: 千葉県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: g-c69629403d
+  also: []
+  name: 泉の森
+  names:
+  - 泉の森
+  prefecture: 神奈川県
+  wikidata: Q11554678
+  commons_category: Izuminomori
+  photo:
+    file: Izuminomori Park 01.jpg
+    source: wikidata_p18
+    author: 椎林 隆夫
+    license: CC BY-SA 3.0
+    taken: '2010-06-19'
+    page: https://commons.wikimedia.org/wiki/File:Izuminomori_Park_01.jpg
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Izuminomori_Park_01.jpg/960px-Izuminomori_Park_01.jpg
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.5
+  - 139.4
+  note: ''
+- spot_id: g-d59a24d42a
+  also: []
+  name: 富士芝桜まつり(富士本栖湖リゾート)
+  names:
+  - 富士芝桜まつり
+  prefecture: 山梨県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: g-d86e7dd97f
+  also: []
+  name: HANA・BIYORI
+  names:
+  - HANA・BIYORI
+  prefecture: 東京都
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
+- spot_id: g-e86ab2c78f
+  also: []
+  name: 彩湖
+  names:
+  - 彩湖
+  prefecture: 埼玉県
+  wikidata: Q11618607
+  commons_category: null
+  photo:
+    file: Arakawa1 Adjustment Pond Saiko.JPG
+    source: wikidata_p18
+    author: Mayuno
+    license: CC BY-SA 3.0
+    taken: '2008-06-01'
+    page: https://commons.wikimedia.org/wiki/File:Arakawa1_Adjustment_Pond_Saiko.JPG
+    image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Arakawa1_Adjustment_Pond_Saiko.JPG/960px-Arakawa1_Adjustment_Pond_Saiko.JPG
+  status: candidate
+  checked: '2026-12-17'
+  wikidata_coord:
+  - 35.8
+  - 139.6
+  note: ''
+- spot_id: g-ea53121caf
+  also: []
+  name: 月夜野ホタルの里
+  names:
+  - 月夜野ホタルの里
+  prefecture: 群馬県
+  wikidata: null
+  commons_category: null
+  photo: null
+  status: null
+  checked: '2026-12-17'
+  wikidata_coord: null
+  note: ''
