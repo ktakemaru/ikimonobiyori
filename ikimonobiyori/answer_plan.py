@@ -119,6 +119,12 @@ def outlook_of(c, d, pol, subject=None):
         return "early"
     if typ:
         s, e = O.window_dates(typ["start"], typ["end"], d)
+        if d < s and subject == "autumn_leaves":                 # 本人の決定(2026-12-17): 年が明けたあとの紅葉を「まだ先」にしない。前のシーズンの窓のほうが近ければ、その窓で見る
+            s0, e0 = O.window_dates(typ["start"], typ["end"], d.replace(year=d.year - 1, day=1))
+            if d <= e0:
+                s, e = s0, e0
+            elif d - e0 < s - d:
+                return o["after_window_current"][st] if st in (o.get("after_window_current") or {}) and _fresh_official(cur, d, o) else "past"
         if d < s:
             return "toward" if (s - d).days <= o["toward_days"] else "early"
         if (e - d).days <= o["late_days"]:
