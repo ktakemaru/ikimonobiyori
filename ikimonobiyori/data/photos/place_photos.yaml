@@ -18,7 +18,7 @@ places:
     taken: 2008-04
     page: https://commons.wikimedia.org/wiki/File:YushimaTenmangu.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/YushimaTenmangu.JPG/960px-YushimaTenmangu.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7078
@@ -40,7 +40,7 @@ places:
     taken: '2019-03-09'
     page: https://commons.wikimedia.org/wiki/File:Kairaku-en,_Ibaraki_24.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Kairaku-en%2C_Ibaraki_24.jpg/960px-Kairaku-en%2C_Ibaraki_24.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.3731
@@ -63,7 +63,7 @@ places:
     taken: '2021-02-11'
     page: https://commons.wikimedia.org/wiki/File:Soga-bairin_20210211_01.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Soga-bairin_20210211_01.jpg/960px-Soga-bairin_20210211_01.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.2994
@@ -87,7 +87,7 @@ places:
     taken: '2010-12-19'
     page: https://commons.wikimedia.org/wiki/File:Tokyo_Port_Wild_Bird_Park_06.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Tokyo_Port_Wild_Bird_Park_06.jpg/960px-Tokyo_Port_Wild_Bird_Park_06.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6
@@ -109,7 +109,7 @@ places:
     taken: '2008'
     page: https://commons.wikimedia.org/wiki/File:Kyodo_no_Mori_Historic_Buildings.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Kyodo_no_Mori_Historic_Buildings.jpg/960px-Kyodo_no_Mori_Historic_Buildings.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6561
@@ -131,7 +131,7 @@ places:
     taken: '2021-03-07'
     page: https://commons.wikimedia.org/wiki/File:Atami_baien_-_March_7_2021_various_14_33_47_137000.jpeg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Atami_baien_-_March_7_2021_various_14_33_47_137000.jpeg/960px-Atami_baien_-_March_7_2021_various_14_33_47_137000.jpeg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.0973
@@ -153,7 +153,7 @@ places:
     taken: '2015'
     page: https://commons.wikimedia.org/wiki/File:Ikegami_baien_entrance_ota_2015.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Ikegami_baien_entrance_ota_2015.jpg/960px-Ikegami_baien_entrance_ota_2015.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord:
   - 35.5813
@@ -177,7 +177,7 @@ places:
     taken: '2017'
     page: https://commons.wikimedia.org/wiki/File:Shinjuku_Gyoen_National_Garden_-_sakura_3.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Shinjuku_Gyoen_National_Garden_-_sakura_3.JPG/960px-Shinjuku_Gyoen_National_Garden_-_sakura_3.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6872
@@ -200,7 +200,7 @@ places:
     taken: null
     page: https://commons.wikimedia.org/wiki/File:Kurihama_Hana-no-Kuni_Flower_World_part12.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Kurihama_Hana-no-Kuni_Flower_World_part12.JPG/960px-Kurihama_Hana-no-Kuni_Flower_World_part12.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.2209
@@ -223,7 +223,7 @@ places:
     taken: '2003-02-01'
     page: https://commons.wikimedia.org/wiki/File:Yatsu-Higata.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Yatsu-Higata.jpg/960px-Yatsu-Higata.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7
@@ -245,7 +245,7 @@ places:
     taken: '2005-02-12'
     page: https://commons.wikimedia.org/wiki/File:Lake_Hyouko.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/d/d0/Lake_Hyouko.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 37.8
@@ -267,7 +267,7 @@ places:
     taken: '2014-08-31'
     page: https://commons.wikimedia.org/wiki/File:Yuppo_no_Sato.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Yuppo_no_Sato.JPG/960px-Yuppo_no_Sato.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.9685
@@ -289,7 +289,7 @@ places:
     taken: '2009-09-16'
     page: https://commons.wikimedia.org/wiki/File:Fukiware_Falls_01.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Fukiware_Falls_01.jpg/960px-Fukiware_Falls_01.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.7022
@@ -311,7 +311,7 @@ places:
     taken: '2009-10-31'
     page: https://commons.wikimedia.org/wiki/File:Kakuenpou_in_autumn.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Kakuenpou_in_autumn.jpg/960px-Kakuenpou_in_autumn.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.745
@@ -333,7 +333,7 @@ places:
     taken: '2009-08-13'
     page: https://commons.wikimedia.org/wiki/File:Fukuroda_Falls_-_%E8%A2%8B%E7%94%B0%E3%81%AE%E6%BB%9D(%E3%81%B5%E3%81%8F%E3%82%8D%E3%81%A0%E3%81%AE%E3%81%9F%E3%81%8D).jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Fukuroda_Falls_-_%E8%A2%8B%E7%94%B0%E3%81%AE%E6%BB%9D%28%E3%81%B5%E3%81%8F%E3%82%8D%E3%81%A0%E3%81%AE%E3%81%9F%E3%81%8D%29.jpg/960px-Fukuroda_Falls_-_%E8%A2%8B%E7%94%B0%E3%81%AE%E6%BB%9D%28%E3%81%B5%E3%81%8F%E3%82%8D%E3%81%A0%E3%81%AE%E3%81%9F%E3%81%8D%29.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.7642
@@ -355,7 +355,7 @@ places:
     taken: '2006-10-10'
     page: https://commons.wikimedia.org/wiki/File:Mount_Tsukuba_seen_from_the_WSW_(2006).jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mount_Tsukuba_seen_from_the_WSW_%282006%29.jpg/960px-Mount_Tsukuba_seen_from_the_WSW_%282006%29.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.2258
@@ -377,7 +377,7 @@ places:
     taken: '2018-06-10'
     page: https://commons.wikimedia.org/wiki/File:Yume-no-Tsuribashi_(40896906290).jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Yume-no-Tsuribashi_%2840896906290%29.jpg/960px-Yume-no-Tsuribashi_%2840896906290%29.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.1788
@@ -399,7 +399,7 @@ places:
     taken: '2007-11-23'
     page: https://commons.wikimedia.org/wiki/File:Mt.Oyama_from_Mt.Sannoto_01.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Mt.Oyama_from_Mt.Sannoto_01.jpg/960px-Mt.Oyama_from_Mt.Sannoto_01.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4408
@@ -422,7 +422,7 @@ places:
     taken: '2010'
     page: https://commons.wikimedia.org/wiki/File:Bunkyo_Rikugien_Panoramic_View_In_Late_Autumn_1.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Bunkyo_Rikugien_Panoramic_View_In_Late_Autumn_1.JPG/960px-Bunkyo_Rikugien_Panoramic_View_In_Late_Autumn_1.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7331
@@ -445,7 +445,7 @@ places:
     taken: 2004-03
     page: https://commons.wikimedia.org/wiki/File:%E5%BC%98%E6%96%87%E6%B4%9E%E8%B7%A1%E9%A4%8A%E8%80%81%E6%B8%93%E8%B0%B7P1010122.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/4/41/%E5%BC%98%E6%96%87%E6%B4%9E%E8%B7%A1%E9%A4%8A%E8%80%81%E6%B8%93%E8%B0%B7P1010122.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.2575
@@ -467,7 +467,7 @@ places:
     taken: '2008-05-23'
     page: https://commons.wikimedia.org/wiki/File:Nagatorokeikoku1.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Nagatorokeikoku1.jpg/960px-Nagatorokeikoku1.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.0918
@@ -492,7 +492,7 @@ places:
     taken: '2015-09-28'
     page: https://commons.wikimedia.org/wiki/File:Showa_Commemorative_National_Government_Park_1.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Showa_Commemorative_National_Government_Park_1.JPG/960px-Showa_Commemorative_National_Government_Park_1.JPG
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7074
@@ -514,7 +514,7 @@ places:
     taken: '2005-11-03'
     page: https://commons.wikimedia.org/wiki/File:Setoaikyou2005autumn.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Setoaikyou2005autumn.JPG/960px-Setoaikyou2005autumn.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.8769
@@ -537,7 +537,7 @@ places:
     taken: '2008-09-24'
     page: https://commons.wikimedia.org/wiki/File:Koishikawa_Korakuen_(2008.09).JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Koishikawa_Korakuen_%282008.09%29.JPG/960px-Koishikawa_Korakuen_%282008.09%29.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7056
@@ -559,7 +559,7 @@ places:
     taken: '2016-07-11'
     page: https://commons.wikimedia.org/wiki/File:View_of_Mount_HakoneKomagatake_from_Onshi-Hakone-Koen_Park.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/View_of_Mount_HakoneKomagatake_from_Onshi-Hakone-Koen_Park.jpg/960px-View_of_Mount_HakoneKomagatake_from_Onshi-Hakone-Koen_Park.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.1964
@@ -581,7 +581,7 @@ places:
     taken: '2009-09-13'
     page: https://commons.wikimedia.org/wiki/File:Koami_Dam_right_view.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Koami_Dam_right_view.jpg/960px-Koami_Dam_right_view.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.8839
@@ -603,7 +603,7 @@ places:
     taken: '2017-11-05'
     page: https://commons.wikimedia.org/wiki/File:Heike-no-sato.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Heike-no-sato.JPG/960px-Heike-no-sato.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.9614
@@ -625,7 +625,7 @@ places:
     taken: '2017-10-12'
     page: https://commons.wikimedia.org/wiki/File:Nikko_toshogu_shrine.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Nikko_toshogu_shrine.jpg/960px-Nikko_toshogu_shrine.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.7565
@@ -647,7 +647,7 @@ places:
     taken: '2022-02-25'
     page: https://commons.wikimedia.org/wiki/File:Butterfly_Museum_of_Art,_Yunishigawa_Mizunosato.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Butterfly_Museum_of_Art%2C_Yunishigawa_Mizunosato.jpg/960px-Butterfly_Museum_of_Art%2C_Yunishigawa_Mizunosato.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord:
   - 36.9672
@@ -669,7 +669,7 @@ places:
     taken: '2020-07-31'
     page: https://commons.wikimedia.org/wiki/File:200731_Yunoko_Nikko_Tochigi_pref_Japan07s3.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/200731_Yunoko_Nikko_Tochigi_pref_Japan07s3.jpg/960px-200731_Yunoko_Nikko_Tochigi_pref_Japan07s3.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.7997
@@ -691,7 +691,7 @@ places:
     taken: '2006'
     page: https://commons.wikimedia.org/wiki/File:Senj%C5%8Dgahara_01.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Senj%C5%8Dgahara_01.jpg/960px-Senj%C5%8Dgahara_01.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.7785
@@ -726,7 +726,7 @@ places:
     taken: '2005-06-05'
     page: https://commons.wikimedia.org/wiki/File:Kumoba-ike03s2048.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Kumoba-ike03s2048.jpg/960px-Kumoba-ike03s2048.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.3517
@@ -748,7 +748,7 @@ places:
     taken: '2014'
     page: https://commons.wikimedia.org/wiki/File:Oishi,_Fujikawaguchiko,_Minamitsuru_District,_Yamanashi_Prefecture_401-0305,_Japan_-_panoramio_(5).jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Oishi%2C_Fujikawaguchiko%2C_Minamitsuru_District%2C_Yamanashi_Prefecture_401-0305%2C_Japan_-_panoramio_%285%29.jpg/960px-Oishi%2C_Fujikawaguchiko%2C_Minamitsuru_District%2C_Yamanashi_Prefecture_401-0305%2C_Japan_-_panoramio_%285%29.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)
@@ -768,7 +768,7 @@ places:
     taken: '2007'
     page: https://commons.wikimedia.org/wiki/File:Hakone-Tozan-Goura-Sta-inside.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Hakone-Tozan-Goura-Sta-inside.jpg/960px-Hakone-Tozan-Goura-Sta-inside.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord:
   - 35.2479
@@ -791,7 +791,7 @@ places:
     taken: '2023-01-28'
     page: https://commons.wikimedia.org/wiki/File:230128_Hasedera_Kamakura_Kanagawa_pref_Japan04s3.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/230128_Hasedera_Kamakura_Kanagawa_pref_Japan04s3.jpg/960px-230128_Hasedera_Kamakura_Kanagawa_pref_Japan04s3.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.3125
@@ -813,7 +813,7 @@ places:
     taken: '2014-04-11'
     page: https://commons.wikimedia.org/wiki/File:Kegon_Taki.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Kegon_Taki.jpg/960px-Kegon_Taki.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では華厳滝の写真
@@ -833,7 +833,7 @@ places:
     taken: '2013-09-29'
     page: https://commons.wikimedia.org/wiki/File:Senjogahara_field_(10022692596).jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Senjogahara_field_%2810022692596%29.jpg/960px-Senjogahara_field_%2810022692596%29.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では戦場ヶ原の写真
@@ -880,7 +880,7 @@ places:
     taken: '2020-10-18'
     page: https://commons.wikimedia.org/wiki/File:Mount_Tanigawa_hiking_(51983873676).jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Mount_Tanigawa_hiking_%2851983873676%29.jpg/960px-Mount_Tanigawa_hiking_%2851983873676%29.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)
@@ -900,7 +900,7 @@ places:
     taken: '2013-01-05'
     page: https://commons.wikimedia.org/wiki/File:Hakuba_Happo-one_Winter_Resort.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Hakuba_Happo-one_Winter_Resort.JPG/960px-Hakuba_Happo-one_Winter_Resort.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.7021
@@ -922,7 +922,7 @@ places:
     taken: '2010-08-05'
     page: https://commons.wikimedia.org/wiki/File:View_from_Hakone_Ropeway_2010-08-05.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/View_from_Hakone_Ropeway_2010-08-05.jpg/960px-View_from_Hakone_Ropeway_2010-08-05.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)
@@ -942,7 +942,7 @@ places:
     taken: '2010'
     page: https://commons.wikimedia.org/wiki/File:Mt.Kami_from_Mt.Kintoki_04.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Mt.Kami_from_Mt.Kintoki_04.jpg/960px-Mt.Kami_from_Mt.Kintoki_04.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord:
   - 35.2696
@@ -964,7 +964,7 @@ places:
     taken: '2015-10-18'
     page: https://commons.wikimedia.org/wiki/File:%E5%85%AD%E6%96%B9%E6%B2%A2%E6%A9%8B%E3%81%8B%E3%82%89%E3%81%AE%E9%A2%A8%E6%99%AF_-_panoramio.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/%E5%85%AD%E6%96%B9%E6%B2%A2%E6%A9%8B%E3%81%8B%E3%82%89%E3%81%AE%E9%A2%A8%E6%99%AF_-_panoramio.jpg/960px-%E5%85%AD%E6%96%B9%E6%B2%A2%E6%A9%8B%E3%81%8B%E3%82%89%E3%81%AE%E9%A2%A8%E6%99%AF_-_panoramio.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord: null
   note: ''
@@ -1010,7 +1010,7 @@ places:
     taken: '2009'
     page: https://commons.wikimedia.org/wiki/File:Jao_Falls_-_panoramio.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Jao_Falls_-_panoramio.jpg/960px-Jao_Falls_-_panoramio.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord: null
   note: ''
@@ -1030,7 +1030,7 @@ places:
     taken: '2012-10-10'
     page: https://commons.wikimedia.org/wiki/File:Cape_Tsumeki_20121010_a.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Cape_Tsumeki_20121010_a.jpg/960px-Cape_Tsumeki_20121010_a.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 34.658
@@ -1065,7 +1065,7 @@ places:
     taken: '2013-06-16'
     page: https://commons.wikimedia.org/wiki/File:Sarutahiko-jinja_(Nikko,_Tochigi).jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Sarutahiko-jinja_%28Nikko%2C_Tochigi%29.jpg/960px-Sarutahiko-jinja_%28Nikko%2C_Tochigi%29.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では神社の写真
@@ -1085,7 +1085,7 @@ places:
     taken: '2010'
     page: https://commons.wikimedia.org/wiki/File:Tokorono,_Nikko,_Tochigi_Prefecture_321-1421,_Japan_-_panoramio.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Tokorono%2C_Nikko%2C_Tochigi_Prefecture_321-1421%2C_Japan_-_panoramio.jpg/960px-Tokorono%2C_Nikko%2C_Tochigi_Prefecture_321-1421%2C_Japan_-_panoramio.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名に滝の名前が無い
@@ -1105,7 +1105,7 @@ places:
     taken: '2010-09-04'
     page: https://commons.wikimedia.org/wiki/File:Kinu-Tateiwa_%C5%8C-Tsuribashi_bridge.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Kinu-Tateiwa_%C5%8C-Tsuribashi_bridge.jpg/960px-Kinu-Tateiwa_%C5%8C-Tsuribashi_bridge.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.8207
@@ -1127,7 +1127,7 @@ places:
     taken: '2000-11-05'
     page: https://commons.wikimedia.org/wiki/File:Kinunumayama.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Kinunumayama.jpg/960px-Kinunumayama.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.8722
@@ -1149,7 +1149,7 @@ places:
     taken: '2025-07-25'
     page: https://commons.wikimedia.org/wiki/File:250725_Ryuokyo_Nikko_Tochigi_pref_Japan15s3.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/250725_Ryuokyo_Nikko_Tochigi_pref_Japan15s3.jpg/960px-250725_Ryuokyo_Nikko_Tochigi_pref_Japan15s3.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.8633
@@ -1171,7 +1171,7 @@ places:
     taken: '2013'
     page: https://commons.wikimedia.org/wiki/File:%E9%AC%BC%E6%80%92%E5%B7%9D%E5%85%AC%E5%9C%92%E9%A7%85_%E7%89%B9%E6%80%A5%E5%88%97%E8%BB%8A%E3%82%B9%E3%83%9A%E3%83%BC%E3%82%B7%E3%82%A2_20131012_-_panoramio.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/%E9%AC%BC%E6%80%92%E5%B7%9D%E5%85%AC%E5%9C%92%E9%A7%85_%E7%89%B9%E6%80%A5%E5%88%97%E8%BB%8A%E3%82%B9%E3%83%9A%E3%83%BC%E3%82%B7%E3%82%A2_20131012_-_panoramio.jpg/960px-%E9%AC%BC%E6%80%92%E5%B7%9D%E5%85%AC%E5%9C%92%E9%A7%85_%E7%89%B9%E6%80%A5%E5%88%97%E8%BB%8A%E3%82%B9%E3%83%9A%E3%83%BC%E3%82%B7%E3%82%A2_20131012_-_panoramio.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では駅の電車の写真
@@ -1191,7 +1191,7 @@ places:
     taken: null
     page: https://commons.wikimedia.org/wiki/File:Nagatoro_Arakawa_Kanaisisuikankyou_4.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/2/21/Nagatoro_Arakawa_Kanaisisuikankyou_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.1051
@@ -1213,7 +1213,7 @@ places:
     taken: null
     page: https://commons.wikimedia.org/wiki/File:Nagatoro_Siratoribasi_1.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/8/8a/Nagatoro_Siratoribasi_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.1323
@@ -1235,7 +1235,7 @@ places:
     taken: null
     page: https://commons.wikimedia.org/wiki/File:Ngatoro_Saitamakenritu_sizennohakubutukan_1.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/6/65/Ngatoro_Saitamakenritu_sizennohakubutukan_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.0874
@@ -1288,7 +1288,7 @@ places:
     taken: '2013'
     page: https://commons.wikimedia.org/wiki/File:Lake_Tega.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Lake_Tega.JPG/960px-Lake_Tega.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.9
@@ -1310,7 +1310,7 @@ places:
     taken: '2021-04-23'
     page: https://commons.wikimedia.org/wiki/File:Nemophila_and_Ferris_Wheel_in_Hitachi_Seaside_Park.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Nemophila_and_Ferris_Wheel_in_Hitachi_Seaside_Park.jpg/960px-Nemophila_and_Ferris_Wheel_in_Hitachi_Seaside_Park.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.4006
@@ -1333,7 +1333,7 @@ places:
     taken: 2009-04
     page: https://commons.wikimedia.org/wiki/File:Kyu-Furukawa_Tei_(House)2.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Kyu-Furukawa_Tei_%28House%292.jpg/960px-Kyu-Furukawa_Tei_%28House%292.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.743
@@ -1357,7 +1357,7 @@ places:
     taken: '2009-04-28'
     page: https://commons.wikimedia.org/wiki/File:Jindai_Plants_Park_2.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Jindai_Plants_Park_2.jpg/960px-Jindai_Plants_Park_2.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6714
@@ -1379,7 +1379,7 @@ places:
     taken: '2010-06-02'
     page: https://commons.wikimedia.org/wiki/File:Keisei_Rose_Garden1.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Keisei_Rose_Garden1.jpg/960px-Keisei_Rose_Garden1.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.731
@@ -1402,7 +1402,7 @@ places:
     taken: '2023-09-26'
     page: https://commons.wikimedia.org/wiki/File:Kanagawa_Prefectural_Hiratsuka_Support_School_2023_Sep_26_05-37PM.jpeg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Kanagawa_Prefectural_Hiratsuka_Support_School_2023_Sep_26_05-37PM.jpeg/960px-Kanagawa_Prefectural_Hiratsuka_Support_School_2023_Sep_26_05-37PM.jpeg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では学校の写真。すすめない
@@ -1422,7 +1422,7 @@ places:
     taken: '2017-06-04'
     page: https://commons.wikimedia.org/wiki/File:Harbor_View_Park_(Yokohama)_Observation_deck.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Harbor_View_Park_%28Yokohama%29_Observation_deck.jpg/960px-Harbor_View_Park_%28Yokohama%29_Observation_deck.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4399
@@ -1458,7 +1458,7 @@ places:
     taken: '2009'
     page: https://commons.wikimedia.org/wiki/File:Parque_Yamashita_2.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Parque_Yamashita_2.JPG/960px-Parque_Yamashita_2.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4458
@@ -1480,7 +1480,7 @@ places:
     taken: '2008-04-12'
     page: https://commons.wikimedia.org/wiki/File:Yamate_Italian_garden.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Yamate_Italian_garden.JPG/960px-Yamate_Italian_garden.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4367
@@ -1515,7 +1515,7 @@ places:
     taken: '2007-12-16'
     page: https://commons.wikimedia.org/wiki/File:Nogeyama_Zoo.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Nogeyama_Zoo.JPG/960px-Nogeyama_Zoo.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4458
@@ -1537,7 +1537,7 @@ places:
     taken: '2018-04-29'
     page: https://commons.wikimedia.org/wiki/File:Yokohama_Municipal_Children%27s_Botanical_Garden_20180429-02.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Yokohama_Municipal_Children%27s_Botanical_Garden_20180429-02.jpg/960px-Yokohama_Municipal_Children%27s_Botanical_Garden_20180429-02.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4333
@@ -1559,7 +1559,7 @@ places:
     taken: '2012'
     page: https://commons.wikimedia.org/wiki/File:Kanagawa_Prefectural_Flower_Center_Ofuna_Botanical_Garden.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Kanagawa_Prefectural_Flower_Center_Ofuna_Botanical_Garden.JPG/960px-Kanagawa_Prefectural_Flower_Center_Ofuna_Botanical_Garden.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.348
@@ -1581,7 +1581,7 @@ places:
     taken: '2010'
     page: https://commons.wikimedia.org/wiki/File:%E5%B0%8F%E7%94%B0%E5%8E%9F%E3%83%95%E3%83%A9%E3%83%AF%E3%83%BC%E3%82%AC%E3%83%BC%E3%83%87%E3%83%B3_-_panoramio.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/%E5%B0%8F%E7%94%B0%E5%8E%9F%E3%83%95%E3%83%A9%E3%83%AF%E3%83%BC%E3%82%AC%E3%83%BC%E3%83%87%E3%83%B3_-_panoramio.jpg/960px-%E5%B0%8F%E7%94%B0%E5%8E%9F%E3%83%95%E3%83%A9%E3%83%AF%E3%83%BC%E3%82%AC%E3%83%BC%E3%83%87%E3%83%B3_-_panoramio.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.2806
@@ -1642,7 +1642,7 @@ places:
     taken: '2010-04-27'
     page: https://commons.wikimedia.org/wiki/File:Verny_Park_2010_0427_part3.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/c/c6/Verny_Park_2010_0427_part3.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.2836
@@ -1679,7 +1679,7 @@ places:
     taken: '2009-11-01'
     page: https://commons.wikimedia.org/wiki/File:Sankeien_Rinshukaku_and_Teisha_Bridge.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Sankeien_Rinshukaku_and_Teisha_Bridge.jpg/960px-Sankeien_Rinshukaku_and_Teisha_Bridge.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4169
@@ -1701,7 +1701,7 @@ places:
     taken: '2024-02-14'
     page: https://commons.wikimedia.org/wiki/File:Odawara-jo.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Odawara-jo.jpg/960px-Odawara-jo.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.2508
@@ -1736,7 +1736,7 @@ places:
     taken: '2012'
     page: https://commons.wikimedia.org/wiki/File:Kawasakidaishi_%E5%B7%9D%E5%B4%8E%E5%A4%A7%E5%B8%AB_-_panoramio.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Kawasakidaishi_%E5%B7%9D%E5%B4%8E%E5%A4%A7%E5%B8%AB_-_panoramio.jpg/960px-Kawasakidaishi_%E5%B7%9D%E5%B4%8E%E5%A4%A7%E5%B8%AB_-_panoramio.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)
@@ -1782,7 +1782,7 @@ places:
     taken: '2005'
     page: https://commons.wikimedia.org/wiki/File:Nagai_umi-no-te_park_soleil-no-oka_01.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Nagai_umi-no-te_park_soleil-no-oka_01.jpg/960px-Nagai_umi-no-te_park_soleil-no-oka_01.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.1942
@@ -1857,7 +1857,7 @@ places:
     taken: '2008-04-04'
     page: https://commons.wikimedia.org/wiki/File:Model_42_2047_of_JNR.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Model_42_2047_of_JNR.jpg/960px-Model_42_2047_of_JNR.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6094
@@ -1892,7 +1892,7 @@ places:
     taken: '2018-03-04'
     page: https://commons.wikimedia.org/wiki/File:Kirigamine_seen_from_the_east_2018-03-04.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Kirigamine_seen_from_the_east_2018-03-04.jpg/960px-Kirigamine_seen_from_the_east_2018-03-04.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.1
@@ -1914,7 +1914,7 @@ places:
     taken: '2011-07-02'
     page: https://commons.wikimedia.org/wiki/File:Mt.Hiuchigatake_11.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Mt.Hiuchigatake_11.jpg/960px-Mt.Hiuchigatake_11.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.937
@@ -1936,7 +1936,7 @@ places:
     taken: '2009-04-14'
     page: https://commons.wikimedia.org/wiki/File:ISS019-E-7108_-_View_of_Earth.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/ISS019-E-7108_-_View_of_Earth.jpg/960px-ISS019-E-7108_-_View_of_Earth.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では宇宙から見た地球の写真。すすめない
@@ -1969,7 +1969,7 @@ places:
     taken: '2012-06-03'
     page: https://commons.wikimedia.org/wiki/File:TBG_entrance.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/TBG_entrance.jpg/960px-TBG_entrance.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.1014
@@ -2006,7 +2006,7 @@ places:
     taken: '2013'
     page: https://commons.wikimedia.org/wiki/File:Kameido_Tenjin_20130506e.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Kameido_Tenjin_20130506e.jpg/960px-Kameido_Tenjin_20130506e.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7028
@@ -2041,7 +2041,7 @@ places:
     taken: '2010-11-19'
     page: https://commons.wikimedia.org/wiki/File:Ashikaga_Flower_Park_Flower_Stage_In_Late_Autumn_1.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Ashikaga_Flower_Park_Flower_Stage_In_Late_Autumn_1.jpg/960px-Ashikaga_Flower_Park_Flower_Stage_In_Late_Autumn_1.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.315
@@ -2063,7 +2063,7 @@ places:
     taken: '2009-02-11'
     page: https://commons.wikimedia.org/wiki/File:Azumayama.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Azumayama.JPG/960px-Azumayama.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.2992
@@ -2098,7 +2098,7 @@ places:
     taken: '2010'
     page: https://commons.wikimedia.org/wiki/File:Ogose_bairin1.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Ogose_bairin1.JPG/960px-Ogose_bairin1.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.9725
@@ -2120,7 +2120,7 @@ places:
     taken: null
     page: https://commons.wikimedia.org/wiki/File:Satte_Gongendo_Bank_In_Spling_2.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Satte_Gongendo_Bank_In_Spling_2.jpg/960px-Satte_Gongendo_Bank_In_Spling_2.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.0904
@@ -2143,7 +2143,7 @@ places:
     taken: '2008-03-28'
     page: https://commons.wikimedia.org/wiki/File:Meigetsu-in_Kamakura_Main-Hall.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Meigetsu-in_Kamakura_Main-Hall.jpg/960px-Meigetsu-in_Kamakura_Main-Hall.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.3349
@@ -2178,7 +2178,7 @@ places:
     taken: '2024'
     page: https://commons.wikimedia.org/wiki/File:Mt._Fuji_Panoramic_Ropeway.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Mt._Fuji_Panoramic_Ropeway.jpg/960px-Mt._Fuji_Panoramic_Ropeway.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.5035
@@ -2200,7 +2200,7 @@ places:
     taken: '2010'
     page: https://commons.wikimedia.org/wiki/File:%E7%BE%8A%E5%B1%B1%E5%85%AC%E5%9C%92%E3%81%AE%E8%8A%9D%E6%A1%9C%E3%81%AE%E4%B8%98_(Phlox_subulata_in_Chichibu)_02_May,_2010_-_panoramio.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/0/06/%E7%BE%8A%E5%B1%B1%E5%85%AC%E5%9C%92%E3%81%AE%E8%8A%9D%E6%A1%9C%E3%81%AE%E4%B8%98_%28Phlox_subulata_in_Chichibu%29_02_May%2C_2010_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.9812
@@ -2235,7 +2235,7 @@ places:
     taken: '2014'
     page: https://commons.wikimedia.org/wiki/File:%E5%A0%80%E5%88%87%E8%8F%96%E8%92%B2%E5%9C%92_-_panoramio.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/%E5%A0%80%E5%88%87%E8%8F%96%E8%92%B2%E5%9C%92_-_panoramio.jpg/960px-%E5%A0%80%E5%88%87%E8%8F%96%E8%92%B2%E5%9C%92_-_panoramio.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7424
@@ -2257,7 +2257,7 @@ places:
     taken: '2008'
     page: https://commons.wikimedia.org/wiki/File:Chidorigafuchi_Park_01.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Chidorigafuchi_Park_01.jpg/960px-Chidorigafuchi_Park_01.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.686
@@ -2279,7 +2279,7 @@ places:
     taken: '2011-07-15'
     page: https://commons.wikimedia.org/wiki/File:Gyoda_Kodaihasu-no-sato_Ancient_Lotus_Pond_1.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Gyoda_Kodaihasu-no-sato_Ancient_Lotus_Pond_1.jpg/960px-Gyoda_Kodaihasu-no-sato_Ancient_Lotus_Pond_1.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.1321
@@ -2356,7 +2356,7 @@ places:
     taken: '2007'
     page: https://commons.wikimedia.org/wiki/File:%E6%A6%9B%E5%90%8D%E6%A2%85%E6%9E%97_-_panoramio.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/%E6%A6%9B%E5%90%8D%E6%A2%85%E6%9E%97_-_panoramio.jpg/960px-%E6%A6%9B%E5%90%8D%E6%A2%85%E6%9E%97_-_panoramio.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord: null
   note: '目で確認: 花の前の梅林と山。右下に文字(gpscycling.net)が入っている'
@@ -2404,7 +2404,7 @@ places:
     taken: '2018-11-24'
     page: https://commons.wikimedia.org/wiki/File:181124_Shuzenji_Izu_Shizuoka_pref_Japan03s3.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/181124_Shuzenji_Izu_Shizuoka_pref_Japan03s3.jpg/960px-181124_Shuzenji_Izu_Shizuoka_pref_Japan03s3.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 34.9715
@@ -2426,7 +2426,7 @@ places:
     taken: '2010-05-20'
     page: https://commons.wikimedia.org/wiki/File:LakeSanaru2.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/LakeSanaru2.JPG/960px-LakeSanaru2.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 34.7106
@@ -2448,7 +2448,7 @@ places:
     taken: '2011-03-04'
     page: https://commons.wikimedia.org/wiki/File:Furoen_Kabuto-iwa.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Furoen_Kabuto-iwa.JPG/960px-Furoen_Kabuto-iwa.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6624
@@ -2470,7 +2470,7 @@ places:
     taken: '2011-02-02'
     page: https://commons.wikimedia.org/wiki/File:Kamijo-Seki_irrigation_waterway.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Kamijo-Seki_irrigation_waterway.JPG/960px-Kamijo-Seki_irrigation_waterway.JPG
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では用水路の写真。すすめない
@@ -2531,7 +2531,7 @@ places:
     taken: '2014'
     page: https://commons.wikimedia.org/wiki/File:%E5%9F%8E%E5%B3%AF%E5%85%AC%E5%9C%92_-_panoramio_(1).jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/%E5%9F%8E%E5%B3%AF%E5%85%AC%E5%9C%92_-_panoramio_%281%29.jpg/960px-%E5%9F%8E%E5%B3%AF%E5%85%AC%E5%9C%92_-_panoramio_%281%29.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.1238
@@ -2606,7 +2606,7 @@ places:
     taken: '2016-01-17'
     page: https://commons.wikimedia.org/wiki/File:%E7%AD%91%E6%B3%A2%E5%B1%B1%E6%A2%85%E6%9E%97.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/%E7%AD%91%E6%B3%A2%E5%B1%B1%E6%A2%85%E6%9E%97.JPG/960px-%E7%AD%91%E6%B3%A2%E5%B1%B1%E6%A2%85%E6%9E%97.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.2142
@@ -2720,7 +2720,7 @@ places:
     taken: '2004'
     page: https://commons.wikimedia.org/wiki/File:UenoPark_Hanami.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/9/9b/UenoPark_Hanami.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7122
@@ -2756,7 +2756,7 @@ places:
     taken: '2011'
     page: https://commons.wikimedia.org/wiki/File:Green_House_of_Sagamihara_park.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Green_House_of_Sagamihara_park.jpg/960px-Green_House_of_Sagamihara_park.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.5
@@ -2778,7 +2778,7 @@ places:
     taken: '2015'
     page: https://commons.wikimedia.org/wiki/File:%E5%AF%92%E5%B7%9D%E7%A5%9E%E7%A4%BE%E3%81%AE%E5%99%B4%E6%B0%B4_-_panoramio.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/%E5%AF%92%E5%B7%9D%E7%A5%9E%E7%A4%BE%E3%81%AE%E5%99%B4%E6%B0%B4_-_panoramio.jpg/960px-%E5%AF%92%E5%B7%9D%E7%A5%9E%E7%A4%BE%E3%81%AE%E5%99%B4%E6%B0%B4_-_panoramio.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では寒川神社の噴水の写真
@@ -2799,7 +2799,7 @@ places:
     taken: '2014-03-11'
     page: https://commons.wikimedia.org/wiki/File:Plum_Festival_@_Makuyama_Park_(13099097995).jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Plum_Festival_%40_Makuyama_Park_%2813099097995%29.jpg/960px-Plum_Festival_%40_Makuyama_Park_%2813099097995%29.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.1669
@@ -2834,7 +2834,7 @@ places:
     taken: null
     page: https://commons.wikimedia.org/wiki/File:Tataranuma_swan.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Tataranuma_swan.JPG/960px-Tataranuma_swan.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.3
@@ -2869,7 +2869,7 @@ places:
     taken: '2018-04-12'
     page: https://commons.wikimedia.org/wiki/File:Koen-Kami_Station_-_Hakone,_Kanagawa,_Japan_-_DSC07975.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Koen-Kami_Station_-_Hakone%2C_Kanagawa%2C_Japan_-_DSC07975.jpg/960px-Koen-Kami_Station_-_Hakone%2C_Kanagawa%2C_Japan_-_DSC07975.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord:
   - 35.2482
@@ -2892,7 +2892,7 @@ places:
     taken: '2016-07-30'
     page: https://commons.wikimedia.org/wiki/File:Ikuta_Ryokuchi3.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Ikuta_Ryokuchi3.jpg/960px-Ikuta_Ryokuchi3.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6
@@ -2927,7 +2927,7 @@ places:
     taken: '2017'
     page: https://commons.wikimedia.org/wiki/File:Tsurugaoka_Hachimangu_001.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Tsurugaoka_Hachimangu_001.jpg/960px-Tsurugaoka_Hachimangu_001.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.3261
@@ -2949,7 +2949,7 @@ places:
     taken: '2009-11-30'
     page: https://commons.wikimedia.org/wiki/File:Man%27y%C5%8D_Park_-Yugawara_Onsen.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Man%27y%C5%8D_Park_-Yugawara_Onsen.jpg/960px-Man%27y%C5%8D_Park_-Yugawara_Onsen.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.145
@@ -2971,7 +2971,7 @@ places:
     taken: '2013-04-01'
     page: https://commons.wikimedia.org/wiki/File:Daiyuzan_Saijoji_Temple_04.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Daiyuzan_Saijoji_Temple_04.jpg/960px-Daiyuzan_Saijoji_Temple_04.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.3019
@@ -3006,7 +3006,7 @@ places:
     taken: '2006'
     page: https://commons.wikimedia.org/wiki/File:Lake.Shinseiko0.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Lake.Shinseiko0.JPG/960px-Lake.Shinseiko0.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.3603
@@ -3028,7 +3028,7 @@ places:
     taken: '2021-11-26'
     page: https://commons.wikimedia.org/wiki/File:211126_Gora_Park_Hakone_Japan01s3.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/211126_Gora_Park_Hakone_Japan01s3.jpg/960px-211126_Gora_Park_Hakone_Japan01s3.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.2486
@@ -3063,7 +3063,7 @@ places:
     taken: '2017-05-29'
     page: https://commons.wikimedia.org/wiki/File:Kanazawa-Shizen-Koen_Park_07.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Kanazawa-Shizen-Koen_Park_07.jpg/960px-Kanazawa-Shizen-Koen_Park_07.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.3501
@@ -3098,7 +3098,7 @@ places:
     taken: '2023-11-18'
     page: https://commons.wikimedia.org/wiki/File:Autumn_at_Lake_Tanzawa.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Autumn_at_Lake_Tanzawa.jpg/960px-Autumn_at_Lake_Tanzawa.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4133
@@ -3120,7 +3120,7 @@ places:
     taken: '2010-11-20'
     page: https://commons.wikimedia.org/wiki/File:Mt.kobouyama-%E5%BC%98%E6%B3%95%E5%B1%B1-2010-11-20.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Mt.kobouyama-%E5%BC%98%E6%B3%95%E5%B1%B1-2010-11-20.JPG/960px-Mt.kobouyama-%E5%BC%98%E6%B3%95%E5%B1%B1-2010-11-20.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.3751
@@ -3142,7 +3142,7 @@ places:
     taken: '2014-09-21'
     page: https://commons.wikimedia.org/wiki/File:JAP_Hakone_Lake_Ashi_Hotel_de_Yama.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/JAP_Hakone_Lake_Ashi_Hotel_de_Yama.jpg/960px-JAP_Hakone_Lake_Ashi_Hotel_de_Yama.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.2046
@@ -3164,7 +3164,7 @@ places:
     taken: '2024'
     page: https://commons.wikimedia.org/wiki/File:Genjiyama_Park.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Genjiyama_Park.jpg/960px-Genjiyama_Park.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.3248
@@ -3186,7 +3186,7 @@ places:
     taken: '2013-04-26'
     page: https://commons.wikimedia.org/wiki/File:Nakagawa_Onsen.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Nakagawa_Onsen.JPG/960px-Nakagawa_Onsen.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4422
@@ -3234,7 +3234,7 @@ places:
     taken: '2007-04-12'
     page: https://commons.wikimedia.org/wiki/File:Hakone_Sekisho.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Hakone_Sekisho.jpg/960px-Hakone_Sekisho.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.1926
@@ -3256,7 +3256,7 @@ places:
     taken: '2007-04-12'
     page: https://commons.wikimedia.org/wiki/File:Hakone_Sekisho.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Hakone_Sekisho.jpg/960px-Hakone_Sekisho.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord:
   - 35.1926
@@ -3278,7 +3278,7 @@ places:
     taken: '2009'
     page: https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E6%B6%8C%E8%B0%B7_-_panoramio.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/%E5%A4%A7%E6%B6%8C%E8%B0%B7_-_panoramio.jpg/960px-%E5%A4%A7%E6%B6%8C%E8%B0%B7_-_panoramio.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.2419
@@ -3300,7 +3300,7 @@ places:
     taken: '2012-04-08'
     page: https://commons.wikimedia.org/wiki/File:Mitsuike_Park01a.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Mitsuike_Park01a.jpg/960px-Mitsuike_Park01a.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.5229
@@ -3322,7 +3322,7 @@ places:
     taken: '2010-05-03'
     page: https://commons.wikimedia.org/wiki/File:Negishi_forest_park.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Negishi_forest_park.jpg/960px-Negishi_forest_park.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4231
@@ -3344,7 +3344,7 @@ places:
     taken: '2014-11-27'
     page: https://commons.wikimedia.org/wiki/File:Hodogaya_Park_in_Yokohama_Japan.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Hodogaya_Park_in_Yokohama_Japan.JPG/960px-Hodogaya_Park_in_Yokohama_Japan.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4542
@@ -3366,7 +3366,7 @@ places:
     taken: '2009-04-05'
     page: https://commons.wikimedia.org/wiki/File:Kuraki_Park1.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Kuraki_Park1.JPG/960px-Kuraki_Park1.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4054
@@ -3388,7 +3388,7 @@ places:
     taken: '2007-03-24'
     page: https://commons.wikimedia.org/wiki/File:Kanagawa_prefectural_office02s3200.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Kanagawa_prefectural_office02s3200.jpg/960px-Kanagawa_prefectural_office02s3200.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4467
@@ -3410,7 +3410,7 @@ places:
     taken: '2007-11-23'
     page: https://commons.wikimedia.org/wiki/File:Mt.Oyama_from_Mt.Sannoto_01.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Mt.Oyama_from_Mt.Sannoto_01.jpg/960px-Mt.Oyama_from_Mt.Sannoto_01.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4408
@@ -3432,7 +3432,7 @@ places:
     taken: '2005-11-03'
     page: https://commons.wikimedia.org/wiki/File:Mt.Tohnodake_from_sannotoh.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Mt.Tohnodake_from_sannotoh.JPG/960px-Mt.Tohnodake_from_sannotoh.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4542
@@ -3454,7 +3454,7 @@ places:
     taken: '2011-04-19'
     page: https://commons.wikimedia.org/wiki/File:Yokohama_Park.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Yokohama_Park.jpg/960px-Yokohama_Park.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4443
@@ -3489,7 +3489,7 @@ places:
     taken: '2014-02-22'
     page: https://commons.wikimedia.org/wiki/File:The_Osaragi_Jiro_Memorial_musieum_Out.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/The_Osaragi_Jiro_Memorial_musieum_Out.jpg/960px-The_Osaragi_Jiro_Memorial_musieum_Out.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4393
@@ -3524,7 +3524,7 @@ places:
     taken: '2007'
     page: https://commons.wikimedia.org/wiki/File:Hakone-Tozan-Hayakawa-Bridge.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Hakone-Tozan-Hayakawa-Bridge.jpg/960px-Hakone-Tozan-Hayakawa-Bridge.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.2343
@@ -3546,7 +3546,7 @@ places:
     taken: '2008-05-03'
     page: https://commons.wikimedia.org/wiki/File:Zuisenji_Main_Hall_Kamakura.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Zuisenji_Main_Hall_Kamakura.jpg/960px-Zuisenji_Main_Hall_Kamakura.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.3271
@@ -3568,7 +3568,7 @@ places:
     taken: '2008-05-23'
     page: https://commons.wikimedia.org/wiki/File:Kaizo-ji_Kamakura_Main_Hall.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Kaizo-ji_Kamakura_Main_Hall.jpg/960px-Kaizo-ji_Kamakura_Main_Hall.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.3289
@@ -3590,7 +3590,7 @@ places:
     taken: '2009'
     page: https://commons.wikimedia.org/wiki/File:Kakuonji_gate.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Kakuonji_gate.jpg/960px-Kakuonji_gate.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.3319
@@ -3612,7 +3612,7 @@ places:
     taken: 2008-11
     page: https://commons.wikimedia.org/wiki/File:Engakuji-Shariden-M9239.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Engakuji-Shariden-M9239.jpg/960px-Engakuji-Shariden-M9239.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.3377
@@ -3634,7 +3634,7 @@ places:
     taken: '2020'
     page: https://commons.wikimedia.org/wiki/File:Jochi-ji_Main_Hall.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Jochi-ji_Main_Hall.jpg/960px-Jochi-ji_Main_Hall.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.3334
@@ -3656,7 +3656,7 @@ places:
     taken: '2009'
     page: https://commons.wikimedia.org/wiki/File:Kenchoji_Sanmon_2009.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Kenchoji_Sanmon_2009.jpg/960px-Kenchoji_Sanmon_2009.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.3318
@@ -3678,7 +3678,7 @@ places:
     taken: '2007-06-02'
     page: https://commons.wikimedia.org/wiki/File:Hibiya_Park09bs3200.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Hibiya_Park09bs3200.jpg/960px-Hibiya_Park09bs3200.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6715
@@ -3700,7 +3700,7 @@ places:
     taken: null
     page: https://commons.wikimedia.org/wiki/File:2018_Haiden_(Yasukuni_Shrine).jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/2018_Haiden_%28Yasukuni_Shrine%29.jpg/960px-2018_Haiden_%28Yasukuni_Shrine%29.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.694
@@ -3722,7 +3722,7 @@ places:
     taken: '2020'
     page: https://commons.wikimedia.org/wiki/File:File%E3%83%95%E3%83%A6%E3%82%B6%E3%82%AF%E3%83%A9_%E7%9A%87%E5%B1%85%E6%9D%B1%E5%BE%A1%E8%8B%91%E3%81%A7%E6%92%AE%E5%BD%B1_-Pcs34560_IMG31626.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/File%E3%83%95%E3%83%A6%E3%82%B6%E3%82%AF%E3%83%A9_%E7%9A%87%E5%B1%85%E6%9D%B1%E5%BE%A1%E8%8B%91%E3%81%A7%E6%92%AE%E5%BD%B1_-Pcs34560_IMG31626.jpg/960px-File%E3%83%95%E3%83%A6%E3%82%B6%E3%82%AF%E3%83%A9_%E7%9A%87%E5%B1%85%E6%9D%B1%E5%BE%A1%E8%8B%91%E3%81%A7%E6%92%AE%E5%BD%B1_-Pcs34560_IMG31626.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6875
@@ -3745,7 +3745,7 @@ places:
     taken: '2008-07-02'
     page: https://commons.wikimedia.org/wiki/File:Kitanomaru_Park_01.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Kitanomaru_Park_01.jpg/960px-Kitanomaru_Park_01.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6915
@@ -3767,7 +3767,7 @@ places:
     taken: '2023-04-10'
     page: https://commons.wikimedia.org/wiki/File:Cherry_blossom_in_Hama-rikyu_garden_in_Tokyo_3.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Cherry_blossom_in_Hama-rikyu_garden_in_Tokyo_3.jpg/960px-Cherry_blossom_in_Hama-rikyu_garden_in_Tokyo_3.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord:
   - 35.66
@@ -3789,7 +3789,7 @@ places:
     taken: '2013-06-27'
     page: https://commons.wikimedia.org/wiki/File:Tokyo_Tower_(9155613789).jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Tokyo_Tower_%289155613789%29.jpg/960px-Tokyo_Tower_%289155613789%29.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6561
@@ -3811,7 +3811,7 @@ places:
     taken: '2014-04-14'
     page: https://commons.wikimedia.org/wiki/File:Pond_-_Institute_for_Nature_Study,_Tokyo_-_DSC02096.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Pond_-_Institute_for_Nature_Study%2C_Tokyo_-_DSC02096.JPG/960px-Pond_-_Institute_for_Nature_Study%2C_Tokyo_-_DSC02096.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.636
@@ -3833,7 +3833,7 @@ places:
     taken: null
     page: https://commons.wikimedia.org/wiki/File:Tokyo_Metropolitan_Teien_Art_Museum.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Tokyo_Metropolitan_Teien_Art_Museum.jpg/960px-Tokyo_Metropolitan_Teien_Art_Museum.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6369
@@ -3855,7 +3855,7 @@ places:
     taken: '2011-06-14'
     page: https://commons.wikimedia.org/wiki/File:Arisugawa2.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Arisugawa2.jpg/960px-Arisugawa2.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.652
@@ -3877,7 +3877,7 @@ places:
     taken: '2013-07-02'
     page: https://commons.wikimedia.org/wiki/File:Kyu_Shiba_Rikyu_Garden_(9195439423).jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Kyu_Shiba_Rikyu_Garden_%289195439423%29.jpg/960px-Kyu_Shiba_Rikyu_Garden_%289195439423%29.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.655
@@ -3912,7 +3912,7 @@ places:
     taken: '2009'
     page: https://commons.wikimedia.org/wiki/File:%E8%88%9E%E5%B2%A1%E5%85%AC%E5%9C%92_-_panoramio.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/%E8%88%9E%E5%B2%A1%E5%85%AC%E5%9C%92_-_panoramio.jpg/960px-%E8%88%9E%E5%B2%A1%E5%85%AC%E5%9C%92_-_panoramio.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4
@@ -3936,7 +3936,7 @@ places:
     taken: '2011-10-29'
     page: https://commons.wikimedia.org/wiki/File:Pond_in_Yatoyama.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Pond_in_Yatoyama.jpg/960px-Pond_in_Yatoyama.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.5
@@ -3973,7 +3973,7 @@ places:
     taken: '2008-09-14'
     page: https://commons.wikimedia.org/wiki/File:Mizumoto-koen_001,Katsushika,Tokyo.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Mizumoto-koen_001%2CKatsushika%2CTokyo.JPG/960px-Mizumoto-koen_001%2CKatsushika%2CTokyo.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.8
@@ -3997,7 +3997,7 @@ places:
     taken: '2007-04-30'
     page: https://commons.wikimedia.org/wiki/File:Nerima_Syakujii_park_sampoji_pond.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Nerima_Syakujii_park_sampoji_pond.jpg/960px-Nerima_Syakujii_park_sampoji_pond.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7
@@ -4019,7 +4019,7 @@ places:
     taken: '2019-07-17'
     page: https://commons.wikimedia.org/wiki/File:Courtyard_of_Meiji_Shrine_20190717.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Courtyard_of_Meiji_Shrine_20190717.jpg/960px-Courtyard_of_Meiji_Shrine_20190717.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7
@@ -4057,7 +4057,7 @@ places:
     taken: '2023-03-25'
     page: https://commons.wikimedia.org/wiki/File:Cherry_blossoms_at_Inokashira_Park.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Cherry_blossoms_at_Inokashira_Park.jpg/960px-Cherry_blossoms_at_Inokashira_Park.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7
@@ -4079,7 +4079,7 @@ places:
     taken: '2010-06-29'
     page: https://commons.wikimedia.org/wiki/File:Tiba_Koen-3.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Tiba_Koen-3.JPG/960px-Tiba_Koen-3.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6206
@@ -4101,7 +4101,7 @@ places:
     taken: '2019-05-18'
     page: https://commons.wikimedia.org/wiki/File:Shimizu_Park_(Noda)_201905.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Shimizu_Park_%28Noda%29_201905.jpg/960px-Shimizu_Park_%28Noda%29_201905.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.9598
@@ -4124,7 +4124,7 @@ places:
     taken: '2009-04-19'
     page: https://commons.wikimedia.org/wiki/File:Hikarigaoka_Park.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Hikarigaoka_Park.jpg/960px-Hikarigaoka_Park.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.8
@@ -4146,7 +4146,7 @@ places:
     taken: '2008-04-29'
     page: https://commons.wikimedia.org/wiki/File:Kinuta_Park_04.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/8/8b/Kinuta_Park_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6302
@@ -4168,7 +4168,7 @@ places:
     taken: '2009'
     page: https://commons.wikimedia.org/wiki/File:Rinshi_no_mori_park_meguro_shinagawa.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Rinshi_no_mori_park_meguro_shinagawa.JPG/960px-Rinshi_no_mori_park_meguro_shinagawa.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6249
@@ -4203,7 +4203,7 @@ places:
     taken: '2011-09-15'
     page: https://commons.wikimedia.org/wiki/File:Kibaparkview-andskytree-2011.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Kibaparkview-andskytree-2011.jpg/960px-Kibaparkview-andskytree-2011.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6763
@@ -4225,7 +4225,7 @@ places:
     taken: '2010-04-07'
     page: https://commons.wikimedia.org/wiki/File:Johoku-Chuo-Park-2010.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Johoku-Chuo-Park-2010.jpg/960px-Johoku-Chuo-Park-2010.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7567
@@ -4247,7 +4247,7 @@ places:
     taken: 2008-04
     page: https://commons.wikimedia.org/wiki/File:Toneri-park.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Toneri-park.jpg/960px-Toneri-park.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.799
@@ -4269,7 +4269,7 @@ places:
     taken: '2005'
     page: https://commons.wikimedia.org/wiki/File:HakoneYama2005-6ToyamaKoen.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/HakoneYama2005-6ToyamaKoen.jpg/960px-HakoneYama2005-6ToyamaKoen.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7053
@@ -4291,7 +4291,7 @@ places:
     taken: '2012'
     page: https://commons.wikimedia.org/wiki/File:%E9%83%BD%E7%AB%8B%E5%A4%A7%E6%B3%89%E4%B8%AD%E5%A4%AE%E5%85%AC%E5%9C%92%E3%81%AE%E5%86%AC_-_panoramio.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/%E9%83%BD%E7%AB%8B%E5%A4%A7%E6%B3%89%E4%B8%AD%E5%A4%AE%E5%85%AC%E5%9C%92%E3%81%AE%E5%86%AC_-_panoramio.jpg/960px-%E9%83%BD%E7%AB%8B%E5%A4%A7%E6%B3%89%E4%B8%AD%E5%A4%AE%E5%85%AC%E5%9C%92%E3%81%AE%E5%86%AC_-_panoramio.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.775
@@ -4313,7 +4313,7 @@ places:
     taken: '2021'
     page: https://commons.wikimedia.org/wiki/File:%E8%98%86%E8%8A%B1%E6%81%92%E6%98%A5%E5%9C%92_11.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/%E8%98%86%E8%8A%B1%E6%81%92%E6%98%A5%E5%9C%92_11.jpg/960px-%E8%98%86%E8%8A%B1%E6%81%92%E6%98%A5%E5%9C%92_11.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6622
@@ -4335,7 +4335,7 @@ places:
     taken: '2021'
     page: https://commons.wikimedia.org/wiki/File:Cherry_blossom_at_Yoyogi_Park_during_covid-19_2.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Cherry_blossom_at_Yoyogi_Park_during_covid-19_2.jpg/960px-Cherry_blossom_at_Yoyogi_Park_during_covid-19_2.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.672
@@ -4357,7 +4357,7 @@ places:
     taken: '2009'
     page: https://commons.wikimedia.org/wiki/File:Komazawa_1.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/6/6e/Komazawa_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6251
@@ -4379,7 +4379,7 @@ places:
     taken: '2007-04-08'
     page: https://commons.wikimedia.org/wiki/File:Koganei-Park.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Koganei-Park.jpg/960px-Koganei-Park.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7158
@@ -4401,7 +4401,7 @@ places:
     taken: '2011'
     page: https://commons.wikimedia.org/wiki/File:Minamiasakawa-bashi_-01.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Minamiasakawa-bashi_-01.jpg/960px-Minamiasakawa-bashi_-01.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6491
@@ -4423,7 +4423,7 @@ places:
     taken: 2006-01
     page: https://commons.wikimedia.org/wiki/File:Fuchunomorikoen.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Fuchunomorikoen.jpg/960px-Fuchunomorikoen.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.675
@@ -4445,7 +4445,7 @@ places:
     taken: null
     page: https://commons.wikimedia.org/wiki/File:Hakenandaze.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/5/5f/Hakenandaze.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.688
@@ -4467,7 +4467,7 @@ places:
     taken: '2019'
     page: https://commons.wikimedia.org/wiki/File:Higashiyamato-Minami_Park.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Higashiyamato-Minami_Park.jpg/960px-Higashiyamato-Minami_Park.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7343
@@ -4489,7 +4489,7 @@ places:
     taken: 2010-09
     page: https://commons.wikimedia.org/wiki/File:Sayama_Park,_Higashiyamato,_Tokyo,_Japan.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/9/94/Sayama_Park%2C_Higashiyamato%2C_Tokyo%2C_Japan.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7616
@@ -4511,7 +4511,7 @@ places:
     taken: '2024-07-06'
     page: https://commons.wikimedia.org/wiki/File:Orthetrum_melania_melania_-_WATANABE_Hitoshi_%E6%B8%A1%E8%BE%BA%E4%BB%81_-_403613814.jpeg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Orthetrum_melania_melania_-_WATANABE_Hitoshi_%E6%B8%A1%E8%BE%BA%E4%BB%81_-_403613814.jpeg/960px-Orthetrum_melania_melania_-_WATANABE_Hitoshi_%E6%B8%A1%E8%BE%BA%E4%BB%81_-_403613814.jpeg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: ファイル名ではトンボの写真
@@ -4531,7 +4531,7 @@ places:
     taken: '2009-11-01'
     page: https://commons.wikimedia.org/wiki/File:Satoyamaminkah.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Satoyamaminkah.JPG/960px-Satoyamaminkah.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7659
@@ -4569,7 +4569,7 @@ places:
     taken: '2011-06-29'
     page: https://commons.wikimedia.org/wiki/File:Mukojima1.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Mukojima1.jpg/960px-Mukojima1.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7242
@@ -4591,7 +4591,7 @@ places:
     taken: '2011-06-24'
     page: https://commons.wikimedia.org/wiki/File:Tonogayato1.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Tonogayato1.jpg/960px-Tonogayato1.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.699
@@ -4613,7 +4613,7 @@ places:
     taken: '2010'
     page: https://commons.wikimedia.org/wiki/File:Former_Iwasaki_Family_House_and_Garden_2010.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Former_Iwasaki_Family_House_and_Garden_2010.jpg/960px-Former_Iwasaki_Family_House_and_Garden_2010.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7097
@@ -4635,7 +4635,7 @@ places:
     taken: null
     page: https://commons.wikimedia.org/wiki/File:Kiyosumi-1.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Kiyosumi-1.JPG/960px-Kiyosumi-1.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6799
@@ -4659,7 +4659,7 @@ places:
     taken: '2003-04-01'
     page: https://commons.wikimedia.org/wiki/File:Cherry_blossoms_Yakushiike_Park.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Cherry_blossoms_Yakushiike_Park.jpg/960px-Cherry_blossoms_Yakushiike_Park.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.5789
@@ -4682,7 +4682,7 @@ places:
     taken: '2024'
     page: https://commons.wikimedia.org/wiki/File:Mount_Takao_hike_in_January_9.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Mount_Takao_hike_in_January_9.jpg/960px-Mount_Takao_hike_in_January_9.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6253
@@ -4706,7 +4706,7 @@ places:
     taken: '2008-11-22'
     page: https://commons.wikimedia.org/wiki/File:Mt.Hinode.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/9/9c/Mt.Hinode.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では日の出山の写真
@@ -4739,7 +4739,7 @@ places:
     taken: '2014-04-11'
     page: https://commons.wikimedia.org/wiki/File:Kegon_Taki.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Kegon_Taki.jpg/960px-Kegon_Taki.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.7379
@@ -4761,7 +4761,7 @@ places:
     taken: '2012-08-03'
     page: https://commons.wikimedia.org/wiki/File:120803_Narita-san_Shinsho-ji_Narita_Chiba_pref_Japan01n.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/120803_Narita-san_Shinsho-ji_Narita_Chiba_pref_Japan01n.jpg/960px-120803_Narita-san_Shinsho-ji_Narita_Chiba_pref_Japan01n.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7861
@@ -4783,7 +4783,7 @@ places:
     taken: '2010-01-02'
     page: https://commons.wikimedia.org/wiki/File:Kasama-RD-2Feb2010.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/6/6f/Kasama-RD-2Feb2010.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.3861
@@ -4805,7 +4805,7 @@ places:
     taken: '2011-10-23'
     page: https://commons.wikimedia.org/wiki/File:Svinekotelet_(6294318720).jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Svinekotelet_%286294318720%29.jpg/960px-Svinekotelet_%286294318720%29.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では料理の写真らしい。すすめない
@@ -4825,7 +4825,7 @@ places:
     taken: '2018-09-12'
     page: https://commons.wikimedia.org/wiki/File:Daiho_Hachiman-gu_Honden.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Daiho_Hachiman-gu_Honden.jpg/960px-Daiho_Hachiman-gu_Honden.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.2047
@@ -4847,7 +4847,7 @@ places:
     taken: '2016-05-07'
     page: https://commons.wikimedia.org/wiki/File:Ibaraki_Flower_Park_20160507.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Ibaraki_Flower_Park_20160507.jpg/960px-Ibaraki_Flower_Park_20160507.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.2128
@@ -4884,7 +4884,7 @@ places:
     taken: '2013-09-29'
     page: https://commons.wikimedia.org/wiki/File:Akebono-kodomonomori-park,hanno.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Akebono-kodomonomori-park%2Channo.JPG/960px-Akebono-kodomonomori-park%2Channo.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.8305
@@ -4922,7 +4922,7 @@ places:
     taken: '2010-05-14'
     page: https://commons.wikimedia.org/wiki/File:Kandatenjinja_shrine.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Kandatenjinja_shrine.JPG/960px-Kandatenjinja_shrine.JPG
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では別の神社の写真。すすめない
@@ -4943,7 +4943,7 @@ places:
     taken: '2010-05-14'
     page: https://commons.wikimedia.org/wiki/File:Kandatenjinja_shrine.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Kandatenjinja_shrine.JPG/960px-Kandatenjinja_shrine.JPG
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では別の神社の写真。すすめない
@@ -4964,7 +4964,7 @@ places:
     taken: '2010-05-14'
     page: https://commons.wikimedia.org/wiki/File:Kandatenjinja_shrine.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Kandatenjinja_shrine.JPG/960px-Kandatenjinja_shrine.JPG
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では別の神社の写真。すすめない
@@ -4984,7 +4984,7 @@ places:
     taken: '2007'
     page: https://commons.wikimedia.org/wiki/File:EneosGasStation.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/EneosGasStation.JPG/960px-EneosGasStation.JPG
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名ではガソリンスタンドの写真。すすめない
@@ -5004,7 +5004,7 @@ places:
     taken: '2014'
     page: https://commons.wikimedia.org/wiki/File:(Other),_Narusawa,_Minamitsuru_District,_Yamanashi_Prefecture_401-0320,_Japan_-_panoramio_(9).jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/%28Other%29%2C_Narusawa%2C_Minamitsuru_District%2C_Yamanashi_Prefecture_401-0320%2C_Japan_-_panoramio_%289%29.jpg/960px-%28Other%29%2C_Narusawa%2C_Minamitsuru_District%2C_Yamanashi_Prefecture_401-0320%2C_Japan_-_panoramio_%289%29.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)
@@ -5024,7 +5024,7 @@ places:
     taken: '2025-11-11'
     page: https://commons.wikimedia.org/wiki/File:Fujiyoshida_-_Fujiyoshida6774.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Fujiyoshida_-_Fujiyoshida6774.jpg/960px-Fujiyoshida_-_Fujiyoshida6774.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)
@@ -5044,7 +5044,7 @@ places:
     taken: '2025-11-11'
     page: https://commons.wikimedia.org/wiki/File:Fujiyoshida_-_Fujiyoshida6774.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Fujiyoshida_-_Fujiyoshida6774.jpg/960px-Fujiyoshida_-_Fujiyoshida6774.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)
@@ -5065,7 +5065,7 @@ places:
     taken: '2025-11-11'
     page: https://commons.wikimedia.org/wiki/File:Fujiyoshida_-_Fujiyoshida6774.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Fujiyoshida_-_Fujiyoshida6774.jpg/960px-Fujiyoshida_-_Fujiyoshida6774.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)
@@ -5086,7 +5086,7 @@ places:
     taken: '2014'
     page: https://commons.wikimedia.org/wiki/File:Yamanaka,_Yamanakako,_Minamitsuru_District,_Yamanashi_Prefecture_401-0501,_Japan_-_panoramio_(2).jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Yamanaka%2C_Yamanakako%2C_Minamitsuru_District%2C_Yamanashi_Prefecture_401-0501%2C_Japan_-_panoramio_%282%29.jpg/960px-Yamanaka%2C_Yamanakako%2C_Minamitsuru_District%2C_Yamanashi_Prefecture_401-0501%2C_Japan_-_panoramio_%282%29.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)
@@ -5107,7 +5107,7 @@ places:
     taken: '2008-10-12'
     page: https://commons.wikimedia.org/wiki/File:Lake_Yamanaka_from_Prefectural_Road.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Lake_Yamanaka_from_Prefectural_Road.JPG/960px-Lake_Yamanaka_from_Prefectural_Road.JPG
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4167
@@ -5181,7 +5181,7 @@ places:
     taken: '2010'
     page: https://commons.wikimedia.org/wiki/File:Musashi_Kyuryo_Nationnal_Government_Park_South_Gate_1.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Musashi_Kyuryo_Nationnal_Government_Park_South_Gate_1.JPG/960px-Musashi_Kyuryo_Nationnal_Government_Park_South_Gate_1.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.0863
@@ -5203,7 +5203,7 @@ places:
     taken: '2025'
     page: https://commons.wikimedia.org/wiki/File:Seibu_4000_series_box_seat_and_its_surroundings_Tc4017_20250213-DSC_2456.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Seibu_4000_series_box_seat_and_its_surroundings_Tc4017_20250213-DSC_2456.jpg/960px-Seibu_4000_series_box_seat_and_its_surroundings_Tc4017_20250213-DSC_2456.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では電車の座席の写真。すすめない
@@ -5223,7 +5223,7 @@ places:
     taken: '2025'
     page: https://commons.wikimedia.org/wiki/File:Seibu_4000_series_box_seat_and_its_surroundings_Tc4017_20250213-DSC_2456.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Seibu_4000_series_box_seat_and_its_surroundings_Tc4017_20250213-DSC_2456.jpg/960px-Seibu_4000_series_box_seat_and_its_surroundings_Tc4017_20250213-DSC_2456.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord: null
   note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では電車の座席の写真。すすめない
@@ -5243,7 +5243,7 @@ places:
     taken: '2019-07-03'
     page: https://commons.wikimedia.org/wiki/File:Moominvalley_Park_2019e.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Moominvalley_Park_2019e.jpg/960px-Moominvalley_Park_2019e.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.8725
@@ -5265,7 +5265,7 @@ places:
     taken: '2013-05-04'
     page: https://commons.wikimedia.org/wiki/File:Omiya_park_002.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Omiya_park_002.JPG/960px-Omiya_park_002.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.919
@@ -5300,7 +5300,7 @@ places:
     taken: '2007-04-15'
     page: https://commons.wikimedia.org/wiki/File:View_from_Mt.Jinba_07-4_01.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/View_from_Mt.Jinba_07-4_01.jpg/960px-View_from_Mt.Jinba_07-4_01.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6522
@@ -5324,7 +5324,7 @@ places:
     taken: null
     page: https://commons.wikimedia.org/wiki/File:Sayama-from-rokudousan.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Sayama-from-rokudousan.JPG/960px-Sayama-from-rokudousan.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7817
@@ -5359,7 +5359,7 @@ places:
     taken: '2011-10-04'
     page: https://commons.wikimedia.org/wiki/File:Kawajima_Oppe_River_And_Spider_Lily_1.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Kawajima_Oppe_River_And_Spider_Lily_1.jpg/960px-Kawajima_Oppe_River_And_Spider_Lily_1.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.0
@@ -5381,7 +5381,7 @@ places:
     taken: '2010-07-10'
     page: https://commons.wikimedia.org/wiki/File:Saitama_Akigase_Park_1.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Saitama_Akigase_Park_1.JPG/960px-Saitama_Akigase_Park_1.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.8
@@ -5429,7 +5429,7 @@ places:
     taken: '2022-09-14'
     page: https://commons.wikimedia.org/wiki/File:Kasai_Marine_Park_2022.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Kasai_Marine_Park_2022.jpg/960px-Kasai_Marine_Park_2022.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6
@@ -5451,7 +5451,7 @@ places:
     taken: '2013-11-14'
     page: https://commons.wikimedia.org/wiki/File:Chichibu_Muse-Park1.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Chichibu_Muse-Park1.JPG/960px-Chichibu_Muse-Park1.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.9917
@@ -5473,7 +5473,7 @@ places:
     taken: '2014-04-14'
     page: https://commons.wikimedia.org/wiki/File:Pond_-_Institute_for_Nature_Study,_Tokyo_-_DSC02096.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Pond_-_Institute_for_Nature_Study%2C_Tokyo_-_DSC02096.JPG/960px-Pond_-_Institute_for_Nature_Study%2C_Tokyo_-_DSC02096.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6
@@ -5495,7 +5495,7 @@ places:
     taken: 2009-04
     page: https://commons.wikimedia.org/wiki/File:Kameido_chuo_park_entrance_koto_tokyo_2009.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Kameido_chuo_park_entrance_koto_tokyo_2009.JPG/960px-Kameido_chuo_park_entrance_koto_tokyo_2009.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7012
@@ -5612,7 +5612,7 @@ places:
     taken: '2009'
     page: https://commons.wikimedia.org/wiki/File:%E8%8A%B1%E3%81%AE%E9%83%BD%E5%85%AC%E5%9C%92_-_panoramio.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/%E8%8A%B1%E3%81%AE%E9%83%BD%E5%85%AC%E5%9C%92_-_panoramio.jpg/960px-%E8%8A%B1%E3%81%AE%E9%83%BD%E5%85%AC%E5%9C%92_-_panoramio.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.4403
@@ -5673,7 +5673,7 @@ places:
     taken: '2014-06-11'
     page: https://commons.wikimedia.org/wiki/File:Hanegikouen-Umebayashi.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Hanegikouen-Umebayashi.jpg/960px-Hanegikouen-Umebayashi.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6581
@@ -5695,7 +5695,7 @@ places:
     taken: null
     page: https://commons.wikimedia.org/wiki/File:Okunikko.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/c/ce/Okunikko.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.8
@@ -5743,7 +5743,7 @@ places:
     taken: '2009-11-03'
     page: https://commons.wikimedia.org/wiki/File:Yuuyake_Koyake_Fureainosato_1.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/0/09/Yuuyake_Koyake_Fureainosato_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6696
@@ -5765,7 +5765,7 @@ places:
     taken: '2019-04-06'
     page: https://commons.wikimedia.org/wiki/File:Garden_and_Hotel_of_Chinzan-s%C5%8D_01_-_Apr_6,_2019.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Garden_and_Hotel_of_Chinzan-s%C5%8D_01_-_Apr_6%2C_2019.jpg/960px-Garden_and_Hotel_of_Chinzan-s%C5%8D_01_-_Apr_6%2C_2019.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7111
@@ -5787,7 +5787,7 @@ places:
     taken: '2002-09-20'
     page: https://commons.wikimedia.org/wiki/File:Yaho_Tenmangu.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Yaho_Tenmangu.jpg/960px-Yaho_Tenmangu.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.6802
@@ -5809,7 +5809,7 @@ places:
     taken: '2009-05-04'
     page: https://commons.wikimedia.org/wiki/File:Sugaonuma.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Sugaonuma.JPG/960px-Sugaonuma.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 36.0
@@ -5857,7 +5857,7 @@ places:
     taken: '2026-11-11'
     page: https://commons.wikimedia.org/wiki/File:Shinobazu_Pond_(left_side;_Ueno_Zoo).jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Shinobazu_Pond_%28left_side%3B_Ueno_Zoo%29.jpg/960px-Shinobazu_Pond_%28left_side%3B_Ueno_Zoo%29.jpg
-  status: candidate
+  status: rejected
   checked: '2026-12-17'
   wikidata_coord:
   - 35.7
@@ -5892,7 +5892,7 @@ places:
     taken: '2010-06-19'
     page: https://commons.wikimedia.org/wiki/File:Izuminomori_Park_01.jpg
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Izuminomori_Park_01.jpg/960px-Izuminomori_Park_01.jpg
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.5
@@ -5940,7 +5940,7 @@ places:
     taken: '2008-06-01'
     page: https://commons.wikimedia.org/wiki/File:Arakawa1_Adjustment_Pond_Saiko.JPG
     image_url: https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Arakawa1_Adjustment_Pond_Saiko.JPG/960px-Arakawa1_Adjustment_Pond_Saiko.JPG
-  status: candidate
+  status: approved
   checked: '2026-12-17'
   wikidata_coord:
   - 35.8

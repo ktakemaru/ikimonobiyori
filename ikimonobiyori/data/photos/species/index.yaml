@@ -1,0 +1,236 @@
+# 種のアイコンの情報(tools/place_photos.py publish が書く)
+species:
+- taxon_id: 2599
+  name: カワセミ
+  attribution: (c) Frank Sengpiel, some rights reserved (CC BY), uploaded by Frank Sengpiel
+  license: CC BY
+  photo_page: https://www.inaturalist.org/photos/33183952
+  source: null
+- taxon_id: 3731
+  name: ヘラサギ
+  attribution: Andreas Trepte
+  license: CC BY-SA 2.5
+  photo_page: https://commons.wikimedia.org/wiki/File:Eurasian_Spoonbill.jpg
+  source: wikimedia_commons
+- taxon_id: 4208
+  name: カンムリカイツブリ
+  attribution: Alpsdake
+  license: CC BY-SA 4.0
+  photo_page: https://commons.wikimedia.org/wiki/File:Podiceps_cristatus_in_winter_plumage_swimming.jpg
+  source: wikimedia_commons
+- taxon_id: 6916
+  name: オオハクチョウ
+  attribution: (c) Austin 0201, some rights reserved (CC BY), uploaded by Austin 0201
+  license: CC BY
+  photo_page: https://www.inaturalist.org/photos/13096818
+  source: null
+- taxon_id: 6917
+  name: コハクチョウ
+  attribution: Maga-chan
+  license: CC BY-SA 2.5
+  photo_page: https://commons.wikimedia.org/wiki/File:Cygnus_bewickii_01.jpg
+  source: wikimedia_commons
+- taxon_id: 6933
+  name: オナガガモ
+  attribution: (c) Matt Felperin, some rights reserved (CC BY), uploaded by Matt Felperin
+  license: CC BY
+  photo_page: https://www.inaturalist.org/photos/353707196
+  source: null
+- taxon_id: 7045
+  name: ホシハジロ
+  attribution: Tony Hisgett from Birmingham, UK
+  license: CC BY 2.0
+  photo_page: https://commons.wikimedia.org/wiki/File:Aythya_ferina_Sandwell_2.jpg
+  source: wikimedia_commons
+- taxon_id: 7046
+  name: キンクロハジロ
+  attribution: (c) Katja Schulz, some rights reserved (CC BY)
+  license: CC BY
+  photo_page: https://www.inaturalist.org/photos/6183058
+  source: null
+- taxon_id: 7047
+  name: スズガモ
+  attribution: MPF
+  license: CC BY-SA 4.0
+  photo_page: https://commons.wikimedia.org/wiki/File:2017-03-24_Aythya_marila,_male,_Killingworth_Lake,_Northumberland_20.jpg
+  source: wikimedia_commons
+- taxon_id: 12779
+  name: シロハラ
+  attribution: Alpsdake
+  license: CC BY-SA 3.0
+  photo_page: https://commons.wikimedia.org/wiki/File:Turdus_pallidus_(0s2).JPG
+  source: wikimedia_commons
+- taxon_id: 12993
+  name: ジョウビタキ
+  attribution: Laitche
+  license: CC BY-SA 4.0
+  photo_page: https://commons.wikimedia.org/wiki/File:Daurian_redstart_at_Daisen_Park_in_Osaka,_January_2016.jpg
+  source: wikimedia_commons
+- taxon_id: 47352
+  name: ソメイヨシノ
+  attribution: Laitche
+  license: CC BY-SA 4.0
+  photo_page: https://commons.wikimedia.org/wiki/File:Cherry_blossoms_(Somei_Yoshino),_Nagai_Botanical_Garden,_April_2026_-1488.jpg
+  source: wikimedia_commons
+- taxon_id: 48651
+  name: キバナコスモス
+  attribution: (c) Ricard Busquets Reverte, some rights reserved (CC BY)
+  license: CC BY
+  photo_page: https://www.inaturalist.org/photos/252803684
+  source: null
+- taxon_id: 49080
+  name: ロウバイ
+  attribution: (c) Se Lena, some rights reserved (CC BY)
+  license: CC BY
+  photo_page: https://www.inaturalist.org/photos/30809152
+  source: null
+- taxon_id: 56027
+  name: スイセン
+  attribution: (c) Katerina Kalogerini, some rights reserved (CC BY)
+  license: CC BY
+  photo_page: https://www.inaturalist.org/photos/57095781
+  source: null
+- taxon_id: 57983
+  name: ヒマワリ
+  attribution: George Chernilevsky
+  license: CC BY 4.0
+  photo_page: https://commons.wikimedia.org/wiki/File:Sunflower_head_2026_G1.jpg
+  source: wikimedia_commons
+- taxon_id: 63512
+  name: イロハモミジ
+  attribution: (c) Katja Schulz, some rights reserved (CC BY)
+  license: CC BY
+  photo_page: https://www.inaturalist.org/photos/5641007
+  source: null
+- taxon_id: 68562
+  name: コスモス
+  attribution: (c) Irving Merino, some rights reserved (CC BY)
+  license: CC BY
+  photo_page: https://www.inaturalist.org/photos/581132569
+  source: null
+- taxon_id: 68884
+  name: シバザクラ
+  attribution: no rights reserved
+  license: CC0
+  photo_page: https://www.inaturalist.org/photos/270605701
+  source: null
+- taxon_id: 82814
+  name: ハス
+  attribution: Peripitus
+  license: CC BY-SA 4.0
+  photo_page: https://commons.wikimedia.org/wiki/File:Nelumno_nucifera_open_flower_-_botanic_garden_adelaide2.jpg
+  source: wikimedia_commons
+- taxon_id: 83056
+  name: ツバキ
+  attribution: 些細な日常
+  license: CC BY-SA 4.0
+  photo_page: https://commons.wikimedia.org/wiki/File:Camellia-japonica.jpg
+  source: wikimedia_commons
+- taxon_id: 122034
+  name: アジサイ
+  attribution: (c) Louis Imbeau, some rights reserved (CC BY)
+  license: CC BY
+  photo_page: https://www.inaturalist.org/photos/308072793
+  source: null
+- taxon_id: 126549
+  name: サザンカ
+  attribution: Chihiro H
+  license: CC BY 3.0
+  photo_page: https://commons.wikimedia.org/wiki/File:Camellia_Sasanqua_%E3%82%B5%E3%82%B6%E3%83%B3%E3%82%AB_(130802011).jpeg
+  source: wikimedia_commons
+- taxon_id: 129054
+  name: チューリップ
+  attribution: (c) Rebecca Ray, some rights reserved (CC BY)
+  license: CC BY
+  photo_page: https://www.inaturalist.org/photos/38071897
+  source: null
+- taxon_id: 143786
+  name: カラマツ
+  attribution: Famartin
+  license: CC BY-SA 4.0
+  photo_page: https://commons.wikimedia.org/wiki/File:2024-12-14_14_28_53_View_up_into_the_canopy_of_a_Larch_tree_changing_color_in_late_autumn_along_Mountain_View_Road_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg
+  source: wikimedia_commons
+- taxon_id: 144455
+  name: ダイサギ
+  attribution: Bernard DUPONT from FRANCE
+  license: CC BY-SA 2.0
+  photo_page: https://commons.wikimedia.org/wiki/File:Great_Egret_(Ardea_alba)_(25562005404).jpg
+  source: wikimedia_commons
+- taxon_id: 159194
+  name: コキア
+  attribution: Abasaa
+  license: Public domain
+  photo_page: https://commons.wikimedia.org/wiki/File:Miharashi_no_Oka_(Hitachi_Seaside_Park)_01.JPG
+  source: wikimedia_commons
+- taxon_id: 164125
+  name: ハナショウブ
+  attribution: (c) Fyodor Pudovikov, some rights reserved (CC BY)
+  license: CC BY
+  photo_page: https://www.inaturalist.org/photos/179131407
+  source: null
+- taxon_id: 164975
+  name: ヒガンバナ
+  attribution: (c) Eamon Corbett, some rights reserved (CC BY)
+  license: CC BY
+  photo_page: https://www.inaturalist.org/photos/24698945
+  source: null
+- taxon_id: 452218
+  name: ドウダンツツジ
+  attribution: (c) KENPEI, some rights reserved (CC BY-SA)
+  license: CC BY-SA
+  photo_page: https://www.inaturalist.org/photos/47878805
+  source: null
+- taxon_id: 1115097
+  name: ニッコウキスゲ
+  attribution: (c) Timur Kalininsky, some rights reserved (CC BY)
+  license: CC BY
+  photo_page: https://www.inaturalist.org/photos/543603630
+  source: null
+- taxon_id: 1437975
+  name: ゲンジボタル
+  attribution: (c) Alpsdake, some rights reserved (CC BY-SA)
+  license: CC BY-SA
+  photo_page: https://www.inaturalist.org/photos/106789789
+  source: null
+- taxon_id: 1579015
+  name: オオタカ
+  attribution: Norbert Kenntner, Berlin
+  license: CC BY-SA 3.0
+  photo_page: https://commons.wikimedia.org/wiki/File:Northern_Goshawk_ad_M2.jpg
+  source: wikimedia_commons
+- taxon_id: 9436905921
+  name: ウメ
+  attribution: Laitche
+  license: CC BY-SA 4.0
+  photo_page: https://commons.wikimedia.org/wiki/File:Flowers_of_Prunus_mume_(Armeniaca_mume)_at_Nagai_Park,_January_2024_-_1221_(2).jpg
+  source: wikimedia_commons
+- taxon_id: 9527853638
+  name: ネモフィラ
+  attribution: Cliff Hutson
+  license: CC BY 2.5
+  photo_page: https://commons.wikimedia.org/wiki/File:Baby_Blue_Eyes_o.jpg
+  source: wikimedia_commons
+- taxon_id: 11265481619
+  name: ジュウガツザクラ
+  attribution: Photo by David J. Stang
+  license: CC BY-SA 4.0
+  photo_page: https://commons.wikimedia.org/wiki/File:Prunus_subhirtella_Autumnalis_13zz.jpg
+  source: wikimedia_commons
+- taxon_id: 12085307497
+  name: カワヅザクラ
+  attribution: Arashiyama
+  license: CC BY-SA 3.0
+  photo_page: https://commons.wikimedia.org/wiki/File:%27Kawazu-zakura%27_2012.jpg
+  source: wikimedia_commons
+- taxon_id: 12297410787
+  name: フユザクラ
+  attribution: Arashiyama
+  license: CC BY-SA 3.0
+  photo_page: https://commons.wikimedia.org/wiki/File:Fuyu-zakura,_%E2%80%99Cerasus_%C3%97_parvifolia_%E2%80%98Fuyu-zakura.JPG
+  source: wikimedia_commons
+- taxon_id: 12597638288
+  name: フジ
+  attribution: Lmbuga
+  license: CC BY-SA 4.0
+  photo_page: https://commons.wikimedia.org/wiki/File:2025._Wisteria_floribunda._Alameda_de_Santiago._Galiza.jpg
+  source: wikimedia_commons
