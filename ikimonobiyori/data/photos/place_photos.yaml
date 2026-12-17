@@ -23,7 +23,7 @@ places:
   wikidata_coord:
   - 35.7078
   - 139.7682
-  note: ''
+  note: '目で確認: 社殿。梅は写っていない'
 - spot_id: hana-0051
   also: []
   name: 偕楽園
@@ -45,7 +45,7 @@ places:
   wikidata_coord:
   - 36.3731
   - 140.4562
-  note: ''
+  note: '目で確認: 咲いた梅と道。良い'
 - spot_id: hana-0052
   also:
   - g-d94bd8ad9f
@@ -68,7 +68,7 @@ places:
   wikidata_coord:
   - 35.2994
   - 139.1931
-  note: ''
+  note: '目で確認: 咲いた梅と売店。良い'
 - spot_id: yacho-0001
   also:
   - obs-yacho-0011
@@ -92,7 +92,7 @@ places:
   wikidata_coord:
   - 35.6
   - 139.8
-  note: ''
+  note: '目で確認: 池と杭の鳥。良い'
 - spot_id: hana-0045
   also: []
   name: 府中市郷土の森博物館
@@ -114,7 +114,7 @@ places:
   wikidata_coord:
   - 35.6561
   - 139.4736
-  note: ''
+  note: '目で確認: 芝生と建物。梅は写っていない'
 - spot_id: hana-0049
   also: []
   name: 熱海梅園
@@ -136,7 +136,7 @@ places:
   wikidata_coord:
   - 35.0973
   - 139.0605
-  note: ''
+  note: '目で確認: 梅と橋。良い(花は少なめ)'
 - spot_id: g-01fcdf72d4
   also: []
   name: 池上梅園
@@ -158,7 +158,7 @@ places:
   wikidata_coord:
   - 35.5813
   - 139.7028
-  note: ''
+  note: '目で確認: 下半分に大きなぼかし(人を隠したもの)。すすめない'
 - spot_id: kouyou-0023
   also:
   - hana-0094
@@ -182,7 +182,7 @@ places:
   wikidata_coord:
   - 35.6872
   - 139.7106
-  note: ''
+  note: '目で確認: 池と桜。良い'
 - spot_id: hana-0027
   also:
   - obs-hana-0004
@@ -205,7 +205,7 @@ places:
   wikidata_coord:
   - 35.2209
   - 139.704
-  note: ''
+  note: '目で確認: 谷の花畑の全景。良い'
 - spot_id: yacho-0003
   also:
   - g-6fe61f68dd
@@ -228,7 +228,7 @@ places:
   wikidata_coord:
   - 35.7
   - 140.0
-  note: ''
+  note: '目で確認: 葦原と水面。良い'
 - spot_id: hakucho-0001
   also: []
   name: 瓢湖(阿賀野市)
@@ -250,7 +250,7 @@ places:
   wikidata_coord:
   - 37.8
   - 139.2
-  note: ''
+  note: '目で確認: 白鳥の群れ。良い'
 - spot_id: kouyou-0006
   also: []
   name: 塩原温泉郷(紅の吊橋付近)
@@ -427,7 +427,7 @@ places:
   wikidata_coord:
   - 35.7331
   - 139.7467
-  note: ''
+  note: '目で確認: 紅葉の庭の全景。良い'
 - spot_id: kouyou-0025
   also:
   - obs-kouyou-0053
@@ -652,7 +652,7 @@ places:
   wikidata_coord:
   - 36.9672
   - 139.6097
-  note: ''
+  note: ファイル名では蝶の美術館の写真
 - spot_id: kouyou-0001
   also: []
   name: 奥日光 湯ノ湖
@@ -773,7 +773,7 @@ places:
   wikidata_coord:
   - 35.2479
   - 139.0387
-  note: ''
+  note: ファイル名では駅の中の写真
 - spot_id: kouyou-0021
   also:
   - hana-0054
@@ -816,7 +816,7 @@ places:
   status: candidate
   checked: '2026-12-17'
   wikidata_coord: null
-  note: 近くで撮られた写真(この場所そのものかは未確認)
+  note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では華厳滝の写真
 - spot_id: kouyou-0026
   also: []
   name: 奥日光 竜頭滝
@@ -836,7 +836,7 @@ places:
   status: candidate
   checked: '2026-12-17'
   wikidata_coord: null
-  note: 近くで撮られた写真(この場所そのものかは未確認)
+  note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では戦場ヶ原の写真
 - spot_id: kouyou-0027
   also: []
   name: 日塩もみじライン
@@ -947,7 +947,7 @@ places:
   wikidata_coord:
   - 35.2696
   - 139.0103
-  note: ''
+  note: ファイル名では金時山から見た神山の写真
 - spot_id: kouyou-0058
   also: []
   name: 六方沢(六方沢橋)
@@ -1035,7 +1035,7 @@ places:
   wikidata_coord:
   - 34.658
   - 138.987
-  note: ''
+  note: '目で確認: 海と灯台。水仙は写っていない'
 - spot_id: g-ec2d15e8d9
   also: []
   name: 本埜白鳥の郷
@@ -1068,7 +1068,7 @@ places:
   status: candidate
   checked: '2026-12-17'
   wikidata_coord: null
-  note: 近くで撮られた写真(この場所そのものかは未確認)
+  note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では神社の写真
 - spot_id: kouyou-0051
   also: []
   name: 霧降滝
@@ -1088,7 +1088,7 @@ places:
   status: candidate
   checked: '2026-12-17'
   wikidata_coord: null
-  note: 近くで撮られた写真(この場所そのものかは未確認)
+  note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名に滝の名前が無い
 - spot_id: kouyou-0052
   also: []
   name: 鬼怒楯岩大吊橋
@@ -1174,7 +1174,7 @@ places:
   status: candidate
   checked: '2026-12-17'
   wikidata_coord: null
-  note: 近くで撮られた写真(この場所そのものかは未確認)
+  note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では駅の電車の写真
 - spot_id: kouyou-0063
   also: []
   name: 金石水管橋(長瀞)
@@ -1405,7 +1405,7 @@ places:
   status: candidate
   checked: '2026-12-17'
   wikidata_coord: null
-  note: 近くで撮られた写真(この場所そのものかは未確認)
+  note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では学校の写真。すすめない
 - spot_id: hana-0007
   also: []
   name: 港の見える丘公園
@@ -1520,7 +1520,7 @@ places:
   wikidata_coord:
   - 35.4458
   - 139.6236
-  note: ''
+  note: ファイル名では動物園の写真
 - spot_id: hana-0013
   also: []
   name: 横浜市こども植物園
@@ -1862,7 +1862,7 @@ places:
   wikidata_coord:
   - 35.6094
   - 139.5581
-  note: 代表画像は使わない(作者の表記がない)
+  note: 代表画像は使わない(作者の表記がない)。ファイル名では鉄道の写真。ばら苑ではない。すすめない
 - spot_id: hana-0035
   also: []
   name: 万葉自然公園 かたくりの里（三毳山）
@@ -1939,7 +1939,7 @@ places:
   status: candidate
   checked: '2026-12-17'
   wikidata_coord: null
-  note: 近くで撮られた写真(この場所そのものかは未確認)
+  note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では宇宙から見た地球の写真。すすめない
 - spot_id: hana-0040
   also: []
   name: 弟冨士カタクリ園・大塚カタクリの里
@@ -2103,7 +2103,7 @@ places:
   wikidata_coord:
   - 35.9725
   - 139.2742
-  note: ''
+  note: '目で確認: 入口の看板と咲いた梅。良い'
 - spot_id: hana-0053
   also: []
   name: 権現堂桜堤
@@ -2183,7 +2183,7 @@ places:
   wikidata_coord:
   - 35.5035
   - 138.777
-  note: ''
+  note: ファイル名ではロープウェイの写真
 - spot_id: hana-0058
   also: []
   name: 羊山公園 芝桜の丘
@@ -2359,7 +2359,7 @@ places:
   status: candidate
   checked: '2026-12-17'
   wikidata_coord: null
-  note: ''
+  note: '目で確認: 花の前の梅林と山。右下に文字(gpscycling.net)が入っている'
 - spot_id: hana-0069
   also: []
   name: 秋間梅林
@@ -2473,7 +2473,7 @@ places:
   status: candidate
   checked: '2026-12-17'
   wikidata_coord: null
-  note: 近くで撮られた写真(この場所そのものかは未確認)
+  note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では用水路の写真。すすめない
 - spot_id: hana-0075
   also: []
   name: とうざんの里
@@ -2611,7 +2611,7 @@ places:
   wikidata_coord:
   - 36.2142
   - 140.0909
-  note: ''
+  note: '目で確認: 紅梅と石。良い'
 - spot_id: hana-0084
   also: []
   name: 七二会小坂の福寿草
@@ -2781,7 +2781,7 @@ places:
   status: candidate
   checked: '2026-12-17'
   wikidata_coord: null
-  note: 近くで撮られた写真(この場所そのものかは未確認)
+  note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では寒川神社の噴水の写真
 - spot_id: hana-0096
   also:
   - g-7c05b2b2f9
@@ -2804,7 +2804,7 @@ places:
   wikidata_coord:
   - 35.1669
   - 139.089
-  note: ''
+  note: '目で確認: 石の看板と梅。良い'
 - spot_id: hakucho-0002
   also: []
   name: 安曇野(犀川白鳥湖・御宝田遊水池)
@@ -2839,7 +2839,7 @@ places:
   wikidata_coord:
   - 36.3
   - 139.5
-  note: ''
+  note: '目で確認: 沼と桟橋、遠くに白鳥。良い'
 - spot_id: hakucho-0005
   also: []
   name: 白鳥の郷公苑(三条市)
@@ -2874,7 +2874,7 @@ places:
   wikidata_coord:
   - 35.2482
   - 139.0427
-  note: 代表画像は使わない(写真が小さい)
+  note: 代表画像は使わない(写真が小さい)。ファイル名では駅の写真
 - spot_id: obs-kouyou-0003
   also:
   - obs-yacho-0006
@@ -3103,7 +3103,7 @@ places:
   wikidata_coord:
   - 35.4133
   - 139.0456
-  note: ''
+  note: ファイル名では秋の湖の写真
 - spot_id: obs-kouyou-0015
   also: []
   name: 弘法山
@@ -3261,7 +3261,7 @@ places:
   wikidata_coord:
   - 35.1926
   - 139.0261
-  note: ''
+  note: ファイル名では箱根関所の写真(芦ノ湖の側)。湯本ではない
 - spot_id: obs-kouyou-0022
   also: []
   name: 大涌谷
@@ -3393,7 +3393,7 @@ places:
   wikidata_coord:
   - 35.4467
   - 139.6418
-  note: ''
+  note: ファイル名では神奈川県庁の写真
 - spot_id: obs-kouyou-0029
   also: []
   name: 丹沢 大山(山頂付近)
@@ -3727,7 +3727,7 @@ places:
   wikidata_coord:
   - 35.6875
   - 139.7575
-  note: 代表画像は使わない(ライセンスが許可外・不明(Attribution))
+  note: '代表画像は使わない(ライセンスが許可外・不明(Attribution))。目で確認: フユザクラの花だけの大写し。場所の様子が分からない'
 - spot_id: obs-kouyou-0046
   also:
   - g-65354893b4
@@ -3794,7 +3794,7 @@ places:
   wikidata_coord:
   - 35.6561
   - 139.7483
-  note: ''
+  note: ファイル名では東京タワーの写真
 - spot_id: obs-kouyou-0049
   also: []
   name: 国立科学博物館附属自然教育園
@@ -4340,7 +4340,7 @@ places:
   wikidata_coord:
   - 35.672
   - 139.6977
-  note: ''
+  note: '目で確認: 散った桜と木立。良い'
 - spot_id: obs-kouyou-0069
   also: []
   name: 駒沢オリンピック公園
@@ -4406,7 +4406,7 @@ places:
   wikidata_coord:
   - 35.6491
   - 139.2892
-  note: ''
+  note: '目で確認: 橋と自転車道。公園の様子が分かりにくい'
 - spot_id: obs-kouyou-0073
   also: []
   name: 府中の森公園
@@ -4450,7 +4450,7 @@ places:
   wikidata_coord:
   - 35.688
   - 139.5204
-  note: ''
+  note: '目で確認: コスモスと原っぱ。良い'
 - spot_id: obs-kouyou-0075
   also: []
   name: 東大和南公園
@@ -4514,7 +4514,7 @@ places:
   status: candidate
   checked: '2026-12-17'
   wikidata_coord: null
-  note: ''
+  note: ファイル名ではトンボの写真
 - spot_id: obs-kouyou-0080
   also: []
   name: 野山北・六道山公園
@@ -4687,7 +4687,7 @@ places:
   wikidata_coord:
   - 35.6253
   - 139.2436
-  note: ''
+  note: '目で確認: 像と道しるべとカラーコーン。山の様子が分からない。すすめない'
 - spot_id: obs-kouyou-0089
   also: []
   name: 御岳山
@@ -4709,7 +4709,7 @@ places:
   status: candidate
   checked: '2026-12-17'
   wikidata_coord: null
-  note: 近くで撮られた写真(この場所そのものかは未確認)
+  note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では日の出山の写真
 - spot_id: obs-kouyou-0090
   also: []
   name: 八王子いちょう祭り(甲州街道)
@@ -4808,7 +4808,7 @@ places:
   status: candidate
   checked: '2026-12-17'
   wikidata_coord: null
-  note: 近くで撮られた写真(この場所そのものかは未確認)
+  note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では料理の写真らしい。すすめない
 - spot_id: obs-hana-0009
   also: []
   name: 大宝八幡宮(下妻市菊まつり)
@@ -4925,7 +4925,7 @@ places:
   status: candidate
   checked: '2026-12-17'
   wikidata_coord: null
-  note: 近くで撮られた写真(この場所そのものかは未確認)
+  note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では別の神社の写真。すすめない
 - spot_id: obs-kouyou-0106
   also: []
   name: 恵林寺周辺
@@ -4946,7 +4946,7 @@ places:
   status: candidate
   checked: '2026-12-17'
   wikidata_coord: null
-  note: 近くで撮られた写真(この場所そのものかは未確認)
+  note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では別の神社の写真。すすめない
 - spot_id: obs-kouyou-0107
   also: []
   name: 日川渓谷竜門峡
@@ -4967,7 +4967,7 @@ places:
   status: candidate
   checked: '2026-12-17'
   wikidata_coord: null
-  note: 近くで撮られた写真(この場所そのものかは未確認)
+  note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では別の神社の写真。すすめない
 - spot_id: obs-kouyou-0108
   also: []
   name: もみじトンネル
@@ -4987,7 +4987,7 @@ places:
   status: candidate
   checked: '2026-12-17'
   wikidata_coord: null
-  note: 近くで撮られた写真(この場所そのものかは未確認)
+  note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名ではガソリンスタンドの写真。すすめない
 - spot_id: obs-kouyou-0109
   also: []
   name: 紅葉台
@@ -5112,7 +5112,7 @@ places:
   wikidata_coord:
   - 35.4167
   - 138.875
-  note: 代表画像は使わない(ライセンスが許可外・不明(Attribution))
+  note: 代表画像は使わない(ライセンスが許可外・不明(Attribution))。山中湖の写真(この公園そのものではない)
 - spot_id: obs-kouyou-0094
   also: []
   name: 中津峡
@@ -5206,7 +5206,7 @@ places:
   status: candidate
   checked: '2026-12-17'
   wikidata_coord: null
-  note: 近くで撮られた写真(この場所そのものかは未確認)
+  note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では電車の座席の写真。すすめない
 - spot_id: obs-kouyou-0100
   also: []
   name: 鳥居観音
@@ -5226,7 +5226,7 @@ places:
   status: candidate
   checked: '2026-12-17'
   wikidata_coord: null
-  note: 近くで撮られた写真(この場所そのものかは未確認)
+  note: 近くで撮られた写真(この場所そのものかは未確認)。ファイル名では電車の座席の写真。すすめない
 - spot_id: obs-kouyou-0101
   also: []
   name: メッツァ
@@ -5478,7 +5478,7 @@ places:
   wikidata_coord:
   - 35.6
   - 139.7
-  note: ''
+  note: 国立科学博物館附属自然教育園と同じ写真
 - spot_id: g-3848f354bf
   also: []
   name: 亀戸中央公園
@@ -5814,7 +5814,7 @@ places:
   wikidata_coord:
   - 36.0
   - 139.9
-  note: ''
+  note: '目で確認: 夏の沼と木道。良い'
 - spot_id: g-adae064599
   also: []
   name: 古徳沼
