@@ -27,9 +27,15 @@ page:
   credits_heading: 写真
   credit: "{name}: {author}({license})"
   sample_file: "sample_{file}"            # 候補の写真を入れた見本(--include-candidate-photos)。公開するページの記録を上書きしない
+  # 場所の写真の枠の高さの上限(本人の決定 2026-12-18 の P8。横幅いっぱいだと大きすぎた)。値は下の CSS の変数 --place-photo-max-h の 2 か所だけ:
+  # 画面の幅 480px まで 200px、それより広い画面 260px(仮の値。provisional)。写真は切らずに枠の中に全体を収め、
+  # 余ったところには同じ写真をぼかして敷く(photo_pool の縦長の写真と同じ形)。埋め込む画像のデータは変えない(見た目の大きさだけ)
   css: |-
-    .place-photo { margin: 0.6rem 0; }
-    .place-photo .ph { aspect-ratio: 3 / 2; }
+    .place-photo { margin: 0.6rem 0; --place-photo-max-h: 260px; }
+    @media (max-width: 480px) { .place-photo { --place-photo-max-h: 200px; } }
+    .place-photo .ph { aspect-ratio: 3 / 2; max-height: var(--place-photo-max-h); position: relative; overflow: hidden; }
+    .place-photo .ph::before { content: ""; position: absolute; inset: -12%; background-image: inherit; background-size: cover; background-position: center; filter: blur(14px) brightness(0.72) saturate(0.9); }
+    .place-photo .ph::after { content: ""; position: absolute; inset: 0; background-image: inherit; background-size: contain; background-position: center; background-repeat: no-repeat; }
     .place-photo figcaption { font-size: 0.75rem; opacity: 0.75; }
     .icons ul.photos { display: flex; flex-wrap: wrap; gap: 0.6rem 0.8rem; list-style: none; padding: 0; margin: 0.5rem 0; }
     .icons li.photo { width: 5.2rem; padding: 0; border: 0; background: none; text-align: center; }
