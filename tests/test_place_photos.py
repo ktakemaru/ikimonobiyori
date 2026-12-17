@@ -326,6 +326,24 @@ class Files(unittest.TestCase):
         self.assertTrue(PP.cache_file("a", 960, self.env))
 
 
+class CardsCommand(unittest.TestCase):
+    def test_json_for_the_concierge(self):
+        from io import StringIO
+        with tempfile.TemporaryDirectory() as d:
+            p = PP.cache_dir({"IKIMONOBIYORI_DATA_DIR": d}) / "a_640.jpg"
+            p.parent.mkdir(parents=True)
+            p.write_bytes(jpeg(640, 480))
+            out = StringIO()
+            with unittest.mock.patch.dict("os.environ", {"IKIMONOBIYORI_DATA_DIR": d}), unittest.mock.patch("sys.stdout", out), \
+                    unittest.mock.patch.object(PP, "rows", lambda path=None: [row("a", "試験園"), row("b", "候補園", "candidate")]):
+                self.assertEqual(guide.main(["place-photos", "--place", "ikimonobiyori:a|試験園", "--place", "候補園", "--json"]), 0)
+        doc = json.loads(out.getvalue())
+        self.assertEqual(doc["schema"], "ikimono-place-photo-cards/1")
+        self.assertEqual([(c["ref"], c["name"]) for c in doc["cards"]], [("ikimonobiyori:a", "試験園")])
+        self.assertEqual({k: v for k, v in doc["cards"][0]["photo"].items() if k != "data_uri"},
+                         {"author": "作者a", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:a.jpg", "mark": None})
+
+
 class NoNetworkInTests(unittest.TestCase):
     def test_page_fetcher_is_refused_under_test(self):
         self.assertTrue(netbudget.refusal())

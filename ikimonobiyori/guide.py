@@ -1659,6 +1659,10 @@ def main(argv=None, http_get=None, http_bytes=None):
     pw.add_argument("--species", help="種の名前（段階51。種ごとの花期。例: チングルマ。山ごとの花暦とは別の層）")
     pw.add_argument("--notes", action="store_true", help="--site の山の記載（段階51。見られる花の言い方と、花を見に行ける時期の前提）")
     pw.add_argument("--json", action="store_true")
+    pl = sub.add_parser("place-photos", help="場所の代表写真(承認したものだけ)を JSON で返す。ビヨリコンシェルの地図のカード用(通信しない。2026-12-17)")
+    pl.add_argument("--place", action="append", required=True, help="「<場所の ID>|<名前>」か名前。何回でも")
+    pl.add_argument("--json", action="store_true", help="JSON で出す(いまはこの形だけ)")
+    pl.add_argument("--include-candidate-photos", action="store_true", help="見本だけ: まだ承認していない写真も印つきで返す")
     pp = sub.add_parser("photos-prefetch", help="policy の一覧(photos.prefetch)の種の写真を、80 件以内に分けて事前に取る(段階39。バックグラウンドで実行してよい)")
     pp.add_argument("--theme", default="野鳥", help="野鳥・花・野草")
     pp.add_argument("--all", action="store_true", help="一覧の全部が終わるまで、実行の間に間隔をあけて繰り返す")
@@ -1775,6 +1779,9 @@ def main(argv=None, http_get=None, http_bytes=None):
             return wildflower_page.page_cmd(a)
         from . import guide_page
         return guide_page.page_cmd(a)
+    if a.cmd == "place-photos":
+        from . import place_photos
+        return place_photos.cards_cmd(a)
     if a.cmd == "wildflower":
         from . import wildflower
         try:

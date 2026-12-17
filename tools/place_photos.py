@@ -219,7 +219,7 @@ def place_species(rows, env=None):
             names += [t["name"] if isinstance(t, dict) else t for t in list(s.get("trees") or []) + list(s.get("flower_kinds") or [])]
     for e in (yamlcache.load(guide.CATALOG_PATH) or {}).get("entries") or []:
         if e["id"] in ids:
-            names += [k["kind"] for k in e.get("kinds") or [] if k.get("shown")]
+            names += [k["kind"] for k in e.get("kinds") or [] if k.get("shown")] + [e.get("theme") or ""]
     from ikimonobiyori import ask, guide_answer_page as GAP
     alias = {**(GAP.cfg().get("aliases") or {}), **(ask.load_policy()["plan_page"].get("photo_aliases") or {})}
     table = guide_photos.load_table(env) if env else guide_photos.load_table()
