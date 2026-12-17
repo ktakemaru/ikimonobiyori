@@ -19,7 +19,23 @@ max_file_bytes: {value: 153600, source: "本人の指示 2026-12-17(1 枚 150KB 
 # ページを作るときに手元に無ければ、承認した写真だけを配信元の小さい大きさで取る(縮小の部品を使わないため)
 page_fetch_width: {value: 500, source: "Wikimedia の標準の幅", provisional: true}
 max_image_bytes: {value: 3000000, source: "仮置き。幅 960px の写真 1 枚の上限(超えたら使わない)", provisional: true}
-max_icons_per_place: {value: 6, source: "仮置き。場所の写真の下に並べる種のアイコンの数(今の場所ごとの写真の上限と別)", provisional: true}
+# ページの場所のブロック(answer_page の場所ごとのブロック)。場所の写真が 1 枚も無い答えは、今までと同じ形のまま
+page:
+  max_places: {value: 20, source: "仮置き。1 ページに載せる場所の写真の数(種の写真の上限 places.max_total = 20 と合わせて、埋め込む画像を 100 個より十分少なくする)", provisional: true}
+  alt: "{name}の写真"
+  note: "大きい写真はその場所の代表写真です(撮った季節は今と違うことがあります)。丸い写真は種の代表写真で、その場所で撮られたものではありません。"
+  credits_heading: 写真
+  credit: "{name}: {author}({license})"
+  sample_file: "sample_{file}"            # 候補の写真を入れた見本(--include-candidate-photos)。公開するページの記録を上書きしない
+  css: |-
+    .place-photo { margin: 0.6rem 0; }
+    .place-photo .ph { aspect-ratio: 3 / 2; }
+    .place-photo figcaption { font-size: 0.75rem; opacity: 0.75; }
+    .icons ul.photos { display: flex; flex-wrap: wrap; gap: 0.6rem 0.8rem; list-style: none; padding: 0; margin: 0.5rem 0; }
+    .icons li.photo { width: 5.2rem; padding: 0; border: 0; background: none; text-align: center; }
+    .icons li.photo .ph { width: 4rem; height: 4rem; aspect-ratio: 1; margin: 0 auto; border-radius: 50%; overflow: hidden; }
+    .icons li.photo h3 { font-size: 0.75rem; font-weight: normal; margin: 0.2rem 0 0; }
+    .photo-credits { font-size: 0.8rem; }
 
 # 名所と Wikidata の項目が同じ場所かの確かめ
 match:

@@ -14,6 +14,7 @@ from .paths import data_path
 from .photo_pool import PhotoPool
 
 URL_RE = re.compile(r"https?://\S+")
+NL = "\n"
 
 
 def cfg():
@@ -429,6 +430,11 @@ def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
     picks, over, nophoto = _pick_place_photos(plan, photo_for, P)
     pool = PhotoPool(max_bytes)
     keys = list(picks)
+    scenes, credits = _scenes(plan, doc.get("place_photos") or {}, pool), []      # 2026-12-17: 場所の代表写真のあるブロック(種の写真は丸いアイコン)
+    icon_for = doc.get("icon_for")
+    for k in scenes:
+        extra = [(x["name"], *photo_with_representative(x["name"], photo_for)) for x in plan["items"][k].get("again") or []]
+        picks[k] = [(n, (icon_for and icon_for(rep["name"] if rep else n, got)) or got, rep) for n, got, rep in picks.get(k, []) + [e for e in extra if e[1]]]
     tags = {}
     order = [(k, 0) for k in keys if picks[k]] + [(k, j) for k in keys for j in range(1, len(picks[k]))]   # 埋め込みの上限でも、各場所の 1 枚目を先に
     for k, j in order:
@@ -485,9 +491,15 @@ def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
                 out.append(f'<p class="place-meta">{say(plan["items"][d]["meta"])}</p>')
             if plan["items"][d].get("body"):
                 out.append(f"<p>{_inline(plan['items'][d]['body'], say)}</p>")
-        cards = [photo_card(name, got, rep, tags[(key, j)], photo_credit, say) for j, (name, got, rep) in enumerate(picks.get(key) or []) if tags.get((key, j))]
+        here = [(name, got, rep, tags[(key, j)]) for j, (name, got, rep) in enumerate(picks.get(key) or []) if tags.get((key, j))]
+        if key in scenes:
+            out.append(_scene_html(it["name"], *scenes[key], credits, say))
+            cards = [_icon_card(name, got, rep, img, photo_credit, credits, say) for name, got, rep, img in here]
+        else:
+            cards = [photo_card(name, got, rep, img, photo_credit, say) for name, got, rep, img in here]
         if cards:
-            out.append('<ul class="photos">' + "".join(cards) + "</ul>")
+            ul = '<ul class="photos">' + "".join(cards) + "</ul>"
+            out.append(f'<div class="icons">{ul}</div>' if key in scenes else ul)
         note = subst_html(h, key) if cards else ""
         if note:
             out.append(note)
@@ -514,7 +526,9 @@ def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
     body = [f"<h1>{say(title)}</h1>"]
     for i in range(n_lead):                                     # 導入文は題のすぐ下
         body.append(f'<p class="lead">{_inline(blocks[i]["texts"][0], say)}</p>')
-    if any(ok for _n, ok in shown):
+    if scenes:
+        body.append(f'<p class="note">{say(_scene_cfg()["note"])}</p>')
+    elif any(ok for _n, ok in shown):
         body.append(f'<p class="note">{say(c["photo_note"])}</p>')
     summary, cur, h_now, ended = [], None, None, set()
     for i in range(n_lead, len(blocks)):                        # 見出しの前に場所の箇条があっても、場所のブロックにする
@@ -551,11 +565,59 @@ def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
             continue
         body.append(_block_html(b, say))
     end_of_section(h_now if h_now is not None else -1)          # 見出しの無いページ: 場所の外にだけ名前の出る種はページの最後(extra[-1])
+    if credits:                                                 # 出典の欄の続き: 場所の写真とアイコンの作者・ライセンス・元のページ
+        body.append(f'<section class="photo-credits"><h3>{say(_scene_cfg()["credits_heading"])}</h3><ul>'
+                    + "".join(f"<li>{x}</li>" for x in dict.fromkeys(credits)) + "</ul></section>")
     body.append(f'<p class="note">{say(c["footer"])}</p>')
     named = set(plan.get("named") or [])
     doc["_omitted"] = omitted([n for n in over if n in named], [n for n in nophoto if n in named])
     doc["_summary"] = {"sections": summary, "no_photo": []}
-    return _page(title, body, csp, pool), lines, shown
+    return _page(title, body, csp, pool, _scene_cfg()["css"] if scenes else ""), lines, shown
+
+
+def _scene_cfg():
+    from . import place_photos
+    return place_photos.policy()["page"]
+
+
+def _scenes(plan, photos, pool):
+    """場所の代表写真(2026-12-17 本人の決定)→ {"塊:箇条": (写真のメタ, 画像のタグ)}。種の写真より先に埋め込む。上限で入らないものは載せない。"""
+    S, out = _scene_cfg(), {}
+    for key, it in plan["items"].items():
+        if key in photos and not it.get("dup_of") and len(out) < S["max_places"]["value"]:
+            meta, data = photos[key]
+            img = pool.tag(meta, data, S["alt"].format(name=it["name"]))
+            if img:
+                out[key] = (meta, img)
+    return out
+
+
+def _source_link(meta):
+    from . import guide
+    c = cfg()
+    commons = "commons.wikimedia.org" in meta["photo_page"] or meta.get("source") == guide.load_policy()["photos"]["commons"]["source_id"]
+    return link(meta["photo_page"], c["photo_link_commons"] if commons else c["photo_link"])
+
+
+def _scene_html(name, meta, img, credits, say):
+    """場所の写真(横幅いっぱい)。承認していない写真(見本だけ)には印を付ける。作者・ライセンスは出典の欄。"""
+    from . import place_photos
+    credits.append(say(_scene_cfg()["credit"].format(name=name, author=meta["author"], license=meta["license"])) + " " + _source_link(meta))
+    cap = f'<figcaption>{say(place_photos.policy()["candidate_mark"])}</figcaption>' if meta.get("candidate") else ""
+    return f'<figure class="place-photo">{img}{cap}</figure>'
+
+
+def _icon_card(name, got, rep, img, photo_credit, credits, say):
+    """種の丸いアイコン: 種の名前だけを添え、撮影者・ライセンスは出典の欄。代表の種の写真・咲く前の場所の花の断りは、アイコンの下にも書く。"""
+    from . import guide_answer_page as GAP
+    meta, notes = got[0], []
+    if rep:
+        notes.append(cfg()["representative_caption"].format(label=rep["label"]))
+    if meta.get("_not_yet"):
+        notes.append(GAP.cfg()["not_yet"]["note"])
+    plain = {k: v for k, v in meta.items() if k != "_not_yet"}
+    credits.append(say(f"{rep['label'] if rep else name}: {photo_credit(plain)}") + (" " + _source_link(meta) if meta.get("photo_page") else ""))
+    return f'<li class="photo">{img}<h3>{say(name)}</h3>' + "".join(f'<p class="credit">{say(n)}</p>' for n in notes) + "</li>"
 
 
 def _ordered(picks, tags, h, sec_of):
@@ -604,11 +666,12 @@ def omitted_lines(om):
     return out
 
 
-def _page(title, body, csp, pool):
+def _page(title, body, csp, pool, css=""):
+    css = pool.css() + (NL + css if css else "")
     return ("<!DOCTYPE html>\n<html lang=\"ja\">\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
             f'<meta http-equiv="Content-Security-Policy" content="{esc(csp)}">\n'
-            f"<title>{esc(title)}</title>\n<style>{CSS}\n{pool.css()}</style>\n</head>\n<body>\n<main>\n"
+            f"<title>{esc(title)}</title>\n<style>{CSS}\n{css}</style>\n</head>\n<body>\n<main>\n"
             + "\n".join(body) + "\n</main>\n</body>\n</html>\n")
 
 
