@@ -137,6 +137,15 @@ def outlook_of(c, d, pol, subject=None):
             return "toward"
         return "in_peak"
     # 例年の窓がない: 現況だけが根拠。古い現況で先の週を言わない
+    pw = o.get("leaves_provisional_window") if subject == "autumn_leaves" else None
+    if pw and not _gap_ok(cur, d, o):                       # 本人の決定(2026-12-18 の 9 番): 例年の時期が分からない紅葉も、仮の時期を過ぎていれば「過ぎている見込み」
+        s, e = O.window_dates(pw["start"], pw["end"], d)
+        if d > e:
+            return "past"
+        if d < s:
+            s0, e0 = O.window_dates(pw["start"], pw["end"], d.replace(year=d.year - 1, day=1))
+            if d > e0 and d - e0 < s - d:
+                return "past"
     if st in ("色づき始め", "見頃前"):
         return "toward" if _gap_ok(cur, d, o) else "unknown"
     if st == "見頃" and rel == "in_peak":
