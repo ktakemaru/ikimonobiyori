@@ -45,5 +45,11 @@ class OfficialOne(unittest.TestCase):
         self.assertFalse(e["season"]["shown"])
 
 
+class FlowerWords(unittest.TestCase):
+    def test_wildflower_names_resolve(self):
+        for w, k in (("コマクサ", "コマクサ"), ("水芭蕉", "ミズバショウ"), ("すずらん", "スズラン"), ("片栗", "カタクリ")):
+            self.assertIn(k, P["words"][w]["kinds"], w)
+
+
 if __name__ == "__main__":
     unittest.main()
