@@ -375,6 +375,8 @@ far_past_leaves:
   past_outlooks: [見頃を過ぎている見込み]
   unknown_outlooks: [見込みは不明]
   reason: 対象の日には時期を過ぎている見込み(並びを下げた)
+  # 2026-12-18(長時間の作業 L2。仮): 近い期間で、今年の様子の日付が古いために下げたときの理由(上の reason は「時期を過ぎている見込み」で、近い期間の下げ方には合わない)
+  reason_stale: 今年の様子の情報が古い(並びを下げた)
 species_rank_filter:
   min_places: {value: 3, source: "指示書 biyori-day2-20261216 5-3(仮置き)", provisional: true}
   few_note: "{species}の名所は {n} 件です(少ないので、順位にはほかの場所も入っています)。"

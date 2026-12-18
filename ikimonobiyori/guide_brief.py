@@ -830,12 +830,13 @@ def lower_past_leaves(cands, cond, now, c):
     low = [r for r in cands if past(r)]
     if not low or len(low) == len(cands):
         return 0
+    why = L.get("reason_stale", L["reason"]) if near else L["reason"]     # 2026-12-18(L2。仮): 近い期間は「今年の様子の情報が古い」
     for r in low:
         r.update(out_of_season=True, chosen=False)
         if r.get("rank") is not None:
-            r["not_chosen_reason"] = L["reason"]
+            r["not_chosen_reason"] = why
         else:
-            r["reasons"] = list(dict.fromkeys([*(r.get("reasons") or []), L["reason"]]))
+            r["reasons"] = list(dict.fromkeys([*(r.get("reasons") or []), why]))
     cands[:] = [r for r in cands if not r.get("out_of_season")] + low
     return len(low)
 
