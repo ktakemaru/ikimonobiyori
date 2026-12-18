@@ -90,6 +90,9 @@ hosts:
   - {suffix: niigata-kankou.or.jp, class: A, publisher: 新潟県観光協会}
   - {suffix: nikko-kankou.org, class: A, publisher: 日光市観光協会}
   - {suffix: hakone.or.jp, class: A, publisher: 箱根町観光協会}
+  # 2026-12-19(本人の決定 7a・2): 尾瀬沼・山ノ鼻ビジターセンターの運営者。12/18 までに人が開いて記録した分を運営者の発信として数える。
+  #   robots.txt が自動アクセスを断っている(User-agent: * Disallow: /)ので、自動では読まない(人が見る先)
+  - {suffix: oze-fnd.or.jp, class: A, publisher: 尾瀬保護財団, note: "robots.txt が自動アクセスを断っている。人が見る先", provisional: true}
   # 2026-12-13(指示書 shirohara-family §3・本人の承認): 高尾山の施設。発行元はサイトの表示(「Copyright © 2014 TAKAO 599 MUSEUM」)。施設自身の発信なので A
   - {suffix: takao599museum.jp, class: A, publisher: TAKAO 599 MUSEUM}
   - {suffix: metro.tokyo.lg.jp, class: A, publisher: 東京都}
