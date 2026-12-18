@@ -32,7 +32,7 @@ existence_classes: [A, B, C]
 show_fact_min_independent: {value: 2, source: "指示書 段階23 フェーズ3 の 2", provisional: true}
 # 2026-12-18(長時間の作業 その2 の 2。仮): 種類を聞いた質問で、その種類を言う記録の時期を使うテーマ(府中市郷土の森博物館の梅に彼岸花の時期が出ていた)。
 # 野鳥は種名ごとの時期の記録が少なく、時期が消えるだけなので入れない
-season_by_kind_themes: {value: [花, 桜], source: "本人の承認待ち(2026-12-18 その2 の 2)。花・桜の名所で種類の違う記録が混ざる例があった", provisional: true}
+season_by_kind_themes: {value: [花, 桜], source: "本人の承認 2026-12-18(「場所は1カ所でも花によって見ごろは違う」)。花・桜の名所で種類の違う記録が混ざる例があった", provisional: true}
 # 範囲(250 km。data/catalog/policy.yaml の range_limit を使う)の距離の丸め(フェーズ2 の 6)
 distance_step_km: {value: 10, source: "指示書 段階23 フェーズ2 の 6『距離は10 km単位でよい』", provisional: true}
 # 「これから」の欄(フェーズ5): 例年の時期の始まりが、対象の日からこの日数以内に来る名所。仮置き
