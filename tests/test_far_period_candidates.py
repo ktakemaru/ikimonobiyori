@@ -35,7 +35,9 @@ class FarPastLeaves(unittest.TestCase):
         self.assertEqual(n, 3)
         self.assertEqual([r["name"] for r in rows], ["終盤", "花", "古い色づき", "過ぎた", "足した紅葉"])
         self.assertEqual((rows[2]["rank"], rows[2]["score"], rows[2]["chosen"], rows[2]["out_of_season"]), (1, 22.0, False, True))
-        self.assertIn("時期を過ぎている見込み", GB._cand_md({"group": "", "prefecture": "", "city": "", **rows[4]}))
+        # 2026-12-18 本人の承認(8-2): 見込みが分からず現況が古いために下げたものは「今年の様子の情報が古い」(前は「時期を過ぎている見込み」)
+        self.assertIn("今年の様子の情報が古い", GB._cand_md({"group": "", "prefecture": "", "city": "", **rows[4]}))
+        self.assertEqual(rows[3]["not_chosen_reason"], GB.cfg()["far_past_leaves"]["reason"])     # 見込みが「過ぎている」ものは今までどおり
 
     def test_near_period_lowers_only_old_records_and_leaves_only_is_unchanged(self):
         # 2026-12-17 本人の決定(D15): 近い期間でも、現況が 30 日以上前の紅葉(10/31)はうしろへ下げる(前は「近い期間は変えない」)。ほかは変えない

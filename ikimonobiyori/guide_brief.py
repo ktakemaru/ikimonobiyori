@@ -848,8 +848,9 @@ def lower_past_leaves(cands, cond, now, c):
     low = [r for r in cands if past(r)]
     if not low or len(low) == len(cands):
         return 0
-    why = L.get("reason_stale", L["reason"]) if near else L["reason"]     # 2026-12-18(L2。仮): 近い期間は「今年の様子の情報が古い」
     for r in low:
+        # 2026-12-18(L2・8-2。本人の承認): 現況が古いために下げたもの(近い期間のすべてと、先の期間で見込みが分からないもの)は「今年の様子の情報が古い」
+        why = L["reason"] if not near and r.get("outlook") in L["past_outlooks"] else L.get("reason_stale", L["reason"])
         r.update(out_of_season=True, chosen=False)
         if r.get("rank") is not None:
             r["not_chosen_reason"] = why
