@@ -1,6 +1,8 @@
 """2026-12-19(本人の決定 4): 質問の「ノゾリキスゲ」(野反湖の当地名)を、ニッコウキスゲの質問として読む。"""
 import unittest
 
+import helpers as H  # noqa: F401  (通信禁止)
+
 from ikimonobiyori import guide
 
 
