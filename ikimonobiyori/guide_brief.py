@@ -2110,11 +2110,13 @@ def _plan_parts(plan, subject=None):
     return out
 
 
-def _plan_row(r, picks, sj):
-    """計画の順位の 1 行 → 資料の候補の行(_candidates と、山の名前から入れる候補 _mountain_named_ranked で同じ形)。"""
-    px = picks.get(r["name"]) or {}
+def _plan_row(r, picks, sj, pick=False):
+    """計画の順位の 1 行 → 資料の候補の行(_candidates と、山の名前から入れる候補 _mountain_named_ranked で同じ形)。
+    pick: 対象ごとに選んだ候補(_candidates が渡す。dict = この対象で選んだ・None = この対象では選んでいない)。
+    False(既定)は今までどおり名前だけで選んだかを決める。"""
+    px = (picks.get(r["name"]) or {}) if pick is False else (pick or {})
     return {"subject": r.get("subject") or px.get("subject") or sj, "rank": r.get("rank"), "name": r["name"],
-            "chosen": r["name"] in picks, "aim": r.get("aim"),
+            "chosen": r["name"] in picks if pick is False else pick is not None, "aim": r.get("aim"),
             "distance_km": r.get("distance_km"), "distance_estimated": bool(r.get("distance_estimated")),
             "score": r.get("score"), "breakdown": r.get("breakdown"),
             "outlook": r.get("outlook_label"), "phrase": px.get("phrase"), "current_state": r.get("current_state"),
@@ -2136,17 +2138,32 @@ def _candidates(workdir, c):
         for x in pk:
             if isinstance(x, dict) and x.get("name"):
                 picks.setdefault(x["name"], x)
-    rows, seen = [], set()
+    # 2026-12-18(長時間の作業 L1): 選んだかは対象ごとに見る。同じ名前の名所が紅葉と花の両方にあるとき(旧古河庭園など)、
+    # 花で選んだのに紅葉の行(過ぎている見込み)に「選んだ」が付き、花の行が名前の重なりで落ちていた
+    by_sj = {}                                           # (対象, 名前) → 選んだ候補。対象の分からない選び(None)はどの対象にも当てる
+    for x in SK._flat_picks(plan):
+        if isinstance(x, dict) and x.get("name"):
+            by_sj.setdefault((x.get("subject"), x["name"]), x)
+    for sj, _rk, pk, _ny in parts:
+        for x in pk:
+            if isinstance(x, dict) and x.get("name"):
+                by_sj.setdefault((x.get("subject") or sj, x["name"]), x)
+    pick_of = lambda name, sj: by_sj.get((sj, name)) or by_sj.get((None, name)) or (None if sj is not None else picks.get(name))  # noqa: E731
+    rows, seen = [], {}
     for sj, rk, pk, _ny in parts:
         top = [r for r in rk if isinstance(r, dict) and r.get("name")]
-        keep = top[: c["max_candidates"]] + [r for r in top[c["max_candidates"]:] if r["name"] in picks]
+        keep = top[: c["max_candidates"]] + [r for r in top[c["max_candidates"]:] if pick_of(r["name"], r.get("subject") or sj)]
         if not top:
             keep = [{"rank": i + 1, **x} for i, x in enumerate(x for x in pk if isinstance(x, dict) and x.get("name"))]
         for r in keep:
-            if r["name"] in seen:
+            pk_ = pick_of(r["name"], r.get("subject") or sj)
+            if r["name"] in seen:                        # 同じ名前は 1 行。先の行が選んでいない対象で、この行が選んだ対象なら、この行に置き換える(位置はそのまま)
+                i = seen[r["name"]]
+                if pk_ is not None and not rows[i]["chosen"]:
+                    rows[i] = _plan_row(r, picks, sj, pk_)
                 continue
-            seen.add(r["name"])
-            rows.append(_plan_row(r, picks, sj))
+            seen[r["name"]] = len(rows)
+            rows.append(_plan_row(r, picks, sj, pk_))
     no_year = []
     for _sj, _rk, _pk, ny in parts:
         no_year += [x.get("name") for x in ny if isinstance(x, dict) and x.get("name") and x.get("name") not in no_year]
