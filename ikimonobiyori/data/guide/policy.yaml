@@ -14,6 +14,11 @@ tiers:
       野鳥: {value: 2, source: "ユーザー指示 2026-10-30(段階24)", provisional: false}
       冬鳥: {value: 2, source: "ユーザー指示 2026-10-30(段階24。冬鳥は野鳥の一部と解釈)", provisional: false}
     needs_class_any: [A, B, C]
+    # 野の花・高山の花は、運営者の発信(A)1 件が、その花の名前と例年の時期を書いていれば定評にする(本人の方針 2026-12-18「ネイチャーガイドを目指す」。
+    # 紹介のページが少ない花で、3 つの発行元を求めるとおすすめに出ない。カタクリ・コマクサ・スズランを集めて分かった)。種類と時期も、その 1 件から出してよい
+    official_one:
+      kinds: {value: [カタクリ, コマクサ, スズラン, ミズバショウ, ニッコウキスゲ, シラネアオイ, レンゲショウマ, ザゼンソウ, セツブンソウ, 福寿草, ニリンソウ, クリンソウ, ハクサンイチゲ, チングルマ], source: "本人の方針 2026-12-18(ネイチャーガイド)。種の一覧は Claude Code の案(本人の確認前)。福寿草は言い換えの表の種類の名前に合わせた", provisional: true}
+      classes: {value: [A], source: "本人の方針 2026-12-18(公式の発行元: 市区町村・都道府県・国・観光協会・施設の運営者)", provisional: true}
   verified:
     status_classes: [A]                                  # 現地の発信(A)で、日付つきの状態が読めたもの。または、ユーザーが「行って確認した」と記録したもの
   labels: {verified: 確認済み, curated: 定評, reference: 参考}
@@ -60,6 +65,19 @@ hosts:
   # ---- A 運営者の発信(公園・自治体・観光協会・管理者) ----
   - {suffix: wbsj-wildbirdpark.blog.jp, class: A, publisher: 東京港野鳥公園}
   - {suffix: gotokyo.org, class: A, publisher: 東京観光財団}
+  # 2026-12-18(ネイチャーガイド。本人の確認前): 野の花・高山の花の公式ページの発行元。どれもページの運営者の欄・著作権表示で組織を確かめた
+  - {suffix: sano-kankokk.jp, class: A, publisher: 佐野市観光協会}
+  - {suffix: go-nagano.net, class: A, publisher: 長野県観光機構}
+  - {suffix: hidatakayama.or.jp, class: A, publisher: 飛騨・高山観光コンベンション協会}
+  - {suffix: mitokoumon.com, class: A, publisher: 水戸観光コンベンション協会}
+  - {suffix: ibarakiguide.jp, class: A, publisher: 茨城県(観光いばらき)}
+  - {suffix: chocotabi-saitama.jp, class: A, publisher: 埼玉県物産観光協会}
+  - {suffix: chinotabi.jp, class: A, publisher: ちの観光まちづくり推進機構}
+  - {suffix: enzanso.co.jp, class: A, publisher: 燕山荘}
+  - {suffix: iodake.jp, class: A, publisher: 硫黄岳山荘}
+  - {suffix: fujimipanorama.com, class: A, publisher: 富士見パノラマリゾート}
+  - {suffix: chuo-alps.com, class: A, publisher: 中央アルプス観光}
+  - {suffix: katakurinosato.com, class: A, publisher: 城山かたくりの里}
   - {suffix: tokyo-park.or.jp, class: A, publisher: 東京都公園協会}
   - {suffix: showakinen-koen.jp, class: A, publisher: 国営昭和記念公園}
   - {suffix: hitachikaihin.jp, class: A, publisher: 国営ひたち海浜公園}

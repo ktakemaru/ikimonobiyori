@@ -613,7 +613,18 @@ def tier_of(sources, groups, visits, policy, theme=None):
         return "verified"
     if len(groups) >= curated_min(policy, theme) and any(s["class"] in t["curated"]["needs_class_any"] for s in sources):
         return "curated"
+    if any(official_one(s, policy) for s in sources):
+        return "curated"
     return "reference"
+
+
+def official_one(s, policy):
+    """野の花・高山の花(方針 tiers.curated.official_one)の名前と例年の時期を、運営者の発信(A)が書いている出どころか(本人の方針 2026-12-18)。
+    そうなら、その 1 件だけで定評にし、その花の種類と時期も答えに出してよい"""
+    oo = policy["tiers"]["curated"].get("official_one")
+    if not oo or s.get("class") not in val(oo["classes"]) or not s.get("_season"):
+        return False
+    return bool(set(s.get("_kinds") or []) & set(val(oo["kinds"]))) and bool(season_windows(s["_season"], policy))
 
 
 def _base_name(s):
@@ -704,7 +715,9 @@ def build_entries(records, places, policy, catalog_policy, reviews=None, retired
                 if id(s) in gid:
                     kind_groups[k].add(gid[id(s)])
         user_visited = any(s.get("origin") == "user" for s in live)         # 段階39 B-6: 利用者が実際に行った・確認した名所は、出どころの数に関わらず種類・時期を出してよい
-        kinds = [{"kind": k, "independent_sources": len(g), "shown": len(g) >= show_min or user_visited}
+        # 野の花・高山の花は、運営者の発信 1 件が名前と例年の時期を書いていれば、その種類を出してよい(official_one。本人の方針 2026-12-18)
+        oo_kinds = {k for s in live if official_one(s, policy) for k in s["_kinds"]} & set(val((policy["tiers"]["curated"].get("official_one") or {}).get("kinds") or []))
+        kinds = [{"kind": k, "independent_sources": len(g), "shown": len(g) >= show_min or user_visited or k in oo_kinds}
                  for k, g in sorted(kind_groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))]
         def season_from(pool):
             # 2026-12-18(その2 の 2。仮): 時期を作る手順を、種類ごとの出どころにも使えるように関数にした(中身は前と同じ)
@@ -723,7 +736,8 @@ def build_entries(records, places, policy, catalog_policy, reviews=None, retired
                 s0, w0 = seasons[0]
                 agree = {gid[id(s)] for s, w in seasons if id(s) in gid and any_overlap(w, w0)}
                 season = {"text": s0["_season"]["text"], "window": w0 if w0 == "year_round" else {"start": w0[0][0], "end": w0[0][1]},
-                          "independent_sources": len(agree), "shown": len(agree) >= show_min or user_visited, "from_url": s0["url"],
+                          "independent_sources": len(agree), "shown": len(agree) >= show_min or user_visited
+                                                                  or (official_one(s0, policy) and s0["url"] not in retired["urls"]), "from_url": s0["url"],
                           "other_texts": sorted({s["_season"]["text"] for s, _ in seasons[1:] if s["_season"]["text"] != s0["_season"]["text"]})}
                 if w0 != "year_round" and len(w0) >= 2:      # followup §2: 期間が 2 つ以上なら窓のリストも書く(window は 1 つ目。古い読み手はそれを読む)
                     # window-ume §1(本人の決定 7 番 2026-12-14): 窓ごとに独立した出どころを数える。1 つ目の窓は今までどおり(時期全体の数)。
