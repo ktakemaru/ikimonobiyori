@@ -920,3 +920,11 @@ places:
   read_at: '2026-11-10T06:40:00+09:00'
   source: wikidata
   title: 阿賀町
+- lat: 36.08
+  lon: 139.73
+  municipality: 幸手市
+  prefecture: 埼玉県
+  qid: Q868971
+  read_at: '2026-12-18T19:05:39+09:00'
+  source: wikidata
+  title: 幸手市
