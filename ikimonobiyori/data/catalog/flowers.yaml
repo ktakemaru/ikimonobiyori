@@ -1642,7 +1642,14 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 神奈川県二宮町山西１０９３番地 35.298428, 139.248672(2026-12-18)。同じ検索の「吾妻山公園」(二宮町)は 35.2989, 139.2493
+    point:
+      lat: 35.30
+      lon: 139.25
+      elevation_m: null
+      source: "所在地: 本人が地図で示した場所(Google マップ「吾妻山公園 菜の花畑」神奈川県中郡二宮町山西1093。2026-12-18)、座標: 国土地理院 住所検索(2026-12-18)"
+      checked_on: '2026-12-18'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-09'
@@ -1653,7 +1660,7 @@ entries:
       terrain: [garden]
       flower_kinds: [菜の花, 水仙]
       care_note: 花畑の中に入らない。園路から見る。
-      source: Claude Code が付けた(段階65 第2部。二宮町の「吾妻山公園花ごよみ」(2022-11-30 更新)と「吾妻山公園花情報2026(1月)」の本文。座標は未確認)
+      source: Claude Code が付けた(段階65 第2部。二宮町の「吾妻山公園花ごよみ」(2022-11-30 更新)と「吾妻山公園花情報2026(1月)」の本文。座標は 2026-12-18 に本人が示した菜の花畑の場所から)
     sources:
       - {url: "https://www.town.ninomiya.kanagawa.jp/0000001281.html", title: "二宮町 吾妻山公園花ごよみ(2022年11月30日更新)", checked_on: '2026-11-09'}
       - {url: "https://www.town.ninomiya.kanagawa.jp/0000003257.html", title: "二宮町 吾妻山公園花情報2026(1月)(2026年1月30日更新。菜の花・スイセンの開花状況)", checked_on: '2026-11-09'}
