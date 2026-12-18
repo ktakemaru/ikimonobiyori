@@ -1258,6 +1258,16 @@ entries:
     class: C
     read_at: '2026-10-25T16:40:48+09:00'
     origin: search
+  season_by_kind:
+    寒桜:
+      text: 1月下旬〜2月末
+      window:
+        start: 01-21
+        end: 02-29
+      independent_sources: 2
+      shown: true
+      from_url: https://sp.jorudan.co.jp/hanami/spot_695.html
+      other_texts: []
 - id: g-46af45bc29
   scope: place
   theme: ホタル
@@ -1816,6 +1826,8 @@ entries:
     read_at: '2026-10-25T16:34:49+09:00'
     origin: search
     note: 2014年11月の記録
+  season_by_kind:
+    サザンカ: null
 - id: g-6550e587c1
   scope: place
   theme: 野鳥
@@ -2000,6 +2012,21 @@ entries:
     class: A
     read_at: '2026-10-25T16:34:05+09:00'
     origin: search
+  season_by_kind:
+    ひまわり:
+      text: 通年開園
+      window: year_round
+      independent_sources: 1
+      shown: false
+      from_url: https://www.mapple.net/region/a0305000000_g04030200/spot/
+      other_texts: []
+    百日草:
+      text: 通年開園
+      window: year_round
+      independent_sources: 1
+      shown: false
+      from_url: https://www.mapple.net/region/a0305000000_g04030200/spot/
+      other_texts: []
 - id: g-684890478d
   scope: place
   theme: 冬鳥
@@ -2198,6 +2225,8 @@ entries:
     read_at: '2026-10-25T16:44:44+09:00'
     origin: search
     note: つばき・さざんか園。ツバキの見頃に椿ウィーク
+  season_by_kind:
+    サザンカ: null
 - id: g-6d78e0fa72
   scope: kind
   theme: ホタル
@@ -3766,6 +3795,8 @@ entries:
     class: C
     read_at: '2026-10-25T16:31:23+09:00'
     origin: search
+  season_by_kind:
+    寒桜: null
 - id: g-a8c5f0aafc
   scope: place
   theme: 冬鳥
