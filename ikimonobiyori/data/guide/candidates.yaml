@@ -1320,6 +1320,47 @@ entries:
     class: C
     read_at: '2026-10-25T16:32:40+09:00'
     origin: fetch
+- id: g-63a4bafd84
+  scope: place
+  theme: 花
+  name: 幸手権現堂桜堤
+  prefecture: 埼玉県
+  municipality: 幸手市
+  kinds:
+  - kind: 桜
+    independent_sources: 1
+    shown: false
+  season: null
+  tier: reference
+  independent_sources: 1
+  classes:
+  - C
+  exists_confirmed: true
+  range:
+    status: in_range
+    km: 40
+    from: 東京
+    qid: Q868971
+    by_origin:
+      東京:
+        km: 44
+        status: in_range
+      横浜:
+        km: 69
+        status: in_range
+  approval:
+    state: candidate
+    reasons:
+    - 独立した出どころが 1 件
+  sources:
+  - url: https://www.satte-k.com/event/sakura/
+    host: satte-k.com
+    publisher: satte-k.com
+    class: C
+    read_at: '2026-12-19T07:10:19+09:00'
+    origin: fetch
+    title: 幸手市観光協会 桜まつり
+    note: 長さ1kmの堤に約1,000本のソメイヨシノ。隣に菜の花。2026年の桜まつりは3月27日〜4月12日(例年の文はない。行事の期間は時期にしない)
 - id: g-6d6fe7c0df
   scope: place
   theme: 花
@@ -1822,6 +1863,55 @@ entries:
     read_at: '2026-10-25T16:31:23+09:00'
     origin: search
     note: 中央広場の河津桜
+- id: g-8aa23e3891
+  scope: place
+  theme: 花
+  name: 谷川岳天神平
+  prefecture: 群馬県
+  municipality: みなかみ町
+  kinds:
+  - kind: ニッコウキスゲ
+    independent_sources: 1
+    shown: false
+  season:
+    text: 7月前後に見頃を迎えるのがニッコウキスゲ
+    window:
+      start: 07-01
+      end: 07-31
+    independent_sources: 1
+    shown: false
+    from_url: https://hoshinoresorts.com/jp/guide/area/kanto/gunma/minakami/tanigawadake-green/
+    other_texts: []
+  tier: reference
+  independent_sources: 1
+  classes:
+  - C
+  exists_confirmed: true
+  range:
+    status: in_range
+    km: 130
+    from: 東京
+    qid: Q1345518
+    by_origin:
+      東京:
+        km: 131
+        status: in_range
+      横浜:
+        km: 146
+        status: in_range
+  approval:
+    state: candidate
+    reasons:
+    - 独立した出どころが 1 件
+  sources:
+  - url: https://hoshinoresorts.com/jp/guide/area/kanto/gunma/minakami/tanigawadake-green/
+    host: hoshinoresorts.com
+    publisher: hoshinoresorts.com
+    class: C
+    read_at: '2026-12-19T07:10:19+09:00'
+    origin: fetch
+    title: みなかみの必見スポット、日本百名山「谷川岳」をロープウェイで遊覧観光(星野リゾート みちくさガイド)
+    note: 「天神平駅」周辺に群生地。運営者は谷川岳ヨッホの公式サイト(by 星野リゾート【公式】)で確かめた
 - id: g-8d4daeac2c
   scope: kind
   theme: 野鳥

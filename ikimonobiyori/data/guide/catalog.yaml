@@ -1704,14 +1704,15 @@ entries:
     independent_sources: 1
     shown: false
   season:
-    text: 1月下旬〜2月中旬
+    text: サザンカは10月末に「この時期の定番」。1月ころまで
     window:
-      start: 01-21
-      end: 02-20
-    independent_sources: 2
+      start: 10-21
+      end: 01-31
+    independent_sources: 3
     shown: true
-    from_url: https://sp.jorudan.co.jp/hanami/news/jrd_230123_1.html
-    other_texts: []
+    from_url: https://www.env.go.jp/garden/kokyogaien/news/2009/10/74.html
+    other_texts:
+    - 1月下旬〜2月中旬
   tier: curated
   independent_sources: 3
   classes:
@@ -1732,7 +1733,7 @@ entries:
         status: in_range
   approval:
     state: provisional
-    at: '2026-10-25'
+    at: '2026-12-19'
     by: auto-rule
   sources:
   - url: https://sp.jorudan.co.jp/hanami/news/jrd_230123_1.html
@@ -1756,8 +1757,24 @@ entries:
     read_at: '2026-10-25T16:34:49+09:00'
     origin: search
     note: 2014年11月の記録
+  - url: https://www.env.go.jp/garden/kokyogaien/news/2009/10/74.html
+    host: env.go.jp
+    publisher: 環境省
+    class: B
+    read_at: '2026-12-19T07:10:19+09:00'
+    origin: fetch
+    title: 環境省 皇居外苑 北の丸公園ブログ 北の丸公園の秋2009(2009-10-27)
+    note: 「サザンカ…この時期の定番ですね。1月ころまで。園内各所」。時期の始まりは記事の日付(10月27日)から
   season_by_kind:
-    サザンカ: null
+    梅:
+      text: 1月下旬〜2月中旬
+      window:
+        start: 01-21
+        end: 02-20
+      independent_sources: 2
+      shown: true
+      from_url: https://sp.jorudan.co.jp/hanami/news/jrd_230123_1.html
+      other_texts: []
 - id: g-6550e587c1
   scope: place
   theme: 野鳥
@@ -2097,6 +2114,9 @@ entries:
   - kind: サザンカ
     independent_sources: 2
     shown: true
+  - kind: カタクリ
+    independent_sources: 1
+    shown: true
   - kind: ツバキ
     independent_sources: 1
     shown: false
@@ -2108,12 +2128,13 @@ entries:
     window:
       start: 02-01
       end: 04-30
-    independent_sources: 1
-    shown: false
+    independent_sources: 2
+    shown: true
     from_url: https://www.metro.tokyo.lg.jp/information/press/2025/01/2025012216
-    other_texts: []
+    other_texts:
+    - カタクリ 見ごろ：4月～5月(見られる公園に神代植物公園)
   tier: curated
-  independent_sources: 3
+  independent_sources: 4
   classes:
   - A
   - C
@@ -2133,7 +2154,7 @@ entries:
         status: in_range
   approval:
     state: provisional
-    at: '2026-10-25'
+    at: '2026-12-18'
     by: auto-rule
   sources:
   - url: https://www.ne.jp/asahi/ashikawa/smile/sazankaguidemain.html
@@ -2155,7 +2176,24 @@ entries:
     read_at: '2026-10-25T16:44:44+09:00'
     origin: search
     note: つばき・さざんか園。ツバキの見頃に椿ウィーク
+  - url: https://www.tokyo-park.or.jp/special/migoro/spring.html
+    host: tokyo-park.or.jp
+    publisher: 東京都公園協会
+    class: A
+    read_at: '2026-12-18T19:49:28+09:00'
+    origin: fetch
+    title: 見ごろの花 春(東京都公園協会)
+    note: カタクリの見られる公園として掲載
   season_by_kind:
+    カタクリ:
+      text: カタクリ 見ごろ：4月～5月(見られる公園に神代植物公園)
+      window:
+        start: 04-01
+        end: 05-31
+      independent_sources: 1
+      shown: true
+      from_url: https://www.tokyo-park.or.jp/special/migoro/spring.html
+      other_texts: []
     サザンカ: null
 - id: g-6fe61f68dd
   scope: place
@@ -3954,18 +3992,20 @@ entries:
     independent_sources: 3
     shown: true
   season:
-    text: 梅は1月上旬から咲き始め2月下旬〜3月下旬頃まで
+    text: 桜 時期 3月下旬～4月上旬
     window:
-      start: 01-01
-      end: 03-31
-    independent_sources: 2
-    shown: true
-    from_url: https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/005/023/no16_1.pdf
+      start: 03-21
+      end: 04-10
+    independent_sources: 1
+    shown: false
+    from_url: https://www.pref.shizuoka.jp/kurashikankyo/shizenkankyo/sakura/1057743/1058356/1058358.html
     other_texts:
     - 梅の見頃は2月上旬〜3月上旬
+    - 梅は1月上旬から咲き始め2月下旬〜3月下旬頃まで
   tier: curated
   independent_sources: 5
   classes:
+  - A
   - B
   - C
   exists_confirmed: true
@@ -3983,7 +4023,7 @@ entries:
         status: in_range
   approval:
     state: provisional
-    at: '2026-10-25'
+    at: '2026-12-19'
     by: auto-rule
   sources:
   - url: https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/005/023/no16_1.pdf
@@ -4018,6 +4058,25 @@ entries:
     read_at: '2026-10-25T16:58:59+09:00'
     origin: search
     note: 梅園から富士山。桜は3月下旬〜4月上旬
+  - url: https://www.pref.shizuoka.jp/kurashikankyo/shizenkankyo/sakura/1057743/1058356/1058358.html
+    host: pref.shizuoka.jp
+    publisher: pref.shizuoka.jp
+    class: A
+    read_at: '2026-12-19T07:10:19+09:00'
+    origin: fetch
+    title: 静岡県 さくら名所情報 富士市 岩本山公園
+    note: 種類 ソメイヨシノほか、本数 約390本。梅と桜の時期は花見客でにぎわう
+  season_by_kind:
+    梅:
+      text: 梅は1月上旬から咲き始め2月下旬〜3月下旬頃まで
+      window:
+        start: 01-01
+        end: 03-31
+      independent_sources: 2
+      shown: true
+      from_url: https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/005/023/no16_1.pdf
+      other_texts:
+      - 梅の見頃は2月上旬〜3月上旬
 - id: g-bbd23443f8
   scope: place
   theme: 野鳥

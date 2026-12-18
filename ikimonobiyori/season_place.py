@@ -227,6 +227,7 @@ def _official(url, approved):
 def gather(sp, origin, c=None, env=None):
     """種 → 名所の行の一覧(範囲・都県の絞り込みの前)。同じ名所は 1 行(カタログが先)。"""
     from . import catalog as CM
+    from . import guide as G
     from . import observations as O
     c = c or cfg()
     cat_pol = CM.load_policy()
@@ -260,7 +261,9 @@ def gather(sp, origin, c=None, env=None):
         kinds = [k["kind"] for k in e.get("kinds") or [] if _matches(k.get("kind"), match, sp, c)]
         if not kinds:
             continue
-        s = e.get("season") or {}
+        # 2026-12-19(仮 D1): 種類ごとの時期(season_by_kind)がある名所は、聞かれた種類の時期を使う(guide.find と同じ当て方)。
+        # 岩本山公園の名所の時期が桜になり、梅の質問で時期が消えていた。神代植物公園のカタクリの行に、ほかの種類の出典が出ていた
+        s = (G.season_for_kinds(e, kinds) if e.get("season_by_kind") else e.get("season")) or {}
         if isinstance(s, str):
             s = {"text": s}
         win = s.get("window") if isinstance(s.get("window"), dict) else {}
