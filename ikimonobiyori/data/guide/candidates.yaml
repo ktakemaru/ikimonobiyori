@@ -171,6 +171,67 @@ entries:
     origin: seed
     seed_id: B09
     note: 森の小鳥。春・秋の渡りの時期
+- id: g-28c7d2d0ec
+  scope: place
+  theme: ホタル
+  name: 秩父ミューズパーク
+  prefecture: 埼玉県
+  municipality: 秩父市
+  kinds:
+  - kind: ゲンジボタル
+    independent_sources: 2
+    shown: true
+  season:
+    text: 6月下旬〜7月上旬
+    window:
+      start: 06-21
+      end: 07-10
+    independent_sources: 2
+    shown: true
+    from_url: https://allabout.co.jp/gm/gc/463681/
+    other_texts: []
+  tier: reference
+  independent_sources: 2
+  classes:
+  - C
+  exists_confirmed: true
+  range:
+    status: in_range
+    km: 70
+    from: 東京
+    qid: Q647079
+    by_origin:
+      東京:
+        km: 70
+        status: in_range
+      横浜:
+        km: 76
+        status: in_range
+  approval:
+    state: candidate
+    reasons:
+    - 独立した出どころが 2 件
+  sources:
+  - url: https://allabout.co.jp/gm/gc/463681/
+    host: allabout.co.jp
+    publisher: All About
+    class: C
+    read_at: '2026-10-25T16:26:45+09:00'
+    origin: seed
+    seed_id: F08
+  - url: https://kids.rurubu.jp/article/2037/
+    host: kids.rurubu.jp
+    publisher: るるぶ
+    class: C
+    read_at: '2026-10-25T16:26:45+09:00'
+    origin: seed
+    seed_id: F08
+  - url: https://weathernews.jp/hotaru/area/kanto/ranking.html
+    host: weathernews.jp
+    publisher: ウェザーニュース
+    class: C
+    read_at: '2026-10-25T16:37:52+09:00'
+    origin: search
 - id: g-2b68ca0bb4
   scope: place
   theme: 花
@@ -1308,6 +1369,53 @@ entries:
     note: 新松田駅からバスで約25分
   access:
   - bus
+- id: g-6d78e0fa72
+  scope: kind
+  theme: ホタル
+  name: ヒメボタル
+  prefecture: null
+  municipality: null
+  kinds:
+  - kind: ヒメボタル
+    independent_sources: 1
+    shown: false
+  season:
+    text: 5月下旬〜7月下旬ごろ
+    window:
+      start: 05-21
+      end: 07-31
+    independent_sources: 1
+    shown: false
+    from_url: https://www.pref.iwate.jp/_res/projects/default_project/_page_/001/014/229/himehoraruannai.pdf
+    other_texts: []
+  tier: reference
+  independent_sources: 1
+  classes:
+  - C
+  exists_confirmed: true
+  range:
+    status: not_applicable
+  approval:
+    state: candidate
+    reasons:
+    - 独立した出どころが 1 件
+  sources:
+  - url: https://weathernews.jp/news/202505/270196/
+    host: weathernews.jp
+    publisher: ウェザーニュース
+    class: C
+    read_at: '2026-10-25T16:26:45+09:00'
+    origin: seed
+    seed_id: K-hime
+    note: 水辺ではなく湿った森。黄色く激しく点滅
+  - url: https://www.pref.iwate.jp/_res/projects/default_project/_page_/001/014/229/himehoraruannai.pdf
+    host: pref.iwate.jp
+    publisher: iwate.jp
+    class: C
+    read_at: '2026-10-25T16:26:45+09:00'
+    origin: seed
+    seed_id: K-hime
+    note: 水辺ではなく湿った森。黄色く激しく点滅
 - id: g-7693a95ee4
   scope: place
   theme: ホタル
@@ -1540,7 +1648,7 @@ entries:
   kinds: []
   season: null
   tier: reference
-  independent_sources: 1
+  independent_sources: 0
   classes:
   - C
   exists_confirmed: true
@@ -1559,7 +1667,7 @@ entries:
   approval:
     state: candidate
     reasons:
-    - 独立した出どころが 1 件
+    - 独立した出どころが 0 件
   sources:
   - url: https://weathernews.jp/hotaru/area/kanto/ranking.html
     host: weathernews.jp
@@ -1637,7 +1745,7 @@ entries:
     from_url: https://www.gotokyo.org/jp/spot/ev036/index.html
     other_texts: []
   tier: reference
-  independent_sources: 2
+  independent_sources: 1
   classes:
   - A
   - C
@@ -1657,7 +1765,7 @@ entries:
   approval:
     state: candidate
     reasons:
-    - 独立した出どころが 2 件
+    - 独立した出どころが 1 件
   sources:
   - url: https://www.gotokyo.org/jp/spot/ev036/index.html
     host: gotokyo.org
@@ -1808,7 +1916,7 @@ entries:
   kinds: []
   season: null
   tier: reference
-  independent_sources: 1
+  independent_sources: 0
   classes:
   - C
   exists_confirmed: true
@@ -1827,7 +1935,7 @@ entries:
   approval:
     state: candidate
     reasons:
-    - 独立した出どころが 1 件
+    - 独立した出どころが 0 件
   sources:
   - url: https://weathernews.jp/hotaru/area/kanto/ranking.html
     host: weathernews.jp
@@ -2019,7 +2127,7 @@ entries:
   kinds: []
   season: null
   tier: reference
-  independent_sources: 1
+  independent_sources: 0
   classes:
   - C
   exists_confirmed: true
@@ -2038,7 +2146,7 @@ entries:
   approval:
     state: candidate
     reasons:
-    - 独立した出どころが 1 件
+    - 独立した出どころが 0 件
   sources:
   - url: https://weathernews.jp/hotaru/area/kanto/ranking.html
     host: weathernews.jp
@@ -2058,11 +2166,11 @@ entries:
     independent_sources: 1
     shown: false
   - kind: 桜
-    independent_sources: 1
+    independent_sources: 0
     shown: false
   season: null
   tier: reference
-  independent_sources: 2
+  independent_sources: 1
   classes:
   - C
   exists_confirmed: true
@@ -2081,7 +2189,7 @@ entries:
   approval:
     state: candidate
     reasons:
-    - 独立した出どころが 2 件
+    - 独立した出どころが 1 件
   sources:
   - url: https://weathernews.jp/sakura/area/shizuoka/ranking.html
     host: weathernews.jp
@@ -2096,6 +2204,53 @@ entries:
     read_at: '2026-10-25T16:44:44+09:00'
     origin: search
     note: 約8000本
+- id: g-a56cd0a51c
+  scope: kind
+  theme: ホタル
+  name: ヘイケボタル
+  prefecture: null
+  municipality: null
+  kinds:
+  - kind: ヘイケボタル
+    independent_sources: 1
+    shown: false
+  season:
+    text: 関東では6月中旬〜8月ごろ
+    window:
+      start: 06-11
+      end: 08-31
+    independent_sources: 1
+    shown: false
+    from_url: https://allabout.co.jp/gm/gc/463681/
+    other_texts: []
+  tier: reference
+  independent_sources: 1
+  classes:
+  - C
+  exists_confirmed: true
+  range:
+    status: not_applicable
+  approval:
+    state: candidate
+    reasons:
+    - 独立した出どころが 1 件
+  sources:
+  - url: https://allabout.co.jp/gm/gc/463681/
+    host: allabout.co.jp
+    publisher: All About
+    class: C
+    read_at: '2026-10-25T16:26:45+09:00'
+    origin: seed
+    seed_id: K-heike
+    note: 小さく光が弱い。水田・池・湿地
+  - url: https://weathernews.jp/news/202505/270196/
+    host: weathernews.jp
+    publisher: ウェザーニュース
+    class: C
+    read_at: '2026-10-25T16:26:45+09:00'
+    origin: seed
+    seed_id: K-heike
+    note: 小さく光が弱い。水田・池・湿地
 - id: g-a760949611
   scope: place
   theme: 花
@@ -2276,7 +2431,7 @@ entries:
     from_url: https://kids.rurubu.jp/article/2037/
     other_texts: []
   tier: reference
-  independent_sources: 2
+  independent_sources: 1
   classes:
   - C
   exists_confirmed: true
@@ -2295,7 +2450,7 @@ entries:
   approval:
     state: candidate
     reasons:
-    - 独立した出どころが 2 件
+    - 独立した出どころが 1 件
   sources:
   - url: https://kids.rurubu.jp/article/2037/
     host: kids.rurubu.jp
@@ -2400,6 +2555,76 @@ entries:
     read_at: '2026-10-25T16:31:23+09:00'
     origin: search
     note: 早咲きの桜(2023年の記事)
+- id: g-c359e1d868
+  scope: place
+  theme: ホタル
+  name: 源氏ぼたるの里
+  prefecture: 千葉県
+  municipality: いすみ市
+  kinds:
+  - kind: ゲンジボタル
+    independent_sources: 2
+    shown: true
+  season:
+    text: 5月下旬〜6月中旬
+    window:
+      start: 05-21
+      end: 06-20
+    independent_sources: 1
+    shown: false
+    from_url: https://allabout.co.jp/gm/gc/463681/
+    other_texts: []
+  tier: reference
+  independent_sources: 2
+  classes:
+  - B
+  - C
+  exists_confirmed: true
+  range:
+    status: in_range
+    km: 70
+    from: 横浜
+    qid: Q840834
+    by_origin:
+      東京:
+        km: 74
+        status: in_range
+      横浜:
+        km: 74
+        status: in_range
+  approval:
+    state: candidate
+    reasons:
+    - 独立した出どころが 2 件
+  sources:
+  - url: https://allabout.co.jp/gm/gc/463681/
+    host: allabout.co.jp
+    publisher: All About
+    class: C
+    read_at: '2026-10-25T16:26:45+09:00'
+    origin: seed
+    seed_id: F01
+  - url: https://weathernews.jp/hotaru/area/kanto/ranking.html
+    host: weathernews.jp
+    publisher: ウェザーニュース
+    class: C
+    read_at: '2026-10-25T16:37:52+09:00'
+    origin: search
+    note: 関東のランキング4位
+  - url: https://weathernews.jp/hotaru/spot/4502/
+    host: weathernews.jp
+    publisher: ウェザーニュース
+    class: C
+    read_at: '2026-10-25T16:40:48+09:00'
+    origin: search
+    note: 捕獲しない
+  - url: https://www.maff.go.jp/kanto/kikaku/attach/pdf/3photo_syuhen4-1.pdf
+    host: maff.go.jp
+    publisher: maff.go.jp
+    class: B
+    read_at: '2026-10-25T16:40:48+09:00'
+    origin: search
+    note: 山田川周辺。毎年5月下旬にほたる祭り
 - id: g-c95757adad
   scope: place
   theme: 花
@@ -2625,7 +2850,7 @@ entries:
     from_url: https://kids.rurubu.jp/article/2039/
     other_texts: []
   tier: reference
-  independent_sources: 2
+  independent_sources: 1
   classes:
   - C
   exists_confirmed: true
@@ -2644,7 +2869,7 @@ entries:
   approval:
     state: candidate
     reasons:
-    - 独立した出どころが 2 件
+    - 独立した出どころが 1 件
   sources:
   - url: https://kids.rurubu.jp/article/2039/
     host: kids.rurubu.jp
@@ -2837,6 +3062,77 @@ entries:
     read_at: '2026-10-25T16:37:52+09:00'
     origin: search
     note: ホタルが年々増えている(神奈川新聞)
+- id: g-ea53121caf
+  scope: place
+  theme: ホタル
+  name: 月夜野ホタルの里
+  prefecture: 群馬県
+  municipality: みなかみ町
+  kinds:
+  - kind: クロマドボタル
+    independent_sources: 2
+    shown: true
+  - kind: ゲンジボタル
+    independent_sources: 2
+    shown: true
+  - kind: ヘイケボタル
+    independent_sources: 2
+    shown: true
+  season:
+    text: 6月中旬〜7月中旬
+    window:
+      start: 06-11
+      end: 07-20
+    independent_sources: 2
+    shown: true
+    from_url: https://kids.rurubu.jp/article/2036/
+    other_texts: []
+  tier: reference
+  independent_sources: 2
+  classes:
+  - C
+  exists_confirmed: true
+  range:
+    status: in_range
+    km: 130
+    from: 東京
+    qid: Q1345518
+    by_origin:
+      東京:
+        km: 131
+        status: in_range
+      横浜:
+        km: 146
+        status: in_range
+  approval:
+    state: candidate
+    reasons:
+    - 独立した出どころが 2 件
+  sources:
+  - url: https://kids.rurubu.jp/article/2036/
+    host: kids.rurubu.jp
+    publisher: るるぶ
+    class: C
+    read_at: '2026-10-25T16:26:45+09:00'
+    origin: seed
+    seed_id: F12
+    note: 北関東一の自然発生の数
+  - url: https://media.jreast.co.jp/articles/1425
+    host: media.jreast.co.jp
+    publisher: JR東日本
+    class: C
+    read_at: '2026-10-25T16:26:45+09:00'
+    origin: seed
+    seed_id: F12
+    note: 北関東一の自然発生の数
+  - url: https://weathernews.jp/hotaru/spot/4201/
+    host: weathernews.jp
+    publisher: ウェザーニュース
+    class: C
+    read_at: '2026-10-25T16:26:45+09:00'
+    origin: seed
+    seed_id: F12
+    note: 北関東一の自然発生の数
 - id: g-ebe9152aeb
   scope: place
   theme: 桜

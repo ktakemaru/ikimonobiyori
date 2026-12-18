@@ -582,67 +582,6 @@ entries:
     class: B
     read_at: '2026-10-25T16:40:48+09:00'
     origin: search
-- id: g-28c7d2d0ec
-  scope: place
-  theme: ホタル
-  name: 秩父ミューズパーク
-  prefecture: 埼玉県
-  municipality: 秩父市
-  kinds:
-  - kind: ゲンジボタル
-    independent_sources: 2
-    shown: true
-  season:
-    text: 6月下旬〜7月上旬
-    window:
-      start: 06-21
-      end: 07-10
-    independent_sources: 2
-    shown: true
-    from_url: https://allabout.co.jp/gm/gc/463681/
-    other_texts: []
-  tier: curated
-  independent_sources: 3
-  classes:
-  - C
-  exists_confirmed: true
-  range:
-    status: in_range
-    km: 70
-    from: 東京
-    qid: Q647079
-    by_origin:
-      東京:
-        km: 70
-        status: in_range
-      横浜:
-        km: 76
-        status: in_range
-  approval:
-    state: provisional
-    at: '2026-10-25'
-    by: auto-rule
-  sources:
-  - url: https://allabout.co.jp/gm/gc/463681/
-    host: allabout.co.jp
-    publisher: All About
-    class: C
-    read_at: '2026-10-25T16:26:45+09:00'
-    origin: seed
-    seed_id: F08
-  - url: https://kids.rurubu.jp/article/2037/
-    host: kids.rurubu.jp
-    publisher: るるぶ
-    class: C
-    read_at: '2026-10-25T16:26:45+09:00'
-    origin: seed
-    seed_id: F08
-  - url: https://weathernews.jp/hotaru/area/kanto/ranking.html
-    host: weathernews.jp
-    publisher: ウェザーニュース
-    class: C
-    read_at: '2026-10-25T16:37:52+09:00'
-    origin: search
 - id: g-2aa88bae76
   scope: place
   theme: 野鳥
@@ -1276,19 +1215,11 @@ entries:
   municipality: 市川市
   kinds:
   - kind: ヘイケボタル
-    independent_sources: 2
-    shown: true
-  season:
-    text: 7月の観賞会(2026年は7/11〜26)
-    window:
-      start: 07-11
-      end: 07-31
     independent_sources: 1
     shown: false
-    from_url: https://weathernews.jp/hotaru/spot/4505/
-    other_texts: []
+  season: null
   tier: curated
-  independent_sources: 4
+  independent_sources: 3
   classes:
   - B
   - C
@@ -1368,13 +1299,12 @@ entries:
     window:
       start: 11-21
       end: 12-10
-    independent_sources: 2
-    shown: true
+    independent_sources: 1
+    shown: false
     from_url: https://koyo.walkerplus.com/detail/ar0313e392494/data.html
-    other_texts:
-    - 例年11月下旬〜12月中旬
+    other_texts: []
   tier: curated
-  independent_sources: 4
+  independent_sources: 3
   classes:
   - C
   exists_confirmed: true
@@ -2227,53 +2157,6 @@ entries:
     note: つばき・さざんか園。ツバキの見頃に椿ウィーク
   season_by_kind:
     サザンカ: null
-- id: g-6d78e0fa72
-  scope: kind
-  theme: ホタル
-  name: ヒメボタル
-  prefecture: null
-  municipality: null
-  kinds:
-  - kind: ヒメボタル
-    independent_sources: 2
-    shown: true
-  season:
-    text: 5月下旬〜7月下旬ごろ
-    window:
-      start: 05-21
-      end: 07-31
-    independent_sources: 2
-    shown: true
-    from_url: https://weathernews.jp/news/202505/270196/
-    other_texts: []
-  tier: reference
-  independent_sources: 2
-  classes:
-  - C
-  exists_confirmed: true
-  range:
-    status: not_applicable
-  approval:
-    state: provisional
-    at: '2026-10-25'
-    by: auto-rule
-  sources:
-  - url: https://weathernews.jp/news/202505/270196/
-    host: weathernews.jp
-    publisher: ウェザーニュース
-    class: C
-    read_at: '2026-10-25T16:26:45+09:00'
-    origin: seed
-    seed_id: K-hime
-    note: 水辺ではなく湿った森。黄色く激しく点滅
-  - url: https://www.pref.iwate.jp/_res/projects/default_project/_page_/001/014/229/himehoraruannai.pdf
-    host: pref.iwate.jp
-    publisher: iwate.jp
-    class: C
-    read_at: '2026-10-25T16:26:45+09:00'
-    origin: seed
-    seed_id: K-hime
-    note: 水辺ではなく湿った森。黄色く激しく点滅
 - id: g-6fe61f68dd
   scope: place
   theme: 野鳥
@@ -2775,19 +2658,19 @@ entries:
   municipality: 松田町
   kinds:
   - kind: 河津桜
-    independent_sources: 4
+    independent_sources: 3
     shown: true
   season:
     text: 2月中旬〜3月上旬(年により前後)
     window:
       start: 02-11
       end: 03-10
-    independent_sources: 4
+    independent_sources: 3
     shown: true
     from_url: https://kanagawa-kankou.or.jp/features/report4
     other_texts: []
   tier: curated
-  independent_sources: 4
+  independent_sources: 3
   classes:
   - A
   - C
@@ -3630,7 +3513,7 @@ entries:
   kinds: []
   season: null
   tier: curated
-  independent_sources: 4
+  independent_sources: 3
   classes:
   - C
   exists_confirmed: true
@@ -3676,53 +3559,6 @@ entries:
     class: C
     read_at: '2026-10-25T16:31:23+09:00'
     origin: search
-- id: g-a56cd0a51c
-  scope: kind
-  theme: ホタル
-  name: ヘイケボタル
-  prefecture: null
-  municipality: null
-  kinds:
-  - kind: ヘイケボタル
-    independent_sources: 2
-    shown: true
-  season:
-    text: 関東では6月中旬〜8月ごろ
-    window:
-      start: 06-11
-      end: 08-31
-    independent_sources: 2
-    shown: true
-    from_url: https://allabout.co.jp/gm/gc/463681/
-    other_texts: []
-  tier: reference
-  independent_sources: 2
-  classes:
-  - C
-  exists_confirmed: true
-  range:
-    status: not_applicable
-  approval:
-    state: provisional
-    at: '2026-10-25'
-    by: auto-rule
-  sources:
-  - url: https://allabout.co.jp/gm/gc/463681/
-    host: allabout.co.jp
-    publisher: All About
-    class: C
-    read_at: '2026-10-25T16:26:45+09:00'
-    origin: seed
-    seed_id: K-heike
-    note: 小さく光が弱い。水田・池・湿地
-  - url: https://weathernews.jp/news/202505/270196/
-    host: weathernews.jp
-    publisher: ウェザーニュース
-    class: C
-    read_at: '2026-10-25T16:26:45+09:00'
-    origin: seed
-    seed_id: K-heike
-    note: 小さく光が弱い。水田・池・湿地
 - id: g-a75ad6be74
   scope: place
   theme: 桜
@@ -3999,19 +3835,19 @@ entries:
   municipality: null
   kinds:
   - kind: ゲンジボタル
-    independent_sources: 3
+    independent_sources: 2
     shown: true
   season:
     text: 関東では5月下旬〜6月中旬
     window:
       start: 05-21
       end: 06-20
-    independent_sources: 3
+    independent_sources: 2
     shown: true
     from_url: https://allabout.co.jp/gm/gc/463681/
     other_texts: []
-  tier: curated
-  independent_sources: 3
+  tier: reference
+  independent_sources: 2
   classes:
   - C
   exists_confirmed: true
@@ -4058,7 +3894,7 @@ entries:
     shown: false
   season: null
   tier: curated
-  independent_sources: 4
+  independent_sources: 3
   classes:
   - C
   exists_confirmed: true
@@ -4471,76 +4307,6 @@ entries:
     note: 鵜の池の周辺。餌やり禁止
   access:
   - walk_from_station
-- id: g-c359e1d868
-  scope: place
-  theme: ホタル
-  name: 源氏ぼたるの里
-  prefecture: 千葉県
-  municipality: いすみ市
-  kinds:
-  - kind: ゲンジボタル
-    independent_sources: 3
-    shown: true
-  season:
-    text: 5月下旬〜6月中旬
-    window:
-      start: 05-21
-      end: 06-20
-    independent_sources: 1
-    shown: false
-    from_url: https://allabout.co.jp/gm/gc/463681/
-    other_texts: []
-  tier: curated
-  independent_sources: 3
-  classes:
-  - B
-  - C
-  exists_confirmed: true
-  range:
-    status: in_range
-    km: 70
-    from: 横浜
-    qid: Q840834
-    by_origin:
-      東京:
-        km: 74
-        status: in_range
-      横浜:
-        km: 74
-        status: in_range
-  approval:
-    state: provisional
-    at: '2026-10-25'
-    by: auto-rule
-  sources:
-  - url: https://allabout.co.jp/gm/gc/463681/
-    host: allabout.co.jp
-    publisher: All About
-    class: C
-    read_at: '2026-10-25T16:26:45+09:00'
-    origin: seed
-    seed_id: F01
-  - url: https://weathernews.jp/hotaru/area/kanto/ranking.html
-    host: weathernews.jp
-    publisher: ウェザーニュース
-    class: C
-    read_at: '2026-10-25T16:37:52+09:00'
-    origin: search
-    note: 関東のランキング4位
-  - url: https://weathernews.jp/hotaru/spot/4502/
-    host: weathernews.jp
-    publisher: ウェザーニュース
-    class: C
-    read_at: '2026-10-25T16:40:48+09:00'
-    origin: search
-    note: 捕獲しない
-  - url: https://www.maff.go.jp/kanto/kikaku/attach/pdf/3photo_syuhen4-1.pdf
-    host: maff.go.jp
-    publisher: maff.go.jp
-    class: B
-    read_at: '2026-10-25T16:40:48+09:00'
-    origin: search
-    note: 山田川周辺。毎年5月下旬にほたる祭り
 - id: g-c69629403d
   scope: place
   theme: 野鳥
@@ -5330,77 +5096,6 @@ entries:
     class: C
     read_at: '2026-10-25T16:37:52+09:00'
     origin: search
-- id: g-ea53121caf
-  scope: place
-  theme: ホタル
-  name: 月夜野ホタルの里
-  prefecture: 群馬県
-  municipality: みなかみ町
-  kinds:
-  - kind: クロマドボタル
-    independent_sources: 3
-    shown: true
-  - kind: ゲンジボタル
-    independent_sources: 3
-    shown: true
-  - kind: ヘイケボタル
-    independent_sources: 3
-    shown: true
-  season:
-    text: 6月中旬〜7月中旬
-    window:
-      start: 06-11
-      end: 07-20
-    independent_sources: 3
-    shown: true
-    from_url: https://kids.rurubu.jp/article/2036/
-    other_texts: []
-  tier: curated
-  independent_sources: 3
-  classes:
-  - C
-  exists_confirmed: true
-  range:
-    status: in_range
-    km: 130
-    from: 東京
-    qid: Q1345518
-    by_origin:
-      東京:
-        km: 131
-        status: in_range
-      横浜:
-        km: 146
-        status: in_range
-  approval:
-    state: provisional
-    at: '2026-10-25'
-    by: auto-rule
-  sources:
-  - url: https://kids.rurubu.jp/article/2036/
-    host: kids.rurubu.jp
-    publisher: るるぶ
-    class: C
-    read_at: '2026-10-25T16:26:45+09:00'
-    origin: seed
-    seed_id: F12
-    note: 北関東一の自然発生の数
-  - url: https://media.jreast.co.jp/articles/1425
-    host: media.jreast.co.jp
-    publisher: JR東日本
-    class: C
-    read_at: '2026-10-25T16:26:45+09:00'
-    origin: seed
-    seed_id: F12
-    note: 北関東一の自然発生の数
-  - url: https://weathernews.jp/hotaru/spot/4201/
-    host: weathernews.jp
-    publisher: ウェザーニュース
-    class: C
-    read_at: '2026-10-25T16:26:45+09:00'
-    origin: seed
-    seed_id: F12
-    note: 北関東一の自然発生の数
 - id: g-ec2d15e8d9
   scope: place
   theme: 冬鳥
