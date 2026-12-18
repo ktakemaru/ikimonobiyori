@@ -1880,13 +1880,19 @@ def typical_candidates(cond, now, scope, existing, c, pending):
         entries = guide.build()[0]
     except (OSError, ValueError, KeyError):
         return []
+    # 2026-12-19(仮 O1): 種類を聞いた質問(「ニッコウキスゲ」)では、種類ごとの時期(season_by_kind)がある名所を、その種類の時期で当てる
+    # (guide.find と同じ season_for_kinds。尾瀬は名所の時期が水芭蕉で、7 月のニッコウキスゲで候補に出なかった)。言葉はガイドの言い換えの表の長いものから
+    gpol = guide.load_policy()
+    q = cond.get("question") or ""
+    word = next((w for w in sorted(gpol.get("words") or {}, key=len, reverse=True) if w and w in q), None)
+    asked = ((guide.theme_of(word, gpol) or {}).get("kinds") or []) if word else []
     rows = []
     for e in entries:
         if not guide.approved(e) or e.get("scope") != "place" or e.get("theme") not in themes or not e.get("prefecture"):
             continue
         if e["name"] in existing:
             continue
-        season = e.get("season") or {}
+        season = (guide.season_for_kinds(e, asked) if asked and e.get("season_by_kind") else e.get("season")) or {}
         if not _covers(season.get("window"), mds):
             continue
         rng = (e.get("range") or {})
@@ -1904,6 +1910,9 @@ def typical_candidates(cond, now, scope, existing, c, pending):
             continue                                      # 例年の時期の出どころが使わない情報源
         best = sorted(src, key=lambda x: (x.get("class") or "Z", x["url"]))[0]
         kinds = [k["kind"] for k in e.get("kinds") or [] if k.get("shown")]
+        if asked and e.get("season_by_kind"):
+            # 2026-12-19(仮 O1): 種類ごとの時期を持つ名所は、聞かれた種類だけを添える(水芭蕉の時期の文に、ニッコウキスゲを並べない)
+            kinds = [k for k in kinds if any(q in k or k in q for q in asked)] or kinds
         rows.append({"name": e["name"], "prefecture": e["prefecture"], "municipality": e.get("municipality"),
                      "group": _group_of(e["prefecture"], c), "theme": e.get("theme"), "text": season.get("text"), "kinds": kinds,
                      "url": best["url"], "publisher": best.get("publisher"),
