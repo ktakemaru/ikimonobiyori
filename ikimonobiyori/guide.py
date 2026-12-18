@@ -661,6 +661,13 @@ def load_reviews(env=None, include_runtime=True):
     return out
 
 
+def _unused_host(url):
+    """使わない出典のホスト(publisher.yaml の unused_sources.unused)か。山と溪谷オンラインのような「状態の語だけ使える」出典は含めない。"""
+    from . import publisher as P
+    host = P.host_of(url)
+    return bool(host) and any(P._suffix(host, h) for h in P.cfg()["unused_sources"]["unused"])
+
+
 def build_entries(records, places, policy, catalog_policy, reviews=None, retired=None):
     """候補の記録 → 名所ごとの 1 件(テーマ・都道府県・名前が同じものをまとめる)。段階・実在・範囲・承認をコードが決める。決まった並び。
     retired(load_retired の結果。省略すると名所カタログ・見直しから読む): 却下・退役した名前の名所は定評にしない。退役した出どころの URL は定評の件数に数えない(段階24)。"""
@@ -685,7 +692,9 @@ def build_entries(records, places, policy, catalog_policy, reviews=None, retired
             s["_kinds"], s["_season"], s["_access"] = r.get("kinds") or [], r.get("season"), r.get("access") or []
             srcs.append(s)
         # 退役した出どころ(retired の URL)は、段階だけでなく、参照数・種名・時期の「表示してよい」の件数にも数えない(段階28b。記録と出どころの一覧には残す)
-        live = [s for s in srcs if s["url"] not in retired["urls"]]
+        # 使わない出典(ウェザーニュース・tenki.jp・日本気象協会。data/ask/publisher.yaml の unused_sources.unused)も、退役した出どころと同じく
+        # 参照数・種類・段階・時期に数えない(本人の決定 2026-12-18「ウェザーニュースは外しましょう」。記録と出どころの一覧には残す。段階69 の「データは消さない」)
+        live = [s for s in srcs if s["url"] not in retired["urls"] and not _unused_host(s["url"])]
         groups = independent_groups(live)
         gid = {id(s): n for n, g in enumerate(groups) for s in g}
         kind_groups = {}
@@ -699,7 +708,7 @@ def build_entries(records, places, policy, catalog_policy, reviews=None, retired
                  for k, g in sorted(kind_groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))]
         def season_from(pool):
             # 2026-12-18(その2 の 2。仮): 時期を作る手順を、種類ごとの出どころにも使えるように関数にした(中身は前と同じ)
-            seasons = [(s, season_windows(s["_season"], policy)) for s in _best(pool) if s["_season"]]
+            seasons = [(s, season_windows(s["_season"], policy)) for s in _best([x for x in pool if not _unused_host(x["url"])]) if s["_season"]]
             seasons = [(s, w) for s, w in seasons if w]      # w は窓のリスト(か "year_round")。期間が 1 つの記録は窓 1 つ
             # 2026-12-12(指示書 species-reading §3-2): 先頭の時期が始まりだけ(「〜から渡来」)なら、同じ区分で、その時期と重なり、
             # 終わりまで書いた出どころの時期を先に使う(記録にある出どころの時期だけ。月は足さない。重ならない時期には差し替えない)
