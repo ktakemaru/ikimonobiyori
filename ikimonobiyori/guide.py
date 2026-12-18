@@ -411,9 +411,16 @@ def _cand_key(r):
     return (r.get("scope", "place"), r["theme"], r.get("prefecture"), norm_name(r["name"]), r["url"])
 
 
+def _dedup_key(r):
+    """2026-12-19(仮 O1): 記録の重複の判定。同じ名所・同じ URL でも、種類(kinds)が違う記録は別に残す
+    (1 つのページが水芭蕉とニッコウキスゲの両方の時期を書いている。尾瀬。種類が同じなら今までどおり重複)。
+    追記(annotations)の当て先は今までどおり _cand_key(種類を見ない)。"""
+    return _cand_key(r) + (tuple(sorted(r.get("kinds") or [])),)
+
+
 def record_candidates(items, *, policy=None, now=None, env=None):
     """候補を記録する(IKIMONOBIYORI_DATA_DIR の下の guide/candidates.jsonl)。1 件でも検査に落ちたら何も書かない。
-    同じ名所・同じ URL の記録がもうあれば足さない。→ (書いた件数, 重複の件数, 書いた記録)"""
+    同じ名所・同じ URL・同じ種類の記録がもうあれば足さない(種類が違えば足す。仮 O1)。→ (書いた件数, 重複の件数, 書いた記録)"""
     policy = policy or load_policy()
     bad = [(i, e) for i, it in enumerate(items) for e in validate_item(it, policy)]
     bad += [(i, e) for i, it in enumerate(items) for e in _untrusted_item_errors(it)]
@@ -423,11 +430,11 @@ def record_candidates(items, *, policy=None, now=None, env=None):
     # ume-places §4: 本人の現地確認(origin: user)は、同じ名所・同じ URL の記録があっても別に残す(読むときに印だけを移す。all_records)
     seen = set()
     for r in all_records(env):
-        seen |= {_cand_key(r) + (False,)} | ({_cand_key(r) + (True,)} if r.get("origin") == "user" else set())
+        seen |= {_dedup_key(r) + (False,)} | ({_dedup_key(r) + (True,)} if r.get("origin") == "user" else set())
     new = []
     for it in items:
         r = make_candidate(it, policy, now)
-        k = _cand_key(r) + (r.get("origin") == "user",)
+        k = _dedup_key(r) + (r.get("origin") == "user",)
         if k not in seen:
             seen.add(k)
             new.append(r)
@@ -437,12 +444,12 @@ def record_candidates(items, *, policy=None, now=None, env=None):
 
 
 def all_records(env=None, include_runtime=True, annotated=True):
-    """見直して置いた記録(data/guide/records.jsonl)+ 手元の記録(IKIMONOBIYORI_DATA_DIR の下)。同じ名所・同じ URL は先のもの。
+    """見直して置いた記録(data/guide/records.jsonl)+ 手元の記録(IKIMONOBIYORI_DATA_DIR の下)。同じ名所・同じ URL・同じ種類は先のもの(種類が違えば別。仮 O1)。
     annotated なら、追記の記録(annotations.jsonl)を重ねた形(元の記録は変えない。出どころの URL・区分・発行元は追記で変わらない)。"""
     out, seen = [], {}
     rows = _jsonl(RECORDS_PATH) + (_jsonl(guide_dir(env) / "candidates.jsonl") if include_runtime else [])
     for r in rows:
-        k = _cand_key(r)
+        k = _dedup_key(r)
         if k not in seen:
             seen[k] = len(out)
             out.append(r)
