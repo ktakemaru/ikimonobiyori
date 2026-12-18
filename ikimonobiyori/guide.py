@@ -697,46 +697,60 @@ def build_entries(records, places, policy, catalog_policy, reviews=None, retired
         user_visited = any(s.get("origin") == "user" for s in live)         # 段階39 B-6: 利用者が実際に行った・確認した名所は、出どころの数に関わらず種類・時期を出してよい
         kinds = [{"kind": k, "independent_sources": len(g), "shown": len(g) >= show_min or user_visited}
                  for k, g in sorted(kind_groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))]
-        seasons = [(s, season_windows(s["_season"], policy)) for s in _best(srcs) if s["_season"]]
-        seasons = [(s, w) for s, w in seasons if w]      # w は窓のリスト(か "year_round")。期間が 1 つの記録は窓 1 つ
-        # 2026-12-12(指示書 species-reading §3-2): 先頭の時期が始まりだけ(「〜から渡来」)なら、同じ区分で、その時期と重なり、
-        # 終わりまで書いた出どころの時期を先に使う(記録にある出どころの時期だけ。月は足さない。重ならない時期には差し替えない)
-        if seasons and season_open_ended(seasons[0][0]["_season"], policy):
-            s0, w0 = seasons[0]
-            full = next((sw for sw in seasons[1:] if sw[0]["class"] == s0["class"] and not season_open_ended(sw[0]["_season"], policy)
-                         and any_overlap(sw[1], w0)), None)
-            if full:
-                seasons = [full] + [sw for sw in seasons if sw is not full]
-        season = None
-        if seasons:
-            s0, w0 = seasons[0]
-            agree = {gid[id(s)] for s, w in seasons if id(s) in gid and any_overlap(w, w0)}
-            season = {"text": s0["_season"]["text"], "window": w0 if w0 == "year_round" else {"start": w0[0][0], "end": w0[0][1]},
-                      "independent_sources": len(agree), "shown": len(agree) >= show_min or user_visited, "from_url": s0["url"],
-                      "other_texts": sorted({s["_season"]["text"] for s, _ in seasons[1:] if s["_season"]["text"] != s0["_season"]["text"]})}
-            if w0 != "year_round" and len(w0) >= 2:      # followup §2: 期間が 2 つ以上なら窓のリストも書く(window は 1 つ目。古い読み手はそれを読む)
-                # window-ume §1(本人の決定 7 番 2026-12-14): 窓ごとに独立した出どころを数える。1 つ目の窓は今までどおり(時期全体の数)。
-                # 2 つ目からは、その窓に重なる時期を言う出どころだけを数え、表示の条件(show_fact_min_independent)を満たす窓だけを shown にする
-                season["windows"] = []
-                for k, (a, b) in enumerate(w0):
-                    if k == 0:
-                        n, shown = len(agree), season["shown"]
-                    else:
-                        g = {gid[id(s)] for s, w in seasons if id(s) in gid and any_overlap(w, [(a, b)])}
-                        n, shown = len(g), len(g) >= show_min or user_visited
-                    season["windows"].append({"start": a, "end": b, "independent_sources": n, "shown": shown})
-            if w0 != "year_round" and rows[0].get("scope", "place") == "kind":
-                # followup §1: ほかの出どころの時期のうち、採った時期の窓からはみ出す月があるもの(渡来の時期など)。
-                # その月は「時期の外」と決めず「時期は未確認」にする(写真つきページの野鳥の欄分け)。はみ出さない時期は書かない
-                extra = []
-                for s, w in seasons[1:]:
-                    if w == "year_round" or s["url"] in retired["urls"]:
-                        continue
-                    for a, b in w:
-                        if any(not _month_in_windows(m, w0) for m in _window_months((a, b))) and {"start": a, "end": b} not in extra:
-                            extra.append({"start": a, "end": b})
-                if extra:
-                    season["other_windows"] = sorted(extra, key=lambda x: (x["start"], x["end"]))
+        def season_from(pool):
+            # 2026-12-18(その2 の 2。仮): 時期を作る手順を、種類ごとの出どころにも使えるように関数にした(中身は前と同じ)
+            seasons = [(s, season_windows(s["_season"], policy)) for s in _best(pool) if s["_season"]]
+            seasons = [(s, w) for s, w in seasons if w]      # w は窓のリスト(か "year_round")。期間が 1 つの記録は窓 1 つ
+            # 2026-12-12(指示書 species-reading §3-2): 先頭の時期が始まりだけ(「〜から渡来」)なら、同じ区分で、その時期と重なり、
+            # 終わりまで書いた出どころの時期を先に使う(記録にある出どころの時期だけ。月は足さない。重ならない時期には差し替えない)
+            if seasons and season_open_ended(seasons[0][0]["_season"], policy):
+                s0, w0 = seasons[0]
+                full = next((sw for sw in seasons[1:] if sw[0]["class"] == s0["class"] and not season_open_ended(sw[0]["_season"], policy)
+                             and any_overlap(sw[1], w0)), None)
+                if full:
+                    seasons = [full] + [sw for sw in seasons if sw is not full]
+            season = None
+            if seasons:
+                s0, w0 = seasons[0]
+                agree = {gid[id(s)] for s, w in seasons if id(s) in gid and any_overlap(w, w0)}
+                season = {"text": s0["_season"]["text"], "window": w0 if w0 == "year_round" else {"start": w0[0][0], "end": w0[0][1]},
+                          "independent_sources": len(agree), "shown": len(agree) >= show_min or user_visited, "from_url": s0["url"],
+                          "other_texts": sorted({s["_season"]["text"] for s, _ in seasons[1:] if s["_season"]["text"] != s0["_season"]["text"]})}
+                if w0 != "year_round" and len(w0) >= 2:      # followup §2: 期間が 2 つ以上なら窓のリストも書く(window は 1 つ目。古い読み手はそれを読む)
+                    # window-ume §1(本人の決定 7 番 2026-12-14): 窓ごとに独立した出どころを数える。1 つ目の窓は今までどおり(時期全体の数)。
+                    # 2 つ目からは、その窓に重なる時期を言う出どころだけを数え、表示の条件(show_fact_min_independent)を満たす窓だけを shown にする
+                    season["windows"] = []
+                    for k, (a, b) in enumerate(w0):
+                        if k == 0:
+                            n, shown = len(agree), season["shown"]
+                        else:
+                            g = {gid[id(s)] for s, w in seasons if id(s) in gid and any_overlap(w, [(a, b)])}
+                            n, shown = len(g), len(g) >= show_min or user_visited
+                        season["windows"].append({"start": a, "end": b, "independent_sources": n, "shown": shown})
+                if w0 != "year_round" and rows[0].get("scope", "place") == "kind":
+                    # followup §1: ほかの出どころの時期のうち、採った時期の窓からはみ出す月があるもの(渡来の時期など)。
+                    # その月は「時期の外」と決めず「時期は未確認」にする(写真つきページの野鳥の欄分け)。はみ出さない時期は書かない
+                    extra = []
+                    for s, w in seasons[1:]:
+                        if w == "year_round" or s["url"] in retired["urls"]:
+                            continue
+                        for a, b in w:
+                            if any(not _month_in_windows(m, w0) for m in _window_months((a, b))) and {"start": a, "end": b} not in extra:
+                                extra.append({"start": a, "end": b})
+                    if extra:
+                        season["other_windows"] = sorted(extra, key=lambda x: (x["start"], x["end"]))
+            return season
+
+        season = season_from(srcs)
+        # 2026-12-18(その2 の 2。仮): 種類が 2 つ以上の名所は、種類ごとの時期も作る(その種類を言う記録と、種類を書いていない記録だけ)。
+        # 種類を聞いた質問は season_for_kinds でこちらを使う(彼岸花の時期が梅に出ていた。府中市郷土の森博物館)
+        # 名所の時期と違う種類だけを残す(同じなら名所の時期で足りる)。テーマは方針の season_by_kind_themes だけ
+        kind_names = sorted({k for s in srcs for k in s["_kinds"]})
+        season_by_kind = None
+        if rows[0]["theme"] in val(policy["season_by_kind_themes"]) and len(kind_names) > 1:
+            each = {k: season_from([s for s in srcs if k in s["_kinds"] or not s["_kinds"]]) for k in kind_names}
+            same = lambda a, b: (a or {}).get("text") == (b or {}).get("text") and (a or {}).get("from_url") == (b or {}).get("from_url")
+            season_by_kind = {k: v for k, v in each.items() if not same(v, season)} or None
         visits = [v for v in [reviews.get(eid)] if v and v.get("state") == "visited"]
         if user_visited and not visits:
             visits = [{"state": "visited", "by": "user-origin"}]
@@ -787,6 +801,8 @@ def build_entries(records, places, policy, catalog_policy, reviews=None, retired
              "tier": tier, "independent_sources": len(groups), "classes": sorted({s["class"] for s in srcs}),
              "exists_confirmed": exists, "range": rng, "approval": approval,
              "sources": [{k: v for k, v in s.items() if not k.startswith("_") and k != "copies_of_publisher"} for s in srcs]}
+        if season_by_kind is not None:
+            e["season_by_kind"] = season_by_kind
         if acc:
             e["access"] = acc
         if user_visited:
@@ -816,6 +832,18 @@ def kind_match(entry, kinds, shown_only=False):
     return any(q in n or n in q for q in kinds for n in names)
 
 
+def season_for_kinds(entry, kinds):
+    """2026-12-18(その2 の 2。仮): 聞かれた種類の時期。種類ごとの時期(season_by_kind。名所の時期と違う種類だけ)がある名所で、聞かれた種類がすべてそこにあれば、
+    その種類の時期(無ければ None)。種類を聞いていない・種類が 1 つの名所は、名所の時期(season)のまま。当て方は kind_match と同じ。"""
+    by = entry.get("season_by_kind")
+    if not kinds or not by:
+        return entry.get("season")
+    hit = [k["kind"] for k in entry.get("kinds") or [] if any(q in k["kind"] or k["kind"] in q for q in kinds)]
+    if not hit or any(n not in by for n in hit):
+        return entry.get("season")                      # 聞かれた種類のどれかが名所の時期と同じ(残していない)
+    return next((by[n] for n in hit if by[n]), None)
+
+
 def find(entries, *, themes, kinds=None, on=None, prefectures=None, municipalities=None, names=None, policy=None, origin=None, catalog_policy=None):
     """→ {"recommend": おすすめにできる名所(承認・範囲内・時期が合う), "upcoming": これから(時期の始まりが近い),
     出発地(origin。省略すると既定の東京 = 東京駅。2026-12-14 から。以前は横浜)から見て 250 km より先の名所は out_of_range。各名所に distance {origin, km, status}(240〜250 km は edge = 範囲の端)。
@@ -832,6 +860,8 @@ def find(entries, *, themes, kinds=None, on=None, prefectures=None, municipaliti
             continue
         if e.get("sources") and all(P.unused_source(s.get("url")) for s in e["sources"]):
             continue                                     # 段階69 第4部 1: 使わない出典(予想・転載)だけが根拠の名所は答えに出さない(データは消さない)
+        if kinds and e.get("season_by_kind"):
+            e = {**e, "season": season_for_kinds(e, kinds)}           # 2026-12-18(その2 の 2。仮): 聞かれた種類の時期を使う
         if (e.get("season") or {}).get("from_url") and P.unused_source(e["season"]["from_url"]):
             e = {**e, "season": {**e["season"], "shown": False}}       # 時期の文がその出典のものなら、時期は出さない
         if e.get("scope") == "kind":
