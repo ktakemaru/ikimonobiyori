@@ -804,6 +804,24 @@ def add_missing_place_fields(cands, c):
     return len(added)
 
 
+def fill_missing_distances(cands, origin, c):
+    """座標(lat・lon)があるのに距離の無い候補に、その座標から直線の距離を出す(2026-12-18 長時間の作業 L3。仮)。→ 出した数。
+    あとから足した候補(箱根美術館など)は、距離を出したあとで add_missing_place_fields が座標を写すので、「距離は未計算」のままだった。
+    位置を丸める対象(野鳥)は使わない。"""
+    from . import guide_materials as GM
+    coarse = set(c["concierge_fields"]["spot_coords_coarsen_subjects"])
+    n = 0
+    for r in cands:
+        if r.get("distance_km") is not None or r.get("lat") is None or r.get("lon") is None or r.get("subject") in coarse:
+            continue
+        km, label = GM.distance_text(r["name"], None, origin, prefecture=r.get("prefecture"), city=r.get("city"), c=c,
+                                     point={"lat": r["lat"], "lon": r["lon"]})
+        if km is not None:
+            r["distance_km"], r["distance_text"] = km, label
+            n += 1
+    return n
+
+
 def lower_past_leaves(cands, cond, now, c):
     """時期を過ぎた紅葉の候補を並びのうしろへ下げる(外さない。guide_mode.yaml の far_past_leaves)。→ 下げた数。
     先の期間(初日が min_days_ahead 日以上先)は、見込みが「過ぎている」ものと、見込みが分からず現況が stale_days 日以上前のもの。
@@ -2464,6 +2482,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
             targets = PS.attach(targets, cond, now, env, species_words=sp_words if sp_names else None,
                                 wide=scope == "wide", current_names=[r["name"] for r in cands if r.get("basis") == "current"])   # 本人の返事 3
     add_missing_place_fields(cands, c)                    # あとから足した候補にも、ID・座標の欄を(2026-12-17)
+    fill_missing_distances(cands, cond.get("origin"), c)  # 写した座標があるのに距離が無い候補の距離を出す(2026-12-18 L3)
     lower_past_leaves(cands, cond, now, c)                # 時期を過ぎた紅葉を、外さずに並びのうしろへ(先の期間 2026-12-16 夜、近い期間 2026-12-17 夜)
     _one_distance(F.rows, cands)                          # 同じ場所の距離を、候補の表と事実の行で 1 つにそろえる(2026-12-16)
     _drop_no_current_notes(F.rows, c)                     # 「今年の現況」に事実がある場所の行に「今年の現況は分かりません」を残さない

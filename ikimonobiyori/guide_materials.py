@@ -283,12 +283,13 @@ def across_bay(prefecture, city=None, point=None, origin=None, c=None):
     return bool(city) and any(city.startswith(m) for m in ab["municipalities"])
 
 
-def straight_range(name, origin, *, prefecture=None, city=None):
-    """名所 → (範囲 {origin, km, status} か None, 根拠: point / city / None, point)。座標 → 市区町村の代表点の順。"""
+def straight_range(name, origin, *, prefecture=None, city=None, point=None):
+    """名所 → (範囲 {origin, km, status} か None, 根拠: point / city / None, point)。座標 → 市区町村の代表点の順。
+    point: 名所の辞書に座標が無いときに使う座標 {lat, lon}(資料の候補に写した座標。2026-12-18 L3)。"""
     from . import catalog as CM
     from . import origins
     info = place_info(name)
-    pt = info.get("point")
+    pt = info.get("point") or point
     pol = CM.load_policy()
     try:
         if pt:
@@ -302,23 +303,24 @@ def straight_range(name, origin, *, prefecture=None, city=None):
     return None, None, None
 
 
-def straight_km(name, origin, *, prefecture=None, city=None):
+def straight_km(name, origin, *, prefecture=None, city=None, point=None):
     """名所 → (km, 根拠: point / city / None, point)。座標 → 市区町村の代表点 → (None, None, None)。"""
-    rg, basis, pt = straight_range(name, origin, prefecture=prefecture, city=city)
+    rg, basis, pt = straight_range(name, origin, prefecture=prefecture, city=city, point=point)
     return (rg["km"] if rg else None), basis, pt
 
 
-def distance_text(name, km, origin, *, estimated=False, prefecture=None, city=None, c=None):
+def distance_text(name, km, origin, *, estimated=False, prefecture=None, city=None, c=None, point=None):
     """資料に出す距離の語。→ (km か None, 語)。見積もりの距離は使わず、直線の距離を出し直す。
-    名所の座標があれば、いつもその座標(いちばん細かいもの)から計算する(同じ場所の距離を 1 つにする。2026-12-16)。"""
+    名所の座標があれば、いつもその座標(いちばん細かいもの)から計算する(同じ場所の距離を 1 つにする。2026-12-16)。
+    point: 名所の辞書に座標が無いときに使う座標(2026-12-18 L3)。"""
     c = c or cfg()
     D = c["distance"]
     info = place_info(name)
     pref = prefecture or info.get("prefecture")
     ct = city or info.get("city")
-    pt = info.get("point")
+    pt = info.get("point") or point
     if estimated or km is None or pt:
-        km2, basis, pt2 = straight_km(name, origin, prefecture=pref, city=ct)
+        km2, basis, pt2 = straight_km(name, origin, prefecture=pref, city=ct, point=point)
         km = km2 if km2 is not None or estimated else km
         pt = pt2 or pt
     if across_bay(pref, ct, pt, origin, c):
