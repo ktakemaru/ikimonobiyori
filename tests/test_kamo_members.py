@@ -29,8 +29,17 @@ ENTRIES = [_guide("試験の沼(ユリカモメだけ)", ["ユリカモメ", "�
 KINDS = sorted({k["kind"] for e in ENTRIES for k in e["kinds"]}, key=len, reverse=True)
 
 
+def _clear_alias_caches():
+    """species_alias の覚えた表(lru_cache)を消す。種の一覧を作り物にしている間に覚えた表が、あとのテスト
+    (test_stage82_names など)に残らないように(2026-12-18 長時間の作業 L4)。"""
+    for f in (SA._sources, SA.alias_table, SA.table_hiragana, SA.word_groups):
+        f.cache_clear()
+
+
 class KamoMembers(unittest.TestCase):
     def setUp(self):
+        _clear_alias_caches()
+        self.addCleanup(_clear_alias_caches)              # 差し替えを戻した(下の addCleanup)あとに消す
         for name, val in (("_guide_entries", ENTRIES), ("_flower_entries", []), ("_catalog_kinds", KINDS)):
             p = mock.patch.object(SP, name, return_value=list(val))
             p.start()
