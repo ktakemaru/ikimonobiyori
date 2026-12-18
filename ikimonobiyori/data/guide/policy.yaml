@@ -135,6 +135,8 @@ hosts:
   - {suffix: bepal.net, class: C, publisher: BE-PAL}
   - {suffix: kotobank.jp, class: C, publisher: コトバンク}
   - {suffix: mapple.net, class: C, publisher: マップル}
+  # 2026-12-19(本人の決定 7c): 三浦市観光協会。ne.jp の下にあり、今までは D(プロバイダーの個人のページ)と数えられていた。公式の観光協会として C
+  - {suffix: miura-info.ne.jp, class: C, publisher: 三浦市観光協会, provisional: true}
   # ---- D 個人の発信(個人のブログ・登山アプリ) ----
   - {suffix: banzokubiology.com, class: D}
   - {suffix: ne.jp, class: D}                          # プロバイダーの個人のページ(asahi.ne.jp など)。発行元はプロバイダーまでで 1 件(少なめに数える)
