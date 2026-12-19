@@ -2528,6 +2528,8 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
         "rules": _rules_for(c, cond),
         "fallback": {"text": res.get("text") or "", "stage": res.get("stage"), "status": res.get("status")},
     }
+    from . import page_tiers as PT
+    PT.assign(doc, c)                                    # 2026-12-19 指示書 page-unify 2-2・2-4: ページの段・閉まる場所・いちばん新しい今年の現況(ページ・レーダー・コンシェルが読む)
     unread = RS.unread_for(question, bid, now, env)      # 2026-12-07 夜 第7部 7-2: 読めなかった情報源の決まった文(照合で確かめる)
     if unread:
         doc["unread_sources"] = unread
@@ -3463,6 +3465,9 @@ def render_md(doc):
         for r in doc["candidates"]:
             L.append(_cand_md(r))
         L.append("")
+    if doc.get("page_tiers"):                              # 2026-12-19 指示書 page-unify 2-2: ページの段と出さない場所(候補と順位のすぐ後)
+        from . import page_tiers as PT
+        L += PT.md_lines(doc)
     L += ["## 確かめた事実", ""]
     for f in doc["facts"]:
         L.append(_fact_md(f))

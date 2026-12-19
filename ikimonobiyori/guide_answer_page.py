@@ -874,6 +874,9 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
         sp_all = species_all(doc, env)
     sp = sp_all if pplan is not None else sp_all[: APG.cfg()["max_species"]]   # 場所ごとのブロックの上限は場所ごとに数える(places.max_per_place・max_total)
     table0 = guide_photos.load_table(env) if env else guide_photos.load_table()
+    tiers = _tier_plan(doc, pplan, env) if pplan is not None else None   # 2026-12-19 指示書 page-unify 2-2: 上の段(答えの文)と下の段(例年の見頃)
+    if tiers:
+        sp = sp + [(n, row["subject"]) for row in tiers["lower"] for n in row["species"]]
     want = [((APG.representative(n) or {}).get("name") if n not in table0 and APG.representative(n) else n, th) for n, th in sp]   # 総称の種は代表の種の写真を補う
     fetched = ensure_photos(want, env, http_get, http_bytes) if fetch and sp else {"ran": False, "requests": 0, "results": {}}
     pol = guide.load_policy()
@@ -897,6 +900,9 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
         line = plan_page.author_credit(meta, gp)                 # 状態(開花など)は出さない(段階81 の追記)
         return cfg()["not_yet"]["note"] + line if meta.get("_not_yet") else line
     scenes = {key: scene_of(it["name"]) for key, it in pplan["items"].items() if not it.get("dup_of") and scene_of(it["name"])} if pplan is not None else {}
+    if tiers:
+        for row in tiers["lower"]:
+            row["scene"] = scene_of(row["name"])
 
     def icon_for(name, got):
         row = table.get(name)
@@ -916,7 +922,8 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
     page_doc = {"route": "guide", "question": doc.get("question"), "text": text, "species": [n for n, _ in sp_all],
                 "markdown": True, "title": title, "species_words": words, "stop_headings": cfg()["stop_headings"], "named": named,
                 **({"sections_plan": plan} if plan is not None and pplan is None else {}), **({"places_plan": pplan} if pplan is not None else {}),
-                **({"place_photos": scenes, "icon_for": icon_for} if scenes else {})}
+                **({"place_photos": scenes, "icon_for": icon_for} if scenes else {}),
+                **({"tiers": tiers, "icon_for": icon_for} if tiers else {})}
     mx = pp["max_embed_bytes"]
     html_text, _lines, shown = APG.build(page_doc, photo_for=photo_for, photo_credit=credit, csp=pp["csp"],
                                          max_bytes=mx["value"] if isinstance(mx, dict) else mx, linkify=True)
@@ -942,6 +949,18 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
     return {"path": path, "title": title, "line": pp["reply_line"].format(path=path), "species": [{"name": n, "photo": x} for n, x in shown],
             "photos": sum(1 for _n, x in shown if x), "fetched": fetched, "check": chk, "omitted": om,
             "notes": [place_cfg()["title_line"].format(title=title)] + APG.omitted_lines(om)}
+
+
+def _tier_plan(doc, pplan, env=None):
+    """ページの段の計画(page_tiers.page_plan)。資料が読めない・段の節が無いときは None(今までのページ)。"""
+    from . import guide_brief as GB
+    from . import page_tiers as PT
+    try:
+        brief = (GB.load(doc.get("brief"), env) or {}) if doc.get("brief") else {}
+    except (OSError, ValueError, TypeError):
+        return None
+    names = [it["name"] for it in pplan["items"].values() if not it.get("dup_of")]
+    return PT.page_plan(brief, doc.get("text") or "", names)
 
 
 def _sha(text):

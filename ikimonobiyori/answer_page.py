@@ -479,9 +479,13 @@ def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
         said.add(h)
         return f'<p class="note">{say(subst[h])}</p>'
 
+    T = doc.get("tiers")                                        # 2026-12-19 指示書 page-unify 2-2: 上の段・下の段
+
     def place_html(key, h=None):
         it = plan["items"][key]
         out = ['<section class="place">', f"<h3>{say(it['name'])}</h3>"]
+        if T and it["name"] in T["typical_names"]:              # 上の段の、例年の目安の場所
+            out.append(f'<p class="tier-badge">{say(T["badge"])}</p>')
         if it.get("meta"):
             out.append(f'<p class="place-meta">{say(it["meta"])}</p>')
         if it.get("body"):
@@ -522,14 +526,54 @@ def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
         note = subst_html(h)
         if note:
             body.append(note)
+    def lower_html():
+        """下の段「例年の見頃にあたる場所」: 場所の代表写真(小さめ)・例年見られる種の丸い写真。種の名前はカードの文にも書く(ページの確かめ)。"""
+        tiers_done.add(1)
+        out = [f"<h2>{say(T['lower_heading'])}</h2>", f'<p class="tier-badge">{say(T["badge"])}</p>',
+               f'<div class="tier-typical{" small" if T["small"] else ""}">']
+        for row in T["lower"]:
+            out += ['<section class="place">', f"<h3>{say(row['name'])}</h3>", f'<p class="tier-badge">{say(T["badge"])}</p>']
+            if row.get("meta"):
+                out.append(f'<p class="place-meta">{say(row["meta"])}</p>')
+            if row.get("typical"):
+                out.append(f"<p>{say(row['typical'])}</p>")
+            if row.get("scene"):
+                img = pool.tag(row["scene"][0], row["scene"][1], _scene_cfg()["alt"].format(name=row["name"]))
+                if img:
+                    out.append(_scene_html(row["name"], row["scene"][0], img, credits, say))
+            if row.get("species"):
+                out.append(f'<p class="species-label">{say(T["species_label"] + ": " + "・".join(row["species"]))}</p>')
+                cards = []
+                for n in row["species"]:
+                    got, rep = photo_with_representative(n, photo_for)
+                    if not got:
+                        continue
+                    got = (icon_for and icon_for(rep["name"] if rep else n, got)) or got
+                    img = pool.tag(got[0], got[1], n)
+                    if img:
+                        cards.append(_icon_card(n, got, rep, img, photo_credit, credits, say))
+                if cards:
+                    out.append('<div class="icons"><ul class="photos">' + "".join(cards) + "</ul></div>")
+                if row.get("species_source"):
+                    out.append(f'<p class="credit">{say(row["species_source"])}</p>')
+            out.append("</section>")
+        out.append("</div>")
+        if T.get("more_line"):
+            out.append(f'<p class="more">{say(T["more_line"])}</p>')
+        return out
+    tiers_done = set()
     n_lead = next((i for i, b in enumerate(blocks) if b["kind"] != "p"), len(blocks))   # 先頭の段落の並び = 導入文(答えの結論)
     body = [f"<h1>{say(title)}</h1>"]
     for i in range(n_lead):                                     # 導入文は題のすぐ下
         body.append(f'<p class="lead">{_inline(blocks[i]["texts"][0], say)}</p>')
-    if scenes:
+    if T and T.get("radar"):                                    # 2-3: イキモノレーダー(最初の文のすぐ後)
+        body.append(T["radar"])
+    if scenes or (T and any(r.get("scene") for r in T["lower"])):
         body.append(f'<p class="note">{say(_scene_cfg()["note"])}</p>')
     elif any(ok for _n, ok in shown):
         body.append(f'<p class="note">{say(c["photo_note"])}</p>')
+    if T:
+        body.append(f'<p class="tier-head">{say(T["this_year_head"])}</p>')
     summary, cur, h_now, ended = [], None, None, set()
     for i in range(n_lead, len(blocks)):                        # 見出しの前に場所の箇条があっても、場所のブロックにする
         b = blocks[i]
@@ -537,10 +581,18 @@ def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
             continue
         if b["kind"] == "h2":
             end_of_section(h_now if h_now is not None else -1)  # 見出しの無いページ(出典の見出しだけ): 場所の外にだけ名前の出る種は出典の前(extra[-1])
+            heading = plan["rename"].get(i, b["texts"][0])
+            if T and not tiers_done and (heading in T["before"] or heading in GAP.cfg()["stop_headings"]):
+                body.extend(lower_html())                       # 下の段は「注意」(無ければ出典)の前
+                if heading not in T["before"] and T["notices"]:
+                    body.append(f"<h2>{say(T['before'][0])}</h2>")
+                    body.extend(f'<p class="aside">{say(x)}</p>' for x in T["notices"])
             h_now = i
-            cur = {"heading": plan["rename"].get(i, b["texts"][0]), "photos": []}
+            cur = {"heading": heading, "photos": []}
             summary.append(cur)
             body.append(f"<h2>{say(cur['heading'])}</h2>")
+            if T and heading in T["before"]:
+                body.extend(f'<p class="aside">{say(x)}</p>' for x in T["notices"])   # 閉まる場所の理由(答えの注意に無いものだけ)
             continue
         if b["kind"] == "ul" and any(f"{i}:{k}" in plan["items"] for k in range(len(b["texts"]))):
             rest = []
@@ -565,6 +617,11 @@ def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
             continue
         body.append(_block_html(b, say))
     end_of_section(h_now if h_now is not None else -1)          # 見出しの無いページ: 場所の外にだけ名前の出る種はページの最後(extra[-1])
+    if T and not tiers_done:
+        body.extend(lower_html())
+        if T["notices"]:
+            body.append(f"<h2>{say(T['before'][0])}</h2>")
+            body.extend(f'<p class="aside">{say(x)}</p>' for x in T["notices"])
     if credits:                                                 # 出典の欄の続き: 場所の写真とアイコンの作者・ライセンス・元のページ
         body.append(f'<section class="photo-credits"><h3>{say(_scene_cfg()["credits_heading"])}</h3><ul>'
                     + "".join(f"<li>{x}</li>" for x in dict.fromkeys(credits)) + "</ul></section>")
@@ -572,7 +629,10 @@ def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
     named = set(plan.get("named") or [])
     doc["_omitted"] = omitted([n for n in over if n in named], [n for n in nophoto if n in named])
     doc["_summary"] = {"sections": summary, "no_photo": []}
-    return _page(title, body, csp, pool, _scene_cfg()["css"] if scenes else ""), lines, shown
+    css = _scene_cfg()["css"] if scenes or T else ""
+    if T:
+        css += NL + T["css"] + NL + (T.get("radar_css") or "")
+    return _page(title, body, csp, pool, css), lines, shown
 
 
 def _scene_cfg():

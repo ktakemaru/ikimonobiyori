@@ -1,0 +1,304 @@
+"""おすすめページの段(指示書 biyori-page-unify-instructions-20261219 の 2-2・2-4)。
+
+資料(ask brief)の候補ごとに、ページのどの段に置くかを 1 回だけ決めて資料に書く(ページ・イキモノレーダー・コンシェルは同じ値を読む)。
+- this_year(上の段「今年の裏づけがある場所」): 今年の現況があり、その日付が対象の最初の日から stale_days 日より新しく、見頃を過ぎていない場所。
+- typical(下の段「例年の見頃にあたる場所」): 今年の裏づけは無い(または古い・様子が分からない)が、例年の見込みが見頃の時期にあたる場所。
+- hidden(どの段にも出さない): 見頃を過ぎた・古くて時期の外・見込みが分からない・対象の日より前に拝観や営業が終わる場所。
+数(日数・か所数・種の数)は data/ask/guide_mode.yaml の page_tiers(仮の値)。"""
+import re
+from datetime import date
+
+TIERS = ("this_year", "typical")
+
+
+def _v(x):
+    return x["value"] if isinstance(x, dict) and "value" in x else x
+
+
+def policy(c=None):
+    if c is None:
+        from .guide_brief import cfg
+        c = cfg()
+    return c["page_tiers"]
+
+
+def first_day(doc):
+    """対象の最初の日(資料の dates.periods の最初。無ければ今日)。"""
+    d = doc.get("dates") or {}
+    for p in d.get("periods") or []:
+        if p and p[0]:
+            return date.fromisoformat(str(p[0])[:10])
+    return date.fromisoformat(str(d.get("today") or doc.get("now"))[:10])
+
+
+def _day(s):
+    try:
+        return date.fromisoformat(str(s)[:10])
+    except (TypeError, ValueError):
+        return None
+
+
+def same_place(fact_place, name):
+    """事実の場所が候補と同じか。同じ名前か、名前のあとに括弧の補い(区・市など)が付いたものだけ。"""
+    if not fact_place or not name:
+        return False
+    if fact_place == name:
+        return True
+    m = re.match(r"^(.*?)[(（]([^()（）]*)[)）]$", fact_place)
+    return bool(m) and m.group(1) == name and bool(re.search(r"(区|市|町|村|都|県)$", m.group(2)))
+
+
+def place_facts(name, facts):
+    return [f for f in facts or [] if same_place(f.get("place"), name)]
+
+
+def status_of(name, facts):
+    """その場所のいちばん新しい今年の現況の事実 → {state(原文), date, source, url, fact} か None(2-4: コンシェルが読む)。"""
+    rows = [f for f in place_facts(name, facts) if f.get("kind") == "current" and _day(f.get("observed"))]
+    if not rows:
+        return None
+    f = max(rows, key=lambda f: (str(f.get("observed"))[:10], str(f.get("read_at") or "")))
+    st = (f.get("fields") or {}).get("state") or f.get("content")
+    return {"state": st, "date": str(f["observed"])[:10], "source": f.get("source"), "url": f.get("url"), "fact": f.get("id")}
+
+
+def closed_of(name, facts, day, P):
+    """対象の最初の日より前に拝観・営業などが終わる場所 → {until, text, fact} か None。
+    「年内の」が付いた期間は、その年のうちの日だけを閉まっているとみなす(年が明けたら開くため)。"""
+    rx = re.compile(P["closure_re"])
+    for f in place_facts(name, facts):
+        obs = _day(f.get("observed"))
+        for text in ((f.get("fields") or {}).get("state"), f.get("content")):
+            m = rx.search(text or "")
+            if not m or not obs:
+                continue
+            mo, dd = int(m.group("m")), int(m.group("d"))
+            yr = obs.year if mo >= obs.month else obs.year + 1
+            try:
+                until = date(yr, mo, dd)
+            except ValueError:
+                continue
+            if until < day and (not m.group("year_end") or day.year == until.year):
+                return {"until": until.isoformat(), "text": m.group(0), "fact": f.get("id")}
+    return None
+
+
+def tier_of(r, facts, day, P):
+    """→ (段, 理由, 閉まる期間か None)。"""
+    closed = closed_of(r.get("name"), facts, day, P)
+    if closed:
+        return "hidden", "closed", closed
+    st, od = r.get("current_state"), _day(r.get("current_date"))
+    if r.get("outlook") in P["past_outlooks"] or st in P["hidden_states"]:
+        return "hidden", "past", None
+    fresh = od is not None and (day - od).days < _v(P["stale_days"])
+    known = st not in P["unknown_states"] or r.get("subject") in P["unknown_ok_subjects"]
+    if r.get("basis") == "current" and fresh and known and st:
+        return "this_year", None, None
+    if r.get("outlook") in (P["in_season_outlooks_by_subject"].get(r.get("subject")) or P["in_season_outlooks"]):
+        return "typical", None, None
+    return "hidden", "stale" if od is not None else "unknown", None
+
+
+def _order(r):
+    return (not r.get("chosen"), r.get("rank") is None, r.get("rank") or 0)
+
+
+def assign(doc, c=None):
+    """資料の候補に page_tier・page_tier_why(閉まる場所は closed も)を書き、資料に page_tiers の節を足す。→ その節。
+    いちばん新しい今年の現況(status)は、候補の行ではなく節の status {場所の名前: …} に書く(候補の行は事実から変えない決まり)。"""
+    P = policy(c)
+    day = first_day(doc)
+    facts = doc.get("facts") or []
+    rows = {t: [] for t in TIERS}
+    hidden, status = [], {}
+    for r in doc.get("candidates") or []:
+        t, why, closed = tier_of(r, facts, day, P)
+        r["page_tier"], r["page_tier_why"] = t, why
+        if closed:
+            r["closed"] = closed
+        st = status_of(r.get("name"), facts)
+        if st:
+            status[r.get("name")] = st
+        if t in rows:
+            rows[t].append(r)
+        else:
+            hidden.append({"name": r.get("name"), "subject": r.get("subject"), "why": why, **({"closed": closed} if closed else {})})
+    rows["this_year"].sort(key=lambda r: str(r.get("current_date") or ""), reverse=True)    # 新しい日付から
+    rows["this_year"].sort(key=lambda r: not r.get("chosen"))                              # 答えに選んだ場所を先に(同じなら日付の順のまま)
+    rows["typical"].sort(key=_order)
+    cap = _v(P["max_places"])
+    order = [(r, t) for t in TIERS for r in rows[t] if r.get("chosen")]          # 答えに選んだ場所を先に
+    rest = {t: [r for r in rows[t] if not r.get("chosen")] for t in TIERS}
+    while rest["this_year"] or rest["typical"]:                                   # 残りは上の段と下の段を 1 つずつ交互に(両方の段が出るように)
+        for t in TIERS:
+            if rest[t]:
+                order.append((rest[t].pop(0), t))
+    shown, more = [], []
+    for r, t in order:
+        (shown if len(shown) < cap else more).append({"name": r.get("name"), "subject": r.get("subject"), "tier": t})
+    L = P["labels"]
+    notices = [P["closed_notice"].format(name=x["name"], text=x["closed"]["text"]) for x in hidden if x.get("closed")]
+    block = {"first_day": day.isoformat(), "stale_days": _v(P["stale_days"]), "max_places": cap, "max_species": _v(P["max_species"]),
+             "shown": shown, "more": [x["name"] for x in more], "hidden": hidden, "notices": notices, "status": status,
+             "labels": {"this_year": L["this_year"], "typical": L["typical"], "typical_badge": L["typical_badge"]}}
+    doc["page_tiers"] = block
+    return block
+
+
+def md_lines(doc):
+    """資料の Markdown の節(答える側が読む。閉まる場所はすすめない)。"""
+    b = doc.get("page_tiers")
+    if not b:
+        return []
+    P = policy()
+    M = P["md"]
+    out = [M["heading"], "", M["lead"].format(day=b["first_day"], days=b["stale_days"], n=b["max_places"])]
+    for t in TIERS:
+        names = [x["name"] for x in b["shown"] if x["tier"] == t]
+        if names:
+            out.append(M["row"].format(label=b["labels"][t], names="・".join(names)))
+    if b["more"]:
+        out.append(M["more"].format(names="・".join(b["more"])))
+    for x in b["hidden"]:
+        if x.get("closed"):
+            out.append(M["closed"].format(name=x["name"], text=x["closed"]["text"], fact=x["closed"]["fact"]))
+    hid = [x["name"] for x in b["hidden"] if not x.get("closed")]
+    if hid:
+        out.append(M["hidden"].format(names="・".join(hid)))
+    return out + [""]
+
+
+# ---- ページの側(guide_answer_page.make が使う) ----
+
+CSS = """
+.tier-head { font-weight: bold; color: #2F7D4F; margin: 1rem 0 0.3rem; }
+.tier-badge { display: inline-block; font-size: 0.8rem; color: #7A5A00; background: #FFF4D6; border: 1px solid #EBD9A0; border-radius: 4px; padding: 0.1rem 0.4rem; margin: 0.2rem 0; }
+.tier-typical.small .place-photo { --place-photo-max-w: 220px; }
+.tier-typical.small .icons li.photo { width: 4rem; }
+.tier-typical.small .icons li.photo .ph { width: 2.8rem; height: 2.8rem; }
+.tier-typical.small h3 { font-size: 1rem; }
+.species-label { font-size: 0.85rem; margin: 0.3rem 0 0; }
+p.more { font-size: 0.9rem; }
+"""
+
+
+def _catalog(subject):
+    from . import yamlcache
+    from .paths import DATA_FILES_DIR
+    p = DATA_FILES_DIR / "catalog" / f"{subject}.yaml"
+    try:
+        return {e["id"]: e for e in (yamlcache.load(p) or {}).get("entries") or []}
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+def _spots():
+    from . import yamlcache
+    from .paths import DATA_FILES_DIR
+    try:
+        return {s["id"]: s for s in (yamlcache.load(DATA_FILES_DIR / "observations" / "spots.yaml") or {}).get("spots") or []}
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+def catalog_entry(r):
+    """候補の名所カタログの行(観察の名所なら catalog_ref の先)。無ければ None。"""
+    pid = str(r.get("place_id") or "").split(":", 1)[-1]
+    subject = r.get("subject")
+    if not pid or subject not in ("flowers", "autumn_leaves", "birds"):
+        return None
+    if pid.startswith("obs-"):
+        s = _spots().get(pid) or {}
+        pid = s.get("catalog_ref") or ""
+    return _catalog(subject).get(pid)
+
+
+def _in_window(w, day):
+    """花の時期の窓(MM-DD〜MM-DD。年をまたぐものも)に、その日が入るか。"""
+    try:
+        s, e, d = w["start"], w["end"], day.strftime("%m-%d")
+    except (KeyError, AttributeError):
+        return False
+    return s <= d <= e if s <= e else (d >= s or d <= e)
+
+
+def typical_species(r, brief, n):
+    """下の段の「例年見られる種」→ (種の名前の一覧, 出どころの文か None)。
+    野鳥: 地域の観察記録(iNaturalist の集計。資料の seasonal_obs の同じ地域)。花: 名所カタログの花の種類。紅葉: 名所カタログの木の種類。"""
+    subject = r.get("subject")
+    if subject == "birds":
+        for o in brief.get("seasonal_obs") or []:
+            if o.get("category") == "birds" and o.get("region") and o.get("region") == r.get("group"):
+                return list(o.get("species") or [])[:n], o.get("source")
+        return [], None
+    e = catalog_entry(r) or {}
+    if subject == "flowers":
+        day = first_day(brief)                                    # 花の時期の窓に対象の日が入る種類だけ(窓の無い種類は時期が分からないので出さない)
+        kinds = [w.get("kind") for w in e.get("flower_windows") or [] if w.get("kind") and _in_window(w, day)]
+        return list(dict.fromkeys(kinds))[:n], None
+    if subject == "autumn_leaves":
+        return list(e.get("species") or [])[:n], None
+    return [], None
+
+
+def typical_text(name, brief):
+    """例年の見頃の事実(資料の事実の kind typical)→ (文, 出典名) か None。"""
+    for f in place_facts(name, brief.get("facts")):
+        if f.get("kind") == "typical" and f.get("content"):
+            t = re.sub(r"^例年\s*", "", f["content"].split(": ", 1)[-1])
+            return t, f.get("source")
+    return None
+
+
+def _loose(a, b):
+    return bool(a) and bool(b) and (a == b or a in b or b in a)
+
+
+def page_plan(brief, text, text_names):
+    """ページの段の計画 → {lower: [場所の行], more: [名前], typical_names: [上の段の例年の場所], notices: [注意に足す文], labels, small}。
+    上の段 = 答えの文の場所(文は変えない)。下の段 = 資料の typical の場所のうち文に無いもの(上の段と合わせて max_places まで)。
+    資料に段の節が無ければ None(今までのページ)。"""
+    b = (brief or {}).get("page_tiers")
+    if not b:
+        return None
+    P = policy()
+    cands = [r for r in brief.get("candidates") or [] if r.get("name")]
+
+    def cand_for(n):
+        hit = [r for r in cands if r["name"] == n] or [r for r in cands if _loose(r["name"], n)]
+        return hit[0] if hit else None
+    used, typical_names = set(), []
+    for n in text_names:
+        r = cand_for(n)
+        if r:
+            used.add(r["name"])
+            if r.get("page_tier") == "typical":
+                typical_names.append(n)
+    room = max(0, b["max_places"] - len(text_names))
+    shown = [x["name"] for x in b["shown"]]
+    order = [x["name"] for x in b["shown"] if x["tier"] == "typical"] + [r["name"] for r in cands if r.get("page_tier") == "typical" and r["name"] not in shown]
+    lower, more = [], []
+    for name in order:
+        if name in used or name in lower or name in more:
+            continue
+        (lower if len(lower) < room else more).append(name)
+    more = list(dict.fromkeys(more + [n for n in [x["name"] for x in b["shown"] if x["tier"] == "this_year"]
+                                       + [r["name"] for r in cands if r.get("page_tier") == "this_year"] if n not in used]))
+    L = P["labels"]
+    rows = []
+    for name in lower:
+        r = cand_for(name)
+        sp, sp_src = typical_species(r, brief, b["max_species"])
+        tt = typical_text(name, brief)
+        where = "".join(x for x in (r.get("prefecture"), r.get("city")) if x)
+        rows.append({"name": name, "subject": r.get("subject"),
+                     "meta": "・".join(x for x in (where, r.get("distance_text")) if x),
+                     "typical": L["typical_line"].format(text=tt[0], source=tt[1] or "") if tt else None,
+                     "species": sp, "species_source": sp_src})
+    note_part = text.split("## 注意", 1)[1] if "## 注意" in (text or "") else ""
+    notices = [n for n, x in zip(b["notices"], [h for h in b["hidden"] if h.get("closed")]) if x["name"] not in note_part]
+    return {"lower": rows, "more": more, "typical_names": typical_names, "notices": notices,
+            "this_year_head": L["this_year"], "lower_heading": L["typical"], "badge": L["typical_badge"],
+            "species_label": L["species"], "more_line": L["more"].format(names="、".join(more)) if more else None,
+            "small": P.get("typical_card", "small") == "small", "before": ["注意"], "css": CSS}
