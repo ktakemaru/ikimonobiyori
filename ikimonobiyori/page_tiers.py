@@ -55,12 +55,13 @@ def place_facts(name, facts):
 
 def facts_for(r, cands, facts):
     """候補 r の場所の事実(2026-12-20 指示書 biyori-auto 第2部: 場所を名前ではなく id で引く)。
-    同じ名前で場所 id の違う候補がほかにあるときは、名前だけの事実はどちらの場所か分からないので使わず、
-    括弧の補い(区・市など)が r の市区町村と同じ事実だけを使う(同じ名前の 2 つの場所の値が混ざらない)。"""
+    同じ名前で、都道府県・市区町村の違う候補がほかにあるときは(別の場所)、名前だけの事実はどちらの場所か分からないので使わず、
+    括弧の補い(区・市など)が r の市区町村と同じ事実だけを使う(同じ名前の 2 つの場所の値が混ざらない)。
+    同じ名前・同じ市区町村で場所 id だけ違う候補(同じ場所が花と紅葉の 2 つの対象で出るときなど)は、同じ場所として名前の事実を使う。"""
     name = (r or {}).get("name")
     rows = place_facts(name, facts)
-    ids = {c.get("place_id") for c in cands or [] if c.get("name") == name}
-    if len(ids) <= 1:
+    wheres = {(c.get("prefecture"), c.get("city")) for c in cands or [] if c.get("name") == name}
+    if len(wheres) <= 1:
         return rows
     city = (r or {}).get("city") or ""
     out = []
@@ -306,6 +307,11 @@ def status_for(r, brief):
     return (b.get("status") or {}).get(r.get("name"))
 
 
+def mark_key_of(r):
+    """候補の行 → レーダーのマークの鍵(ページの文の名前ではなく、候補の行から。2026-12-20)。"""
+    return mark_key(r.get("place_id"), r.get("name"))
+
+
 def mark_key(place_id, name):
     """レーダーのマークと、その場所の記録を結ぶ鍵: 場所 id(無ければ「name:名前」)。"""
     return place_id if place_id else "name:" + (name or "")
@@ -358,7 +364,7 @@ def page_plan(brief, text, text_names):
         r = cand_for(n)
         if r and r.get("page_tier") in TIERS:
             upper.append({"name": n, "subject": r.get("subject"), "tier": r["page_tier"], "lat": r.get("lat"), "lon": r.get("lon"),
-                          "place_id": r.get("place_id"),
+                          "place_id": r.get("place_id"), "key": mark_key_of(r), "key": mark_key_of(r),
                           "state": radar_state(r, brief)})
     room = max(0, b["max_places"] - len(text_names))
     shown = [x["name"] for x in b["shown"]]

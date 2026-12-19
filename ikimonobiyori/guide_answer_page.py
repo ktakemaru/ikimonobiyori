@@ -989,7 +989,7 @@ def _add_radar(tiers, pplan):
     sp_of = {it["name"]: [x["name"] for x in it["species"]] for it in pplan["items"].values() if not it.get("dup_of")}
     pts = [dict(u, species=(PT.policy()["labels"]["radar_species"] + ": " + "・".join(sp_of[u["name"]][:n])) if sp_of.get(u["name"]) else "") for u in tiers["upper"]]
     pts += [{"name": r["name"], "subject": r["subject"], "tier": "typical", "lat": r.get("lat"), "lon": r.get("lon"), "state": r.get("state"),
-             "place_id": r.get("place_id"),
+             "place_id": r.get("place_id"), "key": r.get("key"),
              "species": (label + ": " + "・".join(r["species"])) if r.get("species") else ""} for r in tiers["lower"]]
     origin = OR.lookup(tiers["origin"]) if tiers.get("origin") else None
     tiers["radar"], tiers["radar_missing"] = RD.build(pts, origin)

@@ -142,7 +142,8 @@ def build(places, origin=None, land=None):
         x, y = fr.xy(p["lat"], p["lon"])
         big = p.get("tier") == "this_year"
         r = R_BIG if big else R_SMALL
-        pid = f'data-id="{escape(p["place_id"], quote=True)}" ' if p.get("place_id") else ""    # 場所 id(2026-12-20 第2部。確かめの C が引く)
+        key = p.get("key") or p.get("place_id")                     # 場所 id(無ければ「name:候補の名前」。2026-12-20 第2部。確かめの C が引く)
+        pid = f'data-id="{escape(key, quote=True)}" ' if key else ""
         attrs = (f'class="mk" data-k="{escape(p["subject"], quote=True)}" {pid}data-n="{escape(p["name"], quote=True)}" '
                  f'data-s="{escape(p.get("state") or "", quote=True)}" data-p="{escape(p.get("species") or "", quote=True)}" '
                  f'tabindex="0" role="button" aria-label="{escape(p["name"], quote=True)}"')
@@ -239,7 +240,7 @@ def check(page_html, sources):
                 seen.add((raw, text))
                 errs.append({"kind": "A", "label": "A 決まった文", "number": raw, "where": text[:80]})
     for m in marks:                                                      # C: マークごとの事実
-        key = mark_key(m.get("data-id"), m.get("data-n"))
+        key = m.get("data-id") or mark_key(None, m.get("data-n"))
         allowed = {n for s in (sources or {}).get(key) or [] for _r, n in nums(s)}
         for attr in ("data-s", "data-p"):
             for raw, n in nums(m.get(attr)):

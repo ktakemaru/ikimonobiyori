@@ -91,6 +91,26 @@ class SameName(unittest.TestCase):
         self.assertEqual({(e["kind"], e["number"]) for e in errs}, {("C", "200"), ("C", "17")})
 
 
+class SameNameSamePlace(unittest.TestCase):
+    def test_same_place_under_two_subjects_keeps_its_facts(self):
+        b = brief([cand("試験公園", "ikimonobiyori:hana-1", city="甲市", subject="flowers"),
+                   cand("試験公園", "ikimonobiyori:kouyou-1", city="甲市", subject="autumn_leaves")],
+                  [fact("F1", "試験公園", "見頃 12月16日")])
+        by_id = b["page_tiers"]["status_by_id"]
+        self.assertEqual(by_id["ikimonobiyori:hana-1"]["fact"], "F1")
+        self.assertEqual(by_id["ikimonobiyori:kouyou-1"]["fact"], "F1")
+
+
+class NoIdPlace(unittest.TestCase):
+    def test_place_without_id_named_differently_in_the_answer(self):
+        r = cand("荒川河川敷・わんど広場(足立区)", None)
+        b = brief([r], [fact("F1", "荒川河川敷・わんど広場(足立区)", "カモの確認数 12羽")])
+        p = dict(pt(r, b, key=PT.mark_key_of(r)), name="荒川河川敷")          # ページの文の名前(候補の名前と少し違う)
+        page = radar_page([p])
+        self.assertIn('data-id="name:荒川河川敷・わんど広場(足立区)"', page)
+        self.assertEqual(RD.check(page, PT.radar_sources(b)), [])
+
+
 class Fixed(unittest.TestCase):
     def test_built_text_passes_and_unlisted_text_with_a_number_fails(self):
         page = radar_page([{"name": "試験3号池", "subject": "birds", "tier": "typical", "lat": 35.6, "lon": 139.8, "state": ""},
