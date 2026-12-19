@@ -929,7 +929,7 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
     mx = pp["max_embed_bytes"]
     html_text, _lines, shown = APG.build(page_doc, photo_for=photo_for, photo_credit=credit, csp=None,     # 2-3: CSP の meta を外す(ページの中のスクリプトのため。外のファイル・通信は使わない)
                                          max_bytes=mx["value"] if isinstance(mx, dict) else mx, linkify=True)
-    info = {"sections": plan is not None, "places": pplan is not None, "words": words,
+    info = {"sections": plan is not None, "places": pplan is not None, "words": words, "hidden_places": (tiers or {}).get("hidden_named") or [],
             "derived": (plan or {}).get("derived") if plan is not None else ({} if pplan is not None else {n: "record" for n, _ in sp_all if n not in named}),
             "allowed_urls": sorted(allowed) if allowed is not None else None,
             "centers": {s["heading"]: s["center"] for s in (plan or {}).get("sections") or [] if s.get("center")}}
@@ -1043,6 +1043,9 @@ def _section_text(sec_html):
     return _plain(t)
 
 
+HIDDEN_PLACE_ERROR = "出さない場所(対象の日より前に閉まる・見頃を過ぎた・古い)のブロックがあります: {name}"
+
+
 def check_page(html_text, info):
     """→ {ok, errors: [{code, text}]}。info: {sections(総合ページか), words {和名: [語]}, derived {和名: 場所}, allowed_urls, centers {見出し: 種}}。
     1. どの写真も、その種の名前(語)が本文に出る項目の中にある(総合ページでない・項目の外の写真は、本文のどこかに名前が出るか、名前の出る名所の記録の種)
@@ -1120,6 +1123,10 @@ def check_page(html_text, info):
             for name in t[len(prefix):].split("・"):
                 if name and not named_in(name, whole):
                     errs.append({"code": "no_photo_not_in_body", "text": E["no_photo_not_in_body"].format(name=name)})
+    for m in _PLACE.finditer(html_text or ""):                       # 2026-12-19 指示書 page-unify 2-2: 出さない場所(閉まる・過ぎた・古い)のブロックがある
+        h3 = re.search(r"<h3>(.*?)</h3>", m.group(1), re.S)
+        if h3 and _plain(h3.group(1)) in (info.get("hidden_places") or []):
+            errs.append({"code": "hidden_place", "text": HIDDEN_PLACE_ERROR.format(name=_plain(h3.group(1)))})
     allowed = info.get("allowed_urls")
     if allowed is not None:
         src_html = "".join(s["html"] for s in parts["sections"] if s["heading"] in stops)

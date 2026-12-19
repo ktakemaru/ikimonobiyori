@@ -51,6 +51,8 @@ class Page(T.Page):
     # 2-2 のテストはそちらのファイルで流す(ここでは場所の名前を変えているため)
     test_lower_tier_cards_badges_species_and_more_line = test_upper_tier_typical_place_has_the_badge_and_text_is_unchanged = None
     test_closed_place_reason_goes_under_the_caution_heading = test_card_size_is_one_switch = test_brief_without_tiers_keeps_the_old_page = None
+    test_lower_species_photos_are_asked_with_a_photo_theme = test_upper_tier_places_also_show_at_most_4_species = None
+    test_answer_naming_a_hidden_place_fails_the_page_check = None
 
     def save(self, **kw):
         got = super().save(**kw)

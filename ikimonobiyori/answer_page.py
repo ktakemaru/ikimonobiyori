@@ -427,6 +427,9 @@ def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
     plan = doc["places_plan"]
     title = doc.get("title") or title_of(doc)
     blocks = md_blocks(doc.get("text") or "")
+    if doc.get("tiers"):                                        # 2026-12-19 指示書 page-unify 2-2: 段のあるページは、上の段も場所ごとの種を max_species まで
+        from . import page_tiers as PT
+        P = {**P, "max_per_place": PT.policy()["max_species"]}
     picks, over, nophoto = _pick_place_photos(plan, photo_for, P)
     pool = PhotoPool(max_bytes)
     keys = list(picks)

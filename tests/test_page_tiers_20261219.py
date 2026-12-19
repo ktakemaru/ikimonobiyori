@@ -47,6 +47,15 @@ class TierOf(unittest.TestCase):
         self.assertIsNone(closed)
         self.assertEqual(t, "this_year")
 
+    def test_event_end_dates_are_not_closures(self):
+        for text in ("特別公開は12月6日まで。", "夜間拝観は12月10日まで。", "ライトアップは12月7日まで。", "秋の特別公開は12月14日まで",
+                     "期間限定公開は12月6日まで"):
+            f = fact("F001", "試験寺", text)
+            self.assertEqual(self.tier(cand("試験寺", state="見頃", d="2026-12-17"), [f]), ("this_year", None), text)
+        for text in ("営業は12月20日まで。", "開園は12月21日(日)まで", "拝観期間は12月14日まで"):
+            f = fact("F001", "試験寺", text)
+            self.assertEqual(self.tier(cand("試験寺", state="見頃", d="2026-12-17"), [f]), ("hidden", "closed"), text)
+
     def test_closure_after_the_day_is_not_closed(self):
         f = fact("F001", "試験寺", "拝観は12月28日まで。")
         self.assertEqual(self.tier(cand("試験寺", state="見頃", d="2026-12-17"), [f]), ("this_year", None))
@@ -201,6 +210,25 @@ class Page(PL.Base):
         self.assertNotIn("birds", {th for _n, th in seen})
         if themes:
             self.assertIn("野鳥", themes)
+
+    def test_upper_tier_places_also_show_at_most_4_species(self):
+        _r, html = self.make()
+        block = re.search(r'<section class="place">\s*<h3>試験野鳥公園</h3>(.*?)</section>', html, re.S).group(1)
+        self.assertEqual(len(re.findall(r'<li class="photo">', block)), 4)
+
+    def test_answer_naming_a_hidden_place_fails_the_page_check(self):
+        from ikimonobiyori import guide_answer_page as GAP
+        got = self.save()
+        p = GB.brief_dir(self.env) / f"{PL.BID}.json"
+        b = json.loads(p.read_text(encoding="utf-8"))
+        b["candidates"].append(cand("試験寺", state="見頃", d="2026-12-17", rank=10))
+        b["facts"].append(fact("F009", "試験寺", "年内の拝観は12月19日(土)まで。"))
+        PT.assign(b)
+        p.write_text(json.dumps(b, ensure_ascii=False), encoding="utf-8")
+        r = GAP.make(got, PL.NOW, self.env, fetch=False)
+        self.assertFalse(r["check"]["ok"])
+        self.assertEqual([x["code"] for x in r["check"]["errors"]], ["hidden_place"])
+        self.assertIn("試験寺", r["check"]["errors"][0]["text"])
 
     def test_brief_without_tiers_keeps_the_old_page(self):
         _r, html = self.make(tiers=False)

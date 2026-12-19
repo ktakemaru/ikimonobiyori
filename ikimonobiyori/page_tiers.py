@@ -319,7 +319,9 @@ def page_plan(brief, text, text_names):
                      "species": sp, "species_source": sp_src})
     note_part = text.split("## 注意", 1)[1] if "## 注意" in (text or "") else ""
     notices = [n for n, x in zip(b["notices"], [h for h in b["hidden"] if h.get("closed")]) if x["name"] not in note_part]
+    hidden_named = [n for n in text_names if (cand_for(n) or {}).get("page_tier") == "hidden"]   # 答えの文が出さない場所を書いた(ページの確かめでエラー)
     return {"lower": rows, "more": more, "typical_names": typical_names, "notices": notices, "upper": upper, "origin": brief.get("origin"),
+            "hidden_named": hidden_named,
             "this_year_head": L["this_year"], "lower_heading": L["typical"], "badge": L["typical_badge"],
             "species_label": L["species"], "more_line": L["more"].format(names="、".join(more)) if more else None,
             "small": P.get("typical_card", "small") == "small", "before": ["注意"], "css": CSS}
