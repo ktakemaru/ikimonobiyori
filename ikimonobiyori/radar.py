@@ -39,6 +39,16 @@ MARKS = {                            # concierge/map.py の MARKS と同じ絵(�
     "origin": '<circle r="6" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.5"/><circle r="2.2" fill="#2C2C2A"/>',
 }
 BUTTONS = (("all", "全部"), ("flowers", "花"), ("autumn_leaves", "紅葉"), ("birds", "野鳥"))
+# レーダーの見える決まった文の一覧(2026-12-20 指示書 biyori-auto 第2部の A)。数字を含む見える文は、ここにある文だけ通す。
+# {…} は場所・出発地の名前だけが入る所(名前は記録の名前と同じものだけ数字の確かめから外す)。文を足すときはここに書く。
+FIXED = {
+    "title": "イキモノレーダー",
+    "hint": "マークを押すと、名前と今の様子(か例年の目安)と種が出ます。",
+    "origin": "◎ は出発地({origin})。",
+    "legend": "大きいマークは今年の裏づけがある場所、小さいマークは例年の目安の場所。位置は目安です(野鳥の場所はおおよその位置)。海岸線: Natural Earth。",
+    "missing": "地図に出せない場所: {names}",
+    **{"button_" + k: t for k, t in BUTTONS},
+}
 
 CSS = """
 .radar { background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.6rem; margin: 0.6rem 0 0.9rem; max-width: 420px; }
@@ -132,7 +142,8 @@ def build(places, origin=None, land=None):
         x, y = fr.xy(p["lat"], p["lon"])
         big = p.get("tier") == "this_year"
         r = R_BIG if big else R_SMALL
-        attrs = (f'class="mk" data-k="{escape(p["subject"], quote=True)}" data-n="{escape(p["name"], quote=True)}" '
+        pid = f'data-id="{escape(p["place_id"], quote=True)}" ' if p.get("place_id") else ""    # 場所 id(2026-12-20 第2部。確かめの C が引く)
+        attrs = (f'class="mk" data-k="{escape(p["subject"], quote=True)}" {pid}data-n="{escape(p["name"], quote=True)}" '
                  f'data-s="{escape(p.get("state") or "", quote=True)}" data-p="{escape(p.get("species") or "", quote=True)}" '
                  f'tabindex="0" role="button" aria-label="{escape(p["name"], quote=True)}"')
         label = (f'<text x="{r + 3}" y="4" font-size="11" fill="#2C2C2A" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">'
@@ -141,12 +152,98 @@ def build(places, origin=None, land=None):
     svg.append("</svg>")
     buttons = "".join(f'<button type="button" data-f="{k}" aria-pressed="{"true" if k == "all" else "false"}">{escape(t)}</button>'
                       for k, t in BUTTONS)
-    org = f"◎ は出発地({escape(origin['name'])})。" if origin and origin.get("lat") is not None and origin.get("name") else ""
-    parts = ['<div class="radar" id="ikimono-radar">', '<p class="radar-title">イキモノレーダー</p>', "".join(svg),
+    org = FIXED["origin"].format(origin=escape(origin["name"])) if origin and origin.get("lat") is not None and origin.get("name") else ""
+    parts = ['<div class="radar" id="ikimono-radar">', f'<p class="radar-title">{FIXED["title"]}</p>', "".join(svg),
              f'<div class="rb" role="group" aria-label="表示する種類">{buttons}</div>',
-             '<p class="ri" aria-live="polite">マークを押すと、名前と今の様子(か例年の目安)と種が出ます。</p>',
-             f'<p class="rs">{org}大きいマークは今年の裏づけがある場所、小さいマークは例年の目安の場所。位置は目安です(野鳥の場所はおおよその位置)。海岸線: Natural Earth。</p>']
+             f'<p class="ri" aria-live="polite">{FIXED["hint"]}</p>',
+             f'<p class="rs">{org}{FIXED["legend"]}</p>']
     if missing:
-        parts.append(f'<p class="rs">地図に出せない場所: {escape("・".join(missing))}</p>')
+        parts.append(f'<p class="rs">{FIXED["missing"].format(names=escape("・".join(missing)))}</p>')
     parts += [f"<script>{SCRIPT}</script>", "</div>"]
     return "\n".join(parts), missing
+
+
+# ---- 2026-12-20 指示書 biyori-auto 第2部: レーダーの数字を出どころの種類ごとに確かめる(コンシェルの concierge/map_check.py と同じ考え方) ----
+# ページの HTML に書いてあることは信じず、資料(page_tiers.radar_sources)・この一覧(FIXED)から作り直して突き合わせる。
+# A 決まった文: 見える文の数字は FIXED の文だけ。 C 場所ごとの事実: マークの押したときの文(data-s・data-p)の数字は、
+# そのマーク(場所 id)の記録にある値だけ(ほかの場所の記録やページのほかの文にあっても通さない)。B(写真のクレジット)は guide_answer_page.check_page。
+import html as _H  # noqa: E402
+import re as _re  # noqa: E402
+from decimal import Decimal, InvalidOperation  # noqa: E402
+
+NUM_RE = _re.compile(r"\d+(?:[.:]\d+)?")
+_MARK_RE = _re.compile(r'<g class="mk" ([^>]*)>')
+_ATTR_RE = _re.compile(r'([\w-]+)="([^"]*)"')
+_TEXT_RE = _re.compile(r">([^<]+)<")
+START = '<div class="radar" id="ikimono-radar">'
+
+
+def _norm(tok):
+    """数のかたまりをそろえる(「07」→「7」、「1.30」→「1.3」)。"""
+    if ":" in tok:
+        h, m = tok.split(":", 1)
+        return f"{int(h)}:{m}"
+    try:
+        return format(Decimal(tok).normalize(), "f")
+    except InvalidOperation:
+        return tok
+
+
+def nums(text):
+    return [(m.group(0), _norm(m.group(0))) for m in NUM_RE.finditer(text or "")]
+
+
+def part_of(page_html):
+    """ページの HTML → レーダーの部分(スクリプトの前まで)か None。"""
+    i = (page_html or "").find(START)
+    if i < 0:
+        return None
+    j = page_html.find("<script>", i)
+    return page_html[i: j if j > 0 else len(page_html)]
+
+
+def _skeletons():
+    out = {_re.sub(r"\{\w+\}", "", t) for t in FIXED.values()}
+    return out | {_re.sub(r"\{\w+\}", "", FIXED["origin"] + FIXED["legend"])}     # 出発地と凡例は 1 つの段落
+
+
+def check(page_html, sources):
+    """→ [エラー {kind, label, number, where, place?}]。sources: page_tiers.radar_sources(資料) の {mark_key: [文]}。
+    レーダーが無いページは []。"""
+    from .page_tiers import mark_key
+    part = part_of(page_html)
+    if part is None:
+        return []
+    errs = []
+    marks = [dict((k, _H.unescape(v)) for k, v in _ATTR_RE.findall(m.group(1))) for m in _MARK_RE.finditer(part)]
+    texts = [_H.unescape(t).strip() for t in _TEXT_RE.findall(part)]
+    pre = FIXED["missing"].split("{")[0]
+    missing = {n for t in texts if t.startswith(pre) for n in t[len(pre):].split("・")}          # 地図に出せない場所の名前
+    names = sorted({m.get("data-n") or "" for m in marks} | missing | set(_re.findall(r"出発地\((.*?)\)", _H.unescape(part))),
+                   key=len, reverse=True)
+    skel = _skeletons()
+    seen = set()
+    for text in texts:                                                   # A: 見える文
+        if not text or not NUM_RE.search(text):
+            continue
+        rest = text
+        for n in names:
+            if n:
+                rest = rest.replace(n, "")
+        if not NUM_RE.search(rest):
+            continue                                                     # 数字は名前の中だけ
+        if rest in skel:
+            continue
+        for raw, _n in nums(rest):
+            if (raw, text) not in seen:
+                seen.add((raw, text))
+                errs.append({"kind": "A", "label": "A 決まった文", "number": raw, "where": text[:80]})
+    for m in marks:                                                      # C: マークごとの事実
+        key = mark_key(m.get("data-id"), m.get("data-n"))
+        allowed = {n for s in (sources or {}).get(key) or [] for _r, n in nums(s)}
+        for attr in ("data-s", "data-p"):
+            for raw, n in nums(m.get(attr)):
+                if n not in allowed:
+                    errs.append({"kind": "C", "label": "C 場所ごとの事実", "number": raw, "where": (m.get(attr) or "")[:80],
+                                 "place": m.get("data-n")})
+    return errs

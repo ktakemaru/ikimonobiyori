@@ -929,7 +929,27 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
     mx = pp["max_embed_bytes"]
     html_text, _lines, shown = APG.build(page_doc, photo_for=photo_for, photo_credit=credit, csp=None,     # 2-3: CSP の meta を外す(ページの中のスクリプトのため。外のファイル・通信は使わない)
                                          max_bytes=mx["value"] if isinstance(mx, dict) else mx, linkify=True)
+    label_of_rep = {APG.representative(n)["label"]: APG.representative(n)["name"] for n, _ in sp if APG.representative(n)}
+
+    def credit_for(label):
+        """2026-12-20 第2部の B: 写真の欄の 1 行(名前: クレジット)を、その写真の記録から作り直す。分からなければ None。"""
+        if pplan is not None:
+            for it in pplan["items"].values():
+                if it["name"] == label and not it.get("dup_of"):
+                    got = scene_of(label)
+                    if got:
+                        m = got[0]
+                        return _scene_credit_text(label, m)
+            for row in (tiers or {}).get("lower") or []:
+                if row["name"] == label and row.get("scene"):
+                    return _scene_credit_text(label, row["scene"][0])
+        got = photo_for(label_of_rep.get(label, label)) or photo_for(label)
+        if not got:
+            return None
+        plain = {k: v for k, v in got[0].items() if k != "_not_yet"}
+        return f"{label}: {plan_page.author_credit(plain, gp)}"
     info = {"sections": plan is not None, "places": pplan is not None, "words": words, "hidden_places": (tiers or {}).get("hidden_named") or [],
+            "radar_src": (tiers or {}).get("radar_src"), "credit_for": credit_for,
             "derived": (plan or {}).get("derived") if plan is not None else ({} if pplan is not None else {n: "record" for n, _ in sp_all if n not in named}),
             "allowed_urls": sorted(allowed) if allowed is not None else None,
             "centers": {s["heading"]: s["center"] for s in (plan or {}).get("sections") or [] if s.get("center")}}
@@ -953,6 +973,12 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
             "notes": [place_cfg()["title_line"].format(title=title)] + APG.omitted_lines(om)}
 
 
+def _scene_credit_text(name, meta):
+    """場所の写真の、写真の欄の 1 行(answer_page._scene_html と同じ決まった文。リンクの文字は除く)。"""
+    from . import answer_page as APG
+    return APG._scene_cfg()["credit"].format(name=name, author=meta["author"], license=meta["license"])
+
+
 def _add_radar(tiers, pplan):
     """イキモノレーダーの HTML を tiers["radar"] に(指示書 page-unify 2-3)。場所・段・様子・種はページの段と同じ値。"""
     from . import origins as OR
@@ -963,6 +989,7 @@ def _add_radar(tiers, pplan):
     sp_of = {it["name"]: [x["name"] for x in it["species"]] for it in pplan["items"].values() if not it.get("dup_of")}
     pts = [dict(u, species=(PT.policy()["labels"]["radar_species"] + ": " + "・".join(sp_of[u["name"]][:n])) if sp_of.get(u["name"]) else "") for u in tiers["upper"]]
     pts += [{"name": r["name"], "subject": r["subject"], "tier": "typical", "lat": r.get("lat"), "lon": r.get("lon"), "state": r.get("state"),
+             "place_id": r.get("place_id"),
              "species": (label + ": " + "・".join(r["species"])) if r.get("species") else ""} for r in tiers["lower"]]
     origin = OR.lookup(tiers["origin"]) if tiers.get("origin") else None
     tiers["radar"], tiers["radar_missing"] = RD.build(pts, origin)
@@ -978,7 +1005,10 @@ def _tier_plan(doc, pplan, env=None):
     except (OSError, ValueError, TypeError):
         return None
     names = [it["name"] for it in pplan["items"].values() if not it.get("dup_of")]
-    return PT.page_plan(brief, doc.get("text") or "", names)
+    got = PT.page_plan(brief, doc.get("text") or "", names)
+    if got is not None:
+        got["radar_src"] = PT.radar_sources(brief)                # 2026-12-20 第2部: レーダーの数字の確かめ(C)の出どころ(資料から)
+    return got
 
 
 def _sha(text):
@@ -1135,7 +1165,36 @@ def check_page(html_text, info):
             u = H.unescape(u)
             if u not in allowed:
                 errs.append({"code": "source_not_used", "text": E["source_not_used"].format(url=u)})
+    errs += radar_errors(html_text, info)
     return {"ok": not errs, "errors": errs}
+
+
+RADAR_ERROR = "イキモノレーダーの数字「{number}」が{label}の出どころにありません({where})"
+CREDIT_ERROR = "写真の欄のクレジットが、写真の記録から作った文と違います: {got}(記録から: {want})"
+_CREDIT_LI = re.compile(r"<li>(.*?)</li>", re.S)
+_LINK = re.compile(r"\s*<a [^>]*>.*?</a>", re.S)
+
+
+def radar_errors(html_text, info):
+    """2026-12-20 指示書 biyori-auto 第2部: イキモノレーダーと写真の欄の確かめ(コンシェルの map_check と同じ考え方)。
+    A・C は radar.check(資料から作った出どころ info["radar_src"] と、radar.FIXED)。レーダーがあって出どころが無ければ C は全部落ちる。
+    B: 写真の欄(photo-credits)の各行が、その写真の記録から作った文(info["credit_for"]。author_credit(meta))と一字一句同じ。"""
+    from . import radar as RD
+    errs = []
+    if RD.part_of(html_text) is not None:
+        for e in RD.check(html_text, info.get("radar_src") or {}):
+            errs.append({"code": "radar_" + e["kind"], "text": RADAR_ERROR.format(number=e["number"], label=e["label"], where=e["where"]),
+                         "place": e.get("place")})
+    credit_for = info.get("credit_for")
+    m = re.search(r'<section class="photo-credits">(.*?)</section>', html_text or "", re.S)
+    if m and credit_for:
+        for li in _CREDIT_LI.findall(m.group(1)):
+            got = _plain(_LINK.sub("", li)).strip()
+            label = got.split(": ", 1)[0]
+            want = credit_for(label)
+            if want != got:
+                errs.append({"code": "radar_B", "text": CREDIT_ERROR.format(got=got, want=want)})
+    return errs
 
 
 def page_summary(html_text, built=None, info=None):

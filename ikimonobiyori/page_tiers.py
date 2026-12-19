@@ -53,9 +53,31 @@ def place_facts(name, facts):
     return [f for f in facts or [] if same_place(f.get("place"), name)]
 
 
+def facts_for(r, cands, facts):
+    """候補 r の場所の事実(2026-12-20 指示書 biyori-auto 第2部: 場所を名前ではなく id で引く)。
+    同じ名前で場所 id の違う候補がほかにあるときは、名前だけの事実はどちらの場所か分からないので使わず、
+    括弧の補い(区・市など)が r の市区町村と同じ事実だけを使う(同じ名前の 2 つの場所の値が混ざらない)。"""
+    name = (r or {}).get("name")
+    rows = place_facts(name, facts)
+    ids = {c.get("place_id") for c in cands or [] if c.get("name") == name}
+    if len(ids) <= 1:
+        return rows
+    city = (r or {}).get("city") or ""
+    out = []
+    for f in rows:
+        m = re.match(r"^(.*?)[(（]([^()（）]*)[)）]$", f.get("place") or "")
+        if m and city and m.group(2) == city:
+            out.append(f)
+    return out
+
+
 def status_of(name, facts):
     """その場所のいちばん新しい今年の現況の事実 → {state(原文), date, source, url, fact} か None(2-4: コンシェルが読む)。"""
-    rows = [f for f in place_facts(name, facts) if f.get("kind") == "current" and _day(f.get("observed"))]
+    return _status_from(place_facts(name, facts))
+
+
+def _status_from(rows):
+    rows = [f for f in rows if f.get("kind") == "current" and _day(f.get("observed"))]
     if not rows:
         return None
     f = max(rows, key=lambda f: (str(f.get("observed"))[:10], str(f.get("read_at") or "")))
@@ -112,15 +134,20 @@ def assign(doc, c=None):
     day = first_day(doc)
     facts = doc.get("facts") or []
     rows = {t: [] for t in TIERS}
-    hidden, status = [], {}
-    for r in doc.get("candidates") or []:
+    hidden, status, by_id = [], {}, {}
+    cands = doc.get("candidates") or []
+    for r in cands:
         t, why, closed = tier_of(r, facts, day, P)
         r["page_tier"], r["page_tier_why"] = t, why
         if closed:
             r["closed"] = closed
         st = status_of(r.get("name"), facts)
         if st:
-            status[r.get("name")] = st
+            status[r.get("name")] = st                                  # 名前で引く今までの形(古い読み手・コンシェルのため残す)
+        if r.get("place_id"):                                          # 2026-12-20(第2部): 場所 id で引く形。同じ名前の場所は混ぜない
+            st_id = _status_from(facts_for(r, cands, facts))
+            if st_id:
+                by_id[r["place_id"]] = st_id
         if t in rows:
             rows[t].append(r)
         else:
@@ -142,6 +169,7 @@ def assign(doc, c=None):
     notices = [P["closed_notice"].format(name=x["name"], text=x["closed"]["text"]) for x in hidden if x.get("closed")]
     block = {"first_day": day.isoformat(), "stale_days": _v(P["stale_days"]), "max_places": cap, "max_species": _v(P["max_species"]),
              "shown": shown, "more": [x["name"] for x in more], "hidden": hidden, "notices": notices, "status": status,
+             "status_by_id": by_id,
              "labels": {"this_year": L["this_year"], "typical": L["typical"], "typical_badge": L["typical_badge"]}}
     doc["page_tiers"] = block
     return block
@@ -243,9 +271,11 @@ def typical_species(r, brief, n):
     return [], None
 
 
-def typical_text(name, brief):
-    """例年の見頃の事実(資料の事実の kind typical)→ (文, 出典名) か None。"""
-    for f in place_facts(name, brief.get("facts")):
+def typical_text(name, brief, r=None):
+    """例年の見頃の事実(資料の事実の kind typical)→ (文, 出典名) か None。
+    候補の行 r(場所 id つき)を渡すと、同じ名前のほかの場所の事実を使わない(facts_for。2026-12-20 第2部)。"""
+    rows = facts_for(r, brief.get("candidates"), brief.get("facts")) if r and r.get("place_id") else place_facts(name, brief.get("facts"))
+    for f in rows:
         if f.get("kind") == "typical" and f.get("content"):
             t = re.sub(r"^例年\s*", "", f["content"].split(": ", 1)[-1])
             return t, f.get("source")
@@ -256,14 +286,47 @@ def radar_state(r, brief):
     """レーダーのマークを押したときの「今の様子」: 上の段はいちばん新しい今年の現況の原文と日付・出典、下の段は「例年の目安」と例年の時期。"""
     P = policy()
     if r.get("page_tier") == "this_year":
-        st = ((brief.get("page_tiers") or {}).get("status") or {}).get(r.get("name"))
+        st = status_for(r, brief)
         if st and st.get("state"):
             d = _day(st.get("date"))
             when = f"{d.month}月{d.day}日時点" if d else ""
             return f"{st['state']}(" + "・".join(x for x in (when, st.get("source")) if x) + ")"
         return r.get("current_state") or ""
-    tt = typical_text(r.get("name"), brief)
+    tt = typical_text(r.get("name"), brief, r)
     return P["labels"]["typical_badge"].split("・")[0] + (f": {tt[0]}" if tt else "")
+
+
+def status_for(r, brief):
+    """候補の行のいちばん新しい今年の現況。場所 id があり、資料に status_by_id があれば id で引く(2026-12-20 第2部)。
+    status_by_id の無い古い資料と、id の無い場所は、今までどおり名前で引く。"""
+    b = brief.get("page_tiers") or {}
+    by_id = b.get("status_by_id")
+    if by_id is not None and r.get("place_id"):
+        return by_id.get(r["place_id"])
+    return (b.get("status") or {}).get(r.get("name"))
+
+
+def mark_key(place_id, name):
+    """レーダーのマークと、その場所の記録を結ぶ鍵: 場所 id(無ければ「name:名前」)。"""
+    return place_id if place_id else "name:" + (name or "")
+
+
+def radar_sources(brief):
+    """レーダーのマークの押したときの文(data-s・data-p)の数字の出どころ → {mark_key: [文]}(check_page の C)。
+    その場所の今年の現況(status_for)・候補の行の現況・その場所の例年の事実(typical)だけ。ほかの場所の値は入れない。"""
+    out = {}
+    for r in brief.get("candidates") or []:
+        if r.get("page_tier") not in TIERS:
+            continue
+        texts = []
+        st = status_for(r, brief)
+        if st:
+            texts += [str(st.get(k) or "") for k in ("state", "date", "source")]
+        texts += [str(r.get("current_state") or ""), str(r.get("current_date") or "")]
+        rows = facts_for(r, brief.get("candidates"), brief.get("facts")) if r.get("place_id") else place_facts(r.get("name"), brief.get("facts"))
+        texts += [str(f.get("content") or "") + " " + str(f.get("source") or "") for f in rows if f.get("kind") == "typical"]
+        out.setdefault(mark_key(r.get("place_id"), r.get("name")), []).extend(t for t in texts if t)
+    return out
 
 
 def _loose(a, b):
@@ -295,6 +358,7 @@ def page_plan(brief, text, text_names):
         r = cand_for(n)
         if r and r.get("page_tier") in TIERS:
             upper.append({"name": n, "subject": r.get("subject"), "tier": r["page_tier"], "lat": r.get("lat"), "lon": r.get("lon"),
+                          "place_id": r.get("place_id"),
                           "state": radar_state(r, brief)})
     room = max(0, b["max_places"] - len(text_names))
     shown = [x["name"] for x in b["shown"]]
@@ -311,9 +375,10 @@ def page_plan(brief, text, text_names):
     for name in lower:
         r = cand_for(name)
         sp, sp_src = typical_species(r, brief, b["max_species"])
-        tt = typical_text(name, brief)
+        tt = typical_text(name, brief, r)
         where = "".join(x for x in (r.get("prefecture"), r.get("city")) if x)
         rows.append({"name": name, "subject": r.get("subject"), "lat": r.get("lat"), "lon": r.get("lon"), "state": radar_state(r, brief),
+                     "place_id": r.get("place_id"),
                      "meta": "・".join(x for x in (where, r.get("distance_text")) if x),
                      "typical": L["typical_line"].format(text=tt[0], source=tt[1] or "") if tt else None,
                      "species": sp, "species_source": sp_src})
