@@ -251,6 +251,20 @@ def typical_text(name, brief):
     return None
 
 
+def radar_state(r, brief):
+    """レーダーのマークを押したときの「今の様子」: 上の段はいちばん新しい今年の現況の原文と日付・出典、下の段は「例年の目安」と例年の時期。"""
+    P = policy()
+    if r.get("page_tier") == "this_year":
+        st = ((brief.get("page_tiers") or {}).get("status") or {}).get(r.get("name"))
+        if st and st.get("state"):
+            d = _day(st.get("date"))
+            when = f"{d.month}月{d.day}日時点" if d else ""
+            return f"{st['state']}(" + "・".join(x for x in (when, st.get("source")) if x) + ")"
+        return r.get("current_state") or ""
+    tt = typical_text(r.get("name"), brief)
+    return P["labels"]["typical_badge"].split("・")[0] + (f": {tt[0]}" if tt else "")
+
+
 def _loose(a, b):
     return bool(a) and bool(b) and (a == b or a in b or b in a)
 
@@ -275,6 +289,12 @@ def page_plan(brief, text, text_names):
             used.add(r["name"])
             if r.get("page_tier") == "typical":
                 typical_names.append(n)
+    upper = []                                                    # レーダーの上の段の場所(答えの文の場所のうち、段のあるもの)
+    for n in text_names:
+        r = cand_for(n)
+        if r and r.get("page_tier") in TIERS:
+            upper.append({"name": n, "subject": r.get("subject"), "tier": r["page_tier"], "lat": r.get("lat"), "lon": r.get("lon"),
+                          "state": radar_state(r, brief)})
     room = max(0, b["max_places"] - len(text_names))
     shown = [x["name"] for x in b["shown"]]
     order = [x["name"] for x in b["shown"] if x["tier"] == "typical"] + [r["name"] for r in cands if r.get("page_tier") == "typical" and r["name"] not in shown]
@@ -292,13 +312,13 @@ def page_plan(brief, text, text_names):
         sp, sp_src = typical_species(r, brief, b["max_species"])
         tt = typical_text(name, brief)
         where = "".join(x for x in (r.get("prefecture"), r.get("city")) if x)
-        rows.append({"name": name, "subject": r.get("subject"),
+        rows.append({"name": name, "subject": r.get("subject"), "lat": r.get("lat"), "lon": r.get("lon"), "state": radar_state(r, brief),
                      "meta": "・".join(x for x in (where, r.get("distance_text")) if x),
                      "typical": L["typical_line"].format(text=tt[0], source=tt[1] or "") if tt else None,
                      "species": sp, "species_source": sp_src})
     note_part = text.split("## 注意", 1)[1] if "## 注意" in (text or "") else ""
     notices = [n for n, x in zip(b["notices"], [h for h in b["hidden"] if h.get("closed")]) if x["name"] not in note_part]
-    return {"lower": rows, "more": more, "typical_names": typical_names, "notices": notices,
+    return {"lower": rows, "more": more, "typical_names": typical_names, "notices": notices, "upper": upper, "origin": brief.get("origin"),
             "this_year_head": L["this_year"], "lower_heading": L["typical"], "badge": L["typical_badge"],
             "species_label": L["species"], "more_line": L["more"].format(names="、".join(more)) if more else None,
             "small": P.get("typical_card", "small") == "small", "before": ["注意"], "css": CSS}

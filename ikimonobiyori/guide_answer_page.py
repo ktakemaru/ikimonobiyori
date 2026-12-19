@@ -903,6 +903,7 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
     if tiers:
         for row in tiers["lower"]:
             row["scene"] = scene_of(row["name"])
+        _add_radar(tiers, pplan)                                  # 2-3: イキモノレーダー(上の段・下の段と同じ場所・同じ値)
 
     def icon_for(name, got):
         row = table.get(name)
@@ -925,7 +926,7 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
                 **({"place_photos": scenes, "icon_for": icon_for} if scenes else {}),
                 **({"tiers": tiers, "icon_for": icon_for} if tiers else {})}
     mx = pp["max_embed_bytes"]
-    html_text, _lines, shown = APG.build(page_doc, photo_for=photo_for, photo_credit=credit, csp=pp["csp"],
+    html_text, _lines, shown = APG.build(page_doc, photo_for=photo_for, photo_credit=credit, csp=None,     # 2-3: CSP の meta を外す(ページの中のスクリプトのため。外のファイル・通信は使わない)
                                          max_bytes=mx["value"] if isinstance(mx, dict) else mx, linkify=True)
     info = {"sections": plan is not None, "places": pplan is not None, "words": words,
             "derived": (plan or {}).get("derived") if plan is not None else ({} if pplan is not None else {n: "record" for n, _ in sp_all if n not in named}),
@@ -949,6 +950,22 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
     return {"path": path, "title": title, "line": pp["reply_line"].format(path=path), "species": [{"name": n, "photo": x} for n, x in shown],
             "photos": sum(1 for _n, x in shown if x), "fetched": fetched, "check": chk, "omitted": om,
             "notes": [place_cfg()["title_line"].format(title=title)] + APG.omitted_lines(om)}
+
+
+def _add_radar(tiers, pplan):
+    """イキモノレーダーの HTML を tiers["radar"] に(指示書 page-unify 2-3)。場所・段・様子・種はページの段と同じ値。"""
+    from . import origins as OR
+    from . import page_tiers as PT
+    from . import radar as RD
+    n = PT.policy()["max_species"]["value"]
+    label = PT.policy()["labels"]["species"]
+    sp_of = {it["name"]: [x["name"] for x in it["species"]] for it in pplan["items"].values() if not it.get("dup_of")}
+    pts = [dict(u, species=(PT.policy()["labels"]["radar_species"] + ": " + "・".join(sp_of[u["name"]][:n])) if sp_of.get(u["name"]) else "") for u in tiers["upper"]]
+    pts += [{"name": r["name"], "subject": r["subject"], "tier": "typical", "lat": r.get("lat"), "lon": r.get("lon"), "state": r.get("state"),
+             "species": (label + ": " + "・".join(r["species"])) if r.get("species") else ""} for r in tiers["lower"]]
+    origin = OR.lookup(tiers["origin"]) if tiers.get("origin") else None
+    tiers["radar"], tiers["radar_missing"] = RD.build(pts, origin)
+    tiers["radar_css"] = RD.CSS
 
 
 def _tier_plan(doc, pplan, env=None):

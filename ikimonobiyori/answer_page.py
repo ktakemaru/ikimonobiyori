@@ -730,8 +730,8 @@ def _page(title, body, csp, pool, css=""):
     css = pool.css() + (NL + css if css else "")
     return ("<!DOCTYPE html>\n<html lang=\"ja\">\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
-            f'<meta http-equiv="Content-Security-Policy" content="{esc(csp)}">\n'
-            f"<title>{esc(title)}</title>\n<style>{CSS}\n{css}</style>\n</head>\n<body>\n<main>\n"
+            + (f'<meta http-equiv="Content-Security-Policy" content="{esc(csp)}">\n' if csp else "")      # 2026-12-19: ガイドの答えのページは CSP なし(イキモノレーダーのスクリプト)
+            + f"<title>{esc(title)}</title>\n<style>{CSS}\n{css}</style>\n</head>\n<body>\n<main>\n"
             + "\n".join(body) + "\n</main>\n</body>\n</html>\n")
 
 

@@ -913,6 +913,7 @@ page_tiers:                       # 2026-12-19 指示書 biyori-page-unify 2-2�
     typical_badge: 例年の目安・今年の様子は未確認
     this_year_badge: 今年の様子を確認済み
     species: 例年見られる種
+    radar_species: この場所の種       # レーダーの上の段のマーク(答えの文の場所の写真の種)
     more: "ほかに: {names}"
     typical_line: "例年の目安: {text}({source})"
   md:

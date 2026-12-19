@@ -1,0 +1,152 @@
+"""イキモノレーダー(指示書 biyori-page-unify-instructions-20261219 の 2-3)。
+
+おすすめページの最初の文のすぐ後に置く、ページの中の SVG の地図(iframe を使わない。雲は出さない)。
+- マークの絵と大きさは、コンシェルの週末レーダーの生きもののマークと同じ(biyori-concierge の concierge/map.py の MARKS、
+  concierge/map_html.py の R_TIER: すすめた場所 10・生きものの候補 5.5)。大きいマーク = 上の段(今年の裏づけ)、小さいマーク = 下の段(例年の目安)。
+- ボタン: 全部・花・紅葉・野鳥。マークを押すと、名前・今の様子(か「例年の目安」)・種が出る。
+- ページの中のスクリプトだけ(外のファイル・通信なし)。外から来た文字(名前・様子・種)はすべて html.escape して data- 属性に入れ、
+  スクリプトは textContent で出す(HTML として読まない)。
+- 陸地の形: data/map/land.json(Natural Earth。パブリックドメイン。出どころは data/map/README.md)。"""
+import json
+import math
+from html import escape
+
+from .paths import DATA_FILES_DIR
+
+W, H = 380, 300                      # 図の大きさ(枠の内側に場所を入れる)
+PAD_PX = 18                          # 枠の内側の余白(マークの半径より大きく)
+MIN_SPAN_DEG = 0.6                   # 場所が近いときも、これより狭くしない(経度の幅)
+ASPECT = 111.0 / 90.4                # 緯度 1 度の長さ ÷ 経度 1 度の長さ(コンシェルの地図と同じ)
+R_BIG, R_SMALL = 10, 5.5             # コンシェルの R_TIER[1]・R_TIER[3]
+HIT_R = 11                           # 小さいマークの当たりの丸(押しやすさ。コンシェルと同じ)
+SEA, LAND, COAST = "#D6E8F5", "#F4F1E6", "#8F8C7E"
+
+MARKS = {                            # concierge/map.py の MARKS と同じ絵(半径 12 の絵を、大きさに合わせて縮める)
+    "autumn_leaves": ('<circle r="12" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="1"/>'
+                      '<polygon points="0.0,3.5 -6.4,1.1 -3.5,-0.9 -6.5,-5.5 -1.5,-3.3 0.0,-9.5 1.5,-3.3 6.5,-5.5 3.5,-0.9 6.4,1.1" fill="#D9482B"/>'
+                      '<line x1="0" y1="3.5" x2="0" y2="9" stroke="#8A3A1F" stroke-width="1.2" stroke-linecap="round"/>'),
+    "flowers": ('<circle r="12" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="1"/>'
+                '<circle cx="0.0" cy="-4.6" r="3.2" fill="#E77FA3"/><circle cx="4.4" cy="-1.4" r="3.2" fill="#E77FA3"/>'
+                '<circle cx="2.7" cy="3.7" r="3.2" fill="#E77FA3"/><circle cx="-2.7" cy="3.7" r="3.2" fill="#E77FA3"/>'
+                '<circle cx="-4.4" cy="-1.4" r="3.2" fill="#E77FA3"/><circle r="2.4" fill="#F2C230"/>'),
+    "birds": ('<circle r="12" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="1"/>'
+              '<polygon points="5.5,0 10,-3 8.5,2.5" fill="#6B7F99"/>'
+              '<ellipse cx="0.5" cy="1.5" rx="6" ry="4" fill="#6B7F99"/>'
+              '<circle cx="-4.5" cy="-3" r="2.8" fill="#6B7F99"/>'
+              '<ellipse cx="1.5" cy="1" rx="3.5" ry="2" fill="#9DB0C7"/>'
+              '<polygon points="-7,-3.6 -10,-2.7 -7,-1.8" fill="#EF9F27"/>'
+              '<circle cx="-5.2" cy="-3.5" r="0.7" fill="#FFFFFF"/>'),
+    "origin": '<circle r="6" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.5"/><circle r="2.2" fill="#2C2C2A"/>',
+}
+BUTTONS = (("all", "全部"), ("flowers", "花"), ("autumn_leaves", "紅葉"), ("birds", "野鳥"))
+
+CSS = """
+.radar { background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.6rem; margin: 0.6rem 0 0.9rem; max-width: 420px; }
+.radar .radar-title { font-weight: bold; margin: 0 0 0.3rem; }
+.radar svg { display: block; width: 100%; height: auto; border-radius: 0.3rem; }
+.radar .mk { cursor: pointer; }
+.radar .mk:focus { outline: 2px solid #2F7D4F; }
+.radar .rb { display: flex; gap: 0.4rem; margin: 0.4rem 0; }
+.radar .rb button { font: inherit; font-size: 0.85rem; padding: 0.15rem 0.7rem; border: 1px solid var(--line); border-radius: 1rem; background: #fff; cursor: pointer; }
+.radar .rb button[aria-pressed="true"] { background: #2F7D4F; color: #fff; border-color: #2F7D4F; }
+.radar .ri { min-height: 2.6em; font-size: 0.9rem; margin: 0.2rem 0; }
+.radar .rs { font-size: 0.75rem; color: var(--muted); margin: 0.2rem 0 0; }
+"""
+
+SCRIPT = ("(function(){var R=document.getElementById('ikimono-radar');if(!R)return;var info=R.querySelector('.ri');"
+          "function show(g){var d=g.dataset;info.textContent='';var b=document.createElement('b');b.textContent=d.n;info.appendChild(b);"
+          "info.appendChild(document.createTextNode(' '+d.s));if(d.p){info.appendChild(document.createElement('br'));"
+          "info.appendChild(document.createTextNode(d.p));}}"
+          "Array.prototype.forEach.call(R.querySelectorAll('.mk'),function(g){g.addEventListener('click',function(){show(g);});"
+          "g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();show(g);}});});"
+          "Array.prototype.forEach.call(R.querySelectorAll('button[data-f]'),function(b){b.addEventListener('click',function(){var f=b.getAttribute('data-f');"
+          "Array.prototype.forEach.call(R.querySelectorAll('button[data-f]'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});"
+          "Array.prototype.forEach.call(R.querySelectorAll('.mk'),function(g){g.style.display=(f==='all'||g.getAttribute('data-k')===f)?'':'none';});});});})();")
+
+
+def load_land():
+    try:
+        return json.loads((DATA_FILES_DIR / "map" / "land.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"rings": []}
+
+
+class Frame:
+    """経度・緯度 → 図の位置。場所と出発地が全部入るように、縦横の比を保って広げる。"""
+
+    def __init__(self, pts):
+        lats = [p[0] for p in pts]
+        lons = [p[1] for p in pts]
+        a, b = min(lons), max(lons)
+        s, n = min(lats), max(lats)
+        if b - a < MIN_SPAN_DEG:
+            c = (a + b) / 2
+            a, b = c - MIN_SPAN_DEG / 2, c + MIN_SPAN_DEG / 2
+        iw, ih = W - 2 * PAD_PX, H - 2 * PAD_PX
+        self.k = min(iw / (b - a), ih / max((n - s) * ASPECT, 1e-6))
+        cx, cy = (a + b) / 2, (s + n) / 2
+        self.lon0 = cx - W / (2 * self.k)
+        self.lat0 = cy + H / (2 * self.k * ASPECT)
+
+    def xy(self, lat, lon):
+        return (lon - self.lon0) * self.k, (self.lat0 - lat) * self.k * ASPECT
+
+
+def _land_svg(fr, land):
+    out = []
+    for ring in land.get("rings") or []:
+        pts = [fr.xy(lat, lon) for lon, lat in ring]
+        if not pts:
+            continue
+        xs = [p[0] for p in pts]
+        ys = [p[1] for p in pts]
+        if max(xs) < 0 or min(xs) > W or max(ys) < 0 or min(ys) > H:
+            continue
+        out.append("M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts) + " Z")
+    if not out:
+        return ""
+    return f'<path d="{" ".join(out)}" fill="{LAND}" stroke="{COAST}" stroke-width="0.8" stroke-linejoin="round"/>'
+
+
+def _mark(kind, r):
+    return f'<g transform="scale({r / 12.0:.3f})">{MARKS[kind]}</g>'
+
+
+def build(places, origin=None, land=None):
+    """places: [{name, subject, tier(this_year・typical), lat, lon, state, species}] → (HTML の文字列, 地図に出せなかった名前)。
+    場所が 1 つも置けなければ ("", 名前)。文字はすべてここで escape する。"""
+    land = load_land() if land is None else land
+    ok = [p for p in places if p.get("lat") is not None and p.get("lon") is not None and p.get("subject") in MARKS]
+    missing = [p["name"] for p in places if p not in ok]
+    if not ok:
+        return "", missing
+    pts = [(p["lat"], p["lon"]) for p in ok] + ([(origin["lat"], origin["lon"])] if origin and origin.get("lat") is not None else [])
+    fr = Frame(pts)
+    svg = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="イキモノレーダー(場所の地図)" xmlns="http://www.w3.org/2000/svg">',
+           f'<rect width="{W}" height="{H}" fill="{SEA}"/>', _land_svg(fr, land)]
+    if origin and origin.get("lat") is not None:
+        x, y = fr.xy(origin["lat"], origin["lon"])
+        svg.append(f'<g transform="translate({x:.1f},{y:.1f})">{MARKS["origin"]}</g>')
+    order = sorted(ok, key=lambda p: p.get("tier") == "this_year")      # 大きいマークを上に描く
+    for p in order:
+        x, y = fr.xy(p["lat"], p["lon"])
+        big = p.get("tier") == "this_year"
+        r = R_BIG if big else R_SMALL
+        attrs = (f'class="mk" data-k="{escape(p["subject"], quote=True)}" data-n="{escape(p["name"], quote=True)}" '
+                 f'data-s="{escape(p.get("state") or "", quote=True)}" data-p="{escape(p.get("species") or "", quote=True)}" '
+                 f'tabindex="0" role="button" aria-label="{escape(p["name"], quote=True)}"')
+        label = (f'<text x="{r + 3}" y="4" font-size="11" fill="#2C2C2A" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">'
+                 f'{escape(p["name"])}</text>') if big else ""
+        svg.append(f'<g {attrs} transform="translate({x:.1f},{y:.1f})"><circle r="{HIT_R}" fill="transparent"/>{_mark(p["subject"], r)}{label}</g>')
+    svg.append("</svg>")
+    buttons = "".join(f'<button type="button" data-f="{k}" aria-pressed="{"true" if k == "all" else "false"}">{escape(t)}</button>'
+                      for k, t in BUTTONS)
+    org = f"◎ は出発地({escape(origin['name'])})。" if origin and origin.get("lat") is not None and origin.get("name") else ""
+    parts = ['<div class="radar" id="ikimono-radar">', '<p class="radar-title">イキモノレーダー</p>', "".join(svg),
+             f'<div class="rb" role="group" aria-label="表示する種類">{buttons}</div>',
+             '<p class="ri" aria-live="polite">マークを押すと、名前と今の様子(か例年の目安)と種が出ます。</p>',
+             f'<p class="rs">{org}大きいマークは今年の裏づけがある場所、小さいマークは例年の目安の場所。位置は目安です(野鳥の場所はおおよその位置)。海岸線: Natural Earth。</p>']
+    if missing:
+        parts.append(f'<p class="rs">地図に出せない場所: {escape("・".join(missing))}</p>')
+    parts += [f"<script>{SCRIPT}</script>", "</div>"]
+    return "\n".join(parts), missing
