@@ -14,6 +14,7 @@ spots:
     prefecture: 神奈川県
     city: 箱根町
     area: 箱根
+    point: {lat: 35.249, lon: 139.05, source: "名所カタログ kouyou-0018 の座標を写した(細かさ exact)", checked_on: "2026-12-19"}
     catalog_ref: kouyou-0018
     typical:
       - {text: "11月上旬～11月下旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e154535/", year: 2026, source_class: secondary, checked_on: '2026-11-01'}
@@ -47,6 +48,8 @@ spots:
     prefecture: 神奈川県
     city: 湯河原町
     area: 湯河原
+    # 住所検索の結果: 神奈川県湯河原町宮上 35.162052, 139.053299(2026-12-19)。代表点で、実際の場所とは数 km ずれうるので小数 1 桁で書く
+    point: {lat: 35.2, lon: 139.1, source: "おおよその位置(大字・町丁目の代表点)。所在地: るるぶ&more.(JTBパブリッシング) https://rurubu.jp/andmore/spot/70001454 の「神奈川県足柄下郡湯河原町宮上」、座標: 国土地理院 住所検索(2026-12-19)。温泉地の名前で番地なし", checked_on: "2026-12-19"}
     typical:
     pages:
     search: "奥湯河原 紅葉 色づき"
@@ -56,6 +59,8 @@ spots:
     prefecture: 神奈川県
     city: 鎌倉市
     area: 鎌倉
+    # 住所検索の結果: 神奈川県鎌倉市雪ノ下二丁目１番 35.324554, 139.554749(2026-12-19)
+    point: {lat: 35.32, lon: 139.55, source: "所在地: 神奈川県観光協会(観光かながわNOW) https://kanagawa-kankou.or.jp/spot/157 の「神奈川県鎌倉市雪ノ下2-1-31」、座標: 国土地理院 住所検索(2026-12-19)", checked_on: "2026-12-19"}
     typical:
     pages:
     search: "鶴岡八幡宮 紅葉 色づき"
@@ -65,6 +70,8 @@ spots:
     prefecture: 神奈川県
     city: 湯河原町
     area: 湯河原
+    # 住所検索の結果: 神奈川県湯河原町宮上５６６番地 35.146923, 139.071106(2026-12-19)
+    point: {lat: 35.15, lon: 139.07, source: "所在地: 神奈川県 https://www.pref.kanagawa.jp/osirase/0602/feelshonan/sightseeing/2533/index.html の「神奈川県足柄下郡湯河原町宮上566」、座標: 国土地理院 住所検索(2026-12-19)", checked_on: "2026-12-19"}
     typical:
     pages:
     search: "万葉公園 紅葉 色づき"
@@ -87,6 +94,8 @@ spots:
     prefecture: 神奈川県
     city: 小田原市
     area: 箱根
+    # ページの地図の値 35.180547, 139.042369(2026-12-19)
+    point: {lat: 35.18, lon: 139.04, source: "座標: 株式会社小田急箱根(箱根ナビ) https://www.hakonenavi.jp/spot/1375 の地図の値(大観山のページの地図の値)", checked_on: "2026-12-19"}
     typical:
     pages:
     search: "ターンパイク箱根 紅葉 色づき"
@@ -96,6 +105,8 @@ spots:
     prefecture: 神奈川県
     city: 秦野市
     area: 丹沢・大山
+    # 住所検索の結果: 神奈川県秦野市今泉 35.362476, 139.215057(2026-12-19)。代表点で、実際の場所とは数 km ずれうるので小数 1 桁で書く
+    point: {lat: 35.4, lon: 139.2, source: "おおよその位置(大字・町丁目の代表点)。所在地: 秦野市 https://www.city.hadano.kanagawa.jp/soshiki/4/1019/8/5/3/2/2290.html の「神奈川県秦野市今泉1228」、座標: 国土地理院 住所検索(2026-12-19)。原文「秦野市今泉字釜窪1228番1ほか」", checked_on: "2026-12-19"}
     typical:
     pages:
     search: "震生湖 紅葉 色づき"
@@ -118,6 +129,8 @@ spots:
     prefecture: 神奈川県
     city: 大井町
     area: 足柄
+    # 住所検索の結果: 神奈川県大井町山田３００番地 35.338551, 139.157867(2026-12-19)
+    point: {lat: 35.34, lon: 139.16, source: "所在地: 神奈川県 https://www.pref.kanagawa.jp/docs/mv4/me-byo_style/socialactivity/biotopia.html の「神奈川県足柄上郡大井町山田300」、座標: 国土地理院 住所検索(2026-12-19)。原文の「足柄上都」は「足柄上郡」の誤記とみて検索", checked_on: "2026-12-19"}
     typical:
     pages:
     search: "BIOTOPIA 紅葉 色づき"
@@ -149,6 +162,8 @@ spots:
     prefecture: 神奈川県
     city: 山北町
     area: 丹沢・大山
+    # 住所検索の結果: 神奈川県山北町神尾田 35.413403, 139.042587(2026-12-19)。代表点で、実際の場所とは数 km ずれうるので小数 1 桁で書く
+    point: {lat: 35.4, lon: 139.0, source: "おおよその位置(大字・町丁目の代表点)。所在地: 山北町観光協会 https://www.yamakita.net/sightseeing/detail.php?id=17 の「神奈川県足柄上郡山北町神尾田」、座標: 国土地理院 住所検索(2026-12-19)", checked_on: "2026-12-19"}
     typical:
       - {text: "11月上旬～11月下旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e13171/", year: 2026, source_class: secondary, checked_on: '2026-11-01'}
     pages:
@@ -160,6 +175,8 @@ spots:
     prefecture: 神奈川県
     city: 秦野市
     area: 丹沢・大山
+    # 住所検索の結果: 神奈川県秦野市南矢名 35.373379, 139.250107(2026-12-19)。代表点で、実際の場所とは数 km ずれうるので小数 1 桁で書く
+    point: {lat: 35.4, lon: 139.3, source: "おおよその位置(大字・町丁目の代表点)。所在地: 秦野市 https://www.city.hadano.kanagawa.jp/kanko/spot-shisetsu/1/2593.html の「神奈川県秦野市南矢名」、座標: 国土地理院 住所検索(2026-12-19)。原文「秦野市曽屋及び南矢名」。一帯で番地なし", checked_on: "2026-12-19"}
     typical:
     pages:
     search: "弘法山 紅葉 色づき"
@@ -169,6 +186,8 @@ spots:
     prefecture: 神奈川県
     city: 箱根町
     area: 箱根
+    # 住所検索の結果: 神奈川県箱根町元箱根８０番地 35.207062, 139.021118(2026-12-19)
+    point: {lat: 35.21, lon: 139.02, source: "所在地: 小田急 山のホテル https://www.hakone-hoteldeyama.jp/ の「神奈川県足柄下郡箱根町元箱根80」、座標: 国土地理院 住所検索(2026-12-19)", checked_on: "2026-12-19"}
     typical:
     pages:
     search: "小田急 山のホテル 紅葉 色づき"
@@ -178,6 +197,8 @@ spots:
     prefecture: 神奈川県
     city: 鎌倉市
     area: 鎌倉
+    # 住所検索の結果: 神奈川県鎌倉市扇ガ谷四丁目 35.327862, 139.545746(2026-12-19)。代表点で、実際の場所とは数 km ずれうるので小数 1 桁で書く
+    point: {lat: 35.3, lon: 139.5, source: "おおよその位置(大字・町丁目の代表点)。所在地: 鎌倉市 https://www.city.kamakura.kanagawa.jp/koen/p_genjiyama.html の「神奈川県鎌倉市扇ガ谷4-649」、座標: 国土地理院 住所検索(2026-12-19)", checked_on: "2026-12-19"}
     typical:
     pages:
     search: "源氏山公園 紅葉 色づき"
@@ -196,6 +217,7 @@ spots:
     prefecture: 神奈川県
     city: 伊勢原市
     area: 丹沢・大山
+    point: {lat: 35.43, lon: 139.243, source: "名所カタログ kouyou-0020 の座標を写した(細かさ exact)", checked_on: "2026-12-19"}
     catalog_ref: kouyou-0020
     mountain_site_ref: yamabiyori:m027   # 山の地点(sites.yaml m027 大山(伊勢原))との結びつき。資料(ask brief)の候補を作るときだけ読む(2026-11-28 利用者の決定。この名所に座標が無いので距離は確かめていない。catalog_ref 先 kouyou-0020 の site_ref と同じ)
     typical:
@@ -220,6 +242,8 @@ spots:
     prefecture: 神奈川県
     city: 箱根町
     area: 箱根
+    # 住所検索の結果: 神奈川県箱根町元箱根 35.216442, 139.010468(2026-12-19)。代表点で、実際の場所とは数 km ずれうるので小数 1 桁で書く
+    point: {lat: 35.2, lon: 139.0, source: "おおよその位置(大字・町丁目の代表点)。所在地: 神奈川県観光協会(観光かながわNOW) https://kanagawa-kankou.or.jp/spot/1958 の「神奈川県足柄下郡箱根町元箱根」、座標: 国土地理院 住所検索(2026-12-19)", checked_on: "2026-12-19"}
     typical:
       - {text: "10月下旬～11月上旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e13109/", year: 2026, source_class: secondary, checked_on: '2026-11-01'}
     pages:
@@ -231,6 +255,8 @@ spots:
     prefecture: 神奈川県
     city: 箱根町
     area: 箱根
+    # 住所検索の結果: 神奈川県箱根町仙石原１２５１番地 35.247826, 139.019028(2026-12-19)
+    point: {lat: 35.25, lon: 139.02, source: "所在地: 株式会社小田急箱根(箱根ナビ) https://www.hakonenavi.jp/spot/1362 の「神奈川県足柄下郡箱根町仙石原1251-1」、座標: 国土地理院 住所検索(2026-12-19)", checked_on: "2026-12-19"}
     typical:
       - {text: "10月下旬～11月上旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e322099/", year: 2026, source_class: secondary, checked_on: '2026-11-01'}
     pages:
@@ -306,6 +332,8 @@ spots:
     prefecture: 神奈川県
     city: 横浜市中区
     area: 横浜
+    # 住所検索の結果: 神奈川県横浜市中区日本大通 35.446369, 139.642365(2026-12-19)。代表点で、実際の場所とは数 km ずれうるので小数 1 桁で書く
+    point: {lat: 35.4, lon: 139.6, source: "おおよその位置(大字・町丁目の代表点)。所在地: 公益社団法人神奈川県観光協会(観光かながわNOW) https://www.kanagawa-kankou.or.jp/spot/9 の「神奈川県横浜市中区日本大通」、座標: 国土地理院 住所検索(2026-12-19)。通りの名前で番地なし", checked_on: "2026-12-19"}
     typical:
       - {text: "11月中旬～12月上旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e373603/", year: 2026, source_class: secondary, checked_on: '2026-11-01'}
     pages:
@@ -318,6 +346,8 @@ spots:
     prefecture: 神奈川県
     city: 伊勢原市
     area: 丹沢・大山
+    # 国土地理院の山岳標高の表: 大山 1252m 標高点 35.440835, 139.231158(2026-12-19)
+    point: {lat: 35.44, lon: 139.23, source: "座標: 国土地理院 日本の主な山岳標高 https://www.gsi.go.jp/KOKUJYOHO/MOUNTAIN/1003zan20260331.csv の「大山 1252m 標高点」", checked_on: "2026-12-19"}
     elevation_note: "県の記録(2025-10-28): 標高約850メートルで色づき始め、約1000メートル以上でそろそろ見ごろ"
     typical: []
     pages:
@@ -330,6 +360,8 @@ spots:
     prefecture: 神奈川県
     city: 秦野市
     area: 丹沢・大山
+    # 国土地理院の山岳標高の表: 丹沢山<塔ノ岳> 1491m 標高点 35.454059, 139.163313(2026-12-19)
+    point: {lat: 35.45, lon: 139.16, source: "座標: 国土地理院 日本の主な山岳標高 https://www.gsi.go.jp/KOKUJYOHO/MOUNTAIN/1003zan20260331.csv の「丹沢山<塔ノ岳> 1491m 標高点」", checked_on: "2026-12-19"}
     elevation_note: "県の記録(2025-10-17・10-18): 山頂周辺の写真に「そろそろ見ごろ」"
     typical: []
     pages:
@@ -358,6 +390,8 @@ spots:
     prefecture: 神奈川県
     city: 横浜市中区
     area: 横浜
+    # 住所検索の結果: 神奈川県横浜市中区山下町２７９番地 35.444874, 139.653641(2026-12-19)
+    point: {lat: 35.44, lon: 139.65, source: "所在地: 横浜市観光協会 https://www.welcome.city.yokohama.jp/spot/details.php?bbid=190 の「神奈川県横浜市中区山下町279」、座標: 国土地理院 住所検索(2026-12-19)。山下公園の住所(通りに沿う)", checked_on: "2026-12-19"}
     typical:
       - {text: "11月中旬～12月上旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e394013/", year: 2026, source_class: secondary, checked_on: "2026-11-04"}
     pages:
@@ -395,6 +429,8 @@ spots:
     prefecture: 神奈川県
     city: 箱根町
     area: 箱根
+    # 住所検索の結果: 神奈川県箱根町塔之澤 35.236584, 139.093506(2026-12-19)。代表点で、実際の場所とは数 km ずれうるので小数 1 桁で書く
+    point: {lat: 35.2, lon: 139.1, source: "おおよその位置(大字・町丁目の代表点)。所在地: アットヨコハマ(かながわ 横浜観光公式サイト) https://www.at-yokohama.net/spots/1133 の「神奈川県足柄下郡箱根町塔ノ沢192-1」、座標: 国土地理院 住所検索(2026-12-19)", checked_on: "2026-12-19"}
     typical:
       - {text: "11月中旬～11月下旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e322390/", year: 2026, source_class: secondary, checked_on: "2026-11-04"}
     pages:
@@ -419,6 +455,8 @@ spots:
     prefecture: 神奈川県
     city: 鎌倉市
     area: 鎌倉
+    # 住所検索の結果: 神奈川県鎌倉市扇ガ谷四丁目１８番８号 35.328583, 139.545624(2026-12-19)
+    point: {lat: 35.33, lon: 139.55, source: "所在地: るるぶ&more.(JTBパブリッシング) https://rurubu.jp/andmore/spot/80013875 の「神奈川県鎌倉市扇ガ谷4-18-8」、座標: 国土地理院 住所検索(2026-12-19)", checked_on: "2026-12-19"}
     typical:
       - {text: "11月下旬～12月上旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e322484/", year: 2026, source_class: secondary, checked_on: "2026-11-04"}
     pages:
@@ -456,6 +494,8 @@ spots:
     prefecture: 神奈川県
     city: 鎌倉市
     area: 鎌倉
+    # 住所検索の結果: 神奈川県鎌倉市山ノ内１４０２番地 35.333485, 139.545731(2026-12-19)
+    point: {lat: 35.33, lon: 139.55, source: "所在地: 浄智寺 https://jochiji.com/ の「神奈川県鎌倉市山ノ内1402」、座標: 国土地理院 住所検索(2026-12-19)", checked_on: "2026-12-19"}
     typical:
       - {text: "11月下旬～12月下旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e322954/", year: 2026, source_class: secondary, checked_on: "2026-11-04"}
     pages:
@@ -467,6 +507,8 @@ spots:
     prefecture: 神奈川県
     city: 鎌倉市
     area: 鎌倉
+    # 住所検索の結果: 神奈川県鎌倉市山ノ内１８９番地 35.3344, 139.553818(2026-12-19)。代表点で、実際の場所とは数 km ずれうるので小数 1 桁で書く
+    point: {lat: 35.3, lon: 139.6, source: "おおよその位置(大字・町丁目の代表点)。所在地: 神奈川県 https://www.pref.kanagawa.jp/osirase/0602/feelshonan/sightseeing/2223/index.html の「神奈川県鎌倉市山ノ内189」、座標: 国土地理院 住所検索(2026-12-19)", checked_on: "2026-12-19"}
     typical:
       - {text: "11月下旬～12月中旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0314e322957/", year: 2026, source_class: secondary, checked_on: "2026-11-04"}
     pages:
@@ -572,6 +614,8 @@ spots:
     prefecture: 東京都
     city: 港区
     area: 都内
+    # 住所検索の結果: 東京都港区白金台五丁目２１番 35.636604, 139.719666(2026-12-19)
+    point: {lat: 35.64, lon: 139.72, source: "所在地: GO TOKYO(東京観光財団) https://www.gotokyo.org/jp/spot/415/index.html の「東京都港区白金台5-21-5」、座標: 国土地理院 住所検索(2026-12-19)", checked_on: "2026-12-19"}
     typical:
       - {text: "11月下旬～12月中旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/detail/ar0313e154520/", year: 2026, source_class: secondary, checked_on: "2026-11-04"}
     pages:
@@ -623,6 +667,7 @@ spots:
     prefecture: 神奈川県
     city: 横浜市中区
     area: 横浜
+    point: {lat: 35.417, lon: 139.66, source: "名所カタログ hana-0021 の座標を写した(細かさ exact)", checked_on: "2026-12-19"}
     catalog_ref: hana-0021
     flower_kinds: [菊]
     events:
@@ -637,6 +682,8 @@ spots:
     prefecture: 神奈川県
     city: 横浜市西区
     area: 横浜
+    # 住所検索の結果: 神奈川県横浜市西区西平沼町６番 35.456543, 139.611496(2026-12-19)
+    point: {lat: 35.46, lon: 139.61, source: "所在地: 神奈川・横浜デスティネーションキャンペーン推進協議会(観光かながわNOW) https://www.kanagawa-kankou.or.jp/kanagawayokohamadc/spot/1440 の「神奈川県横浜市西区西平沼町6-1」、座標: 国土地理院 住所検索(2026-12-19)", checked_on: "2026-12-19"}
     catalog_ref: hana-0008
     flower_kinds: [秋バラ]
     typical:
@@ -650,6 +697,7 @@ spots:
     prefecture: 神奈川県
     city: 平塚市
     area: 湘南
+    point: {lat: 35.4, lon: 139.3, source: "名所カタログ hana-0006 の座標を写した(細かさ area_1km)", checked_on: "2026-12-19"}
     catalog_ref: hana-0006
     flower_kinds: [秋バラ]
     events:
@@ -663,6 +711,7 @@ spots:
     prefecture: 神奈川県
     city: 横須賀市
     area: 三浦半島
+    point: {lat: 35.221, lon: 139.704, source: "名所カタログ hana-0027 の座標を写した(細かさ exact)", checked_on: "2026-12-19"}
     catalog_ref: hana-0027
     flower_kinds: [コスモス]
     events:
@@ -679,6 +728,8 @@ spots:
     prefecture: 神奈川県
     city: 横浜市中区
     area: 横浜
+    # 住所検索の結果: 神奈川県横浜市中区山手町１６番地 35.436699, 139.643356(2026-12-19)
+    point: {lat: 35.44, lon: 139.64, source: "所在地: 公益社団法人神奈川県観光協会 https://www.kanagawa-kankou.or.jp/spot/105 の「神奈川県横浜市中区山手町16」、座標: 国土地理院 住所検索(2026-12-19)。山手イタリア山庭園の住所", checked_on: "2026-12-19"}
     flower_kinds: [秋バラ]
     events:
       - {name: "秋の山手ローズウィーク", kind: 秋バラ, start: "2026-11-08", end: "2026-11-15", publisher: ガーデンネックレス横浜, url: "https://gardennecklace.city.yokohama.lg.jp/", source_class: official, checked_on: "2026-11-01"}
@@ -868,6 +919,8 @@ spots:
     prefecture: 千葉県
     city: 大多喜町・市原市
     area: 房総
+    # 住所検索の結果: 千葉県大多喜町粟又 35.212681, 140.180771(2026-12-19)。代表点で、実際の場所とは数 km ずれうるので小数 1 桁で書く
+    point: {lat: 35.2, lon: 140.2, source: "おおよその位置(大字・町丁目の代表点)。所在地: 公益社団法人千葉県観光物産協会 https://maruchiba.jp/spot/detail_10271.html の「千葉県夷隅郡大多喜町粟又」、座標: 国土地理院 住所検索(2026-12-19)。原文「大多喜町粟又～市原市朝生原」", checked_on: "2026-12-19"}
     typical:
       - {text: "11月下旬～12月上旬", publisher: ちば観光ナビ, url: "https://maruchiba.jp/feature/detail_553.html", year: 2026, source_class: secondary, checked_on: '2026-11-05'}
     pages:
@@ -949,6 +1002,8 @@ spots:
     city: 杉並区
     city_source: {url: "https://www.tokyo-park.or.jp/park_list/", publisher: 東京都公園協会, result: "確認(公式の一覧に同じ区市がある)", checked_on: '2026-11-06'}
     area: 都内
+    # 住所検索の結果: 東京都杉並区成田西一丁目３０番２７号 35.691418, 139.632248(2026-12-19)
+    point: {lat: 35.69, lon: 139.63, source: "所在地: 公益財団法人東京都公園協会 https://www.tokyo-park.or.jp/park/wadabori/index.html の「東京都杉並区成田西1-30-27」、座標: 国土地理院 住所検索(2026-12-19)。善福寺川緑地サービスセンターの住所", checked_on: "2026-12-19"}
     search: "善福寺川緑地・和田堀公園 紅葉 色づき"
     trees: {species: "イチョウ", color: "黄色", count: 120, publisher: 東京都公園協会, url: "https://www.tokyo-park.or.jp/special/kouyou/index.html", year: 2025, source_class: official, checked_on: "2026-11-05", note: "2025年版ページの原文"}
   - id: obs-kouyou-0061
@@ -1088,6 +1143,8 @@ spots:
     city: 八王子市
     city_source: {url: "https://www.tokyo-park.or.jp/park_list/", publisher: 東京都公園協会, result: "修正(府中市→八王子市。公式の一覧の記載)", checked_on: '2026-11-06'}
     area: 都内
+    # 住所検索の結果: 東京都八王子市長房町 35.654617, 139.295319(2026-12-19)。代表点で、実際の場所とは数 km ずれうるので小数 1 桁で書く
+    point: {lat: 35.7, lon: 139.3, source: "おおよその位置(大字・町丁目の代表点)。所在地: 多摩部の公園パートナーズ https://tamaparks.com/kouen/ryonan/ の「東京都八王子市長房町」、座標: 国土地理院 住所検索(2026-12-19)。原文「八王子市長房町、東浅川町」", checked_on: "2026-12-19"}
     search: "陵南公園 紅葉 色づき"
     trees: {species: "ケヤキ", color: "レンガ", count: 180, publisher: 東京都公園協会, url: "https://www.tokyo-park.or.jp/special/kouyou/index.html", year: 2025, source_class: official, checked_on: "2026-11-05", note: "2025年版ページの原文"}
   - id: obs-kouyou-0073
@@ -1134,6 +1191,8 @@ spots:
     city: 東大和市
     city_source: {url: "https://www.tokyo-park.or.jp/park_list/", publisher: 東京都公園協会, result: "確認(東村山市・東大和市にまたがる。主な1つを残した)", checked_on: '2026-11-06'}
     area: 都内
+    # 住所検索の結果: 東京都東大和市多摩湖四丁目６８３番地 35.758278, 139.439713(2026-12-19)
+    point: {lat: 35.76, lon: 139.44, source: "所在地: 狭山丘陵パートナーズ https://sayamaparks.com/kouen/about-sayama/ の「東京都東大和市多摩湖4-683」、座標: 国土地理院 住所検索(2026-12-19)。駐車場の住所", checked_on: "2026-12-19"}
     search: "狭山公園 紅葉 色づき"
     trees: {species: "カエデ類", color: "紅・黄色", count: 600, publisher: 東京都公園協会, url: "https://www.tokyo-park.or.jp/special/kouyou/index.html", year: 2025, source_class: official, checked_on: "2026-11-05", note: "2025年版ページの原文"}
   - id: obs-kouyou-0077
@@ -1175,6 +1234,8 @@ spots:
     city: 武蔵村山市
     city_source: {url: "https://www.tokyo-park.or.jp/park_list/", publisher: 東京都公園協会, result: "確認(公式の一覧に同じ区市がある)", checked_on: '2026-11-06'}
     area: 都内
+    # 住所検索の結果: 東京都武蔵村山市三ツ木四丁目２番 35.766731, 139.37912(2026-12-19)
+    point: {lat: 35.77, lon: 139.38, source: "所在地: 狭山丘陵パートナーズ https://sayamaparks.com/kouen/about-noyama/ の「東京都武蔵村山市三ツ木4-2」、座標: 国土地理院 住所検索(2026-12-19)。園内のインフォメーションセンターの住所", checked_on: "2026-12-19"}
     search: "野山北・六道山公園 紅葉 色づき"
     trees: {species: "雑木林", color: "黄色", count: null, publisher: 東京都公園協会, url: "https://www.tokyo-park.or.jp/special/kouyou/index.html", year: 2025, source_class: official, checked_on: "2026-11-05", note: "2025年版ページの原文"}
   - id: obs-kouyou-0081
@@ -1184,6 +1245,8 @@ spots:
     city: 八王子市
     city_source: {url: "https://www.tokyo-park.or.jp/park_list/", publisher: 東京都公園協会, result: "確認(公式の一覧に同じ区市がある)", checked_on: '2026-11-06'}
     area: 都内
+    # 住所検索の結果: 東京都八王子市暁町二丁目４１番 35.671455, 139.341278(2026-12-19)
+    point: {lat: 35.67, lon: 139.34, source: "所在地: 小宮公園(公式) https://tamaparks.com/kouen/komiya/ の「東京都八王子市暁町2-41-6」、座標: 国土地理院 住所検索(2026-12-19)。問い合わせ先の住所", checked_on: "2026-12-19"}
     search: "小宮公園 紅葉 色づき"
     trees: {species: "雑木林", color: "黄色", count: null, publisher: 東京都公園協会, url: "https://www.tokyo-park.or.jp/special/kouyou/index.html", year: 2025, source_class: official, checked_on: "2026-11-05", note: "2025年版ページの原文"}
   - id: obs-kouyou-0082
@@ -1305,6 +1368,8 @@ spots:
     prefecture: 栃木県
     city: 日光市
     area: 日光
+    # 住所検索の結果: 栃木県日光市中宮祠 36.766666, 139.430939(2026-12-19)。代表点で、実際の場所とは数 km ずれうるので小数 1 桁で書く
+    point: {lat: 36.8, lon: 139.4, source: "おおよその位置(大字・町丁目の代表点)。所在地: 日光市観光協会 https://www.nikko-kankou.org/spot/5 の「栃木県日光市中宮祠」、座標: 国土地理院 住所検索(2026-12-19)", checked_on: "2026-12-19"}
     origin: festival
     typical:
     pages:
@@ -1329,6 +1394,8 @@ spots:
     prefecture: 茨城県
     city: 笠間市
     area: 茨城
+    # 住所検索の結果: 茨城県笠間市笠間１番地 36.386696, 140.254715(2026-12-19)
+    point: {lat: 36.39, lon: 140.25, source: "所在地: 一般社団法人笠間観光協会 https://www.kasama-kankou.jp/section.php?code=465 の「茨城県笠間市笠間1」、座標: 国土地理院 住所検索(2026-12-19)", checked_on: "2026-12-19"}
     origin: festival
     typical:
     pages:
@@ -1636,6 +1703,8 @@ spots:
     prefecture: 埼玉県
     city: さいたま市大宮区
     area: 埼玉
+    # ページの地図の値 35.918749, 139.63082(2026-12-19)
+    point: {lat: 35.92, lon: 139.63, source: "座標: 埼玉県 https://www.pref.saitama.lg.jp/shisetsu/koen/001.html の地図の値", checked_on: "2026-12-19"}
     typical:
       - {text: "11月下旬～12月上旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/ranking/ar0311/", year: 2026, source_class: secondary}
     pages:
@@ -1647,6 +1716,8 @@ spots:
     prefecture: 埼玉県
     city: さいたま市南区
     area: 埼玉
+    # 住所検索の結果: 埼玉県さいたま市南区別所四丁目１２番１０号 35.854637, 139.640778(2026-12-19)
+    point: {lat: 35.85, lon: 139.64, source: "所在地: 公益財団法人さいたま市公園緑地協会 https://www.sgp.or.jp/bessyonuma の「埼玉県さいたま市南区別所4-12-10」、座標: 国土地理院 住所検索(2026-12-19)", checked_on: "2026-12-19"}
     typical:
       - {text: "11月下旬～12月上旬", publisher: ウォーカープラス, url: "https://koyo.walkerplus.com/ranking/ar0311/", year: 2026, source_class: secondary}
     pages:
@@ -1658,6 +1729,8 @@ spots:
     prefecture: 神奈川県
     city: 相模原市緑区
     area: 陣馬・相模湖
+    # 国土地理院の山岳標高の表: 陣馬山(陣場山) 855m 標高点 35.652177, 139.166546(2026-12-19)
+    point: {lat: 35.65, lon: 139.17, source: "座標: 国土地理院 日本の主な山岳標高 https://www.gsi.go.jp/KOKUJYOHO/MOUNTAIN/1003zan20260331.csv の「陣馬山(陣場山) 855m 標高点」", checked_on: "2026-12-19"}
     mountain_site_ref: yamabiyori:m030   # 山の地点(sites.yaml m030 陣馬山)との結びつき。資料(ask brief)の候補を作るときだけ読む(2026-11-27 利用者の決定。この名所に座標が無いので距離は確かめていない)
     typical:                              # 段階57 第4部(2026-11-07 に読んだ記載)
       - {text: "11月中旬～11月下旬", publisher: YAMAP MAGAZINE, url: "https://yamap.com/magazine/19743", year: 2026, source_class: secondary}
