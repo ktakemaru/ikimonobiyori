@@ -876,7 +876,8 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
     table0 = guide_photos.load_table(env) if env else guide_photos.load_table()
     tiers = _tier_plan(doc, pplan, env) if pplan is not None else None   # 2026-12-19 指示書 page-unify 2-2: 上の段(答えの文)と下の段(例年の見頃)
     if tiers:
-        sp = sp + [(n, row["subject"]) for row in tiers["lower"] for n in row["species"]]
+        from . import page_tiers as PT
+        sp = sp + [(n, PT.PHOTO_THEME.get(row["subject"])) for row in tiers["lower"] for n in row["species"]]   # 写真のテーマは日本語の名前(guide_photos の themes)
     want = [((APG.representative(n) or {}).get("name") if n not in table0 and APG.representative(n) else n, th) for n, th in sp]   # 総称の種は代表の種の写真を補う
     fetched = ensure_photos(want, env, http_get, http_bytes) if fetch and sp else {"ran": False, "requests": 0, "results": {}}
     pol = guide.load_policy()

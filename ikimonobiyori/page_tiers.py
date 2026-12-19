@@ -9,6 +9,7 @@ import re
 from datetime import date
 
 TIERS = ("this_year", "typical")
+PHOTO_THEME = {"birds": "野鳥", "flowers": "花", "autumn_leaves": "紅葉"}     # 下の段の種の写真を取るときのテーマ(guide_photos の themes の名前)
 
 
 def _v(x):

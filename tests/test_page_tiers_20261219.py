@@ -189,6 +189,19 @@ class Page(PL.Base):
         self.assertTrue('class="tier-typical"' in html)
         self.assertFalse("tier-typical small" in html)
 
+    def test_lower_species_photos_are_asked_with_a_photo_theme(self):
+        from ikimonobiyori import guide_answer_page as GAP
+        from ikimonobiyori import guide_photos as GP
+        seen = []
+        with mock.patch.object(GAP, "ensure_photos", side_effect=lambda want, *a, **k: seen.extend(want) or {"ran": False, "requests": 0, "results": {}}):
+            GAP.make(self.save(), PL.NOW, self.env, fetch=True)
+        themes = set(GP.load_policy()["themes"]) if hasattr(GP, "load_policy") and "themes" in GP.load_policy() else None
+        self.assertIn(("マガモ", "野鳥"), seen)                          # 下の段の種(野鳥の場所)は「野鳥」のテーマで取る
+        self.assertIn(("ホシハジロ", "野鳥"), seen)
+        self.assertNotIn("birds", {th for _n, th in seen})
+        if themes:
+            self.assertIn("野鳥", themes)
+
     def test_brief_without_tiers_keeps_the_old_page(self):
         _r, html = self.make(tiers=False)
         self.assertNotIn("tier-head", html)
