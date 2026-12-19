@@ -287,7 +287,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: exact
+    point:
+      lat: 35.46
+      lon: 139.61
+      elevation_m: null
+      source: "所在地: 神奈川・横浜デスティネーションキャンペーン推進協議会(観光かながわNOW) https://www.kanagawa-kankou.or.jp/kanagawayokohamadc/spot/1440 の「神奈川県横浜市西区西平沼町6-1」、座標: 国土地理院 住所検索(2026-12-19)"
+      checked_on: '2026-12-19'
+    location_precision: area_1km
     status: candidate
     tags:
       prefecture: 神奈川県
@@ -379,7 +385,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: exact
+    point:
+      lat: 35.3
+      lon: 139.6
+      elevation_m: null
+      source: "おおよその位置(大字・町丁目の代表点)。所在地: 一般社団法人横浜金沢観光協会 https://yokohama-kanazawakanko.com/spot/leisure/leisure003/ の「神奈川県横浜市金沢区八景島」、座標: 国土地理院 住所検索(2026-12-19)。八景島シーパラダイス全体の住所"
+      checked_on: '2026-12-19'
+    location_precision: area_10km
     status: candidate
     tags:
       prefecture: 神奈川県
@@ -483,7 +495,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: exact
+    point:
+      lat: 35.35
+      lon: 139.52
+      elevation_m: null
+      source: "所在地: 公益社団法人神奈川県観光協会(観光かながわNOW) https://www.kanagawa-kankou.or.jp/spot/1632 の「神奈川県鎌倉市岡本1018」、座標: 国土地理院 住所検索(2026-12-19)"
+      checked_on: '2026-12-19'
+    location_precision: area_1km
     status: candidate
     tags:
       prefecture: 神奈川県
@@ -558,7 +576,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: exact
+    point:
+      lat: 35.25
+      lon: 139.04
+      elevation_m: null
+      source: "所在地: 箱根ナビ https://www.hakonenavi.jp/gorapark/access/ の「神奈川県足柄下郡箱根町強羅1300」、座標: 国土地理院 住所検索(2026-12-19)"
+      checked_on: '2026-12-19'
+    location_precision: area_1km
     status: approved
     tags:
       prefecture: 神奈川県
@@ -597,7 +621,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: exact
+    point:
+      lat: 35.4
+      lon: 139.4
+      elevation_m: null
+      source: "おおよその位置(大字・町丁目の代表点)。所在地: 綾瀬市 https://www.city.ayase.kanagawa.jp/soshiki/midorikoenka/koen/4/15170.html の「神奈川県綾瀬市深谷上4-5234」、座標: 国土地理院 住所検索(2026-12-19)。原文「光綾公園内(綾瀬市深谷上四丁目5234)」"
+      checked_on: '2026-12-19'
+    location_precision: area_10km
     status: approved
     tags:
       prefecture: 神奈川県
@@ -623,7 +653,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: exact
+    point:
+      lat: 35.4
+      lon: 139.4
+      elevation_m: null
+      source: "おおよその位置(大字・町丁目の代表点)。所在地: 厚木市観光協会(あつぎ観光なび) https://www.atsugi-kankou.jp/site/atsugi-flower/rose-sagami-river-rosegarden.html の「神奈川県厚木市厚木2749」、座標: 国土地理院 住所検索(2026-12-19)。原文「厚木市厚木2749-ロ-3-18番地」"
+      checked_on: '2026-12-19'
+    location_precision: area_10km
     status: candidate
     tags:
       prefecture: 神奈川県
@@ -683,7 +719,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: exact
+    point:
+      lat: 35.34
+      lon: 139.34
+      elevation_m: null
+      source: "所在地: 平塚市観光協会(湘南ひらつかナビ) https://www.hiratsuka-kankou.com/spot/sougoukouenn.html の「神奈川県平塚市大原1-1」、座標: 国土地理院 住所検索(2026-12-19)"
+      checked_on: '2026-12-19'
+    location_precision: area_1km
     status: candidate
     tags:
       prefecture: 神奈川県
@@ -803,7 +845,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: exact
+    point:
+      lat: 35.3
+      lon: 139.1
+      elevation_m: null
+      source: "おおよその位置(大字・町丁目の代表点)。所在地: 神奈川県 https://www.pref.kanagawa.jp/docs/m2g/cnt/f533448/hana9.html の「神奈川県南足柄市大雄町」、座標: 国土地理院 住所検索(2026-12-19)"
+      checked_on: '2026-12-19'
+    location_precision: area_10km
     status: approved
     tags:
       prefecture: 神奈川県
@@ -882,7 +930,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: exact
+    point:
+      lat: 35.33
+      lon: 139.35
+      elevation_m: null
+      source: "所在地: 平塚八幡宮 http://www.hachiman.org/ko-tu.php の「神奈川県平塚市浅間町1-6」、座標: 国土地理院 住所検索(2026-12-19)"
+      checked_on: '2026-12-19'
+    location_precision: area_1km
     status: candidate
     tags:
       prefecture: 神奈川県
@@ -913,7 +967,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: exact
+    point:
+      lat: 35.35
+      lon: 139.26
+      elevation_m: null
+      source: "座標: 公益社団法人神奈川県観光協会 https://www.kanagawa-kankou.or.jp/spot/835 の地図の値(番地なし(土屋小学校入口交差点付近))"
+      checked_on: '2026-12-19'
+    location_precision: area_1km
     status: candidate
     tags:
       prefecture: 神奈川県
@@ -1026,7 +1086,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: exact
+    point:
+      lat: 35.34
+      lon: 139.36
+      elevation_m: null
+      source: "所在地: 平塚市観光協会(湘南ひらつかナビ) https://www.hiratsuka-kankou.com/spot/banyuhikari.html の「神奈川県平塚市中堂246-1」、座標: 国土地理院 住所検索(2026-12-19)。相模川の河川敷"
+      checked_on: '2026-12-19'
+    location_precision: area_1km
     status: candidate
     tags:
       prefecture: 神奈川県
@@ -1152,7 +1218,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: exact
+    point:
+      lat: 35.5
+      lon: 139.4
+      elevation_m: null
+      source: "おおよその位置(大字・町丁目の代表点)。所在地: 公益社団法人相模原市観光協会 https://www.e-sagamihara.com/sightseeing/sightseeing-3036/ の「神奈川県相模原市南区磯部4375」、座標: 国土地理院 住所検索(2026-12-19)。原文「磯部4375番地辺りの農園」。検索結果では花見会は令和7年(2025年)で終わったとされる(未確認)"
+      checked_on: '2026-12-19'
+    location_precision: area_10km
     status: retired
     retired_at: '2026-10-31'
     retired_reason: 相模原市の資料に『今年で終了』『令和7年11月2日〜16日』とある旨が検索の要約で見つかった(PDF の本文は読めていない)。報道(神奈川新聞)も2025年での終了を伝えている。公式の原文で確認できるまで推薦しない
@@ -1275,6 +1347,12 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
+    point:
+      lat: 36.1
+      lon: 138.2
+      elevation_m: null
+      source: "おおよその位置(霧ヶ峰<車山> 1925m 三角点の値。湿原・肩の各地点の座標ではない)。座標: 国土地理院 日本の主な山岳標高 https://www.gsi.go.jp/KOKUJYOHO/MOUNTAIN/1003zan20260331.csv の「霧ヶ峰<車山> 1925m 三角点」"
+      checked_on: '2026-12-19'
     location_precision: area_10km
     site_ref: yamabiyori:m043   # 山の地点(sites.yaml m043 霧ヶ峰(車山))との結びつき(名前が同じ。この件に座標が無いので距離は確かめていない。2026-11-27 利用者の決定)
     status: approved
@@ -1680,6 +1758,12 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
+    point:
+      lat: 35.4
+      lon: 139.1
+      elevation_m: null
+      source: "おおよその位置(大字・町丁目の代表点)。所在地: 公益社団法人神奈川県観光協会 https://www.kanagawa-kankou.or.jp/spot/1485 の「神奈川県足柄上郡松田町寄」、座標: 国土地理院 住所検索(2026-12-19)。原文「松田町宇津茂」(寄の小字)"
+      checked_on: '2026-12-19'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -1869,6 +1953,12 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
+    point:
+      lat: 36.1
+      lon: 139.7
+      elevation_m: null
+      source: "おおよその位置(大字・町丁目の代表点)。所在地: 埼玉県 https://www.pref.saitama.lg.jp/shisetsu/koen/034.html の「埼玉県幸手市内国府間」、座標: 国土地理院 住所検索(2026-12-19)。原文「幸手市内国府間、外国府間、久喜市小右衛門」"
+      checked_on: '2026-12-19'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -1925,6 +2015,12 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
+    point:
+      lat: 35.3
+      lon: 139.6
+      elevation_m: null
+      source: "おおよその位置(大字・町丁目の代表点)。所在地: 公益社団法人鎌倉市観光協会 https://www.trip-kamakura.com/place/japanheritage/230.html の「神奈川県鎌倉市山ノ内189」、座標: 国土地理院 住所検索(2026-12-19)"
+      checked_on: '2026-12-19'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -2063,6 +2159,12 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
+    point:
+      lat: 35.5
+      lon: 139.4
+      elevation_m: null
+      source: "おおよその位置(大字・町丁目の代表点)。所在地: 神奈川県観光協会(観光かながわNOW) https://kanagawa-kankou.or.jp/event/6307 の「神奈川県座間市新田宿」、座標: 国土地理院 住所検索(2026-12-19)。会場は座間エリアと四ツ谷エリアの2か所"
+      checked_on: '2026-12-19'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -2165,7 +2267,13 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    point:
+      lat: 36.13
+      lon: 139.5
+      elevation_m: null
+      source: "所在地: 埼玉県 https://www.pref.saitama.lg.jp/b0907/kitasaitama-tyokubaizyo/kodaihasu-baiten.html の「埼玉県行田市小針2375」、座標: 国土地理院 住所検索(2026-12-19)。園内の売店の所在地"
+      checked_on: '2026-12-19'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-09'
@@ -2269,7 +2377,13 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    point:
+      lat: 34.75
+      lon: 138.99
+      elevation_m: null
+      source: "座標: 公益社団法人静岡県観光協会 https://hellonavi.jp/spot/1215 の地図の値(原文「静岡県河津町河津川河畔」)"
+      checked_on: '2026-12-19'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-09'
@@ -2313,6 +2427,12 @@ entries:
     - flowers
     timing_type: managed
     kind: area
+    point:
+      lat: 36.2
+      lon: 139.0
+      elevation_m: null
+      source: "おおよその位置(大字・町丁目の代表点)。所在地: 藤岡市観光協会 https://fujioka-kanko.net/spot/sakurayamakouen の「群馬県藤岡市三波川2166-1」、座標: 国土地理院 住所検索(2026-12-19)"
+      checked_on: '2026-12-19'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -2560,7 +2680,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    point:
+      lat: 34.97
+      lon: 138.93
+      elevation_m: null
+      source: "所在地: 修禅寺 https://www.shuzenji-temple.jp/ の「静岡県伊豆市修善寺964」、座標: 国土地理院 住所検索(2026-12-19)"
+      checked_on: '2026-12-19'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-10'
@@ -2593,7 +2719,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    point:
+      lat: 34.72
+      lon: 137.69
+      elevation_m: null
+      source: "座標: 浜松市 https://www.city.hamamatsu.shizuoka.jp/maps/c-sanaruko.html の地図の値"
+      checked_on: '2026-12-19'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-10'
@@ -2806,6 +2938,12 @@ entries:
     - flowers
     timing_type: managed
     kind: area
+    point:
+      lat: 34.9
+      lon: 139.9
+      elevation_m: null
+      source: "おおよその位置(大字・町丁目の代表点)。所在地: 南房総市(南房総いいとこどり) https://www.mboso-etoko.jp/mboso_map/detail.php?poi=643 の「千葉県南房総市千倉町白間津」、座標: 国土地理院 住所検索(2026-12-19)"
+      checked_on: '2026-12-19'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -2840,6 +2978,12 @@ entries:
     - flowers
     timing_type: managed
     kind: area
+    point:
+      lat: 36.1
+      lon: 139.0
+      elevation_m: null
+      source: "おおよその位置(大字・町丁目の代表点)。所在地: 一般社団法人埼玉県物産観光協会(ちょこたび埼玉) https://chocotabi-saitama.jp/spot/34454/ の「埼玉県児玉郡神川町矢納1277」、座標: 国土地理院 住所検索(2026-12-19)"
+      checked_on: '2026-12-19'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -2876,6 +3020,12 @@ entries:
     - flowers
     timing_type: managed
     kind: area
+    point:
+      lat: 36.1
+      lon: 139.1
+      elevation_m: null
+      source: "おおよその位置(大字・町丁目の代表点)。所在地: 宝登山ロープウェイ https://www.hodosan-ropeway.co.jp/ の「埼玉県秩父郡長瀞町長瀞1766-1」、座標: 国土地理院 住所検索(2026-12-19)。ロープウェイの住所(臘梅園は山頂駅のそば)。山頂駅でなく山麓駅の住所の可能性があるため、おおよその位置として扱う"
+      checked_on: '2026-12-19'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -2912,6 +3062,12 @@ entries:
     - flowers
     timing_type: managed
     kind: area
+    point:
+      lat: 36.1
+      lon: 139.1
+      elevation_m: null
+      source: "おおよその位置(大字・町丁目の代表点)。所在地: 一般社団法人埼玉県物産観光協会(ちょこたび埼玉) https://chocotabi-saitama.jp/spot/34449/ の「埼玉県秩父郡長瀞町長瀞2195」、座標: 国土地理院 住所検索(2026-12-19)。番地は出どころで違う"
+      checked_on: '2026-12-19'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -3030,7 +3186,13 @@ entries:
     - flowers
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    point:
+      lat: 36.21
+      lon: 140.09
+      elevation_m: null
+      source: "所在地: るるぶ&more.(JTBパブリッシング) https://rurubu.jp/andmore/spot/80006149 の「茨城県つくば市沼田1688」、座標: 国土地理院 住所検索(2026-12-19)。つくば市公式には住所が無い(筑波山中腹 標高約250m)"
+      checked_on: '2026-12-19'
+    location_precision: area_1km
     status: approved
     approved_by: claude_code_provisional
     approved_at: '2026-11-10'
@@ -3284,6 +3446,12 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
+    point:
+      lat: 36.1
+      lon: 139.4
+      elevation_m: null
+      source: "おおよその位置(大字・町丁目の代表点)。所在地: 一般社団法人埼玉県物産観光協会(ちょこたび埼玉) https://chocotabi-saitama.jp/spot/40815/ の「埼玉県熊谷市河原町2丁目」、座標: 国土地理院 住所検索(2026-12-19)。荒川左岸の堤防約2km。「地先」の表記"
+      checked_on: '2026-12-19'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional
@@ -3304,6 +3472,12 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
+    point:
+      lat: 36.5
+      lon: 139.2
+      elevation_m: null
+      source: "おおよその位置(大字・町丁目の代表点)。所在地: るるぶ&more.(JTBパブリッシング) https://rurubu.jp/andmore/spot/80007449 の「群馬県前橋市苗ケ島町2511-2」、座標: 国土地理院 住所検索(2026-12-19)"
+      checked_on: '2026-12-19'
     location_precision: area_10km
     status: approved
     approved_by: claude_code_provisional

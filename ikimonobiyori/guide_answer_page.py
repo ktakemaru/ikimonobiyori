@@ -874,6 +874,10 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
         sp_all = species_all(doc, env)
     sp = sp_all if pplan is not None else sp_all[: APG.cfg()["max_species"]]   # 場所ごとのブロックの上限は場所ごとに数える(places.max_per_place・max_total)
     table0 = guide_photos.load_table(env) if env else guide_photos.load_table()
+    tiers = _tier_plan(doc, pplan, env) if pplan is not None else None   # 2026-12-19 指示書 page-unify 2-2: 上の段(答えの文)と下の段(例年の見頃)
+    if tiers:
+        from . import page_tiers as PT
+        sp = sp + [(n, PT.PHOTO_THEME.get(row["subject"])) for row in tiers["lower"] for n in row["species"]]   # 写真のテーマは日本語の名前(guide_photos の themes)
     want = [((APG.representative(n) or {}).get("name") if n not in table0 and APG.representative(n) else n, th) for n, th in sp]   # 総称の種は代表の種の写真を補う
     fetched = ensure_photos(want, env, http_get, http_bytes) if fetch and sp else {"ran": False, "requests": 0, "results": {}}
     pol = guide.load_policy()
@@ -897,6 +901,10 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
         line = plan_page.author_credit(meta, gp)                 # 状態(開花など)は出さない(段階81 の追記)
         return cfg()["not_yet"]["note"] + line if meta.get("_not_yet") else line
     scenes = {key: scene_of(it["name"]) for key, it in pplan["items"].items() if not it.get("dup_of") and scene_of(it["name"])} if pplan is not None else {}
+    if tiers:
+        for row in tiers["lower"]:
+            row["scene"] = scene_of(row["name"])
+        _add_radar(tiers, pplan)                                  # 2-3: イキモノレーダー(上の段・下の段と同じ場所・同じ値)
 
     def icon_for(name, got):
         row = table.get(name)
@@ -916,11 +924,12 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
     page_doc = {"route": "guide", "question": doc.get("question"), "text": text, "species": [n for n, _ in sp_all],
                 "markdown": True, "title": title, "species_words": words, "stop_headings": cfg()["stop_headings"], "named": named,
                 **({"sections_plan": plan} if plan is not None and pplan is None else {}), **({"places_plan": pplan} if pplan is not None else {}),
-                **({"place_photos": scenes, "icon_for": icon_for} if scenes else {})}
+                **({"place_photos": scenes, "icon_for": icon_for} if scenes else {}),
+                **({"tiers": tiers, "icon_for": icon_for} if tiers else {})}
     mx = pp["max_embed_bytes"]
-    html_text, _lines, shown = APG.build(page_doc, photo_for=photo_for, photo_credit=credit, csp=pp["csp"],
+    html_text, _lines, shown = APG.build(page_doc, photo_for=photo_for, photo_credit=credit, csp=None,     # 2-3: CSP の meta を外す(ページの中のスクリプトのため。外のファイル・通信は使わない)
                                          max_bytes=mx["value"] if isinstance(mx, dict) else mx, linkify=True)
-    info = {"sections": plan is not None, "places": pplan is not None, "words": words,
+    info = {"sections": plan is not None, "places": pplan is not None, "words": words, "hidden_places": (tiers or {}).get("hidden_named") or [],
             "derived": (plan or {}).get("derived") if plan is not None else ({} if pplan is not None else {n: "record" for n, _ in sp_all if n not in named}),
             "allowed_urls": sorted(allowed) if allowed is not None else None,
             "centers": {s["heading"]: s["center"] for s in (plan or {}).get("sections") or [] if s.get("center")}}
@@ -942,6 +951,34 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
     return {"path": path, "title": title, "line": pp["reply_line"].format(path=path), "species": [{"name": n, "photo": x} for n, x in shown],
             "photos": sum(1 for _n, x in shown if x), "fetched": fetched, "check": chk, "omitted": om,
             "notes": [place_cfg()["title_line"].format(title=title)] + APG.omitted_lines(om)}
+
+
+def _add_radar(tiers, pplan):
+    """イキモノレーダーの HTML を tiers["radar"] に(指示書 page-unify 2-3)。場所・段・様子・種はページの段と同じ値。"""
+    from . import origins as OR
+    from . import page_tiers as PT
+    from . import radar as RD
+    n = PT.policy()["max_species"]["value"]
+    label = PT.policy()["labels"]["species"]
+    sp_of = {it["name"]: [x["name"] for x in it["species"]] for it in pplan["items"].values() if not it.get("dup_of")}
+    pts = [dict(u, species=(PT.policy()["labels"]["radar_species"] + ": " + "・".join(sp_of[u["name"]][:n])) if sp_of.get(u["name"]) else "") for u in tiers["upper"]]
+    pts += [{"name": r["name"], "subject": r["subject"], "tier": "typical", "lat": r.get("lat"), "lon": r.get("lon"), "state": r.get("state"),
+             "species": (label + ": " + "・".join(r["species"])) if r.get("species") else ""} for r in tiers["lower"]]
+    origin = OR.lookup(tiers["origin"]) if tiers.get("origin") else None
+    tiers["radar"], tiers["radar_missing"] = RD.build(pts, origin)
+    tiers["radar_css"] = RD.CSS
+
+
+def _tier_plan(doc, pplan, env=None):
+    """ページの段の計画(page_tiers.page_plan)。資料が読めない・段の節が無いときは None(今までのページ)。"""
+    from . import guide_brief as GB
+    from . import page_tiers as PT
+    try:
+        brief = (GB.load(doc.get("brief"), env) or {}) if doc.get("brief") else {}
+    except (OSError, ValueError, TypeError):
+        return None
+    names = [it["name"] for it in pplan["items"].values() if not it.get("dup_of")]
+    return PT.page_plan(brief, doc.get("text") or "", names)
 
 
 def _sha(text):
@@ -1004,6 +1041,9 @@ def _section_text(sec_html):
     t = re.sub(r'<ul class="(?:photos|birds)">.*?</ul>', "", sec_html, flags=re.S)
     t = _NOTE.sub("", _FIGURE.sub("", t))
     return _plain(t)
+
+
+HIDDEN_PLACE_ERROR = "出さない場所(対象の日より前に閉まる・見頃を過ぎた・古い)のブロックがあります: {name}"
 
 
 def check_page(html_text, info):
@@ -1083,6 +1123,10 @@ def check_page(html_text, info):
             for name in t[len(prefix):].split("・"):
                 if name and not named_in(name, whole):
                     errs.append({"code": "no_photo_not_in_body", "text": E["no_photo_not_in_body"].format(name=name)})
+    for m in _PLACE.finditer(html_text or ""):                       # 2026-12-19 指示書 page-unify 2-2: 出さない場所(閉まる・過ぎた・古い)のブロックがある
+        h3 = re.search(r"<h3>(.*?)</h3>", m.group(1), re.S)
+        if h3 and _plain(h3.group(1)) in (info.get("hidden_places") or []):
+            errs.append({"code": "hidden_place", "text": HIDDEN_PLACE_ERROR.format(name=_plain(h3.group(1)))})
     allowed = info.get("allowed_urls")
     if allowed is not None:
         src_html = "".join(s["html"] for s in parts["sections"] if s["heading"] in stops)
