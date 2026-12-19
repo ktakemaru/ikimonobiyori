@@ -895,18 +895,18 @@ current_status:
     allowed_phrases: [現地で確認した記録では]   # 利用者の記録がある資料だけ、内部の言葉(「記録では」)の照合から外す決まった言い方
 
 page_tiers:                       # 2026-12-19 指示書 biyori-page-unify 2-2・2-4: おすすめページの段(ikimonobiyori/page_tiers.py)。資料の候補に page_tier を書き、ページ・レーダー・コンシェルが同じ値を読む
-  stale_days: {value: 21, source: "指示書 biyori-page-unify-instructions-20261219 の 2-2(仮の値。本人の判断待ち)", provisional: true}       # 今年の現況の日付が対象の最初の日よりこの日数以上前なら「古い」(時期の内なら下の段、外なら出さない)
-  max_places: {value: 8, source: "指示書 biyori-page-unify-instructions-20261219 の 2-2(仮の値。本人の判断待ち)", provisional: true}        # 上の段と下の段を合わせた場所の数(残りは「ほかに」の 1 行)
-  max_species: {value: 4, source: "指示書 biyori-page-unify-instructions-20261219 の 2-2(仮の値。本人の判断待ち)", provisional: true}       # 下の段の場所ごとの「例年見られる種」の数
+  stale_days: {value: 21, source: "本人の決定 2026-12-20(指示書 biyori-page-unify-followup-instructions-20261220 の返事 2・3)", provisional: false}       # 今年の現況の日付が対象の最初の日よりこの日数以上前なら「古い」(時期の内なら下の段、外なら出さない)
+  max_places: {value: 8, source: "本人の決定 2026-12-20(指示書 biyori-page-unify-followup-instructions-20261220 の返事 2・3)", provisional: false}        # 上の段と下の段を合わせた場所の数(残りは「ほかに」の 1 行)
+  max_species: {value: 4, source: "本人の決定 2026-12-20(指示書 biyori-page-unify-followup-instructions-20261220 の返事 2・3)", provisional: false}       # 場所ごとの種の数(下の段の「例年見られる種」・上の段の写真の種)
   past_outlooks: [見頃を過ぎている見込み]
   hidden_states: [見頃過ぎ, 落葉, 散り, 散り終わり, 終わり, 青葉]       # 今年の現況がこの状態なら出さない(過ぎた・まだ色づいていない)
   unknown_states: [状態不明]
   unknown_ok_subjects: [birds]    # 野鳥は状態の語が無くても(確認数・確認種の記録)今年の裏づけに数える
   in_season_outlooks: [見頃中の見込み, 終盤の見込み]
-  in_season_outlooks_by_subject: {birds: [見頃中の見込み, 終盤の見込み, 見頃に向かう見込み]}   # 冬の野鳥は「見頃に向かう」も時期の内
+  in_season_outlooks_by_subject: {birds: [見頃中の見込み, 終盤の見込み, 見頃に向かう見込み]}   # 冬の野鳥は「見頃に向かう」も時期の内(下の段に入れる。本人の決定 2026-12-20 の返事 6)
   closure_re: '(?P<year_end>年内の)?(?<!特別)(?<!夜間)(?<!限定)(?<!秋の)(?<!春の)(?<!秋季)(?<!春季)(?:拝観|営業|公開|開園|開館|開門)(?:は|期間は)?(?:[0-9]{4}年)?(?P<m>[0-9]{1,2})月(?P<d>[0-9]{1,2})日[^。、]{0,6}?まで'   # 特別公開・夜間拝観などの催しの終わりは、場所が閉まることではない
   closed_notice: "{name}: {text}"
-  typical_card: small             # 下の段のカードの大きさ(small か same。1 か所で切り替え)
+  typical_card: small             # 下の段のカードの大きさ(small か same。1 か所で切り替え)。small は本人の決定 2026-12-20(返事 1)
   labels:
     this_year: 今年の裏づけがある場所
     typical: 例年の見頃にあたる場所

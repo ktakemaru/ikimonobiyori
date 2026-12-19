@@ -308,7 +308,7 @@
 
 ## 8. ページの段・閉まる場所・いちばん新しい今年の現況(2026-12-19 指示書 biyori-page-unify-instructions-20261219 の 2-2・2-4)
 
-コンシェルとイキモノビヨリのおすすめページが**同じ値**を読むように、資料(ask brief)で 1 回だけ決める(`ikimonobiyori/page_tiers.py`。数は `data/ask/guide_mode.yaml` の `page_tiers`。どれも仮の値)。
+コンシェルとイキモノビヨリのおすすめページが**同じ値**を読むように、資料(ask brief)で 1 回だけ決める(`ikimonobiyori/page_tiers.py`。数は `data/ask/guide_mode.yaml` の `page_tiers`。21 日・8 か所・4 種・下の段のカードは小さめ、は本人の決定 2026-12-20)。
 
 候補(`candidates` の 1 件)に足した項目:
 
@@ -325,7 +325,7 @@
 | 項目 | 値 |
 |---|---|
 | `first_day` | 対象の最初の日(`dates.periods` の最初) |
-| `stale_days`・`max_places`・`max_species` | 設定の値(21・8・4。仮) |
+| `stale_days`・`max_places`・`max_species` | 設定の値(21・8・4。本人の決定 2026-12-20) |
 | `shown` | 資料から見た、出す場所の順 `[{name, subject, tier}]`(答えに選んだ場所 → 残りは上の段と下の段を交互に。`max_places` まで)。**ページは答えの文の場所を先に上の段にし、残りの枠を `shown` の下の段の順で埋める**ので、ページの場所と `shown` は同じとは限らない |
 | `more` | `shown` から外れた場所の名前(ページの「ほかに: …」の 1 行は、ページの場所から計算し直す) |
 | `hidden` | 出さない場所 `[{name, subject, why, closed?}]` |

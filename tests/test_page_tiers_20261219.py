@@ -72,7 +72,8 @@ class TierOf(unittest.TestCase):
 
     def test_stale_days_comes_from_the_config(self):
         self.assertEqual(P["stale_days"]["value"], 21)
-        self.assertTrue(P["stale_days"]["provisional"])
+        self.assertFalse(P["stale_days"]["provisional"])                 # 本人の決定 2026-12-20(続きの指示書 第1部)。前は仮(True)
+        self.assertIn("本人の決定 2026-12-20", P["stale_days"]["source"])
         with mock.patch.dict(P, {"stale_days": {"value": 30}}):
             self.assertEqual(self.tier(cand("a", state="見頃", d="2026-12-05")), ("this_year", None))
 
