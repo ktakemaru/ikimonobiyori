@@ -1457,6 +1457,47 @@ entries:
     origin: seed
     seed_id: K-hime
     note: 水辺ではなく湿った森。黄色く激しく点滅
+- id: g-6e237986df
+  scope: place
+  theme: 桜
+  name: 幸手権現堂桜堤
+  prefecture: 埼玉県
+  municipality: 幸手市
+  kinds:
+  - kind: ソメイヨシノ
+    independent_sources: 1
+    shown: false
+  season: null
+  tier: reference
+  independent_sources: 1
+  classes:
+  - C
+  exists_confirmed: true
+  range:
+    status: in_range
+    km: 40
+    from: 東京
+    qid: Q868971
+    by_origin:
+      東京:
+        km: 44
+        status: in_range
+      横浜:
+        km: 69
+        status: in_range
+  approval:
+    state: candidate
+    reasons:
+    - 独立した出どころが 1 件
+  sources:
+  - url: https://www.satte-k.com/event/sakura/
+    host: satte-k.com
+    publisher: satte-k.com
+    class: C
+    read_at: '2026-12-19T07:54:01+09:00'
+    origin: fetch
+    title: 幸手市観光協会 桜まつり
+    note: 約1,000本のソメイヨシノ。2026年の桜まつりは3月27日〜4月12日(例年の文はない。行事の期間は時期にしない)。決定 4・5
 - id: g-7693a95ee4
   scope: place
   theme: ホタル
@@ -2155,6 +2196,55 @@ entries:
     read_at: '2026-10-25T16:26:45+09:00'
     origin: seed
     seed_id: H03
+- id: g-9b5f06eb7c
+  scope: place
+  theme: 桜
+  name: 岩本山公園
+  prefecture: 静岡県
+  municipality: 富士市
+  kinds:
+  - kind: ソメイヨシノ
+    independent_sources: 1
+    shown: false
+  season:
+    text: 桜 時期 3月下旬～4月上旬
+    window:
+      start: 03-21
+      end: 04-10
+    independent_sources: 1
+    shown: false
+    from_url: https://www.pref.shizuoka.jp/kurashikankyo/shizenkankyo/sakura/1057743/1058356/1058358.html
+    other_texts: []
+  tier: reference
+  independent_sources: 1
+  classes:
+  - A
+  exists_confirmed: true
+  range:
+    status: in_range
+    km: 90
+    from: 横浜
+    qid: Q328613
+    by_origin:
+      東京:
+        km: 114
+        status: in_range
+      横浜:
+        km: 92
+        status: in_range
+  approval:
+    state: candidate
+    reasons:
+    - 独立した出どころが 1 件
+  sources:
+  - url: https://www.pref.shizuoka.jp/kurashikankyo/shizenkankyo/sakura/1057743/1058356/1058358.html
+    host: pref.shizuoka.jp
+    publisher: pref.shizuoka.jp
+    class: A
+    read_at: '2026-12-19T07:54:01+09:00'
+    origin: fetch
+    title: 静岡県 さくら名所情報 富士市 岩本山公園
+    note: 種類 ソメイヨシノほか、本数 約390本。同じページのテーマ「花」の記録と同じ日に読んだ(本人の決定 4)
 - id: g-9c66c0f305
   scope: kind
   theme: 冬鳥
