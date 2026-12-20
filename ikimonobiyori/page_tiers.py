@@ -53,6 +53,21 @@ def place_facts(name, facts):
     return [f for f in facts or [] if same_place(f.get("place"), name)]
 
 
+def _same_where(a, b):
+    """(都道府県, 市区町村) の 2 つが同じ場所とみてよいか。欠けている欄は比べない。市区町村は片方がもう片方で始まれば同じ
+    (「相模原市」と「相模原市南区」のように、区まで書いた行と書かない行がある)。"""
+    (pa, ca), (pb, cb) = a, b
+    if pa and pb and pa != pb:
+        return False
+    return not (ca and cb) or ca.startswith(cb) or cb.startswith(ca)
+
+
+def _apart(wheres):
+    """同じ名前の候補の中に、別の場所とみるべき組(都道府県か市区町村が食い違う)があるか。"""
+    w = list(wheres)
+    return any(not _same_where(w[i], w[j]) for i in range(len(w)) for j in range(i + 1, len(w)))
+
+
 def facts_for(r, cands, facts):
     """候補 r の場所の事実(2026-12-20 指示書 biyori-auto 第2部: 場所を名前ではなく id で引く)。
     同じ名前で、都道府県・市区町村の違う候補がほかにあるときは(別の場所)、名前だけの事実はどちらの場所か分からないので使わず、
@@ -61,7 +76,7 @@ def facts_for(r, cands, facts):
     name = (r or {}).get("name")
     rows = place_facts(name, facts)
     wheres = {(c.get("prefecture"), c.get("city")) for c in cands or [] if c.get("name") == name}
-    if len(wheres) <= 1:
+    if not _apart(wheres):
         return rows
     city = (r or {}).get("city") or ""
     out = []

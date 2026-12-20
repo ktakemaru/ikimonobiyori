@@ -101,6 +101,18 @@ class SameNameSamePlace(unittest.TestCase):
         self.assertEqual(by_id["ikimonobiyori:kouyou-1"]["fact"], "F1")
 
 
+    def test_city_with_and_without_ward_is_one_place(self):
+        b = brief([cand("試験公園", "ikimonobiyori:hana-1", city="甲市"),
+                   cand("試験公園", "ikimonobiyori:obs-yacho-1", city="甲市南区")],
+                  [fact("F1", "試験公園", "見頃 12月16日")])
+        self.assertEqual(b["page_tiers"]["status_by_id"]["ikimonobiyori:obs-yacho-1"]["fact"], "F1")
+
+    def test_missing_city_is_not_a_different_place(self):
+        b = brief([cand("試験公園", "ikimonobiyori:hana-1", city="甲市"), cand("試験公園", "ikimonobiyori:hana-2", city=None)],
+                  [fact("F1", "試験公園", "見頃 12月16日")])
+        self.assertEqual(b["page_tiers"]["status_by_id"]["ikimonobiyori:hana-2"]["fact"], "F1")
+
+
 class NoIdPlace(unittest.TestCase):
     def test_place_without_id_named_differently_in_the_answer(self):
         r = cand("荒川河川敷・わんど広場(足立区)", None)
