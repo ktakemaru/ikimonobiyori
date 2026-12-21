@@ -51,10 +51,13 @@ def build_inproc():
 
 
 def _om_http(om):
-    """記録済みの Open-Meteo の応答を、URL の緯度(記録の URL の先頭のパラメータ)で選んで返す偽の http_get(2 値)。"""
+    """記録済みの Open-Meteo の応答を、URL の緯度で選んで返す偽の http_get(2 値)。
+    緯度は今の sites.yaml の地点の値で探す(2026-12-22: 八ヶ岳(赤岳) m002 の座標をヤマビヨリの直しに合わせた。
+    記録の応答は 2026-10-14 に直す前の点で取ったものだが、テスト用の入力としてそのまま使う)。"""
+    sites, _ = profiles.load_sites()
     def get(url):
-        for sid, meta in om["temperatures_meta"].items():
-            if meta["url"].split("?")[1].split("&")[0] in url:
+        for sid in om["temperatures_meta"]:
+            if f"latitude={sites[sid]['lat']}&" in url:
                 return 200, json.dumps(om["temperatures"][sid])
         raise AssertionError(f"記録にない URL: {url}")
     return get

@@ -3,10 +3,11 @@ schema: ikimono-sites/1
 copied_from:
   repo: yamabiyori
   file: mountain_weather_core.py (MOUNTAINS)
-  commit: de66f1083b21cdf7c9054e6b27c6877c2e1723f4
-  copied_on: '2026-10-14'
-  count: 76
-  site_ref_note: "site_ref = yamabiyori:<mNNN>。mNNN は MOUNTAINS(commit de66f10)の並び順の 1 始まりで、yamabiyori のアダプターが付ける place.site_ref と同じ(5c-2)"
+  commit: f2345007f16bc2e1ed58daba2b88439f43d35f39
+  copied_on: '2026-12-22'
+  count: 77
+  history: "2026-10-14 に de66f10 から 76 座を写した。2026-12-22 に f234500(v1.13.0)と合わせ直した: 武甲山(m077)を足し、ヤマビヨリが 2026-11-18 に直した 14 座の座標を写した"
+  site_ref_note: "site_ref = yamabiyori:<mNNN>。mNNN は MOUNTAINS(commit f234500)の並び順の 1 始まりで、yamabiyori のアダプターが付ける place.site_ref と同じ(5c-2)"
   note: 一度だけ複製。以後は独立して管理し、vendor を参照しない。yamabiyori の access・追加の項目は複製していない
 sites:
 - id: m001
@@ -19,8 +20,8 @@ sites:
   site_ref: yamabiyori:m001
 - id: m002
   name: 八ヶ岳(赤岳)
-  lat: 35.9722
-  lon: 138.3672
+  lat: 35.9708
+  lon: 138.37007
   elevation_m: 2899
   region: 関東甲信
   kind: mountain
@@ -67,8 +68,8 @@ sites:
   site_ref: yamabiyori:m007
 - id: m008
   name: 木曽駒ヶ岳
-  lat: 35.7897
-  lon: 137.8083
+  lat: 35.78955
+  lon: 137.80457
   elevation_m: 2956
   region: 関東甲信
   kind: mountain
@@ -181,8 +182,8 @@ sites:
   site_ref: yamabiyori:m021
 - id: m022
   name: 塔ノ岳
-  lat: 35.4508
-  lon: 139.1547
+  lat: 35.45406
+  lon: 139.16331
   elevation_m: 1491
   region: 関東甲信
   kind: mountain
@@ -230,8 +231,8 @@ sites:
   hana_hyakumeizan: true
 - id: m028
   name: 雲取山
-  lat: 35.8547
-  lon: 138.9364
+  lat: 35.85551
+  lon: 138.94391
   elevation_m: 2017
   region: 関東甲信
   kind: mountain
@@ -315,16 +316,16 @@ sites:
   hana_hyakumeizan: true
 - id: m038
   name: 常念岳
-  lat: 36.3308
-  lon: 137.7267
+  lat: 36.32552
+  lon: 137.72759
   elevation_m: 2857
   region: 関東甲信
   kind: mountain
   site_ref: yamabiyori:m038
 - id: m039
   name: 唐松岳
-  lat: 36.7514
-  lon: 137.7622
+  lat: 36.68723
+  lon: 137.75469
   elevation_m: 2696
   region: 関東甲信
   kind: mountain
@@ -356,8 +357,8 @@ sites:
   site_ref: yamabiyori:m042
 - id: m043
   name: 霧ヶ峰(車山)
-  lat: 36.1094
-  lon: 138.19
+  lat: 36.10289
+  lon: 138.19667
   elevation_m: 1925
   region: 関東甲信
   kind: mountain
@@ -414,8 +415,8 @@ sites:
   site_ref: yamabiyori:m049
 - id: m050
   name: 金峰山
-  lat: 35.8684
-  lon: 138.6711
+  lat: 35.87166
+  lon: 138.62553
   elevation_m: 2599
   region: 関東甲信
   kind: mountain
@@ -423,16 +424,16 @@ sites:
   hana_hyakumeizan: true
 - id: m051
   name: 瑞牆山
-  lat: 35.8797
-  lon: 138.5947
+  lat: 35.89345
+  lon: 138.59209
   elevation_m: 2230
   region: 関東甲信
   kind: mountain
   site_ref: yamabiyori:m051
 - id: m052
   name: 赤城山(黒檜山)
-  lat: 36.5539
-  lon: 139.1917
+  lat: 36.56037
+  lon: 139.19327
   elevation_m: 1828
   region: 関東甲信
   kind: mountain
@@ -440,8 +441,8 @@ sites:
   hana_hyakumeizan: true
 - id: m053
   name: 榛名山(掃部ヶ岳)
-  lat: 36.4711
-  lon: 138.8628
+  lat: 36.4774
+  lon: 138.85089
   elevation_m: 1449
   region: 関東甲信
   kind: mountain
@@ -498,8 +499,8 @@ sites:
   hana_hyakumeizan: true
 - id: m060
   name: 男体山
-  lat: 36.7619
-  lon: 139.4939
+  lat: 36.76495
+  lon: 139.49068
   elevation_m: 2486
   region: 関東甲信
   kind: mountain
@@ -566,8 +567,8 @@ sites:
   hana_hyakumeizan: true
 - id: m068
   name: 妙高山
-  lat: 36.8886
-  lon: 138.1147
+  lat: 36.89126
+  lon: 138.11346
   elevation_m: 2454
   region: 北陸信越
   kind: mountain
@@ -608,8 +609,8 @@ sites:
   site_ref: yamabiyori:m072
 - id: m073
   name: 安達太良山
-  lat: 37.6256
-  lon: 140.2864
+  lat: 37.62112
+  lon: 140.28789
   elevation_m: 1700
   region: 東北南部
   kind: mountain
@@ -639,6 +640,14 @@ sites:
   region: 東北南部
   kind: mountain
   site_ref: yamabiyori:m076
+- id: m077
+  name: 武甲山
+  lat: 35.95162
+  lon: 139.0978
+  elevation_m: 1304
+  region: 関東甲信
+  kind: mountain
+  site_ref: yamabiyori:m077
 bird_areas:
   # 野鳥は『場所×半径』で問い合わせる。座標は丸めた値(area_10km = 小数1桁)だけを持つ。問い合わせ・キャッシュ・出典 URL・ログにもこの丸めた座標だけを使う
   - id: karuizawa

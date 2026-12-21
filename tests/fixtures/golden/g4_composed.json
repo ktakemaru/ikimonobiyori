@@ -23,7 +23,7 @@
    "run_time": null,
    "fetched_at": "2026-10-14T22:00:00+09:00",
    "last_updated": null,
-   "url": "https://api.open-meteo.com/v1/forecast?latitude=35.9722&longitude=138.3672&daily=temperature_2m_min&past_days=3&forecast_days=5&timezone=Asia%2FTokyo"
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=35.9708&longitude=138.37007&daily=temperature_2m_min&past_days=3&forecast_days=5&timezone=Asia%2FTokyo"
   },
   {
    "source": "Open-Meteo forecast API",
@@ -218,8 +218,8 @@
    "phenology_stage": "peak",
    "place": {
     "name": "八ヶ岳(赤岳)",
-    "lat": 35.9722,
-    "lon": 138.3672,
+    "lat": 35.9708,
+    "lon": 138.37007,
     "elevation_m": 2899,
     "region": "関東甲信",
     "location_precision": "exact",
@@ -246,7 +246,7 @@
      "valid_time": "2026-10-17T00:00:00+09:00",
      "source": "Open-Meteo forecast API",
      "source_type": "forecast",
-     "url": "https://api.open-meteo.com/v1/forecast?latitude=35.9722&longitude=138.3672&daily=temperature_2m_min&past_days=3&forecast_days=5&timezone=Asia%2FTokyo",
+     "url": "https://api.open-meteo.com/v1/forecast?latitude=35.9708&longitude=138.37007&daily=temperature_2m_min&past_days=3&forecast_days=5&timezone=Asia%2FTokyo",
      "last_updated": null
     },
     {
@@ -256,7 +256,7 @@
      "valid_time": "2026-10-17T00:00:00+09:00",
      "source": "Open-Meteo forecast API",
      "source_type": "forecast",
-     "url": "https://api.open-meteo.com/v1/forecast?latitude=35.9722&longitude=138.3672&daily=temperature_2m_min&past_days=3&forecast_days=5&timezone=Asia%2FTokyo",
+     "url": "https://api.open-meteo.com/v1/forecast?latitude=35.9708&longitude=138.37007&daily=temperature_2m_min&past_days=3&forecast_days=5&timezone=Asia%2FTokyo",
      "last_updated": null
     },
     {
@@ -266,7 +266,7 @@
      "valid_time": "2026-10-17T00:00:00+09:00",
      "source": "Open-Meteo forecast API",
      "source_type": "forecast",
-     "url": "https://api.open-meteo.com/v1/forecast?latitude=35.9722&longitude=138.3672&daily=temperature_2m_min&past_days=3&forecast_days=5&timezone=Asia%2FTokyo",
+     "url": "https://api.open-meteo.com/v1/forecast?latitude=35.9708&longitude=138.37007&daily=temperature_2m_min&past_days=3&forecast_days=5&timezone=Asia%2FTokyo",
      "last_updated": null
     },
     {
@@ -686,8 +686,8 @@
    "phenology_stage": "peak",
    "place": {
     "name": "八ヶ岳(赤岳)",
-    "lat": 35.9722,
-    "lon": 138.3672,
+    "lat": 35.9708,
+    "lon": 138.37007,
     "elevation_m": 2899,
     "region": "関東甲信",
     "location_precision": "exact",
@@ -714,7 +714,7 @@
      "valid_time": "2026-10-18T00:00:00+09:00",
      "source": "Open-Meteo forecast API",
      "source_type": "forecast",
-     "url": "https://api.open-meteo.com/v1/forecast?latitude=35.9722&longitude=138.3672&daily=temperature_2m_min&past_days=3&forecast_days=5&timezone=Asia%2FTokyo",
+     "url": "https://api.open-meteo.com/v1/forecast?latitude=35.9708&longitude=138.37007&daily=temperature_2m_min&past_days=3&forecast_days=5&timezone=Asia%2FTokyo",
      "last_updated": null
     },
     {
@@ -724,7 +724,7 @@
      "valid_time": "2026-10-18T00:00:00+09:00",
      "source": "Open-Meteo forecast API",
      "source_type": "forecast",
-     "url": "https://api.open-meteo.com/v1/forecast?latitude=35.9722&longitude=138.3672&daily=temperature_2m_min&past_days=3&forecast_days=5&timezone=Asia%2FTokyo",
+     "url": "https://api.open-meteo.com/v1/forecast?latitude=35.9708&longitude=138.37007&daily=temperature_2m_min&past_days=3&forecast_days=5&timezone=Asia%2FTokyo",
      "last_updated": null
     },
     {
@@ -734,7 +734,7 @@
      "valid_time": "2026-10-18T00:00:00+09:00",
      "source": "Open-Meteo forecast API",
      "source_type": "forecast",
-     "url": "https://api.open-meteo.com/v1/forecast?latitude=35.9722&longitude=138.3672&daily=temperature_2m_min&past_days=3&forecast_days=5&timezone=Asia%2FTokyo",
+     "url": "https://api.open-meteo.com/v1/forecast?latitude=35.9708&longitude=138.37007&daily=temperature_2m_min&past_days=3&forecast_days=5&timezone=Asia%2FTokyo",
      "last_updated": null
     },
     {
