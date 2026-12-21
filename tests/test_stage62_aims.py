@@ -16,7 +16,7 @@ POL = AP.load_policy()
 class SpotKind(unittest.TestCase):
     def test_mountain_names_from_sites(self):
         self.assertIn("檜洞丸", AP.mountain_names())
-        self.assertEqual(len(AP.mountain_names()), 76)
+        self.assertEqual(len(AP.mountain_names()), 77)      # 2026-12-22: 武甲山を足した(76 → 77)
         for n in ("檜洞丸(西丹沢)", "丹沢 檜洞丸", "檜洞丸"):
             with self.subTest(n=n):
                 self.assertEqual(AP.spot_kind_of({"name": n}, POL), "mountain")
