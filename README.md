@@ -74,7 +74,10 @@
 - 写真は「種の代表写真」です(その場所で撮られた写真ではありません)。iNaturalist の写真のうちライセンスが CC0・CC BY・CC BY-SA のもの、なければ Wikimedia Commons の CC0・CC BY・CC BY-SA・パブリックドメインで作者の表記があるものを使い、撮影者とライセンスを添えます。写真はデータ置き場に置き、リポジトリには入れません(下の場所の写真と一緒に載せるアイコンだけは別)。
 - 場所の代表写真は、Wikidata の代表画像と Wikimedia Commons から選び、人が見て承認したものだけを使います。縮小した写真と種のアイコンは `ikimonobiyori/data/photos/` に置き、作者とライセンスを同じフォルダの `CREDITS.md` に書きます(承認した写真があるときだけ)。
 - 写真は点検します(`ask photo-review list|set --name <和名> --verdict ok|ng`)。生きた姿でないもの・人の手が大きく写るもの・花の種なのに花がないものなどは使いません。会話で写真を指摘されたときの直し方は `docs/guide-mode.md` にあります。
-- ページは場所ごとのブロック(場所の名前・様子・その場所で名前の出る種の写真)の並びです。縦長の写真は切らずに全体を見せます。
+- おすすめのページは 2 段です(0.7.0)。上の段は答えの文に書いた場所(今年の裏づけがある場所が中心)、下の段は答えに書かなかった「例年の見頃にあたる場所」(今年の様子は未確認。小さいカード)です。見頃を過ぎた場所・古い情報しかなく時期の外の場所・対象の日より前に拝観や営業が終わる場所は、下の段と地図に出しません(決まりの値は `ikimonobiyori/data/ask/guide_mode.yaml` の `page_tiers`)。
+- 文のすぐ後に、場所を置いた地図「イキモノレーダー」が付きます。「全部・花・紅葉・野鳥」のボタンで絞れ、マークを押すと名前・様子・種が出ます。大きいマークは今年の裏づけがある場所、小さいマークは例年の目安の場所です。外のサイトは読み込みません。
+- 見た目の決まりはビヨリシリーズ共通です([`docs/page-style.md`](docs/page-style.md)。正本はビヨリコンシェル)。
+- 段の分からないページは、場所ごとのブロック(場所の名前・様子・その場所で名前の出る種の写真)の並びになります。縦長の写真は切らずに全体を見せます。
 - ページを頼まれたときは、合格した答えから `ask page` でページを作り、公開したら `ask page-reply --url <リンク>` の決まった案内の文を送ります。
 
 ### 送る前の検査
@@ -107,7 +110,7 @@
 - **気象庁 生物季節観測**(平年の目安・紅葉の答え合わせ): 出典:気象庁ホームページ「生物季節観測累年値」(https://www.data.jma.go.jp/sakura/data/download_ruinenchi.html)。公共データ利用規約(第1.0版)(https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)に従い、出典と加工したことを明記しています。平年の目安(`ikimonobiyori/data/jma_normals/normals.yaml`)は、気象庁の観測値をもとにイキモノビヨリが平均等を計算したもので、気象庁が作成した値(平年値)ではありません。
 - **環境省・生物多様性センター・自治体などの公的資料**: 公開ページの事実を、出典つき・自分の言葉で知識カードにしています。カードごとに権利の確認のメモを持ち、確認済みのもの(都県・市区町村のページで規約の記載がないものを含む)だけを答えに使います。
 - **各公式サイト**(自治体・観光協会・公園や施設の管理者・ビジターセンター・博物館など): 答えるとき(と現況の自動の読み直し・その場で調べるとき)に読み、状態の短い原文・日付・例年の時期・URL だけを記録します。定期的な巡回はせず、robots.txt や応答で自動アクセスを拒むページは読みません(人が開く URL として示します)。利用条件はページごとに確かめ、台帳に残しています。
-- **地点カタログ**(`ikimonobiyori/data/sites.yaml`): [yamabiyori](https://github.com/ktakemaru/yamabiyori)(MIT)の山リスト(`MOUNTAINS`、commit `de66f10`)を一度だけ複製したもの。複製元は `copied_from` に記録しています。
+- **地点カタログ**(`ikimonobiyori/data/sites.yaml`): [yamabiyori](https://github.com/ktakemaru/yamabiyori)(MIT)の山リスト(`MOUNTAINS`)の写し(77 座)。2026-10-14 に写し、2026-12-22 に v1.13.0(commit `f234500`)と合わせ直しました。自動では追いかけません。複製元は `copied_from` に記録しています。
 
 ### 公開しないもの
 
@@ -234,7 +237,7 @@ python -X utf8 -m ikimonobiyori.regress          # 回帰テスト(実際の質�
 ## ファイル構成
 
 - `ikimonobiyori/` パッケージ
-  - ガイドの形: `guide_brief.py`(資料)・`guide_verify.py`(照らす)・`guide_materials.py`(種の名所・距離・出典の名前)・`guide_narrative.py`(語りの材料)・`guide_answer_page.py`(写真つきのページ・ページの案内)・`auto_refresh.py`・`brief_refresh.py`(現況の自動の読み直しと、その対象の選び方)・`current_status.py`(聞かれた名所の今年の現況を場所ごと・出どころごとに並べる)・`pending_sources.py`(見つけた公式ページを覚えて最初に読む)・`research.py`(その場で調べる)・`seasonal_obs.py`(例年この時期の観察記録)・`sources_reply.py`(URL つきの出典)・`stop_hook.py`・`final_check.py`(送る前の検査)・`audit.py`(取りこぼしの点検)・`gaps.py`(足りなかったことの記録)・`species_alias.py`(種の名前の読み替え)
+  - ガイドの形: `guide_brief.py`(資料)・`guide_verify.py`(照らす)・`guide_materials.py`(種の名所・距離・出典の名前)・`guide_narrative.py`(語りの材料)・`guide_answer_page.py`(写真つきのページ・ページの案内)・`page_tiers.py`(ページの 2 段の決め方)・`radar.py`(イキモノレーダー)・`place_photos.py`(場所の代表写真)・`auto_refresh.py`・`brief_refresh.py`(現況の自動の読み直しと、その対象の選び方)・`current_status.py`(聞かれた名所の今年の現況を場所ごと・出どころごとに並べる)・`pending_sources.py`(見つけた公式ページを覚えて最初に読む)・`research.py`(その場で調べる)・`seasonal_obs.py`(例年この時期の観察記録)・`sources_reply.py`(URL つきの出典)・`stop_hook.py`・`final_check.py`(送る前の検査)・`audit.py`(取りこぼしの点検)・`gaps.py`(足りなかったことの記録)・`species_alias.py`(種の名前の読み替え)
   - 骨組みの形と共通の材料: `ask.py`(質問に答える手順の CLI)・`answer_run.py`(一発の答え)・`answer_plan.py`(計画)・`skeleton.py`(骨組み)・`polish.py`・`ask_verify.py`(整えの一致検査・答えの検査)・`observations.py`(読んだ事実の記録と答えの材料)・`page_cache.py`(読んだ時刻)・`season_place.py`(種の名所と例年の時期)・`highlights.py`(場所の見どころ)・`knowledge.py`(知識カード)・`visitor_centers.py`・`facility_events.py`・`festivals.py`(施設の発信・行事・まつり)・`jma_normals.py`(平年の目安)・`warm.py`(今日の準備)
   - ガイド型・写真: `guide.py`(ガイドの名所・写真の取得)・`guide_page.py`・`guide_photos.py`・`photo_pool.py`(写真と点検)・`wildflower.py`・`wildflower_species.py`・`wildflower_page.py`(野草・高山植物)
   - 計算による提案: `engine.py`(依頼 + 入力 + プロファイル → 提案)・`methods/`(手法)・`fetch/`(パーサー・キャッシュ・取得層。`status_pages.py` は日光市観光協会・箱根町観光協会のページを決まった形で読む)・`compose.py`(紅葉と野鳥の部品の合成)・`main.py`(CLI)

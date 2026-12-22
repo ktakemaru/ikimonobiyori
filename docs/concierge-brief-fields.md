@@ -249,6 +249,7 @@
 
 - `docs/sites-mountains-20261127.csv`: `ikimonobiyori/data/sites.yaml` の 76 座すべて(列: `id`・`name`・`lat`・`lon`・`elevation_m`・`kind`・`site_ref`。文字コード UTF-8)。値は sites.yaml のまま。
 - sites.yaml の `copied_from`: ヤマビヨリ `mountain_weather_core.py`(MOUNTAINS)の commit `de66f1083b21cdf7c9054e6b27c6877c2e1723f4` から、2026-10-14 に 1 回だけ写したもの。以後は独立して管理している。
+- 【2026-12-22 追記】sites.yaml はヤマビヨリ v1.13.0(commit `f234500`)と合わせ直し、77 座になった(武甲山 `m077` を足し、14 座の座標を直した)。上の CSV は 2026-11-27 時点の控えで、作り直していない。
 - **ヤマビヨリの側は読んでいないので、比べていない**(指示書のとおり)。コンシェル側で、棚の `yamabiyori/mountains.json` と ID で突き合わせて比べる。
 
 ## 5. 花暦(`guide wildflower`)
