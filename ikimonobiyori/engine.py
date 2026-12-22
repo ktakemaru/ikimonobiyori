@@ -200,7 +200,7 @@ def autumn_proposals(request, profile, inputs, sites, dates, today, synthetic, w
                 "place": {"name": site["name"], "lat": site["lat"], "lon": site["lon"], "elevation_m": site["elevation_m"],
                           "region": site["region"], "location_precision": site.get("location_precision") or profile["care"]["location_precision"],
                           **({"site_ref": site["site_ref"]} if site.get("site_ref") else {}),
-                          **({"sources": site["sources"]} if site.get("sources") else {})},          # 名所カタログの地点(段階14b)だけ。76 地点は今まで通り
+                          **({"sources": site["sources"]} if site.get("sources") else {})},          # 名所カタログの地点(段階14b)だけ。山の地点は今まで通り
                 "time_window": day_window(d),
                 "suitability": {"band": band, "score": {"value": prog, "scale": profile["scale"]["name"], "go_threshold": None}},
                 "evidence": [ev("min_temp_mean_window", m, "degC"), ev("min_temp_target_day", series.get(d.isoformat()), "degC"),

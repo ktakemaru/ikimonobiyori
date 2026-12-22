@@ -219,7 +219,7 @@ def load_catalog(subject, catalog_dir=None):
 
 
 def catalog_sites(doc):
-    """承認済み(approved)で point のある件 → 地点の辞書 {id: site}(段階14b。sites.yaml の 76 地点と同じ形 + 名所の項目)。
+    """承認済み(approved)で point のある件 → 地点の辞書 {id: site}(段階14b。sites.yaml の山の地点と同じ形 + 名所の項目)。
     site_ref は名所カタログを指す(ikimonobiyori:<id>)。region はカタログにないので None。candidate・retired・例・point のない件は入れない。"""
     out = {}
     for e in approved_entries(doc or {}):
