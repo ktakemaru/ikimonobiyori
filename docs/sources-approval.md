@@ -9,7 +9,7 @@
 |---|---|---|---|
 | 施設（visitor_centers/centers.yaml） | 14 | 17 | 0 |
 | 現況の情報源（sources/） | 54 | 34 | 3 |
-| 行事・展示（facility_events/events.yaml） | 1 | 0 | 0 |
+| 行事・展示（facility_events/events.yaml） | 8 | 1 | 0 |
 | 名所カタログ（catalog/） | 139 | 14 | 2 |
 
 ## 推奨の基準
@@ -84,6 +84,12 @@
 | secondary/autumn_leaves.yaml | 御岳ビジターセンター(発信元)・山と溪谷オンライン(掲載。紹介サイト)（yamakei-mitake-visitor-center） | portal_media | 台帳に記載（山と溪谷オンラインの記事。ここには書かない） | reference_link | ok（2026-11-06） | **要判断**: 承認待ち(段階53 第3部)。利用規約を読んで利用者が承認するまで、答えの材料にしない |
 | secondary/birds.yaml | バードリサーチ(特定非営利活動法人。参加者の投稿の集計。公式ではない)（bird-research-season-front） | portal_media | https://www.bird-research.jp/?page_id=2209 | reference_link | ok（2026-11-08） | **保留**: 承認待ち(段階61 第5部)。利用条件が確かめられず、投稿の集計なので、本人の判断まで答えの材料にしない |
 | wintering_birds.yaml | 三条市（sanjo-hakucho-hirai） | municipality | https://www.city.sanjo.niigata.jp/sanjonavi/see_do/nature/swan/2316.html | status_page | ok（2026-10-23） | **要判断**: 利用条件に、利用の前に市へ連絡するよう求める一文がある。個人利用の道具のため、事前連絡はしない。公開を検討するときに利用条件を見直す(ユーザーの判断 2026-10-23)。読まずに、人が開く URL として扱う |
+
+### 1-C. 行事・展示の台帳（承認待ち 1件）
+
+| 施設（id） | 行事のページ | 規約メモ | 理由 |
+|---|---|---|---|
+| ミュージアムパーク茨城県自然博物館（ibaraki-museum-events） | https://www.nat.museum.ibk.ed.jp/ | 内容の無断の複製・改変・出版などを断る。トップページへのリンクは事前に連絡してほしいとの記載。robots.txt は /wp-admin/ などだけ拒否。使い方: 行事の名前・日時・対象・定員・締め切り・URL の事実だけ。文章と画像は写さない | 承認待ち(2026-12-23)。トップページへのリンクに事前の連絡を求める記載があるため保留 |
 
 ### 1-D. 名所カタログの候補（status: candidate。14件）
 
@@ -186,11 +192,18 @@
 | wintering_birds.yaml | 安曇野市(観光課)（azumino-hakucho-hirai） | user（2026-10-23） | https://www.city.azumino.nagano.jp/soshiki/32/10320.html |
 | wintering_birds.yaml | 館林市（tatebayashi-hakucho） | user（2026-10-23） | https://www.city.tatebayashi.gunma.jp/s025/kanko/020/070/020/20200104065000.html |
 
-### 2-C. 行事・展示の台帳（承認済み 1件）
+### 2-C. 行事・展示の台帳（承認済み 8件）
 
 | 施設（id） | 承認した人・日 | 行事のページ |
 |---|---|---|
 | 神奈川県立生命の星・地球博物館（kanagawa-museum） | user（2026-11-08） | https://nh.kanagawa-museum.jp/event/ |
+| 埼玉県自然学習センター・北本自然観察公園（kitamoto-events） | user（2026-12-23） | https://www.saitama-shizen.info/event/event.html |
+| 箱根ビジターセンター（hakone-vc-events） | user（2026-12-23） | https://hakonevc.sunnyday.jp/?page_id=92 |
+| 高尾の森自然学校（takao-mori-events） | user（2026-12-23） | https://www.7midori.org/takao/join/ |
+| 大和市自然観察センター・しらかしのいえ（izumi-no-mori-events） | user（2026-12-23） | https://www.yamato-zaidan.or.jp/z_new/zaidan_shirakashinoie_event.php?id=izumi_kansatu |
+| 高尾ビジターセンター（takao-vc-events） | user（2026-12-23） | https://takaovc.ces-net.jp/?page_id=218 |
+| 御岳ビジターセンター（mitake-vc-events） | user（2026-12-23） | https://mitakevc.ces-net.jp/eventlist.html |
+| かながわトラストみどり財団（kanagawa-trust-events） | user（2026-12-23） | https://ktm.or.jp/events-nature/ |
 
 ### 2-D. 名所カタログ（承認済み 139件。うち本人の承認 17件を列挙）
 

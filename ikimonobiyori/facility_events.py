@@ -142,6 +142,7 @@ def lines_for(question, today, doc=None, pol=None, prefecture=None):
     win = period_of(question, today, pol)
     facs = _approved(doc)
     out, urls = [], []
+    nearest, later = {}, set()                                                  # 同じ施設・同じ名前の行事(毎週の観察会など)
     for e in sorted(doc.get("events") or [], key=lambda x: (x.get("date") or x.get("start") or "", x.get("title") or "")):
         fac = facs.get(e["facility"])
         if not fac or (prefs and fac.get("prefecture") not in prefs):
@@ -154,15 +155,22 @@ def lines_for(question, today, doc=None, pol=None, prefecture=None):
         first = e.get("date") or e.get("start")
         if win and (date.fromisoformat(last) < win[0] or date.fromisoformat(first) > win[1]):
             continue
+        key = (e["facility"], e.get("title"))
+        if not win and key in nearest:                                          # 期間を聞かれていなければ、いちばん近い日だけにする
+            later.add(key)
+            continue
+        nearest[key] = len(out)
         out.append(line(e, fac, pol))
         urls.append(e["url"])
+    for key in later:
+        out[nearest[key]] += pol["more_dates"]
     return out, sorted(set(urls))
 
 
 _URL = re.compile(r"https?://[^\s)）」』、,]+")
 _DATE_Y = re.compile(r"(\d{4})年(\d{1,2})月(\d{1,2})日(?:\(([月火水木金土日])\))?")
 _DATE_NOY = re.compile(r"(?<![\d年])\d{1,2}月\d{1,2}日|(?<![\d/])\d{1,2}/\d{1,2}(?![\d/])")
-_TIME = re.compile(r"\d{1,2}時(?:\d{1,2}分)?")
+_TIME = re.compile(r"\d{1,2}時(?!間)(?:\d{1,2}分)?")                 # 「5時間程度歩ける方」は時刻ではない
 _SPLIT = r"[\s、。,:「」()]"
 
 
@@ -214,6 +222,11 @@ def _line_errors(line, e, pol):
     return errs
 
 
+def _own_day(ln, e):
+    """行に、その行事の開催日(会期なら始まりの日)が書かれているか。"""
+    return _md_ja(e.get("date") or e["start"]) in ln
+
+
 def answer_errors(text, today, doc=None, pol=None):
     """行事の答えの検査(知識カードの検査の代わり)。→ [{"code", "detail"}]。
     (a) 出る行事は台帳の承認済みの施設のもので、会期(開催日)が today 以降 (b) 日付は台帳と一致・年つき・曜日が暦と一致、時刻・定員・対象も台帳の値
@@ -226,8 +239,14 @@ def answer_errors(text, today, doc=None, pol=None):
     facs = {f["id"]: f for f in doc.get("facilities") or []}
     approved = _approved(doc)
     errs, shown = [], []
+    same = {}
+    for e in doc.get("events") or []:
+        same.setdefault((e.get("facility"), e.get("title")), []).append(e)
     for e in doc.get("events") or []:
         rows = [ln for ln in lines if _nz(e.get("title")) in ln]
+        group = same[(e.get("facility"), e.get("title"))]
+        if len(group) > 1:                                 # 同じ名前の行事が何日もある: 行に書かれた日の行事とだけ照らす(どの日でもない行は最初の行事と照らして落とす)
+            rows = [ln for ln in rows if _own_day(ln, e) or (e is group[0] and not any(_own_day(ln, g) for g in group))]
         if not rows:
             continue
         fac = facs.get(e.get("facility")) or {}
