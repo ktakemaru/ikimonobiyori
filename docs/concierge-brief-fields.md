@@ -41,6 +41,8 @@
 | `candidates_note` | 候補の選び方の 1 文(例「東京からの距離で選びました。」) | 文字列 | `null` |
 | `candidate_merges`・`candidate_merge_conflicts` | 同じ場所の候補をまとめた記録と、まとめられなかった食い違い | 配列 | 空の配列 |
 | ★ `facts` | 確かめた事実(2.3) | 配列 | 空の配列(このとき `missing` に「確かめた事実がない(…)」) |
+| `event_picks` | 参加できるイベント(2026-12-23)。`[{title, facility, facility_id, prefecture, city, dates: [[始め, 終わり]], time, when, signup, signup_text, url, lat, lon, coord_source, fact}]`。最大 2 件。`signup` は `none`(事前の申し込みは要らない)・`advance`(要る)・`unknown`。`lat`・`lon` は施設ではなく**市区町村の代表点**(`coord_source: municipality`)で、表に無ければ `null`(地図に出さない)。`fact` は `facts` の `id`。場所・地域・種・対象を決めない「おすすめ」の質問(`route: plan`)だけ | 配列 | 項目ごと無い |
+| `solo_watch` | 自分でできる観察(2026-12-23)。`{name, fact_id}`。文は `facts` のその `id` の `content` | オブジェクト | 項目ごと無い |
 | `seasonal_obs` | 例年この時期の観察記録の集計(2.5) | 配列 | 空の配列 |
 | ★ `cards` | 知識カード(2.4) | 配列 | 空の配列(このとき `missing` に「この質問に結びつく知識カードがない」) |
 | `narrative` | 語りの材料 `{items: [{kind, card, title, place, text}], missing: [足りない種類]}` | オブジェクト | `items` が空の配列 |

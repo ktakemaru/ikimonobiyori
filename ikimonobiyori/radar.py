@@ -36,9 +36,17 @@ MARKS = {                            # concierge/map.py の MARKS と同じ絵(�
               '<ellipse cx="1.5" cy="1" rx="3.5" ry="2" fill="#9DB0C7"/>'
               '<polygon points="-7,-3.6 -10,-2.7 -7,-1.8" fill="#EF9F27"/>'
               '<circle cx="-5.2" cy="-3.5" r="0.7" fill="#FFFFFF"/>'),
+    # 参加できるイベント(2026-12-23 本人の決定): カレンダー。コンシェルの週末レーダーにも同じ絵を置く
+    "events": ('<circle r="12" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="1"/>'
+               '<rect x="-6.5" y="-5.5" width="13" height="12" rx="1.5" fill="#FFFFFF" stroke="#2E6FB7" stroke-width="1.4"/>'
+               '<rect x="-6.5" y="-5.5" width="13" height="4" rx="1.5" fill="#2E6FB7"/>'
+               '<line x1="-3" y1="-7.5" x2="-3" y2="-4" stroke="#2E6FB7" stroke-width="1.4" stroke-linecap="round"/>'
+               '<line x1="3" y1="-7.5" x2="3" y2="-4" stroke="#2E6FB7" stroke-width="1.4" stroke-linecap="round"/>'
+               '<circle cx="0" cy="2.5" r="2.2" fill="#EF9F27"/>'),
     "origin": '<circle r="6" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.5"/><circle r="2.2" fill="#2C2C2A"/>',
 }
 BUTTONS = (("all", "全部"), ("flowers", "花"), ("autumn_leaves", "紅葉"), ("birds", "野鳥"))
+EVENT_BUTTON = ("events", "イベント")          # イベントのマークがあるときだけ出す
 # レーダーの見える決まった文の一覧(2026-12-20 指示書 biyori-auto 第2部の A)。数字を含む見える文は、ここにある文だけ通す。
 # {…} は場所・出発地の名前だけが入る所(名前は記録の名前と同じものだけ数字の確かめから外す)。文を足すときはここに書く。
 FIXED = {
@@ -47,6 +55,8 @@ FIXED = {
     "origin": "◎ は出発地({origin})。",
     "legend": "大きいマークは今年の裏づけがある場所、小さいマークは例年の目安の場所。位置は目安です(野鳥の場所はおおよその位置)。海岸線: Natural Earth。",
     "missing": "地図に出せない場所: {names}",
+    "events": "カレンダーのマークは参加できるイベント(位置は市区町村の代表点)。",
+    "button_events": EVENT_BUTTON[1],
     **{"button_" + k: t for k, t in BUTTONS},
 }
 
@@ -152,12 +162,14 @@ def build(places, origin=None, land=None):
         svg.append(f'<g {attrs} transform="translate({x:.1f},{y:.1f})"><circle r="{HIT_R}" fill="transparent"/>{_mark(p["subject"], r)}{label}</g>')
     svg.append("</svg>")
     buttons = "".join(f'<button type="button" data-f="{k}" aria-pressed="{"true" if k == "all" else "false"}">{escape(t)}</button>'
-                      for k, t in BUTTONS)
+                      for k, t in BUTTONS + ((EVENT_BUTTON,) if any(p["subject"] == "events" for p in ok) else ()))
     org = FIXED["origin"].format(origin=escape(origin["name"])) if origin and origin.get("lat") is not None and origin.get("name") else ""
     parts = ['<div class="radar" id="ikimono-radar">', f'<p class="radar-title">{FIXED["title"]}</p>', "".join(svg),
              f'<div class="rb" role="group" aria-label="表示する種類">{buttons}</div>',
              f'<p class="ri" aria-live="polite">{FIXED["hint"]}</p>',
              f'<p class="rs">{org}{FIXED["legend"]}</p>']
+    if any(p["subject"] == "events" for p in ok):
+        parts.append(f'<p class="rs">{FIXED["events"]}</p>')
     if missing:
         parts.append(f'<p class="rs">{FIXED["missing"].format(names=escape("・".join(missing)))}</p>')
     parts += [f"<script>{SCRIPT}</script>", "</div>"]

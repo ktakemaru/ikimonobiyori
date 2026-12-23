@@ -19,6 +19,7 @@ when_default: これから
 line_event: "{facility}の{kind}「{title}」: {date}({weekday}){time}。{place}{extra}"
 line_exhibition: "{facility}の{kind}「{title}」: {start}〜{end}。"
 line_period: "{facility}の{kind}「{title}」: {start}({sw})〜{end}({ew})。{place}"      # 段階62 第6部: 数日にわたる行事
+more_dates: "ほかの日にも開かれます。"      # 同じ名前の行事が何日もあり、期間を聞かれていないとき(いちばん近い日の行に添える)
 deadline: "申し込みの締め切りは{date}({weekday})"
 capacity: "定員{n}人"
 target: "対象は{target}"

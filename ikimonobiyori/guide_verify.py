@@ -766,6 +766,10 @@ def check(draft, brief, c=None, env=None):
     errs += today_errors(body, brief, c)                   # 聞かれた日に今日が入るときは「今日(月/日・曜日)」と書く
     errs += must_attach_errors(sents, body, brief, c)      # 今も有効な通行止め・閉鎖・復旧中の案内を、その場所の案内に添える
     from . import chance as CH
+    from . import event_picks as EP
+    from . import solo_watch as SW
+    errs += SW.errors(body, brief)                         # 2026-12-23: 自分でできる観察
+    errs += EP.errors(body, brief, c)                      # 2026-12-23: 参加できるイベント
     errs += CH.errors(body, brief, c)                      # 2026-12-23: 条件つきの現象(氷の花)を、注意つきでおすすめに入れる
     errs += [] if CH.named(brief.get("question"), c) else open_spread_errors(parsed, sents, brief, c)    # 指示書 weekend-page-sections 第8部の続き: 出発地の地域の外の今年の現況を使わない答えにしない
     errs += place_line_errors(parsed, sents, brief, c)     # 返事の反映2 の 3・4: 場所の行に状態を書く・見られる根拠のない場所を一覧に入れない

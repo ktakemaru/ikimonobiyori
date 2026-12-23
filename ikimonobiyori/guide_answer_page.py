@@ -991,6 +991,7 @@ def _add_radar(tiers, pplan):
     pts += [{"name": r["name"], "subject": r["subject"], "tier": "typical", "lat": r.get("lat"), "lon": r.get("lon"), "state": r.get("state"),
              "place_id": r.get("place_id"), "key": r.get("key"),
              "species": (label + ": " + "・".join(r["species"])) if r.get("species") else ""} for r in tiers["lower"]]
+    pts += tiers.get("events") or []                             # 2026-12-23: 参加できるイベント(カレンダーのマーク)
     origin = OR.lookup(tiers["origin"]) if tiers.get("origin") else None
     tiers["radar"], tiers["radar_missing"] = RD.build(pts, origin)
     tiers["radar_css"] = RD.CSS
@@ -1007,7 +1008,9 @@ def _tier_plan(doc, pplan, env=None):
     names = [it["name"] for it in pplan["items"].values() if not it.get("dup_of")]
     got = PT.page_plan(brief, doc.get("text") or "", names)
     if got is not None:
-        got["radar_src"] = PT.radar_sources(brief)                # 2026-12-20 第2部: レーダーの数字の確かめ(C)の出どころ(資料から)
+        from . import event_picks as EP
+        got["events"] = EP.marks(brief)
+        got["radar_src"] = {**PT.radar_sources(brief), **EP.radar_sources(brief)}                # 2026-12-20 第2部: レーダーの数字の確かめ(C)の出どころ(資料から)
     return got
 
 

@@ -1,0 +1,56 @@
+# 自分でできる観察(本人の決定 2026-12-23)。ikimonobiyori/solo_watch.py が読む。場所を決めないおすすめの質問に、季節に合うものを 1 つ添える。
+# 案は ChatGPT(2026-12-23)、根拠は公式ページを開いて確かめたものだけ(checked_on)。how は手順(こちらの提案)、fact は出典のページにある事実。
+# 夜の森と磯は入れない(観察会をすすめる)。足跡さがしは雪のあとに限るので入れていない。
+# window は案内する時期(MM-DD)。出典のページが冬の内容として書いているので 12 月から 2 月(仮)。
+schema: ikimono-solo-watch/1
+enabled: true
+routes: [plan]
+line: "自分でできる観察「{name}」: {how}。{fact}。{care}。"
+section:
+  heading: "## 自分でできる観察(おすすめに添える)"
+  lead: "答えの「## 注意」の前に見出し「## 自分でできる観察」を置き、下の 1 つを 2〜3 文で書いて印を付けてください(おすすめの場所で必ず見つかるとは書かない)。"
+  row: "- 「{name}」([{fact_id}])"
+check:
+  why: "資料にある「自分でできる観察」が答えに入っていない"
+  fix: "事実 {fact_id} の「{name}」を、見出し「## 自分でできる観察」の下に書く"
+items:
+  - name: 冬芽と葉のあとの模様さがし
+    how: 葉の落ちた木を2〜3本選び、枝先の芽と、葉が落ちたあとの模様を見くらべます
+    fact: 冬の雑木林では、色や形がさまざまな芽と、葉が落ちたあとに残る不思議な模様が見られます
+    care: 枝は折らず、道の上から見てください
+    window: {start: "12-01", end: "02-29", provisional: true}
+    publisher: 東京都公園協会
+    url: "https://www.tokyo-park.or.jp/special/tama/understand/column/201003.html"
+    checked_on: "2026-12-23"
+  - name: 冬の赤い実さがし
+    how: 林のふちで赤い実を探し、鳥が食べに来るか静かに待ちます
+    fact: アオキの赤くツヤのある実は、色の少ない冬によく目立ち、鳥に食べられて種が遠くへ運ばれます
+    care: 実は採らず、鳥に近づかないでください
+    window: {start: "12-01", end: "02-15", provisional: true}      # 実の時期は 11月下旬〜2月中旬(出典のページ)
+    publisher: 神奈川県自然環境保全センター
+    url: "https://www.pref.kanagawa.jp/docs/f4y/01about/ikimono/winter_trees.html"
+    checked_on: "2026-12-23"
+  - name: 落ち葉の音さがし
+    how: 林のそばで立ち止まり、1分ほど耳をすまして、ガサガサという音のするほうを目で探します
+    fact: シロハラは、落ち葉の下のミミズや昆虫、木の実を探してガサガサと音を立てます
+    care: 落ち葉をめくったり、やぶに入ったりしないでください
+    window: {start: "12-01", end: "02-29", provisional: true}
+    publisher: 神奈川県自然環境保全センター
+    url: "https://www.pref.kanagawa.jp/docs/f4y/01about/ikimono/winter_birds.html"
+    checked_on: "2026-12-23"
+  - name: 小鳥のまぜこぜの群れさがし
+    how: 葉の落ちた林で小鳥の群れを見つけたら、何種類いるか数えます
+    fact: 冬は木の葉が落ちて林の見通しがよくなり、小鳥は数種類がまざった群れで動きます
+    care: 追いかけず、鳴き声の音を流さないでください
+    window: {start: "12-01", end: "02-29", provisional: true}
+    publisher: 東京都公園協会
+    url: "https://www.tokyo-park.or.jp/special/tama/understand/column/201001.html"
+    checked_on: "2026-12-23"
+  - name: 水辺の鳥の数くらべ
+    how: 池や川から離れて立ち、見えた鳥を種類ごとに数えます
+    fact: 境川遊水地では、コサギ・アオサギ・カモ類・カワセミなどの水辺の鳥を観察できます
+    care: 水ぎわに出ず、エサをあげないでください
+    window: {start: "12-01", end: "02-29", provisional: true}
+    publisher: 境川遊水地公園
+    url: "https://www.kanagawa-park.or.jp/sakaigawa/nature.html"
+    checked_on: "2026-12-23"

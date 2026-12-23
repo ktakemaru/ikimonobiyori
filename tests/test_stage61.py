@@ -196,9 +196,13 @@ class Events(unittest.TestCase):
         doc = FE.load()
         self.assertEqual(FE.validate(doc), [])
         status = {f["id"]: (f.get("approval") or {}).get("status") for f in doc["facilities"]}
-        self.assertEqual({i for i, s in status.items() if s == "approved"}, {"kanagawa-museum"})   # 本人の承認(2026-11-08)
-        self.assertEqual({i for i, s in status.items() if s != "approved"}, set())                 # この台帳にほかの施設はない(足すときは承認待ち)
-        self.assertEqual(FE.pending_facilities(doc), [])
+        self.assertEqual({i for i, s in status.items() if s == "approved"},                        # 本人の承認(博物館 2026-11-08、ほかの 7 施設 2026-12-23)
+                         {"kanagawa-museum", "kitamoto-events", "hakone-vc-events", "takao-mori-events", "izumi-no-mori-events", "takao-vc-events",
+                          "mitake-vc-events", "kanagawa-trust-events"})
+        self.assertEqual({i for i, s in status.items() if s != "approved"}, {"ibaraki-museum-events"})   # 承認待ち(リンクに事前の連絡を求める記載)
+        self.assertEqual(FE.pending_facilities(doc), ["ミュージアムパーク茨城県自然博物館"])
+        doc = {**doc, "facilities": [f for f in doc["facilities"] if f["id"] == "kanagawa-museum"],         # 下は博物館の行事の行の確かめ
+               "events": [e for e in doc["events"] if e["facility"] == "kanagawa-museum"]}
         ls, urls = FE.lines_for("神奈川で、野鳥や地形の観察会はある?", self.TODAY, doc)                # 承認済みの施設の行事だけを出す
         self.assertEqual(len(ls), 2)
         self.assertIn("「バードウォッチング入門」: 2026年12月5日(土)", ls[0])
