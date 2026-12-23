@@ -2351,6 +2351,10 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
                       "reasons": [c["bird_highlights"]["label"]]})
     from . import chance as CH
     chances = CH.add(F, question, {**cond, "route": res.get("route") or cond.get("route")}, cands, now, env, c)   # 2026-12-23 本人の依頼: 条件つきの現象(氷の花)
+    from . import event_picks as EP
+    epicks = EP.add(F, question, {**cond, "route": res.get("route") or cond.get("route")}, now, c)   # 2026-12-23 本人の決定: 参加できるイベント
+    from . import solo_watch as SW
+    solo = SW.add(F, question, {**cond, "route": res.get("route") or cond.get("route")}, now, c)      # 2026-12-23 本人の決定: 自分でできる観察
     if m_rest:
         _mountain_named_town(F, question, cond, cands, m_rest, c)      # 2026-11-28: 計画の順位を作らない経路では、市区町村の名所の行の形で
     from . import guide_materials as GM
@@ -2527,6 +2531,8 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
         "research": {"targets": targets, "notice": _with_given(answer_notice(question, targets, now, env, c), question, now, env, c, bid)}, "refresh_pages": refresh_pages,
         **({"current_status": cs_block} if cs_block is not None else {}),
         **({"conditional_phenomena": chances} if chances else {}),
+        **({"event_picks": epicks} if epicks else {}),
+        **({"solo_watch": solo} if solo else {}),
         **({"photos": fp} if (fp := form_photos(question, env)) else {}),
         "rules": _rules_for(c, cond),
         "fallback": {"text": res.get("text") or "", "stage": res.get("stage"), "status": res.get("status")},
@@ -3460,6 +3466,10 @@ def render_md(doc):
         L += _asked_place_md(doc, cfg())
     from . import current_status as CS
     from . import chance as CH
+    from . import event_picks as EP
+    from . import solo_watch as SW
+    L += SW.md_lines(doc)                                  # 2026-12-23: 自分でできる観察
+    L += EP.md_lines(doc)                                  # 2026-12-23: 参加できるイベント
     L += CH.md_lines(doc)                                  # 2026-12-23: 条件がそろえば見られるもの
     L += CS.md_lines(doc, _fact_md)                        # 指示書 current-status 第 2〜5 部: 聞かれた名所の今年の現況(場所ごと・出どころごと。記録があるときだけ)
     L += CS.open_md_lines(doc, _fact_md)                   # 指示書 open-question-breadth 第 1 部: 開いた質問の手元の今年の現況(新しい順)

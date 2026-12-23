@@ -20,6 +20,7 @@ facilities:
 - id: kitamoto-events
   name: 埼玉県自然学習センター・北本自然観察公園
   prefecture: 埼玉県
+  city: 北本市
   site_url: https://www.saitama-shizen.info/
   events_url: "https://www.saitama-shizen.info/event/event.html"
   class: official
@@ -35,6 +36,7 @@ facilities:
 - id: hakone-vc-events
   name: 箱根ビジターセンター
   prefecture: 神奈川県
+  city: 箱根町
   site_url: https://hakonevc.sunnyday.jp/
   events_url: "https://hakonevc.sunnyday.jp/?page_id=92"
   class: official
@@ -50,6 +52,7 @@ facilities:
 - id: takao-mori-events
   name: 高尾の森自然学校
   prefecture: 東京都
+  city: 八王子市
   site_url: https://www.7midori.org/
   events_url: "https://www.7midori.org/takao/join/"
   class: official
@@ -65,6 +68,7 @@ facilities:
 - id: izumi-no-mori-events
   name: 大和市自然観察センター・しらかしのいえ
   prefecture: 神奈川県
+  city: 大和市
   site_url: https://www.yamato-zaidan.or.jp/
   events_url: "https://www.yamato-zaidan.or.jp/z_new/zaidan_shirakashinoie_event.php?id=izumi_kansatu"
   class: official
@@ -80,6 +84,7 @@ facilities:
 - id: takao-vc-events
   name: 高尾ビジターセンター
   prefecture: 東京都
+  city: 八王子市
   site_url: https://takaovc.ces-net.jp/
   events_url: "https://takaovc.ces-net.jp/?page_id=218"
   class: official
@@ -95,6 +100,7 @@ facilities:
 - id: ibaraki-museum-events
   name: ミュージアムパーク茨城県自然博物館
   prefecture: 茨城県
+  city: 常総市
   site_url: https://www.nat.museum.ibk.ed.jp/
   events_url: "https://www.nat.museum.ibk.ed.jp/"
   class: official
@@ -108,6 +114,7 @@ facilities:
 - id: mitake-vc-events
   name: 御岳ビジターセンター
   prefecture: 東京都
+  city: 青梅市
   site_url: https://mitakevc.ces-net.jp/
   events_url: "https://mitakevc.ces-net.jp/eventlist.html"
   class: official
@@ -123,6 +130,7 @@ facilities:
 - id: kanagawa-trust-events
   name: かながわトラストみどり財団
   prefecture: 神奈川県
+  city: 藤沢市
   site_url: https://ktm.or.jp/
   events_url: "https://ktm.or.jp/events-nature/"
   class: official
@@ -195,6 +203,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -207,6 +216,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -219,6 +229,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -231,6 +242,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -243,6 +255,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -255,6 +268,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -267,6 +281,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -279,6 +294,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -291,6 +307,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -303,6 +320,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -315,6 +333,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -327,6 +346,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -339,6 +359,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -351,6 +372,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -363,6 +385,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -375,6 +398,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -387,6 +411,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -399,6 +424,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -411,6 +437,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -423,6 +450,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -435,6 +463,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "毎週土・日・祝日。2027-01-02・03 は休み。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -448,6 +477,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "電話で事前申込。空きがあれば当日も可。100円。雨や雪は中止"
+  signup: advance
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -461,6 +491,7 @@ events:
   target: "どなたでも(小学生以下は保護者同伴)"
   place: "北本自然観察公園"
   note: "電話で事前申込。空きがあれば当日も可。100円。雨や雪は中止"
+  signup: advance
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -474,6 +505,7 @@ events:
   target: "小学4年生から大人"
   place: "北本自然観察公園"
   note: "電話で事前申込。100円。雨天中止"
+  signup: advance
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -487,6 +519,7 @@ events:
   target: "小学4年生から大人"
   place: "北本自然観察公園"
   note: "電話で事前申込。100円。雨天中止"
+  signup: advance
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -500,6 +533,7 @@ events:
   target: "小学1年生から3年生と保護者"
   place: "北本自然観察公園"
   note: "2027-01-10 から電話で申込。100円。雨天中止"
+  signup: advance
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -513,6 +547,7 @@ events:
   target: "中学生から大人"
   place: "北本自然観察公園"
   note: "当日受付。経験者向け。100円。雨天中止"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -526,6 +561,7 @@ events:
   target: "中学生から大人"
   place: "北本自然観察公園"
   note: "当日受付。経験者向け。100円。雨天中止"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -539,6 +575,7 @@ events:
   target: "中学生から大人"
   place: "北本自然観察公園"
   note: "当日受付。経験者向け。100円。雨天中止"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -552,6 +589,7 @@ events:
   target: "中学生から大人"
   place: "北本自然観察公園"
   note: "当日受付。経験者向け。100円。雨天中止"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -565,6 +603,7 @@ events:
   target: "中学生から大人"
   place: "北本自然観察公園"
   note: "当日受付。経験者向け。100円。雨天中止"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -578,6 +617,7 @@ events:
   target: "中学生から大人"
   place: "北本自然観察公園"
   note: "当日受付。経験者向け。100円。雨天中止"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: kitamoto-events
@@ -588,6 +628,7 @@ events:
   end: "2027-01-11"
   place: "北本自然観察公園"
   note: "9時30分から15時30分の自由参加。当日受付・無料"
+  signup: none
   url: "https://www.saitama-shizen.info/event/event.html"
   checked_on: '2026-12-23'
 - facility: hakone-vc-events
@@ -598,6 +639,7 @@ events:
   weekday_text: "土曜"
   place: "箱根カントリー倶楽部"
   note: "有料。申込方法と集合時刻はチラシ。日曜の四季観察会は 2026-12-01〜2027-01-18 の休館のあいだ休み"
+  signup: advance
   url: "https://hakonevc.sunnyday.jp/?p=2037"
   checked_on: '2026-12-23'
 - facility: hakone-vc-events
@@ -608,6 +650,7 @@ events:
   weekday_text: "土曜"
   place: "箱根カントリー倶楽部"
   note: "有料。申込方法と集合時刻はチラシ。日曜の四季観察会は 2026-12-01〜2027-01-18 の休館のあいだ休み"
+  signup: advance
   url: "https://hakonevc.sunnyday.jp/?p=2037"
   checked_on: '2026-12-23'
 - facility: hakone-vc-events
@@ -618,6 +661,7 @@ events:
   weekday_text: "火曜"
   place: "箱根カントリー倶楽部"
   note: "有料。申込方法と集合時刻はチラシ。日曜の四季観察会は 2026-12-01〜2027-01-18 の休館のあいだ休み"
+  signup: advance
   url: "https://hakonevc.sunnyday.jp/?p=2037"
   checked_on: '2026-12-23'
 - facility: hakone-vc-events
@@ -628,6 +672,7 @@ events:
   weekday_text: "火曜"
   place: "箱根カントリー倶楽部"
   note: "有料。申込方法と集合時刻はチラシ。日曜の四季観察会は 2026-12-01〜2027-01-18 の休館のあいだ休み"
+  signup: advance
   url: "https://hakonevc.sunnyday.jp/?p=2037"
   checked_on: '2026-12-23'
 - facility: takao-mori-events
@@ -638,6 +683,7 @@ events:
   weekday_text: "土曜"
   time: "13時30分から14時30分"
   note: "申込不要・無料。毎月基本開催(7・8月を除く)"
+  signup: none
   url: "https://www.7midori.org/takao/join/"
   checked_on: '2026-12-23'
 - facility: takao-mori-events
@@ -648,6 +694,7 @@ events:
   weekday_text: "土曜"
   time: "8時30分から11時"
   note: "500円"
+  signup: unknown
   url: "https://www.7midori.org/takao/join/"
   checked_on: '2026-12-23'
 - facility: izumi-no-mori-events
@@ -661,6 +708,7 @@ events:
   target: "小学5年生以上"
   place: "泉の森"
   note: "申込不要・無料"
+  signup: none
   url: "https://www.yamato-zaidan.or.jp/z_new/zaidan_shirakashinoie_event.php?id=izumi_kansatu"
   checked_on: '2026-12-23'
 - facility: izumi-no-mori-events
@@ -674,6 +722,7 @@ events:
   target: "小学5年生以上"
   place: "泉の森"
   note: "申込不要・無料"
+  signup: none
   url: "https://www.yamato-zaidan.or.jp/z_new/zaidan_shirakashinoie_event.php?id=izumi_kansatu"
   checked_on: '2026-12-23'
 - facility: izumi-no-mori-events
@@ -687,6 +736,7 @@ events:
   target: "小学5年生以上"
   place: "泉の森"
   note: "申込不要・無料"
+  signup: none
   url: "https://www.yamato-zaidan.or.jp/z_new/zaidan_shirakashinoie_event.php?id=izumi_kansatu"
   checked_on: '2026-12-23'
 - facility: izumi-no-mori-events
@@ -702,6 +752,7 @@ events:
   target: "小学5年生以上"
   place: "泉の森"
   note: "抽選・無料"
+  signup: advance
   url: "https://www.yamato-zaidan.or.jp/z_new/zaidan_shirakashinoie_event.php?id=izumi_kansatu"
   checked_on: '2026-12-23'
 - facility: izumi-no-mori-events
@@ -717,6 +768,7 @@ events:
   target: "小学5年生以上"
   place: "泉の森"
   note: "抽選・無料"
+  signup: advance
   url: "https://www.yamato-zaidan.or.jp/z_new/zaidan_shirakashinoie_event.php?id=izumi_kansatu"
   checked_on: '2026-12-23'
 - facility: izumi-no-mori-events
@@ -732,6 +784,7 @@ events:
   target: "小学5年生以上"
   place: "泉の森"
   note: "抽選・無料"
+  signup: advance
   url: "https://www.yamato-zaidan.or.jp/z_new/zaidan_shirakashinoie_event.php?id=izumi_kansatu"
   checked_on: '2026-12-23'
 - facility: izumi-no-mori-events
@@ -745,6 +798,7 @@ events:
   target: "5歳から小学生と保護者"
   place: "泉の森"
   note: "1か月前から先着。1家族500円。雨天中止"
+  signup: advance
   url: "https://www.yamato-zaidan.or.jp/z_new/zaidan_shirakashinoie_event.php?id=izumi_kansatu"
   checked_on: '2026-12-23'
 - facility: izumi-no-mori-events
@@ -758,6 +812,7 @@ events:
   target: "5歳から小学生と保護者"
   place: "泉の森"
   note: "1か月前から先着。1家族500円。雨天中止"
+  signup: advance
   url: "https://www.yamato-zaidan.or.jp/z_new/zaidan_shirakashinoie_event.php?id=izumi_kansatu"
   checked_on: '2026-12-23'
 - facility: izumi-no-mori-events
@@ -771,6 +826,7 @@ events:
   target: "5歳から小学生と保護者"
   place: "泉の森"
   note: "1か月前から先着。1家族500円。雨天中止"
+  signup: advance
   url: "https://www.yamato-zaidan.or.jp/z_new/zaidan_shirakashinoie_event.php?id=izumi_kansatu"
   checked_on: '2026-12-23'
 - facility: takao-vc-events
@@ -784,6 +840,7 @@ events:
   capacity: 20
   target: "バードウォッチング初心者で5時間程度歩ける方"
   note: "応募者多数は抽選。500円"
+  signup: advance
   url: "https://takaovc.ces-net.jp/?p=1163"
   checked_on: '2026-12-23'
 - facility: takao-vc-events
@@ -797,6 +854,7 @@ events:
   capacity: 20
   target: "高校生以上"
   note: "募集は 2027-01-12 から。3,000円"
+  signup: advance
   url: "https://takaovc.ces-net.jp/?page_id=218"
   checked_on: '2026-12-23'
 - facility: ibaraki-museum-events
@@ -812,6 +870,7 @@ events:
   target: "小学4年生以上"
   place: "菅生沼(常総市。現地集合)"
   note: "先着順"
+  signup: advance
   url: "https://www.nat.museum.ibk.ed.jp/eventpage/9837"
   checked_on: '2026-12-23'
 - facility: mitake-vc-events
@@ -822,6 +881,7 @@ events:
   weekday_text: "水曜"
   place: "長尾平・富士峰園地"
   note: "ボランティアの会の企画。申込は約2か月前から。定員を超えると抽選"
+  signup: advance
   url: "https://mitakevc.ces-net.jp/eventlist.html"
   checked_on: '2026-12-23'
 - facility: kanagawa-trust-events
@@ -832,6 +892,7 @@ events:
   weekday_text: "土曜"
   time: "9時から12時"
   place: "遠藤笹窪谷公園ほか(慶応大学バス停集合)"
+  signup: unknown
   url: "https://ktm.or.jp/events-nature/"
   checked_on: '2026-12-23'
 - facility: kanagawa-trust-events
@@ -842,5 +903,6 @@ events:
   weekday_text: "木曜"
   time: "9時30分から13時"
   place: "片瀬江ノ島駅集合"
+  signup: unknown
   url: "https://ktm.or.jp/events-nature/"
   checked_on: '2026-12-23'
