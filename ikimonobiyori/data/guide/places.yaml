@@ -928,3 +928,19 @@ places:
   read_at: '2026-12-18T19:05:39+09:00'
   source: wikidata
   title: 幸手市
+- lat: 35.23
+  lon: 139.11
+  municipality: 箱根町
+  prefecture: 神奈川県
+  qid: Q671040
+  read_at: '2026-12-18T19:05:39+09:00'
+  source: wikidata
+  title: 箱根町
+- lat: 35.34
+  lon: 139.49
+  municipality: 藤沢市
+  prefecture: 神奈川県
+  qid: Q386661
+  read_at: '2026-12-18T19:05:39+09:00'
+  source: wikidata
+  title: 藤沢市
