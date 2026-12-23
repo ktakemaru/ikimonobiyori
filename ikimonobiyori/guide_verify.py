@@ -765,7 +765,9 @@ def check(draft, brief, c=None, env=None):
     errs += general_talk_errors(sents, brief, c)           # 一般の話は上限まで(docs/guide-voice.md §1b)
     errs += today_errors(body, brief, c)                   # 聞かれた日に今日が入るときは「今日(月/日・曜日)」と書く
     errs += must_attach_errors(sents, body, brief, c)      # 今も有効な通行止め・閉鎖・復旧中の案内を、その場所の案内に添える
-    errs += open_spread_errors(parsed, sents, brief, c)    # 指示書 weekend-page-sections 第8部の続き: 出発地の地域の外の今年の現況を使わない答えにしない
+    from . import chance as CH
+    errs += CH.errors(body, brief, c)                      # 2026-12-23: 条件つきの現象(氷の花)を、注意つきでおすすめに入れる
+    errs += [] if CH.named(brief.get("question"), c) else open_spread_errors(parsed, sents, brief, c)    # 指示書 weekend-page-sections 第8部の続き: 出発地の地域の外の今年の現況を使わない答えにしない
     errs += place_line_errors(parsed, sents, brief, c)     # 返事の反映2 の 3・4: 場所の行に状態を書く・見られる根拠のない場所を一覧に入れない
     errs += CS.current_status_errors(sents, strip_markers(parsed["body"], c), brief, c, env, _err)
     errs += unread_errors(body, brief, c)                  # 2026-12-07 夜 第7部 7-2: 読めなかった情報源の決まった文

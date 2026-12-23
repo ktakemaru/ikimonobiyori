@@ -208,7 +208,8 @@ def md_lines(doc):
     for x in b["hidden"]:
         if x.get("closed"):
             out.append(M["closed"].format(name=x["name"], text=x["closed"]["text"], fact=x["closed"]["fact"]))
-    hid = [x["name"] for x in b["hidden"] if not x.get("closed")]
+    out_names = {x["name"] for x in b["shown"]} | set(b["more"])
+    hid = [x["name"] for x in b["hidden"] if not x.get("closed") and x["name"] not in out_names]
     if hid:
         out.append(M["hidden"].format(names="・".join(hid)))
     return out + [""]
@@ -366,6 +367,7 @@ def page_plan(brief, text, text_names):
 
     def cand_for(n):
         hit = [r for r in cands if r["name"] == n] or [r for r in cands if _loose(r["name"], n)]
+        hit.sort(key=lambda r: r.get("page_tier") == "hidden")     # 同じ場所が 2 つの対象で出るとき(高尾山の紅葉と氷の花)は、出せるほうの行
         return hit[0] if hit else None
     used, typical_names = set(), []
     for n in text_names:
