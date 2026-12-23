@@ -1,7 +1,7 @@
 # 自分でできる観察(本人の決定 2026-12-23)。ikimonobiyori/solo_watch.py が読む。場所を決めないおすすめの質問に、季節に合うものを 1 つ添える。
 # 案は ChatGPT(2026-12-23)、根拠は公式ページを開いて確かめたものだけ(checked_on)。how は手順(こちらの提案)、fact は出典のページにある事実。
 # 夜の森と磯は入れない(観察会をすすめる)。足跡さがしは雪のあとに限るので入れていない。
-# window は案内する時期(MM-DD)。出典のページが冬の内容として書いているので 12 月から 2 月(仮)。
+# window は案内する時期(MM-DD)。冬の分は、出典のページが冬の内容として書いているので 12 月から 2 月(仮)。春の分は行ごとに理由を書く。
 schema: ikimono-solo-watch/1
 enabled: true
 routes: [plan]
@@ -54,3 +54,68 @@ items:
     publisher: 境川遊水地公園
     url: "https://www.kanagawa-park.or.jp/sakaigawa/nature.html"
     checked_on: "2026-12-23"
+  # 春(3〜5 月。2026-12-24 本人の依頼)。ツバメと木の芽吹きは、本文を確かめられた公式ページがまだ無いので入れていない。
+  - name: 地面に広がる葉さがし
+    how: 道ばたで、葉を地面に丸く広げた草を探し、葉の形を見くらべます
+    fact: 葉を地面に広げて冬を越した草は、春に種から芽を出す草より先に育つことができます
+    care: 草は抜かず、道の上から見てください
+    window: {start: "03-01", end: "03-31", provisional: true}      # ページは春に先に育つと書くだけ。茎が伸びる前の 3 月に限る(仮)
+    publisher: 東京都公園協会
+    url: "https://www.tokyo-park.or.jp/special/tama/understand/column/201002.html"
+    checked_on: "2026-12-24"
+  - name: タンポポの花の裏くらべ
+    how: タンポポを見つけたら、しゃがんで横からのぞき、花の下の緑色の部分が反り返っているかを見くらべます
+    fact: 花の下の緑色の部分は、セイヨウタンポポでは反り返り、カントウタンポポでは反り返りません
+    care: 花は摘まず、草地を踏み荒らさないでください
+    window: {start: "03-01", end: "05-10", provisional: true}      # カントウタンポポの花は 1 月頃から 5 月上旬まで、4 月がピーク(出典のページ)
+    publisher: こどもの国
+    url: "https://kodomonokuni.org/blog/?p=420"
+    checked_on: "2026-12-24"
+  - name: ウグイスの声さがし
+    how: やぶや林のそばで立ち止まり、1分ほど耳をすまして、ホーホケキョの声がする方角を探します
+    fact: ホーホケキョとさえずるのは雄だけで、横浜自然観察の森では2月中旬から夏にかけて聞かれます
+    care: やぶに入らず、鳴き声の音を流さないでください
+    window: {start: "03-01", end: "05-31", provisional: true}      # 横浜自然観察の森で 2 月中旬から夏(出典のページ)
+    publisher: 横浜市
+    url: "https://www.city.yokohama.lg.jp/city-info/koho-kocho/koho/insatsubutsu/koyoko/shiban/kohoyokohamaplus/2024/202403.html"
+    checked_on: "2026-12-24"
+  - name: 春いちばんのチョウさがし
+    how: 日当たりのよい道ばたで立ち止まり、飛ぶチョウの色と大きさを見くらべます
+    fact: キタキチョウは3月ごろから見られ、ルリタテハは成虫のまま冬を越して春の早い時期から姿を見せます
+    care: 追いかけず、捕まえないでください
+    window: {start: "03-01", end: "04-30", provisional: true}      # キタキチョウは 3 月頃から。終わりは「春の早い時期」に合わせて 4 月まで(仮)
+    publisher: 神奈川県自然環境保全センター
+    url: "https://www.pref.kanagawa.jp/docs/f4y/01about/ikimono/insect_butterflies.html"
+    checked_on: "2026-12-24"
+  - name: 谷戸のカエルの声さがし
+    how: 昼間に、田んぼや池のそばの道で立ち止まり、カエルの声がするかを1分ほど聞きます
+    fact: シュレーゲルアオガエルは、神奈川県自然環境保全センターの自然観察園の谷戸では4月ごろから盛んに鳴きます
+    care: あぜや水ぎわに入らず、カエルや卵に触らないでください
+    window: {start: "04-01", end: "05-31", provisional: true}      # 4 月ごろから鳴き、5 月中旬ごろに卵塊(出典のページ)。5 月末までは仮
+    publisher: 神奈川県自然環境保全センター
+    url: "https://www.pref.kanagawa.jp/docs/f4y/01about/ikimono/amphibians.html"
+    checked_on: "2026-12-24"
+  - name: フジの花房くらべ
+    how: フジの花を見つけたら、花房の長さと、つるの巻き方を見くらべます
+    fact: ノダフジの花房は長さ20〜90cmにもなり、ヤマフジは花の穂が短く、つるの巻き方も違います
+    care: つるや花に触らず、道の上から見てください
+    window: {start: "04-20", end: "05-10", provisional: true}      # 見ごろは 4 月下旬〜5 月上旬(出典のページ)
+    publisher: 東京都公園協会
+    url: "https://www.tokyo-park.or.jp/special/migoro/spring.html"
+    checked_on: "2026-12-24"
+  - name: 葉っぱのゆりかごさがし
+    how: エゴノキなどの若葉を下から見上げ、小さく巻かれた葉がないか探します
+    fact: オトシブミの仲間には、エゴノキの葉を小さく巻き、その中に卵を産みつけるものがいます
+    care: 巻かれた葉は取らず、開かないでください
+    window: {start: "05-01", end: "05-31", provisional: true}      # 小峰公園で 2022-05-29 の記事。横浜の金沢動物園でも 5 月初めごろ(hama-midorinokyokai.or.jp の post-339)
+    publisher: 東京都公園協会
+    url: "https://www.tokyo-park.or.jp/park/komine/news/nature/2022/50430.html"
+    checked_on: "2026-12-24"
+  - name: 下向きの白い花さがし
+    how: 林のふちや公園で、枝の下側に並んで咲く白い花を、木の下から見上げます
+    fact: エゴノキは、初夏に下向きの白い花をたくさんつけます
+    care: 枝を引き寄せたり、花を摘んだりしないでください
+    window: {start: "05-01", end: "05-31", provisional: true}      # 見頃は 5 月(出典のページ)
+    publisher: 横浜市緑の協会
+    url: "https://www.hama-midorinokyokai.or.jp/park/plant/jidoyuen/post_68/"
+    checked_on: "2026-12-24"
