@@ -101,17 +101,19 @@ def _group_ok(text, a, b):
 
 
 def place_spans(text, c=None):
-    """文の中の地名(設定の place_name_re)の位置 [(始め, 終わり)]。"""
-    return [(m.start(), m.end()) for p in (c or cfg()).get("place_name_re") or [] for m in re.finditer(p, text or "")]
+    """文の中の地名(設定の place_name_re)と、種の漢字を含む別の語(other_word_re。「梅雨」)の位置 [(始め, 終わり)]。"""
+    c = c or cfg()
+    pats = [*(c.get("place_name_re") or []), *(c.get("other_word_re") or [])]
+    return [(m.start(), m.end()) for p in pats for m in re.finditer(p, text or "")]
 
 
 def in_place_name(text, a, b, c=None):
-    """text[a:b] の漢字 1 字の語が、地名の中の字か(「藤沢」の藤・「桜木町」の桜)。2 字以上の語・漢字でない語は常に False。"""
+    """text[a:b] の漢字 1 字の語が、地名や別の語の中の字か(「藤沢」の藤・「桜木町」の桜・「梅雨」の梅)。2 字以上の語・漢字でない語は常に False。"""
     return re.fullmatch(r"[一-龥]", text[a:b]) is not None and any(s <= a and b <= e for s, e in place_spans(text, c))
 
 
 def short_ok(text, a, b, c=None):
-    """text[a:b] の短いひらがなの語が、種の名前として読める位置か(前後の字・除く形)。漢字 1 字の語は、地名の中なら False。
+    """text[a:b] の短いひらがなの語が、種の名前として読める位置か(前後の字・除く形)。漢字 1 字の語は、地名・別の語(「梅雨」)の中なら False。
     それ以外の、短くない語・ひらがなでない語は常に True。"""
     c = c or cfg()
     if in_place_name(text, a, b, c):
