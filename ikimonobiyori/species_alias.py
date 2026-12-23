@@ -100,9 +100,22 @@ def _group_ok(text, a, b):
     return not (prev and re.match(r"[一-龥々]", prev)) and not (nxt and re.match(r"[一-龥々]", nxt))
 
 
+def place_spans(text, c=None):
+    """文の中の地名(設定の place_name_re)の位置 [(始め, 終わり)]。"""
+    return [(m.start(), m.end()) for p in (c or cfg()).get("place_name_re") or [] for m in re.finditer(p, text or "")]
+
+
+def in_place_name(text, a, b, c=None):
+    """text[a:b] の漢字 1 字の語が、地名の中の字か(「藤沢」の藤・「桜木町」の桜)。2 字以上の語・漢字でない語は常に False。"""
+    return re.fullmatch(r"[一-龥]", text[a:b]) is not None and any(s <= a and b <= e for s, e in place_spans(text, c))
+
+
 def short_ok(text, a, b, c=None):
-    """text[a:b] の短いひらがなの語が、種の名前として読める位置か(前後の字・除く形)。短くない語・ひらがなでない語は常に True。"""
+    """text[a:b] の短いひらがなの語が、種の名前として読める位置か(前後の字・除く形)。漢字 1 字の語は、地名の中なら False。
+    それ以外の、短くない語・ひらがなでない語は常に True。"""
     c = c or cfg()
+    if in_place_name(text, a, b, c):
+        return False
     g = c["short_guard"]
     w = text[a:b]
     if w in (g.get("katakana_prefix_words") or []) and b < len(text) and _KATA.match(text[b]):
