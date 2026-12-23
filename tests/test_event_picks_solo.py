@@ -12,7 +12,7 @@ from ikimonobiyori import solo_watch as SW
 
 NOW = datetime.fromisoformat("2026-12-23T12:00:00+09:00")
 Q = "今週末のおすすめを教えて"
-COND = {"route": "plan", "periods": [["2026-12-26", "2026-12-27"]], "subjects": ["flowers"]}
+COND = {"route": "plan", "periods": [["2026-12-26", "2026-12-27"]], "subjects": ["autumn_leaves", "flowers", "birds"]}
 
 
 def ledger(**kw):
@@ -41,6 +41,8 @@ class Events(unittest.TestCase):
 
     def test_only_open_questions(self):
         self.assertEqual(picks("埼玉のおすすめは?", region="埼玉")[0], [])
+        self.assertEqual(picks("今週末、野鳥を見るならどこ?", subjects=["birds"])[0], [])
+        self.assertEqual(picks("今週末、氷の花は見られる?")[0], [])
         self.assertEqual(picks(route="event")[0], [])
         self.assertEqual(picks(periods=[["2027-03-06", "2027-03-07"]])[0], [])
 

@@ -19,8 +19,13 @@ def applies(question, cond, c=None):
 
 
 def is_open(question, cond):
-    """場所・地域・種を決めない質問か。"""
+    """場所・地域・種・対象(花・紅葉・野鳥・氷の花)を決めない質問か。"""
+    from . import ask
+    from . import chance as CH
     from . import guide_materials as GM
+    subs = set(cond.get("subjects") or [])
+    if (subs and subs != set(ask.load_policy()["default_subjects"])) or CH.named(question):
+        return False
     return not (cond.get("region") or cond.get("area_names") or GM.question_towns(question) or GM.species_match_words(question))
 
 
