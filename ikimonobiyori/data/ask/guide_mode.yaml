@@ -923,3 +923,38 @@ page_tiers:                       # 2026-12-19 指示書 biyori-page-unify 2-2�
     more: "- ほかに: {names}"
     closed: "- 出さない(対象の日より前に終わる): {name} …「{text}」[{fact}]。答えの「## 注意」に理由を書く"
     hidden: "- 出さない(見頃を過ぎた・古い・見込みが分からない): {names}"
+
+# 条件がそろった日だけ見られる自然現象(本人の依頼 2026-12-23:「氷の花/シモバシラ/氷華のチャンスがあるときはオススメに出てきてほしい。
+# 『気温が十分に下がった場合』と注意付きでも構わない」)。ikimonobiyori/chance.py が読む。
+# 「チャンスがあるとき」= 対象の日が、名所の公式ページに書かれた例年の時期(places の window)に入るとき。気温の予報は使わず、注意の文を必ず添える。
+# window は原文の旬から(中旬 = 11日から20日、上旬 = 10日まで)。例年の時期の記載が公式ページに無い名所(野川公園など)は書かず、今年の記録があるときだけ出す。
+conditional_phenomena:
+  enabled: true
+  routes: [plan]
+  label: "{name}が見られる時期の名所(冷え込んだ朝だけ)"
+  seen_state: "{name}が見られた"
+  in_season_outlook: 見頃中の見込み
+  lines:
+    typical: "{place}: {name}は例年 {text}。{note}"
+  section:
+    heading: "## 条件がそろえば見られるもの(おすすめに入れる)"
+    lead: "対象の日が例年の時期に入っています。答えのおすすめに 1 か所以上を入れ、注意の文も必ず添えてください(その日に見られると言い切らない)。"
+    row: "- {name}: {places}([{facts}])。注意: {note}"
+  check:
+    chance_missing:
+      why: "{name}の時期なのに、答えに{name}が入っていない"
+      fix: "事実 {facts} から 1 か所以上を場所の一覧に入れ、「{note}」の注意を添える"
+    chance_note_missing:
+      why: "{name}を案内しているのに、冷え込みの条件の注意がない"
+      fix: "「{note}」の注意を、印({facts})を付けた文で添える"
+  items:
+    - name: 氷の花
+      words: [氷の花, シモバシラ, 氷華, 氷花]
+      subject: flowers
+      note: 気温が氷点下まで十分に下がった朝だけ見られます。雨や雪の日、風が強い日は見られません
+      note_words: [氷点下, 気温が十分に下がっ, 冷え込んだ朝]
+      note_source: {url: "https://takaovc.ces-net.jp/?page_id=753", publisher: 高尾ビジターセンター, checked_on: "2026-12-23"}
+      places:
+        - {name: 高尾山, prefecture: 東京都, city: 八王子市, text: "12月中旬〜2月(大きいものは1月上旬まで)", window: {start: "12-11", end: "02-29"}, publisher: 高尾ビジターセンター, url: "https://takaovc.ces-net.jp/?page_id=753", checked_on: "2026-12-23", provisional: true}
+        - {name: 神奈川県自然環境保全センター, prefecture: 神奈川県, city: 厚木市, text: "12月中旬〜1月上旬", window: {start: "12-11", end: "01-10"}, publisher: 神奈川県自然環境保全センター, url: "https://www.pref.kanagawa.jp/docs/f4y/01about/ikimono/winter_herbs.html", checked_on: "2026-12-23", provisional: true}
+        - {name: 秩父ミューズパーク, prefecture: 埼玉県, city: 秩父市, text: "12月中旬〜1月中旬(2016年のページの記載)", window: {start: "12-11", end: "01-20"}, publisher: 秩父ミューズパーク, url: "https://www.muse-park.com/eventpage/%E3%82%B7%E3%83%A2%E3%83%90%E3%82%B7%E3%83%A9%EF%BC%88%E6%A4%8D%E7%89%A9%EF%BC%89%E3%80%80%E6%B0%B7%E3%81%AE%E8%8A%B1%E3%81%8C%E5%92%B2%E3%81%8D%E3%81%BE%E3%81%97%E3%81%9F", checked_on: "2026-12-23", provisional: true}
