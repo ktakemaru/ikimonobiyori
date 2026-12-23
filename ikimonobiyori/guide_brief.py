@@ -1526,8 +1526,12 @@ def _target_months(cond, now):
 def _theme_words(question, subjects, c):
     """質問の語と対象 → テーマの語(カードを引く語)。
     段階80 E(提案1): 種の名前を含む別の語(芝桜・秋桜など。species_blob_exclude_re)は、質問の語として数えない(芝桜の質問で桜のテーマにしない)。"""
+    from . import species_alias as SA
     out = []
-    q = re.sub(c.get("species_blob_exclude_re") or r"(?!)", "", question or "")
+    q = question or ""
+    for a, b in SA.place_spans(q):                           # 地名の中の字(「桜木町」の桜)も数えない
+        q = q[:a] + " " * (b - a) + q[b:]
+    q = re.sub(c.get("species_blob_exclude_re") or r"(?!)", "", q)
     for t in c["card_themes"]:
         if t.get("subject") in (subjects or []) or any(w in q for w in t.get("question_words") or []):
             out += [w for w in t["words"] if w not in out]
@@ -3157,7 +3161,8 @@ def _card_question(question):
         for w in sorted(groups.get(n, {n}), key=len, reverse=True):   # 漢字・ひらがなの書き方をカタカナの名前に置き換える(「彼岸花」の「花」で花の一般の話を引かない)
             if w and w != k and w in q:
                 # 場所の名前の一部(「本埜白鳥の郷」「犀川白鳥湖」)は置き換えない: 前が漢字・カタカナの字か、後ろが場所の語のもの
-                q = re.sub(r"(?<![一-龥々ァ-ヶー])" + re.escape(w) + r"(?!の郷|湖|沼|橋|公苑|公園|池)", k, q)
+                q = re.sub(r"(?<![一-龥々ァ-ヶー])" + re.escape(w) + r"(?!の郷|湖|沼|橋|公苑|公園|池)",
+                           lambda m: m.group(0) if SA.in_place_name(m.string, m.start(), m.end()) else k, q)
                 break
     return q
 

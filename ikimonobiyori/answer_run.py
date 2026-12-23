@@ -23,6 +23,7 @@ from . import ask_verify as V
 from . import offers as OF
 from . import origins
 from . import sources as S
+from . import species_alias as SA
 from .paths import data_path
 
 STATUS_PASS, STATUS_DEGRADED, STATUS_BLOCKED = "PASS", "DEGRADED", "BLOCKED"
@@ -150,9 +151,9 @@ def resolve_topics(question, policy=None):
     subjects, guide_word = [], None
     rest = q
     for w in sorted(words, key=len, reverse=True):
-        if w not in rest:
+        if not any(not SA.in_place_name(rest, m.start(), m.end()) for m in re.finditer(re.escape(w), rest)):    # 「藤沢」の藤は数えない
             continue
-        rest = rest.replace(w, " ")
+        rest = re.sub(re.escape(w), lambda m: m.group(0) if SA.in_place_name(m.string, m.start(), m.end()) else " ", rest)
         v = words[w]
         themes = (v.get("themes") if isinstance(v, dict) else v) or []
         for t in themes:
