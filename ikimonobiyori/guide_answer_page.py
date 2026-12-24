@@ -13,7 +13,7 @@ from pathlib import Path
 
 from .park_page import esc, link, safe_url
 
-URL_RE = re.compile(r"https?://[^\s<>\"]+")
+URL_RE = re.compile(r"https?://[^\s<>\"、。，．（）「」『』【】〈〉《》]+")     # 2026-12-25: 全角の句読点・かっこで止まる(漢字の入った URL はそのまま)
 _HIRA = re.compile(r"[ぁ-ゖー]+")
 NL = chr(10)
 
@@ -738,7 +738,7 @@ def split_knowledge_sources(text, cited_cards):
     keep, know = [], []
     for ln in src:
         m = URL_RE.search(ln)
-        (know if m and m.group(0) in cited_cards else keep).append(ln)
+        (know if m and m.group(0)[:url_end(m.group(0))] in cited_cards else keep).append(ln)
     if not know:
         return text
     while keep and not keep[-1].strip():
@@ -789,6 +789,13 @@ def ensure_photos(names_themes, env=None, http_get=None, http_bytes=None):
     if total["requests"]:
         guide_photos._log_requests(total["requests"], "guide_answer_page")
     return total
+
+
+def without_page_offer(text):
+    """「写真つきのページにもできます。」の行を外す(もうページなので。今までの形の答えだけに付く)。"""
+    from . import offers as OF
+    drop = {o["text"] for o in OF.load()["offers"] if o["id"] == "photo_page"}
+    return "\n".join(ln for ln in (text or "").split("\n") if ln.strip() not in drop)
 
 
 def clean_text(text):
@@ -911,7 +918,7 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
         icon = PP.species_icon(row["taxon_id"], env) if row else None
         return ({**got[0], "image_type": icon[0]["image_type"]}, icon[1]) if icon else None
     allowed, card_urls = cited_urls(doc, env)
-    text = split_knowledge_sources(doc.get("text"), card_urls)    # 第4部: 知識カードの出典は「知識の出典」に分ける
+    text = split_knowledge_sources(without_page_offer(doc.get("text")), card_urls)    # 第4部: 知識カードの出典は「知識の出典」に分ける
     if pplan is not None:
         words = pplan["words"]
         named = pplan["named"]
@@ -1485,11 +1492,25 @@ def loose(s):
     return re.sub(r"\s+", "", s)
 
 
+def url_end(u):
+    """URL の終わりの位置: 対になる開きかっこの無い「)」の前まで(「…html)」の閉じかっこは文のもの。「File:A_(B).jpg」のかっこは URL のもの)。"""
+    depth = 0
+    for i, ch in enumerate(u):
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth < 0:
+                return i
+    return len(u)
+
+
 def linkify(escaped):
     """エスケープ済みの文の中の URL をリンクにする(http・https だけ)。"""
     def rep(m):
-        u = m.group(0).replace("&amp;", "&")
-        return link(u, u) if safe_url(u) else m.group(0)
+        n = url_end(m.group(0))
+        u, rest = m.group(0)[:n].replace("&amp;", "&"), m.group(0)[n:]
+        return link(u, u) + rest if safe_url(u) else m.group(0)
     return URL_RE.sub(rep, escaped)
 
 

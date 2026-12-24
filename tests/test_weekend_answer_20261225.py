@@ -162,5 +162,49 @@ class ClassVenue(unittest.TestCase):
         self.assertIn("小学生と保護者・要申込", mine[0]["content"])
 
 
+class RecordedCount(unittest.TestCase):
+    """1-6: 日付つきの公式の記録(38種)があるとき、「公式の最近の観察記録は確認できていません」を出さない。"""
+
+    def text(self, cur):
+        f = facts_doc({"birds": subj("birds", bird("試験の鳥公園", 9, cur, season_line="この時期に見られる鳥の記録は見つかっていません"))})
+        return SK.compose(f, AP.build(f, "birds"))
+
+    def test_the_note(self):
+        note = AP.load_policy()["birds_no_current"]["note"]
+        t = self.text(COUNT_CUR)
+        self.assertIn("38種(11/6時点", t)
+        self.assertNotIn(note, t)
+        plan = AP.build(facts_doc({"birds": subj("birds", bird("試験の鳥公園", 9, {**COUNT_CUR, "state_date": None}))}), "birds")
+        self.assertEqual([p.get("note") for p in plan["picks"]], [note])                    # 日付の無い記録だけなら、今までどおり断る
+
+
+class PageDetails(unittest.TestCase):
+    """1-6: ページの出典のリンクと、ページでは要らない案内。"""
+
+    def hrefs(self, s):
+        import re
+        from ikimonobiyori import guide_answer_page as GAP
+        out = GAP.linkify(s)
+        return re.findall(r'href="([^"]+)"', out), re.sub(r"<[^>]+>", "", out)
+
+    def test_the_link_stops_before_the_sentence(self):
+        s = "気象庁ホームページ(https://www.data.example.go.jp/sakura/ruinenchi.html)。平年の目安は、観測値をもとに計算"
+        self.assertEqual(self.hrefs(s), (["https://www.data.example.go.jp/sakura/ruinenchi.html"], s))
+        self.assertEqual(self.hrefs("https://a.example.jp/x。次の文")[0], ["https://a.example.jp/x"])
+        self.assertEqual(self.hrefs("https://a.example.jp/x)、次")[0], ["https://a.example.jp/x"])
+
+    def test_brackets_and_kanji_inside_a_url_are_kept(self):
+        u = "https://commons.example.org/wiki/File:Narcissus_(cape)_2.jpg"
+        self.assertEqual(self.hrefs(u)[0], [u])
+        self.assertEqual(self.hrefs("(" + u + ")")[0], [u])
+        k = "https://www.example.jp/tokyo/things-to-do/百花園-梅まつり"
+        self.assertEqual(self.hrefs(k)[0], [k])
+
+    def test_the_page_offer_is_not_on_the_page(self):
+        from ikimonobiyori import guide_answer_page as GAP, offers as OF
+        offer = next(o["text"] for o in OF.load()["offers"] if o["id"] == "photo_page")
+        self.assertEqual(GAP.without_page_offer("答えです。" + NL + NL + offer + NL), "答えです。" + NL + NL)
+
+
 if __name__ == "__main__":
     unittest.main()

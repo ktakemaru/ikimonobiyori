@@ -554,7 +554,7 @@ def build(facts_doc, subject, policy=None, overrides=None, refine=None):
                 it["same_area_as_pick"] = True
     if subject == "birds":                                   # 段階57 第4部: 記録のない公園を上位にしない。選ぶときは明記の文を添える
         chosen = sorted(chosen, key=lambda it: (not it["has_current"],) + key(it))
-        picks = [dict(it, rank=i + 1, **({} if it["has_state"] else {"note": pol["birds_no_current"]["note"]})) for i, it in enumerate(chosen)]
+        picks = [dict(it, rank=i + 1, **({} if it["has_state"] or it.get("dated_text") else {"note": pol["birds_no_current"]["note"]})) for i, it in enumerate(chosen)]   # 2026-12-25: 日付つきの公式の記録(「38種」など)があれば付けない
     elif region_mode:                                        # 段階74: 並びは節の順のまま。例年の時期だけの名所は「今年の情報は未確認」と明記
         picks = [dict(weaken(it, pol), rank=i + 1, **({"note": wv["note_kind"].format(kind=it["window_kind"]) if it.get("window_kind") else wv["note"]} if it.get("unconfirmed") else
                                                       ({} if it["has_state"] or it.get("dated_text") else {"note": pol["evidence"]["no_current_note"]})))
