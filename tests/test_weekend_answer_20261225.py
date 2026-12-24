@@ -285,5 +285,73 @@ class Trim(unittest.TestCase):
         self.assertIsNotNone(GV.try_trim(self.draft(), e, self.b, GB.cfg(), self.env))
 
 
+class SimplePage(unittest.TestCase):
+    """[仮] 1-3: 今までの形の答え(控え)をページにするとき。"""
+
+    def setUp(self):
+        from ikimonobiyori import guide_answer_page as GAP, page_tiers as PT
+        self.GAP = GAP
+        self.note = GAP.cfg()["simple"]["note"]
+        self.tmp = tempfile.TemporaryDirectory()
+        self.env = {"IKIMONOBIYORI_DATA_DIR": self.tmp.name}
+        self.b = {**G75.brief(), "origin": "東京"}
+        base = {"subject": "autumn_leaves", "basis": "current", "outlook": "見頃中の見込み", "current_state": "見頃", "current_date": "2026-11-09", "chosen": True}
+        self.b["candidates"] = [{**base, "rank": 1, "name": "試験の渓谷", "place_id": "t:1", "lat": 35.7, "lon": 139.2},
+                                {**base, "rank": 2, "name": "書いていない滝", "place_id": "t:2", "lat": 35.5, "lon": 139.0}]
+        self.b["fallback"]["text"] = "見頃に向かう場所を選びました。\n対象の日は11/14・11/15です。\n\n今回のおすすめ\n① 試験の渓谷(試験町) 約40km\n・今の状況は見頃(11/9時点、試験町観光協会)\n\n出典\nhttps://example.org/a\n\n写真つきのページにもできます。\n"
+        PT.assign(self.b)
+        GB.save(self.b, self.env)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def page(self, simple=True):
+        GV.remember_final(self.b["fallback"]["text"], self.b["question"], self.b["id"], G75.NOW, self.env, simple=simple)
+        r = self.GAP.make(self.GAP.load_last(G75.NOW, self.env), G75.NOW, self.env, fetch=False)
+        from pathlib import Path
+        return r, Path(r["path"]).read_text(encoding="utf-8")
+
+    def test_the_third_failure_is_remembered_as_simple(self):
+        for _ in range(3):
+            r = GV.run("試験の渓谷は今、落葉しています。[F099]" + G75.PLACES, self.b["id"], now=G75.NOW, env=self.env)
+        self.assertEqual(r["status"], "FALLBACK")
+        self.assertTrue(self.GAP.load_last(G75.NOW, self.env)["simple"])
+        GV.run("試験の渓谷は11/9時点で見頃です。[F001]" + G75.PLACES, self.b["id"], now=G75.NOW, env=self.env)
+        self.assertNotIn("simple", self.GAP.load_last(G75.NOW, self.env))
+
+    def test_the_note_is_under_the_conclusion_and_in_the_reply(self):
+        r, h = self.page()
+        self.assertTrue(r["check"]["ok"], r["check"])
+        self.assertLess(h.index("見頃に向かう場所を選びました。"), h.index(self.note))
+        self.assertLess(h.index(self.note), h.index("対象の日は"))
+        self.assertIn(self.GAP.cfg()["simple"]["stderr"], r["notes"])
+        t = self.GAP.page_reply(None, G75.NOW, self.env)
+        self.assertEqual(t.count(self.note), 1)
+        self.assertTrue(self.GAP.accepts_reply(t, G75.NOW, self.env))
+        self.assertNotIn("写真つきのページにもできます", h)
+        for w in ("控え", "検査", "照合"):
+            self.assertNotIn(w, h)
+            self.assertNotIn(w, t)
+
+    def test_the_radar_has_only_the_places_in_the_answer(self):
+        import re
+        _r, h = self.page()
+        self.assertEqual(re.findall(r'class="mk"[^>]*data-n="([^"]+)"', h), ["試験の渓谷"])
+        self.assertIn(".radar {", h)
+
+    def test_no_radar_when_the_numbers_do_not_pass(self):
+        import unittest.mock
+        with unittest.mock.patch("ikimonobiyori.page_tiers.radar_sources", return_value={}):
+            r, h = self.page()
+        self.assertNotIn('class="mk"', h)
+        self.assertIn(self.GAP.cfg()["simple"]["radar_dropped"], r["notes"])
+        self.assertTrue(r["check"]["ok"], r["check"])
+
+    def test_a_passed_answer_has_no_note(self):
+        r, h = self.page(simple=False)
+        self.assertNotIn(self.note, h)
+        self.assertNotIn(self.note, self.GAP.page_reply(None, G75.NOW, self.env))
+
+
 if __name__ == "__main__":
     unittest.main()

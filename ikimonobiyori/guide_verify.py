@@ -1378,7 +1378,7 @@ def last_guide_path(env=None):
     return data_path("logs/last_guide_answer.json", env)
 
 
-def remember_final(text, question, bid, now, env=None, full_text=None, sources_full=None, cited=None):
+def remember_final(text, question, bid, now, env=None, full_text=None, sources_full=None, cited=None, simple=False):
     """合格した最終の文を覚える(ask final-check と Stop フックが、この文と一致するときだけ受け入れる)。
     段階85 第2部: full_text は URL つきの出典の形(写真つきのページの材料)、sources_full は ask source-urls が出す URL つきの出典の行。"""
     from . import final_check as FC
@@ -1386,6 +1386,8 @@ def remember_final(text, question, bid, now, env=None, full_text=None, sources_f
     p = last_guide_path(env)
     p.parent.mkdir(parents=True, exist_ok=True)
     doc = {"saved_at": now.isoformat(), "brief": bid, "question": question, "text": text}
+    if simple:                                           # [仮] 2026-12-25: 今までの形の答え(ask page が「簡易版」と書くため)
+        doc["simple"] = True
     if full_text:
         doc["full_text"] = full_text
     if sources_full is not None:
@@ -1487,7 +1489,7 @@ def run(draft, bid, *, now, env=None):
         if good:                                         # 段階85 第2部: 写真つきのページと ask source-urls には URL つきの出典
             remember_final(text, brief.get("question"), bid, now, env, full_text=r["final"], sources_full=r["sources_full"], cited=r["cited"])
         else:
-            remember_final(text, brief.get("question"), bid, now, env)
+            remember_final(text, brief.get("question"), bid, now, env, simple=True)
     if good:                                             # 段階78 第5部: 足りなかったことの記録
         try:
             from . import gaps as GP
