@@ -855,7 +855,16 @@ def capped_records(recs, OC):
     spread = _v(OC.get("spread_prefectures")) or []
     take, n = set(), {}
     seen = set()
-    for i, r in enumerate(recs):                           # 2026-12-25: 決めた対象(野鳥)は、先に都県ごとに 1 件(1 つの県の記録で枠が埋まらないように)
+
+    def near(i):
+        from . import guide_brief as GB
+        r = recs[i]
+        zero = bool(OC.get("spread_last_re") and re.search(OC["spread_last_re"], r.get("state") or ""))
+        pref = _pref_of(r)
+        groups = GB.cfg().get("region_groups") or []
+        return zero, next((k for k, g in enumerate(groups) if pref in g["prefectures"]), len(groups)), i
+    for i in sorted(range(len(recs)), key=near) if spread else []:   # 2026-12-25: 決めた対象(野鳥)は、先に都県ごとに 1 件(1 つの県の記録で枠が埋まらないように)。近い地域から
+        r = recs[i]
         sj = r.get("subject")
         k = (sj, _pref_of(r)) if sj in spread else None
         if k and k[1] and k not in seen and len(take) < total and n.get(sj, 0) < int(share.get(sj, 0)):

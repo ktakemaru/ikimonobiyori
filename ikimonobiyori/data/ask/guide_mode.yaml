@@ -868,6 +868,8 @@ current_status:
     # 2026-12-25(本人の指示書 2-2): 対象ごとの件数を取るとき、先に都県ごとに 1 件ずつ(新しい順)取る対象。12/25 の資料で、野鳥の 6 件を長野の白鳥 3 件などが埋め、
     # 本埜白鳥の郷(千葉県・12/16 の 278 羽)が外れた。件数の上限は変えない
     spread_prefectures: {value: [birds], source: "本人の指示書 2026-12-25 の 2-2(季節の鳥の新しい公式の記録が資料に入ること)", provisional: true}
+    # 都県ごとに 1 件を取る順: 「0羽」だけの記録(見られない記録)は後ろ → 出発地に近い地域の組(region_groups の並び。近い順)→ 新しい順
+    spread_last_re: '(?<![0-9０-９,，.])[0０]\s*羽'
     max_searches: {value: 8, source: "指示書 open-question-breadth 1-3(1 問あたり検索 8 回の初期値。第 5 部の試しで見直す)", provisional: true}
     max_pages: {value: 16, source: "指示書 open-question-breadth 1-3(1 問あたりページの取得 16 回の初期値。第 5 部の試しで見直す)", provisional: true}
     target_confirmed: {value: 3, source: "指示書 open-question-breadth 5-2(今年の現況を公式で確かめた場所が 3 か所以上。2026-11-28 の試し 1 問目は検索 2 回・取得 3 回で止まった)", provisional: true}

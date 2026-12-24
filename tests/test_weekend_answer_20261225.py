@@ -408,6 +408,10 @@ class StaleRecords(unittest.TestCase):
                 row("autumn_leaves", "寺1", "神奈川県"), row("autumn_leaves", "寺2", "神奈川県"), row("autumn_leaves", "寺3", "東京都")]
         OC = {"max_known": 4, "max_known_by_subject": {"value": {"birds": 2, "autumn_leaves": 2}}, "spread_prefectures": {"value": ["birds"]}}
         self.assertEqual([r["_name"] for r in CS.capped_records(recs, OC)], ["長野の湖1", "千葉の田", "寺1", "寺2"])
+        OC["spread_last_re"] = CS.open_cfg()["spread_last_re"]                 # 「0羽」は後ろ・県が枠より多ければ近い地域から
+        recs = [{**row("birds", "茨城の池", "茨城県"), "state": "白鳥の飛来数 0羽"}, {**row("birds", "新潟の湖", "新潟県"), "state": "白鳥 5,300羽"},
+                {**row("birds", "長野の湖", "長野県"), "state": "白鳥 10羽"}, {**row("birds", "千葉の田", "千葉県"), "state": "白鳥 278羽"}]
+        self.assertEqual([r["_name"] for r in CS.capped_records(recs, {**OC, "max_known": 2})], ["長野の湖", "千葉の田"])
 
     def brief(self, q="今週末のおすすめ教えて"):
         with unittest.mock.patch.dict("os.environ", self.env):
