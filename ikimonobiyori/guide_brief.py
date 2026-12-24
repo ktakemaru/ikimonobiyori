@@ -2477,7 +2477,6 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
     mat, cards, sobs = _reserve_slots(mat, cards, sobs, question, cond, cands, months, now, env, c)   # 段階85 第4部 2: 観察記録と暦の枠
     _month_list_facts(F, question, cond, cands, now, env, c)   # 月別の花の一覧に名前が載るだけの記録(例年の時期にしない)
     _notice_facts(F, cands, now, env, c)                  # 今も有効な通行止め・閉鎖・復旧中の案内は、その場所を案内する答えに添える
-    refresh_pages = _refresh_targets(question, cond, cands, now, env, c, F.rows)   # 段階85 第1部: 資料に入る候補の、有効期間切れの現況のページ
     from . import current_status as CS
     cs_block = None
     if CS.on(c):                                          # 指示書 docs/current-status-instructions.md 第 2〜5 部: 聞かれた名所の今年の現況(場所ごと・出どころごと)
@@ -2507,6 +2506,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
             sp_names, sp_words = CS._open_species(question)
             targets = PS.attach(targets, cond, now, env, species_words=sp_words if sp_names else None,
                                 wide=scope == "wide", current_names=[r["name"] for r in cands if r.get("basis") == "current"])   # 本人の返事 3
+    refresh_pages = _refresh_targets(question, cond, cands, now, env, c, F.rows)   # 段階85 第1部: 資料に入る候補の、有効期間切れの現況のページ(2026-12-25: 開いた質問で足した場所も入るように、足したあとで選ぶ)
     add_missing_place_fields(cands, c)                    # あとから足した候補にも、ID・座標の欄を(2026-12-17)
     fill_missing_distances(cands, cond.get("origin"), c)  # 写した座標があるのに距離が無い候補の距離を出す(2026-12-18 L3)
     lower_past_leaves(cands, cond, now, c)                # 時期を過ぎた紅葉を、外さずに並びのうしろへ(先の期間 2026-12-16 夜、近い期間 2026-12-17 夜)

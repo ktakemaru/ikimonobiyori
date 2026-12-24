@@ -2,6 +2,7 @@
 import json
 import tempfile
 import unittest
+import unittest.mock
 
 import helpers as H  # noqa: F401  (通信禁止)
 
@@ -351,6 +352,99 @@ class SimplePage(unittest.TestCase):
         r, h = self.page(simple=False)
         self.assertNotIn(self.note, h)
         self.assertNotIn(self.note, self.GAP.page_reply(None, G75.NOW, self.env))
+
+
+class StaleRecords(unittest.TestCase):
+    """第2部: 古い記録のまま答えた件(読み直しの順番・野鳥の枠・同じページの古い記録・新しい記事)。場所の名前は例。"""
+    KAMAKURA = "https://www.trip-kamakura.com/advertisement/detail.php?id=158"
+
+    def setUp(self):
+        from datetime import datetime, timedelta, timezone
+        self.now = datetime(2026, 12, 25, 7, 20, tzinfo=timezone(timedelta(hours=9)))
+        self.tmp = tempfile.TemporaryDirectory()
+        self.env = {"IKIMONOBIYORI_DATA_DIR": self.tmp.name}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def rec(self, subject, name, day, url, state="試験の状態は見頃", read="2026-12-20", **kw):
+        from datetime import datetime
+        from ikimonobiyori import observations as O
+        r = O.record([{"subject": subject, "name": name, "state": state, "state_date": day, "url": url, "publisher": "試験の発行元", "source_class": "official",
+                       "basis": "page", **kw}], now=datetime.fromisoformat(read + "T08:00:00+09:00"), env=self.env)
+        self.assertFalse(r["rejected"], r["rejected"])
+
+    def targets(self, cands, **kw):
+        from ikimonobiyori import brief_refresh as BR
+        return BR.targets("試験の質問", cands, now=self.now, env=self.env, **{"max_pages": 50, **kw})
+
+    def test_a_page_is_linked_by_its_own_records_and_counted_once(self):
+        """台帳の covers に名前が無くても、そのページから記録した場所なら読み直す。多くの場所があっても 1 ページ。"""
+        cands = [{"name": "浄智寺", "subject": "autumn_leaves", "rank": 1, "chosen": True}, {"name": "円覚寺", "subject": "autumn_leaves", "rank": 2}]
+        self.assertEqual([x for x in self.targets(cands[:1]) if x["url"] == self.KAMAKURA], [])
+        for n, d in (("浄智寺", "2026-12-03"), ("円覚寺", "2026-12-04")):
+            self.rec("autumn_leaves", n, d, self.KAMAKURA)
+        got = [x for x in self.targets(cands) if x["url"] == self.KAMAKURA]
+        self.assertEqual([x["name"] for x in got], ["浄智寺"])
+
+    def test_chosen_places_with_old_records_come_first(self):
+        base = [{"name": "花菜ガーデン", "subject": "flowers", "rank": 1}, {"name": "県立相模原公園", "subject": "flowers", "rank": 2},
+                {"name": "浄智寺", "subject": "autumn_leaves", "rank": 9, "chosen": True}]
+        self.rec("autumn_leaves", "浄智寺", "2026-12-03", self.KAMAKURA)
+        self.assertEqual(self.targets(base, max_pages=1)[0]["url"], self.KAMAKURA)                 # 順位が後ろでも、選んだ場所の古い記録が先
+        self.assertEqual(self.targets(base, max_pages=1, asked_names=["花菜ガーデン"])[0]["name"], "花菜ガーデン")   # 名前を挙げた場所は今までどおり最初
+        rows = [{"name": n, "subject": "flowers", "rank": i, "basis": "current", "current_state": "見頃", "current_date": d}
+                for i, (n, d) in enumerate((("花菜ガーデン", "2026-12-19"), ("県立相模原公園", "2026-12-10")), 1)]
+        from ikimonobiyori import brief_refresh as BR
+        for r in rows:
+            self.rec("flowers", r["name"], r["current_date"], BR.pages_for([r["name"]], "flowers")[0]["url"])
+        got = [x["name"] for x in self.targets(rows) if x["current_date"]]
+        self.assertEqual(got, ["県立相模原公園", "花菜ガーデン"])                                  # 同じ段なら記録の古い順
+
+    def test_birds_take_one_slot_per_prefecture_first(self):
+        from ikimonobiyori import current_status as CS
+        row = lambda sj, n, p: {"subject": sj, "_name": n, "_pref": p}  # noqa: E731
+        recs = [row("birds", "長野の湖1", "長野県"), row("birds", "長野の湖2", "長野県"), row("birds", "長野の湖3", "長野県"), row("birds", "千葉の田", "千葉県"),
+                row("autumn_leaves", "寺1", "神奈川県"), row("autumn_leaves", "寺2", "神奈川県"), row("autumn_leaves", "寺3", "東京都")]
+        OC = {"max_known": 4, "max_known_by_subject": {"value": {"birds": 2, "autumn_leaves": 2}}, "spread_prefectures": {"value": ["birds"]}}
+        self.assertEqual([r["_name"] for r in CS.capped_records(recs, OC)], ["長野の湖1", "千葉の田", "寺1", "寺2"])
+
+    def brief(self, q="今週末のおすすめ教えて"):
+        with unittest.mock.patch.dict("os.environ", self.env):
+            return GB.build(q, now=self.now)
+
+    def test_the_swans_near_home_are_in_the_open_brief(self):
+        url = "https://motono-e.inzai.ed.jp/hakucho"
+        self.rec("birds", "本埜白鳥の郷", "2026-12-06", url, "白鳥の飛来数が200羽目前", read="2026-12-15", city="印西市", prefecture="千葉県")
+        self.rec("birds", "本埜白鳥の郷", "2026-12-16", url, "白鳥の飛来数が278羽", read="2026-12-17", city="印西市", prefecture="千葉県")
+        for i in range(8):                                                     # 1 つの県の新しい記録が、野鳥の枠より多い
+            self.rec("birds", f"試験の湖{i}", "2026-12-22", "https://www.city.azumino.nagano.jp/x%d" % i, "白鳥が20羽", read="2026-12-23", city="安曇野市", prefecture="長野県")
+        d = self.brief()
+        o = d["current_status"]["open"]
+        self.assertEqual([k["state_date"] for k in o["known"] if k["name"] == "本埜白鳥の郷"], ["2026-12-16"])
+        self.assertNotIn("本埜白鳥の郷", [k["name"] for k in o["earlier"]])
+        self.assertIn(url, [p["url"] for p in d["refresh_pages"]])             # あとから足した場所のページも読み直す
+        self.assertLessEqual(len(d["refresh_pages"]), 5)
+
+    def test_an_older_record_of_the_same_page_is_not_shown_as_earlier(self):
+        """上限で外れても、同じページに新しい記録があれば「少し前の様子」に古い記録を出さない。"""
+        from ikimonobiyori import current_status as CS
+        self.rec("birds", "本埜白鳥の郷", "2026-12-06", "https://motono-e.inzai.ed.jp/hakucho", "白鳥の飛来数が200羽目前", read="2026-12-15")
+        self.rec("birds", "本埜白鳥の郷", "2026-12-16", "https://motono-e.inzai.ed.jp/hakucho", "白鳥の飛来数が278羽", read="2026-12-17")
+        with unittest.mock.patch.object(CS, "capped_records", lambda recs, OC: []):
+            o = self.brief()["current_status"]["open"]
+        self.assertNotIn("本埜白鳥の郷", [k["name"] for k in o["known"] + o["earlier"]])
+
+    def test_a_new_post_counts_as_changed(self):
+        from ikimonobiyori import auto_refresh as AU
+        recs = [{"state": "白鳥が一気に278羽に", "state_date": "2026-12-16"}]
+        old = "一気に278羽に！\n2026年12月16日 13時00分\n白鳥が一気に278羽に"
+        self.assertEqual(AU.new_posts(old, recs, "2026-12-17T03:59:48+09:00", self.now), [])
+        new = "新しい記事\n2026年12月24日 08時00分\n本文\n" + old
+        self.assertEqual(AU.new_posts(new, recs, "2026-12-17T03:59:48+09:00", self.now), ["2026-12-24"])
+        self.assertEqual(AU.new_posts(new, recs, "2026-12-25T07:00:00+09:00", self.now), [])         # 読んだあとに増えていない
+        self.assertEqual(AU.new_posts("浄智寺\n12月23日撮影", recs, "2026-12-19T10:00:00+09:00", self.now), ["2026-12-23"])
+        self.assertEqual(AU.new_posts("12月31日撮影 / 12月26日に催し", recs, "2026-12-19T10:00:00+09:00", self.now), [])   # 先の日付は去年・催しの日付は数えない
 
 
 if __name__ == "__main__":

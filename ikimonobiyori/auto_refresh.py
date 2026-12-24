@@ -105,6 +105,31 @@ def unchanged(text, records):
     return True
 
 
+def new_posts(text, records, last_read, now):
+    """前に読んだあとに増えた記事・写真の日付(投稿の日時の行と「12月23日撮影」。12/25: 前の文がページに残っていても、新しい記事があれば変わったとみる)。
+    最後に記録した状態の日付より新しく、最後に読んだ日より前ではないものだけ。年の書かれない日付は、今日より先なら去年。"""
+    from datetime import date
+    from . import observations as O
+    known = max((str(O.state_date_of(r))[:10] for r in records if O.state_date_of(r)), default="")
+    since = str(last_read or "")[:10]
+    if not since:
+        return []
+    out = set()
+    for line in text.split(NL):
+        m = _POST_LINE.fullmatch(line)
+        got = [tuple(int(x) for x in m.groups())] if m else [(now.year, int(a), int(b)) for a, b in _PHOTO_DAY.findall(line)]
+        for y, mo, d in got:
+            try:
+                day = date(y, mo, d)
+                if not m and day > now.date():
+                    day = date(y - 1, mo, d)
+            except ValueError:
+                continue
+            if known < day.isoformat() <= now.date().isoformat() and day.isoformat() >= since:
+                out.add(day.isoformat())
+    return sorted(out)
+
+
 _A_RE = re.compile(r"<a\s[^>]*href=[\"']([^\"'#]+)[\"'][^>]*>(.*?)</a>", re.I | re.S)
 
 
@@ -189,6 +214,10 @@ def with_alt(text, html):
 
 # ブログの一覧の、投稿の日時だけの行(「2026年12月7日 08時00分」)。題はその 1 つ上の行
 _POST_LINE = re.compile(r"\s*(\d{4})年(\d{1,2})月(\d{1,2})日[ \t\u3000]+\d{1,2}[時:]\d{2}分?\s*")
+
+
+# 写真ごとの撮影日(鎌倉市観光協会「12月23日撮影」)
+_PHOTO_DAY = re.compile(r"(\d{1,2})月(\d{1,2})日\s*撮影")
 
 
 def mark_posts(text):
@@ -309,7 +338,8 @@ def run(targets, *, now, env=None, http_get=None, clock=time.monotonic, sleep=ti
                     out["pages"].append({**row, "result": "changed", "detail": "前回の記録の状態の語か日付がページにない", "text_path": str(tp)})
                     continue                             # 読んだ時刻は残さない(記録するまで、次の質問でも読み直す)
                 recs = _latest_records(t.get("subject"), url, env)
-                if unchanged(text, recs):
+                fresh = new_posts(text, recs, t.get("last_read"), now)
+                if unchanged(text, recs) and not fresh:
                     O.record(_resubmit(recs), env=env, now=now)
                     out["pages"].append({**row, "result": "unchanged", "detail": f"記録 {len(recs)} 件の原文がそのまま"})
                     notes.append({"url": url, "ok": True, "kind": t.get("kind"), "reason": "auto_refresh_unchanged"})
@@ -317,7 +347,7 @@ def run(targets, *, now, env=None, http_get=None, clock=time.monotonic, sleep=ti
                 tp = _text_path(url, env)
                 tp.parent.mkdir(parents=True, exist_ok=True)
                 tp.write_text(mark_posts(text)[: _v(C["max_text_chars"])], encoding="utf-8")
-                out["pages"].append({**row, "result": "changed", "detail": "前回の記録の原文がページにない", "text_path": str(tp),
+                out["pages"].append({**row, "result": "changed", "detail": f"前に読んだあとの日付({fresh[-1]})がある" if fresh else "前回の記録の原文がページにない", "text_path": str(tp),
                                      **({"alt_text": True} if alt_page else {})})
             except Exception as ex:                       # 通信の失敗・上限は、古い記録のまま続ける
                 out["pages"].append({**row, "result": "failed", "detail": f"{type(ex).__name__}"})

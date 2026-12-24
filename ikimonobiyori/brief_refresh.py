@@ -5,7 +5,9 @@
 status_sources にだけ書いたページは読まれなかった(2026-11-28)。
 - 期限切れの判定はページごと(候補の今の現況を読んだばかりでも、ほかのページが古ければ読む)。
 - 資料の経路(facts.json の有無)や、候補が「避ける」側かどうかに関係なく、資料の候補すべてを見る。
-- 上限(max_pages)の枠は、質問が名前を挙げた場所 → 聞かれた花・種に合うページ → 候補の順、の順で使う。
+- 上限(max_pages)の枠は、質問が名前を挙げた場所 → 聞かれた花・種に合うページ → おすすめに選ばれそうな場所(選んだ場所 → ページに出せる場所 → そのほか)→
+  その場所の記録が古い順 → 候補の順、の順で使う(2026-12-25)。1 つのページに多くの場所があるもの(鎌倉市観光協会)は 1 ページと数える。
+- covers に名前が無い場所でも、その承認済みのページから記録したことがあれば結ぶ(同じ。浄智寺の記録は鎌倉市観光協会のページのもの)。
 今までの形の答え(ask answer)の読み直し(answer_plan.refresh_targets)は変えない。"""
 import json
 from datetime import date
@@ -90,6 +92,31 @@ def reachable_urls():
     return out
 
 
+def _recorded_pages(ledger, env=None):
+    """台帳のページ(比べる形の URL)→ そのページから記録した名所の {名前の鍵: いちばん新しい状態の日付 か None}。"""
+    from . import auto_refresh as AU
+    from . import observations as O
+    urls = {AU.url_key(s["url"]) for s in ledger}
+    out = {}
+    for subject in CANDIDATE_SUBJECTS:
+        for r in O.read_records(subject, env):
+            k = AU.url_key(r.get("url") or "")
+            if k not in urls or not r.get("name"):
+                continue
+            d, row = O.state_date_of(r), out.setdefault(k, {})
+            n = O._key(r["name"])
+            row[n] = max(str(d)[:10] if d else "", row.get(n) or "") or None
+    return out
+
+
+def _likely(r, day, P):
+    """おすすめに選ばれそうな順: 0 選んだ場所 / 1 ページに出せる場所(今年・例年の段)/ 2 そのほか。"""
+    from . import page_tiers as PT
+    if r.get("chosen"):
+        return 0
+    return 1 if PT.tier_of(r, [], day, P)[0] in PT.TIERS else 2
+
+
 def _kind_rank(kinds, words):
     """聞かれた花・種との合い方: 0 合う(または種を聞いていない) / 1 ページの種類の記載がない / 2 合わない。"""
     if not words:
@@ -131,6 +158,9 @@ def targets(question, cands, *, now, env=None, asked_names=(), species_words=(),
         k = AU.url_key(u)
         if k not in reads or t > reads[k]:
             reads[k] = t
+    from . import page_tiers as PT
+    tiers = PT.policy()
+    recorded = _recorded_pages(ledger, env)
     asked = {O._key(n) for n in asked_names if n}
     order = sorted(range(len(cands)), key=lambda i: (cands[i].get("rank") if cands[i].get("rank") is not None else len(cands) + i, i))
     best = {}
@@ -139,7 +169,13 @@ def targets(question, cands, *, now, env=None, asked_names=(), species_words=(),
         names = [r.get("name"), *(r.get("merged_from") or [])]
         subject = r.get("subject") or (subjects[0] if len(subjects) == 1 else None)
         is_asked = any(O._key(n) in asked for n in names if n)
-        for src in pages_for(names, subject, index=index, ledger=ledger):
+        keys = {O._key(n) for n in names if n}
+        srcs = pages_for(names, subject, index=index, ledger=ledger)
+        have, allowed = {s["id"] for s in srcs}, SUBJECT_LEDGERS.get(subject)
+        srcs += [{**s, "kinds": list(s["flower_kinds"])} for s in ledger if s["id"] not in have and (allowed is None or s["ledger"] in allowed)
+                 and keys & set(recorded.get(AU.url_key(s["url"])) or ())]
+        likely = _likely(r, now.date(), tiers)
+        for src in srcs:
             rank = _kind_rank(src["kinds"], species_words)
             if subject is None and species_words and src["ledger"] == "autumn_leaves" and (rank or not src["kinds"]):
                 continue                              # 花・鳥を聞いた質問で、紅葉の台帳のページは読まない
@@ -151,7 +187,8 @@ def targets(question, cands, *, now, env=None, asked_names=(), species_words=(),
                 newer = -date.fromisoformat(src["approved_on"]).toordinal()
             except ValueError:
                 newer = 0
-            key = (0 if is_asked else 1, rank, pos, newer, src["url"])
+            mine = [d for n, d in (recorded.get(k) or {}).items() if n in keys and d]
+            key = (0 if is_asked else 1, rank, likely, max(mine) if mine else "9999", pos, newer, src["url"])   # 記録が古いものから(記録の無いものは後ろ)
             if k in best and best[k][0] <= key:
                 continue
             record_subject = RECORD_SUBJECT.get(src["ledger"], src["ledger"])
