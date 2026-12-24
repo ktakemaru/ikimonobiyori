@@ -312,6 +312,7 @@ official_pages:
   notice_words: [開園日, 開館日, 変更, 閉鎖, 通行止め, 規制, 休園, 休館, 工事]
   max_pages: 6
   notice_line: "{name}: {text}({md}時点の公式のお知らせ)"
+  notice_line_undated: "{name}: {text}(公式のお知らせ)"      # 2026-12-25: 日付の無いお知らせ(「(時点の公式のお知らせ)」と日付の抜けた形にしない)
   not_tried_phrases: [中身は読めていません, 公式ページを確認できていません]
   not_read_phrase: 公式ページを確認できていません
 
