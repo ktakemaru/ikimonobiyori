@@ -108,5 +108,59 @@ class VerifyRecord(unittest.TestCase):
         self.assertEqual((d / f"{self.b['id']}.draft-2.md").read_text(encoding="utf-8"), good)
 
 
+def bird(name, km, cur=None, **kw):
+    return {**spot(name, km, state=None, subject="birds", city="鳥町"), "typical": [], "typical_line": None, "current": cur, "current_unknown": False, **kw}
+
+
+CLASS_CUR = {"state": "状態不明", "state_raw": "", "state_date": None, "read_at": "2026-11-07T09:00:00+09:00", "publisher": "試験区", "display": None,
+             "url": "https://ward.example.org/kouza", "source_class": "official", "freshness": "very_stale", "age_days": 40, "symbol_only": True}
+CLASS_EVENT = {"name": "親子の野鳥観察会(小学生と保護者・要申込・10組)", "start": "2026-11-08", "end": "2026-11-08", "url": "https://ward.example.org/kouza",
+               "publisher": "試験区", "source_class": "official"}
+COUNT_CUR = {**CLASS_CUR, "state_raw": "2026年11月6日の公園 38種(カワセミ・ノスリ)", "display": "38種", "state_date": "2026-11-06", "publisher": "試験公園",
+             "url": "https://park.example.org/today", "freshness": "fresh", "age_days": 1, "symbol_only": False}
+
+
+class ClassVenue(unittest.TestCase):
+    """1-5: 講座の会場(根拠が行事と「状態不明」だけ)を、野鳥の名所として出さない。"""
+
+    def setUp(self):
+        self.venue = bird("試験川の広場", 10, CLASS_CUR, events=[CLASS_EVENT])
+        self.park = bird("試験の鳥公園", 9, COUNT_CUR, season_line="この時期に見られる鳥: 11/6の試験公園の観察の記録があります")
+        self.f = facts_doc({"birds": subj("birds", self.venue, self.park)})
+
+    def test_the_venue_is_not_picked_and_the_park_is(self):
+        plan = AP.build(self.f, "birds")
+        self.assertEqual([p["name"] for p in plan["picks"]], ["試験の鳥公園"])
+        row = next(r for r in plan["ranking"] if r["name"] == "試験川の広場")
+        self.assertEqual((row["where"], row["reason"]), ("not_adopted", "event_only"))
+
+    def test_a_place_with_any_other_ground_is_still_a_place(self):
+        for kw in ({"season_birds": [{"kind": "page", "text": "カワセミ"}]}, {"typical": [{"text": "冬"}]}, {"pages": [{"url": "https://park.example.org/"}]}):
+            self.assertFalse(AP.event_only({**self.venue, **kw}), kw)
+        self.assertFalse(AP.event_only({**self.venue, "current": COUNT_CUR}))
+        self.assertFalse(AP.event_only({**self.venue, "events": []}))
+        self.assertTrue(AP.event_only(self.venue))
+
+    def test_an_event_page_is_not_an_observation_record(self):
+        from ikimonobiyori import observations as O
+        pol = O.load_policy()
+        self.assertEqual(O.season_line({"current": CLASS_CUR}, pol), pol["birds"]["season_labels"]["unknown"])
+        self.assertIn("試験公園", O.season_line({"current": COUNT_CUR}, pol))
+
+    def test_the_event_stays_as_an_event_with_its_conditions_only(self):
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "facts.json").write_text(json.dumps(self.f, ensure_ascii=False), encoding="utf-8")
+            (Path(d) / "answer_plan.json").write_text(json.dumps(AP.build(self.f, "birds"), ensure_ascii=False), encoding="utf-8")
+            c = GB.cfg()
+            cands, picks, extra = GB._candidates(d, c)
+            self.assertEqual([r["name"] for r in cands], ["試験の鳥公園"])
+            F = GB._Facts(c, {})
+            GB._plan_facts(F, d, cands, picks, extra)
+        mine = [f for f in F.rows if f.get("place") == "試験川の広場"]
+        self.assertEqual([f["kind"] for f in mine], ["event"])
+        self.assertIn("小学生と保護者・要申込", mine[0]["content"])
+
+
 if __name__ == "__main__":
     unittest.main()

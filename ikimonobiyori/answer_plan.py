@@ -307,6 +307,22 @@ def has_this_year(c, year):
     return bool(c.get("park_birds")) and any(b.get("kind") == "recent" for b in c["park_birds"])
 
 
+def has_state_text(cur):
+    """現況の記録に、中身(原文・状態の日付)があるか。施設や行事だけを記録した行は、原文も日付も無い「状態不明」になる。"""
+    cur = cur or {}
+    return bool((cur.get("display") or cur.get("state_raw") or "").strip() or cur.get("state_date"))
+
+
+def event_only(c, pol=None):
+    """根拠が「行事」と「中身の無い状態不明の記録」だけの候補か(2026-12-25。講座の会場が野鳥の名所として出ていた)。
+    観察の記録・例年の時期・承認済みのページ・観察の集計・施設の発信・まつりのどれかがあれば、名所として扱う。"""
+    if not c.get("events") or has_state_record(c) or has_state_text(c.get("current")):
+        return False
+    if any(has_state_text(h) for h in c.get("history") or []):
+        return False
+    return not any(c.get(k) for k in ("typical", "typical_from_records", "season_birds", "park_birds", "inat", "pages", "vc_report", "festivals", "bird_area"))
+
+
 def score_candidate(c, dates, pol, subject=None):
     """1 候補の評価。点数・内訳・見込み・狙い・距離を返す(並べ替えと理由の記録に使う)。"""
     dates = [_d(x) for x in dates]
@@ -407,6 +423,7 @@ def build(facts_doc, subject, policy=None, overrides=None, refine=None):
                   "practical": [p["text"] for p in c.get("practical") or []][:1],
                   "festivals": [{"name": f["name"], "period_line": f.get("period_line"), "lightup_line": f.get("lightup_line")} for f in c.get("festivals") or []],
                   "window_kind": window_kind(c, dates[0])})
+        r["event_only"] = subject in ((pol.get("event_only") or {}).get("subjects") or []) and event_only(c)
         rows.append(r)
     for c in sub.get("avoid") or []:                                     # facts が「避けたほうがよい」に分けたもの(見頃過ぎ)
         r = score_candidate(dict(c, relation="after_peak", _origin=facts_doc.get("origin")), dates, pol, subject)
@@ -430,7 +447,9 @@ def build(facts_doc, subject, policy=None, overrides=None, refine=None):
     for r in rows:
         if r["name"] in status:
             continue
-        if r["outlook"] == "past":
+        if r.get("event_only"):
+            reject(r, "event_only")
+        elif r["outlook"] == "past":
             reject(r, "past_expected")
         elif r["distance_km"] is not None and r["distance_km"] > day_max:
             reject(r, "too_far")

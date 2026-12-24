@@ -1020,7 +1020,8 @@ class _Facts:
 def _candidate_facts(F, c_row, pick=None):
     name = c_row.get("name")
     cur = c_row.get("current") or {}
-    if cur.get("state") or cur.get("state_raw"):
+    from .answer_plan import has_state_record, has_state_text
+    if has_state_text(cur) or has_state_record(c_row):                # 2026-12-25: 原文も日付も無い「状態不明」(行事・施設だけの記録)を「今年の現況」にしない
         md = _md(cur.get("state_date"))
         from . import current_status as CS
         st = (cur.get("display") or cur.get("state_raw") or cur.get("state")) + CS.post_mark(cur)
@@ -1178,7 +1179,12 @@ def _plan_facts(F, work, cands, picks, extra):
             cur = cr.get("current") or {}
             if cur.get("publisher") and cur.get("url"):
                 known_pubs.setdefault(cur["publisher"], cur["url"])
-    for name in [r["name"] for r in cands] + list((extra or {}).get("no_this_year") or []):
+    names = [r["name"] for r in cands] + list((extra or {}).get("no_this_year") or [])
+    from . import answer_plan as AP
+    sjs = (AP.load_policy().get("event_only") or {}).get("subjects") or []      # 2026-12-25: 名所のおすすめから外した「行事の案内だけ」の場所も、行事の事実(対象者・申し込み)は残す
+    names += [cr["name"] for sj in sjs for cr in ((facts_doc.get("subjects") or {}).get(sj) or {}).get("candidates") or []
+              if cr["name"] not in names and AP.event_only(cr)]
+    for name in names:
         if name in by:
             _candidate_facts(F, by[name], picks.get(name))
     return known_pubs
@@ -2184,7 +2190,7 @@ def _candidates(workdir, c):
     pick_of = lambda name, sj: by_sj.get((sj, name)) or by_sj.get((None, name)) or (None if sj is not None else picks.get(name))  # noqa: E731
     rows, seen = [], {}
     for sj, rk, pk, _ny in parts:
-        top = [r for r in rk if isinstance(r, dict) and r.get("name")]
+        top = [r for r in rk if isinstance(r, dict) and r.get("name") and r.get("reason") != "event_only"]     # 2026-12-25: 行事の案内だけの場所は候補に入れない(行事の事実は残る)
         keep = top[: c["max_candidates"]] + [r for r in top[c["max_candidates"]:] if pick_of(r["name"], r.get("subject") or sj)]
         if not top:
             keep = [{"rank": i + 1, **x} for i, x in enumerate(x for x in pk if isinstance(x, dict) and x.get("name"))]

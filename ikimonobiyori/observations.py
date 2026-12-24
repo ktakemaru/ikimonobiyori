@@ -1607,7 +1607,7 @@ def season_line(f, policy):
         x = pg[0]
         return lab["page"].format(publisher=x.get("publisher") or "", text=x["text"])
     cur = f.get("current")
-    if cur:                                                      # 段階57 第4部: 観察の記録があるのに「見つかっていません」と書かない
+    if cur and ((cur.get("display") or cur.get("state_raw") or "").strip() or cur.get("state_date")):   # 段階57 第4部: 観察の記録があるのに「見つかっていません」と書かない。2026-12-25: 行事だけの記録(原文も日付も無い)は観察の記録ではない
         when = f"{_md(cur['state_date'])}の" if cur.get("state_date") else ""
         return lab["with_current"].format(when=when, publisher=cur.get("publisher") or "")
     return lab["unknown"]
