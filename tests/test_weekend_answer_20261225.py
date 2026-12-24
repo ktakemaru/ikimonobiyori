@@ -206,5 +206,84 @@ class PageDetails(unittest.TestCase):
         self.assertEqual(GAP.without_page_offer("答えです。" + NL + NL + offer + NL), "答えです。" + NL + NL)
 
 
+class Trim(unittest.TestCase):
+    """[仮] 1-2: 書き直しを使い切った不合格が行で直せる誤りだけなら、その行だけ外して新しい形で出す。"""
+    PLACES = ("試験の滝", "試験の沼", "試験の丘")
+    BAD = "- **試験の渓谷**(試験県) — 11/9時点で落葉しています。[F001]"             # state_mismatch・place_line_state_missing
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.env = {"IKIMONOBIYORI_DATA_DIR": self.tmp.name}
+        self.b = G75.brief()
+        for i, p in enumerate(self.PLACES):
+            self.b["candidates"].append({"rank": i + 2, "name": p, "chosen": True})
+            self.b["facts"].append(G75.fact(f"F10{i}", "current", f"{p}: 見頃(11/9時点、試験町観光協会)", observed="2026-11-09", place=p))
+        GB.save(self.b, self.env)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def draft(self, bad=None, places=PLACES, lead="今週末は、試験の滝がおすすめです。", extra=""):
+        rows = [f"- **{p}**(試験県) — 11/9時点で見頃です。[F10{self.PLACES.index(p)}]" for p in places]
+        return "\n".join([lead, "", "## 渓谷", bad or self.BAD, "", "## 紅葉", *rows, extra, "", "[場所]", "記録: " + "、".join(["試験の渓谷", *places]), "知識: なし", ""])
+
+    def third(self, draft):
+        for _ in range(2):
+            self.assertEqual(GV.run(draft, self.b["id"], now=G75.NOW, env=self.env)["status"], "FAIL")
+        return GV.run(draft, self.b["id"], now=G75.NOW, env=self.env)
+
+    def test_the_line_is_removed_and_the_rest_is_sent(self):
+        r = self.third(self.draft())
+        self.assertEqual(r["status"], GV.TRIMMED, GV.report(r))
+        self.assertNotIn("試験の渓谷", r["text"])
+        self.assertNotIn("## 渓谷", r["text"])                          # 空になった見出しも外す
+        for p in self.PLACES:
+            self.assertIn(p, r["text"])
+        self.assertEqual([t["place"] for t in r["trimmed"]], ["試験の渓谷"])
+        st = json.loads((GB.brief_dir(self.env) / f"{self.b['id']}.verify.json").read_text(encoding="utf-8"))["history"][-1]
+        self.assertEqual((st["status"], st["trimmed"][0]["place"]), (GV.TRIMMED, "試験の渓谷"))
+        doc = json.loads(GV.last_guide_path(self.env).read_text(encoding="utf-8"))
+        self.assertEqual(set(doc["cited"]), {"F100", "F101", "F102"})       # ページ・出典は合格と同じ道(外した事実は出典に残らない)
+        self.assertIn("full_text", doc)
+        self.assertTrue(GV.accepts(r["text"], now=G75.NOW, env=self.env))
+
+    def test_the_removed_place_is_not_left_in_the_lead(self):
+        r = self.third(self.draft(lead="今週末は、試験の渓谷と試験の滝がおすすめです。"))
+        self.assertEqual(r["status"], GV.TRIMMED, GV.report(r))
+        self.assertTrue(r["text"].startswith("今回は、試験の滝、試験の沼、試験の丘を紹介します。"), r["text"])
+        self.assertNotIn("試験の渓谷", r["text"])
+
+    def test_the_first_two_failures_are_still_sent_back(self):
+        self.assertEqual(GV.run(self.draft(), self.b["id"], now=G75.NOW, env=self.env)["status"], "FAIL")
+
+    def test_an_error_not_on_the_list_falls_back(self):
+        r = self.third(self.draft(extra="入園料は600円です。[F004]"))          # value_mismatch
+        self.assertEqual((r["status"], r["text"]), ("FALLBACK", "今の形の答え\n"))
+        r2 = GV.trim_draft(self.draft(), [{"code": "current_research_skipped", "line": 4, "sentence": self.BAD}], self.b)
+        self.assertIsNone(r2)
+
+    def test_too_few_places_falls_back(self):
+        r = self.third(self.draft(places=self.PLACES[:2]))
+        self.assertEqual(r["status"], "FALLBACK")
+
+    def test_safety_lines_are_never_removed(self):
+        bad = "- **試験の渓谷**(試験県) — 11/9時点で落葉しています。[F001] 11/1〜11/30は林道が通行止めです。[F005]"
+        self.assertEqual(self.third(self.draft(bad))["status"], "FALLBACK")
+        codes = set(GB.cfg()["trim"]["codes"])
+        self.assertFalse(codes & {"unmarked_closure", "closure_not_fact", "current_research_skipped", "event_pick_missing", "unread_sources_missing"})
+
+    def test_an_error_in_the_cautions_falls_back(self):
+        d = self.draft(bad="- **試験の渓谷**(試験県) — 11/9時点で見頃です。[F001]", extra="\n## 注意\n- 試験の沼は今、落葉しています。")
+        self.assertEqual(self.third(d)["status"], "FALLBACK")
+
+    def test_switching_off_restores_the_old_way(self):
+        c = json.loads(json.dumps(GB.cfg(), ensure_ascii=False))
+        c["trim"]["enabled"] = False
+        e = GV.check(self.draft(), self.b, env=self.env)["errors"]
+        self.assertTrue(e)
+        self.assertIsNone(GV.try_trim(self.draft(), e, self.b, c, self.env))
+        self.assertIsNotNone(GV.try_trim(self.draft(), e, self.b, GB.cfg(), self.env))
+
+
 if __name__ == "__main__":
     unittest.main()

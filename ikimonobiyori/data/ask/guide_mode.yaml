@@ -84,6 +84,16 @@ max_prev_facts: 40                # --prev で引き継ぐ事実の数
 
 rewrites:
   max: 2                          # 書き直しは 2 回まで(3 回目の不合格で今の ask answer の答え)
+# [仮] 2026-12-25(本人の指示書 1-2。返事待ち): 書き直しを使い切った不合格が「行で直せる種類」だけなら、誤りのある場所の行・文を外し、
+# もう一度すべての照合を通す。合格し、おすすめの場所が min_places か所以上残れば、それを答えにする(状態 PASS_TRIMMED)。それ以外は今までどおり今までの形の答え。
+# 安全・立ち入り・通行止め・調べていない(current_research_skipped)・必ず入れる節の抜けは、codes に入れない。enabled: false で今までの動き
+trim:
+  enabled: true
+  codes: [place_line_state_missing, place_line_no_evidence, unmarked_value, unmarked_now_state, state_mismatch]
+  min_places: {value: 3, source: "仮置き(本人の指示書 2026-12-25 の 1-2 の案。測って決めた値ではない)", provisional: true}
+  place_kinds: [current, typical, other]     # おすすめの場所と数える行の根拠の種類(行事・施設・安全だけの行は数えない。観察記録 [O…] は数える)
+  lead: "今回は、{names}を紹介します。"         # 最初の段落の文がすべて外れたときだけ、残った場所の名前から作る
+  lead_max_names: 3
 length:                           # 長さの目安(合否には使わない。結果に警告として出す)
   min: 400
   max: 900

@@ -1228,6 +1228,136 @@ def _state_path(bid, env=None):
     return GB.brief_dir(env) / f"{bid}.verify.json"
 
 
+# ---- [仮] 2026-12-25(指示書 1-2): 書き直しを使い切った軽い誤りは、その行だけ外す ----
+
+TRIMMED = "PASS_TRIMMED"
+
+
+def _bare(name):
+    return re.sub(r"[(（].*$", "", name or "").strip()
+
+
+def trim_draft(draft, errors, brief, c=None):
+    """誤りのある場所の行・文を外した下書き → {"draft", "removed": [{place, line, codes, text}], "places": [残った場所]} か None(行で直せない)。
+    外した場所をほかの文に書いてあれば、その文も外す(注意の節の文は外さない)。決まり(種類・か所数)は guide_mode.yaml の trim。"""
+    c = c or cfg()
+    T, P = c.get("trim") or {}, c.get("place_line") or {}
+    if not T.get("enabled") or not errors or any(e["code"] not in T["codes"] or not e.get("line") or not e.get("sentence") for e in errors):
+        return None
+    parsed = parse_draft(draft, c)
+    body = list(parsed["body"])
+    by = {r["id"]: r for r in (brief.get("facts") or []) + (brief.get("seasonal_obs") or [])}
+    line_re = re.compile(P["line_re"])
+    sents = {}
+    for s in sentences(body, c):
+        sents.setdefault(s["line"], []).append(s)
+    caution_at, caution = set(), False
+    for ln, line in enumerate(body, 1):
+        if line.lstrip().startswith("#"):
+            caution = GB.has_any(P.get("caution_heading_words") or [], line)
+        elif caution:
+            caution_at.add(ln)
+
+    def safe_to_drop(ss):                                      # 安全の案内(通行止め・規制など)の入った行・文は外さない
+        return not any(GB.has_any(c["closure_words"], s["clean"]) or any((by.get(i) or {}).get("kind") == "safety" for i in s["ids"]) for s in ss)
+    drop_lines, drop_sents, removed, names = set(), {}, [], []
+    for e in errors:
+        ln = e["line"]
+        line = body[ln - 1] if 0 < ln <= len(body) else ""
+        if ln in caution_at or line.lstrip().startswith("#") or ln not in sents:
+            return None
+        m = re.search(r"\*\*(.+?)\*\*", line) if line_re.match(line) else None
+        bad = sents[ln] if m or re.match(r"^\s*[-*・]", line) else [s for s in sents[ln] if s["clean"][:120] == e["sentence"]]
+        if not bad or not safe_to_drop(bad):
+            return None
+        if m or re.match(r"^\s*[-*・]", line):
+            drop_lines.add(ln)
+        else:
+            drop_sents.setdefault(ln, []).extend(s["text"] for s in bad)
+        name = m.group(1).strip() if m else None
+        if name and name not in names:
+            names.append(name)
+        row = next((r for r in removed if r["line"] == ln), None)
+        if row is None:
+            removed.append({"place": name, "line": ln, "codes": [e["code"]], "text": line.strip()[:120]})
+        elif e["code"] not in row["codes"]:
+            row["codes"].append(e["code"])
+    gone = {_bare(n) for n in names}
+    for ln, ss in sents.items():                               # 外した場所のことを書いたほかの文
+        if ln in drop_lines or ln in caution_at:
+            continue
+        hit = [s for s in ss if any(n in s["clean"] for n in gone) or any(_bare((by.get(i) or {}).get("place")) in gone for i in s["ids"])]
+        if not hit:
+            continue
+        if not safe_to_drop(hit):
+            return None
+        if re.match(r"^\s*[-*・]", body[ln - 1]):
+            drop_lines.add(ln)
+        else:
+            drop_sents.setdefault(ln, []).extend(s["text"] for s in hit)
+    out = []
+    for ln, line in enumerate(body, 1):
+        if ln in drop_lines:
+            continue
+        if ln in drop_sents:
+            left = [s["text"] for s in sents[ln] if s["text"] not in drop_sents[ln]]
+            if not left:
+                continue
+            line = " ".join(left)
+        out.append(line)
+    out = _without_empty_headings(out)
+    places = _trim_places(out, by, T, P)
+    first = next((l for l in out if l.strip()), "")
+    if first.lstrip().startswith("#") or not first:            # 最初の段落がなくなった: 残った場所の名前だけの文
+        if not places:
+            return None
+        out = [T["lead"].format(names="、".join(places[: T["lead_max_names"]])), ""] + out
+    d = c["draft"]
+    keep = lambda n: _bare(n) not in gone  # noqa: E731
+    know = [n + (f"({p}{'・' + ci if ci else ''})" if p else "") for n, p, ci in parsed["knowledge"] if keep(n)]
+    text = NL.join(out).rstrip(NL) + NL + NL + d["places_heading"] + NL + d["places_record"] + " " + ("、".join(n for n in parsed["record"] if keep(n)) or "なし") + NL \
+        + d["places_knowledge"] + " " + ("、".join(know) or "なし") + NL
+    return {"draft": text, "removed": removed, "places": places}
+
+
+def _without_empty_headings(lines):
+    """中身のなくなった見出しを外す(次の見出しか終わりまで、空行しかない見出し)。"""
+    out = []
+    for i, line in enumerate(lines):
+        if line.lstrip().startswith("#"):
+            rest = next((l for l in lines[i + 1:] if l.strip()), None)
+            if rest is None or rest.lstrip().startswith("#"):
+                continue
+        if not line.strip() and (not out or not out[-1].strip()):
+            continue
+        out.append(line)
+    return out
+
+
+def _trim_places(lines, by, T, P):
+    """残ったおすすめの場所(場所の行の名前。見られる根拠の印があるものだけ)。"""
+    line_re, mre = re.compile(P["line_re"]), re.compile(cfg()["draft"]["marker_re"])
+    out, caution = [], False
+    for line in lines:
+        if line.lstrip().startswith("#"):
+            caution = GB.has_any(P.get("caution_heading_words") or [], line)
+            continue
+        m = re.search(r"\*\*(.+?)\*\*", line) if line_re.match(line) and not caution else None
+        if m and m.group(1).strip() not in out and any(i.startswith("O") or (by.get(i) or {}).get("kind") in T["place_kinds"] for i in mre.findall(line)):
+            out.append(m.group(1).strip())
+    return out
+
+
+def try_trim(draft, errors, brief, c=None, env=None):
+    """外して、もう一度すべての照合を通す。合格し、場所が min_places 以上なら {"draft", "removed", "places", "check"}、でなければ None。"""
+    c = c or cfg()
+    got = trim_draft(draft, errors, brief, c)
+    if got is None or len(got["places"]) < c["trim"]["min_places"]["value"]:
+        return None
+    r = check(got["draft"], brief, c, env)
+    return {**got, "check": r} if r["ok"] else None
+
+
 def _draft_path(bid, attempt, env=None):
     return GB.brief_dir(env) / f"{bid}.draft-{attempt}.md"
 
@@ -1326,7 +1456,7 @@ def _log(row, env=None):
 
 
 def run(draft, bid, *, now, env=None):
-    """→ {status: PASS / FAIL / FALLBACK, text(PASS・FALLBACK は送る文), errors, attempt, rewrites}。"""
+    """→ {status: PASS / PASS_TRIMMED / FAIL / FALLBACK, text(FAIL のほかは送る文), errors, trimmed(外した行), attempt, rewrites}。"""
     c = cfg()
     brief = GB.load(bid, env)
     st = _attempts(bid, env)
@@ -1334,31 +1464,37 @@ def run(draft, bid, *, now, env=None):
     r = check(draft, brief, c, env)
     rewrites = st["attempts"] - 1
     not_yet = not_yet_warnings(draft, bid, c, env)        # 2026-12-11: 咲く前の場所の警告(合格・不合格は変えない)
-    if r["ok"]:
+    failed = r["errors"]
+    trimmed = try_trim(draft, failed, brief, c, env) if not r["ok"] and rewrites >= c["rewrites"]["max"] else None      # [仮] 2026-12-25: 行で直せる誤りだけなら、その行を外す
+    if trimmed:
+        r = trimmed["check"]
+        status, text = TRIMMED, r["final_chat"]
+    elif r["ok"]:
         status, text = "PASS", r["final_chat"]             # 段階85 第2部: URL つきの形(r["final"])はページと ask source-urls に
     elif rewrites >= c["rewrites"]["max"]:
         status, text = "FALLBACK", with_opening((brief.get("fallback") or {}).get("text") or "", brief)   # 返事 6: 今までの形の答えにも最初の文
     else:
         status, text = "FAIL", None
-    st["history"].append({"attempt": st["attempts"], "status": status, "errors": [e["code"] for e in r["errors"]],
-                          "details": error_details(r["errors"])})      # 2026-12-25: どの行のどの文が何で落ちたか(errors は今までどおり code の一覧)
+    st["history"].append({"attempt": st["attempts"], "status": status, "errors": [e["code"] for e in failed],
+                          "details": error_details(failed), **({"trimmed": trimmed["removed"]} if trimmed else {})})      # 2026-12-25: どの行のどの文が何で落ちたか(errors は今までどおり code の一覧)
     p = _state_path(bid, env)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
     _draft_path(bid, st["attempts"], env).write_text(draft or "", encoding="utf-8")      # その回の下書き(briefs/<id>.draft-<回>.md)
-    if status in ("PASS", "FALLBACK") and text:
+    good = status in ("PASS", TRIMMED)
+    if status != "FAIL" and text:
         (GB.brief_dir(env) / f"{bid}.final.txt").write_text(text, encoding="utf-8")
-        if status == "PASS":                             # 段階85 第2部: 写真つきのページと ask source-urls には URL つきの出典
+        if good:                                         # 段階85 第2部: 写真つきのページと ask source-urls には URL つきの出典
             remember_final(text, brief.get("question"), bid, now, env, full_text=r["final"], sources_full=r["sources_full"], cited=r["cited"])
         else:
             remember_final(text, brief.get("question"), bid, now, env)
-    if status == "PASS":                                 # 段階78 第5部: 足りなかったことの記録
+    if good:                                             # 段階78 第5部: 足りなかったことの記録
         try:
             from . import gaps as GP
             GP.append(text, brief, now, env)
         except (OSError, ValueError, KeyError):
             pass
-    if status == "PASS" and r["knowledge_places"]:
+    if good and r["knowledge_places"]:
         from . import unverified as U
         batch = [{"name": n, "prefecture": p_, **({"city": ci} if ci else {}), "theme": c["knowledge_places"]["theme_default"]}
                  for n, p_, ci in r["knowledge_places"] if p_]
@@ -1369,11 +1505,12 @@ def run(draft, bid, *, now, env=None):
     try:
         _log({"at": now.isoformat(), "kind": "guide", "form": "guide", "brief": bid, "question": (brief.get("question") or "")[:80],
               "result": status, "checked": r["checked"], "marked": r["marked"], "cited": len(r["cited"]), "rewrites": rewrites,
-              "failed": sorted({e["code"] for e in r["errors"]}),
+              "failed": sorted({e["code"] for e in failed}),
+              **({"trimmed": len(trimmed["removed"])} if trimmed else {}),
               **({"not_yet_warnings": len(not_yet)} if not_yet else {})}, env)   # 2026-12-11: 警告の回数(止めすぎがないかを見るため)
     except OSError:
         pass
-    return {"status": status, "text": text, "errors": r["errors"], "warnings": r["warnings"] + [w.replace("注意: ", "", 1) for w in not_yet],
+    return {"status": status, "text": text, "errors": failed, "trimmed": trimmed["removed"] if trimmed else [], "warnings": r["warnings"] + [w.replace("注意: ", "", 1) for w in not_yet],
             "attempt": st["attempts"], "rewrites": rewrites, "checked": r["checked"], "marked": r["marked"], "not_yet_warnings": not_yet}
 
 
