@@ -1,10 +1,13 @@
 """指示書 biyori-auto-instructions-20261225 の第1部: 週末のおすすめが「控えの答え」になった件の直し。通信しない。合成データ・一時フォルダだけ。"""
+import json
+import tempfile
 import unittest
 
 import helpers as H  # noqa: F401  (通信禁止)
 
 from ikimonobiyori import answer_gates as AG, answer_plan as AP, answer_run as AR
-from ikimonobiyori import ask_verify as V, official_pages as OP, skeleton as SK
+from ikimonobiyori import ask_verify as V, guide_brief as GB, guide_verify as GV, official_pages as OP, skeleton as SK
+import test_stage75_guide as G75
 from test_stage63a import facts_doc, spot, subj
 
 NL = "\n"
@@ -74,6 +77,35 @@ class NoticeWords(unittest.TestCase):
         codes = lambda t: [e["code"] for e in V.check(t, f)["answer_errors"]]  # noqa: E731
         self.assertNotIn("festival_mixed_with_state", codes(head + "試験の花園: まつり期間中は開園時点から混みます(公式のお知らせ)" + NL))
         self.assertIn("festival_mixed_with_state", codes(head + "試験の花園: まつり期間中は開園時点から混みます" + NL))
+
+
+class VerifyRecord(unittest.TestCase):
+    """1-4: 不合格の中身(どの行のどの文が何で落ちたか)と、その回の下書きを残す。"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.env = {"IKIMONOBIYORI_DATA_DIR": self.tmp.name}
+        self.b = G75.brief()
+        GB.save(self.b, self.env)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_details_and_drafts_are_kept(self):
+        bad = "秋の話です。\n試験の渓谷は11/9時点で見頃です。" + G75.PLACES
+        good = "試験の渓谷は11/9時点で見頃です。[F001]" + G75.PLACES
+        GV.run(bad, self.b["id"], now=G75.NOW, env=self.env)
+        GV.run(good, self.b["id"], now=G75.NOW, env=self.env)
+        d = GB.brief_dir(self.env)
+        st = json.loads((d / f"{self.b['id']}.verify.json").read_text(encoding="utf-8"))
+        h = st["history"][0]
+        self.assertEqual(h["errors"], [x["code"] for x in h["details"]])       # 今ある読み手の形(code の一覧)は変えない
+        x = next(x for x in h["details"] if x["code"] == "unmarked_now_state")
+        self.assertEqual((x["line"], x["sentence"]), (2, "試験の渓谷は11/9時点で見頃です。"))
+        self.assertTrue(x["detail"])
+        self.assertEqual(st["history"][1]["details"], [])
+        self.assertEqual((d / f"{self.b['id']}.draft-1.md").read_text(encoding="utf-8"), bad)
+        self.assertEqual((d / f"{self.b['id']}.draft-2.md").read_text(encoding="utf-8"), good)
 
 
 if __name__ == "__main__":

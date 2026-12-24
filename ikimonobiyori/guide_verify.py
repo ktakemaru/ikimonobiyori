@@ -1228,6 +1228,15 @@ def _state_path(bid, env=None):
     return GB.brief_dir(env) / f"{bid}.verify.json"
 
 
+def _draft_path(bid, attempt, env=None):
+    return GB.brief_dir(env) / f"{bid}.draft-{attempt}.md"
+
+
+def error_details(errors):
+    """照合の誤り → 記録に残す形 [{code, line, sentence, detail}](直し方 fix は決まった文なので残さない)。"""
+    return [{"code": e["code"], "line": e.get("line") or 0, "sentence": e.get("sentence") or "", "detail": e.get("detail") or ""} for e in errors]
+
+
 def _attempts(bid, env=None):
     try:
         return json.loads(_state_path(bid, env).read_text(encoding="utf-8"))
@@ -1331,10 +1340,12 @@ def run(draft, bid, *, now, env=None):
         status, text = "FALLBACK", with_opening((brief.get("fallback") or {}).get("text") or "", brief)   # 返事 6: 今までの形の答えにも最初の文
     else:
         status, text = "FAIL", None
-    st["history"].append({"attempt": st["attempts"], "status": status, "errors": [e["code"] for e in r["errors"]]})
+    st["history"].append({"attempt": st["attempts"], "status": status, "errors": [e["code"] for e in r["errors"]],
+                          "details": error_details(r["errors"])})      # 2026-12-25: どの行のどの文が何で落ちたか(errors は今までどおり code の一覧)
     p = _state_path(bid, env)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
+    _draft_path(bid, st["attempts"], env).write_text(draft or "", encoding="utf-8")      # その回の下書き(briefs/<id>.draft-<回>.md)
     if status in ("PASS", "FALLBACK") and text:
         (GB.brief_dir(env) / f"{bid}.final.txt").write_text(text, encoding="utf-8")
         if status == "PASS":                             # 段階85 第2部: 写真つきのページと ask source-urls には URL つきの出典
