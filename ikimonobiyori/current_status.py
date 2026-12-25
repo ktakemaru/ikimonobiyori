@@ -841,15 +841,40 @@ def _legend_state(r, policy):
     return st
 
 
+def _pref_of(r):
+    from . import observations as O
+    return r.get("_pref") or (O.prefecture_of_city(r["_city"]) if r.get("_city") else None)
+
+
 def capped_records(recs, OC):
     """手元の今年の現況の記録(新しい順)を上限で切る(2026-12-07 夜の自動運転 第7部 7-1)。
     まず対象(紅葉・花・野鳥)ごとに max_known_by_subject の件数まで新しい順に取り、残りの枠(全体の上限 max_known まで)を
     新しい順に埋める。対象が 1 つだけの質問は、今までどおり全体の上限まで入る。並びは元の新しい順のまま。"""
     total = _v(OC["max_known"])
     share = _v(OC.get("max_known_by_subject")) or {}
+    spread = _v(OC.get("spread_prefectures")) or []
     take, n = set(), {}
+    seen = set()
+
+    def near(i):
+        from . import guide_brief as GB
+        r = recs[i]
+        zero = bool(OC.get("spread_last_re") and re.search(OC["spread_last_re"], r.get("state") or ""))
+        pref = _pref_of(r)
+        groups = GB.cfg().get("region_groups") or []
+        return zero, next((k for k, g in enumerate(groups) if pref in g["prefectures"]), len(groups)), i
+    for i in sorted(range(len(recs)), key=near) if spread else []:   # 2026-12-25: 決めた対象(野鳥)は、先に都県ごとに 1 件(1 つの県の記録で枠が埋まらないように)。近い地域から
+        r = recs[i]
+        sj = r.get("subject")
+        k = (sj, _pref_of(r)) if sj in spread else None
+        if k and k[1] and k not in seen and len(take) < total and n.get(sj, 0) < int(share.get(sj, 0)):
+            seen.add(k)
+            take.add(i)
+            n[sj] = n.get(sj, 0) + 1
     for i, r in enumerate(recs):
         sj = r.get("subject")
+        if i in take:
+            continue
         if len(take) < total and n.get(sj, 0) < int(share.get(sj, 0)):
             take.add(i)
             n[sj] = n.get(sj, 0) + 1
@@ -904,9 +929,12 @@ def add_open_facts(F, question, cond, cands, now, env, c, only=None, grow=True):
         known.append({"name": name, "fact": fr["id"], "state_date": r["_sd"], "publisher": fr.get("source"), "source_class": fr.get("source_class"),
                       "prefecture": r.get("_pref") or (cand or {}).get("prefecture")})   # 第8部: 手元の現況のある都県
     earlier = []                                           # 続き 第4部: 少し前の様子(同じ場所に 14 日以内の記録があれば出さない。候補・順位には使わない)
+    newer_on_page = {(O._key(r["_name"]), r.get("url")) for r in recs}   # 2026-12-25: 上限で切った記録と同じページの古い記録(12/16 の 278 羽があるのに 12/6 の 200 羽)は出さない
     recent_names = {O._key(k["name"]) for k in known}      # 2026-12-07 夜: 実際に入れた分だけを除く(上限で切った記録の名所は、少し前の様子に出てよい)
     for r in open_records(question, cond, now, env, c, species_words=words if species else None, older=True):
         if only is not None and not only(r):
+            continue
+        if (O._key(r["_name"]), r.get("url")) in newer_on_page:
             continue
         if O._key(r["_name"]) in recent_names or len(earlier) >= _v(OC["max_known"]):
             continue

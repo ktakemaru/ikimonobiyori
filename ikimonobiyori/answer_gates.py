@@ -238,6 +238,7 @@ def localize(errors, text, plan):
     lines = text.splitlines()
     picks = [p["name"] for p in SK._flat_picks(plan or {})]
     blocks = V.candidate_blocks(text)
+    before = before_section(lines)                                        # 2026-12-25: 「行く前に確認すること」の節の行
     out = {"by_candidate": {}, "by_line": {}, "general": []}
     for e in errors:
         ln = e.get("line")
@@ -251,13 +252,27 @@ def localize(errors, text, plan):
         hay = V._n(where + " " + (e.get("detail") or ""))
         blk = next((b for b in blocks if where and where in b), None) if where else None
         names = [n for n in picks if any(f in V._n(blk.splitlines()[0] if blk else hay) for f in V.strict_names(n))]
-        if names:
+        if names and not (ln in before and e.get("gate") != "safety"):        # 注意の節の行だけの誤りは、候補を外さずその行だけ外す(安全の検査は今までどおり候補ごと)
             for n in names[:1]:
                 out["by_candidate"].setdefault(n, []).append(e)
         elif isinstance(ln, int):
             out["by_line"].setdefault(ln, []).append(e)
         else:
             out["general"].append(e)
+    return out
+
+
+def before_section(lines):
+    """「行く前に確認すること」の見出しの次の行から、空行の前までの行番号。"""
+    head = AP.load_policy()["skeleton"]["before_heading"]
+    i = next((k for k, l in enumerate(lines) if l.strip() == head), None)
+    if i is None:
+        return set()
+    out = set()
+    for k in range(i + 1, len(lines)):
+        if not lines[k].strip():
+            break
+        out.add(k)
     return out
 
 
@@ -268,6 +283,10 @@ def drop_lines(text, line_numbers):
         if i in line_numbers and not re.match(r"^\s*[①-⑳]", l):
             continue
         keep.append(l)
+    head = AP.load_policy()["skeleton"]["before_heading"]
+    i = next((k for k, l in enumerate(keep) if l.strip() == head), None)
+    if i is not None and not before_section(keep):                        # 中身のなくなった「行く前に確認すること」の見出しも外す
+        del keep[i: i + 2]
     return "\n".join(keep).rstrip() + "\n"
 
 
