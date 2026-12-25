@@ -253,6 +253,9 @@ def normalize(subject, raw, policy=None):
     for word, norm in st.get("words") or []:
         if unicodedata.normalize("NFKC", word) in text:
             return norm
+    C = st.get("coloring") or {}                                # 2026-12-26: 「色づき、見ごたえがある」は、見頃と言い切らない側に読む
+    if C and any(w in text for w in C["words"]) and not any(w in text for w in C["unless_words"]):
+        return C["state"]
     return unknown
 
 
