@@ -5,7 +5,7 @@ from datetime import date
 
 import helpers as H  # noqa: F401  (通信禁止)
 
-from ikimonobiyori import guide_brief as GB, guide_verify as GV, observations as O, page_tiers as PT
+from ikimonobiyori import guide_brief as GB, guide_verify as GV, observations as O, page_tiers as PT, skeleton as SK
 import test_stage75_guide as G75
 
 NL = "\n"
@@ -221,6 +221,18 @@ class OlderRecords(unittest.TestCase):
         block = {"open": {"known": [{"fact": "F1"}, {"fact": "F2"}]}}
         self.assertEqual(self.left(old, new, block=block), ["F2"])
         self.assertEqual(block["open"]["known"], [{"fact": "F2"}])
+
+
+class FallbackBirdLead(unittest.TestCase):
+    """第3部 4: 控えの答えの野鳥の節の冒頭。"""
+
+    def test_dated_records_and_no_records(self):
+        t = SK.cfg()
+        p = {"name": "試験の池", "subject": "birds", "has_current": False}
+        self.assertIsNone(SK.lead_for([dict(p, dated_text=True)], t))
+        self.assertEqual(SK.lead_for([dict(p)], t), t["lead_no_current"])
+        self.assertEqual(SK.lead_for([dict(p, dated_text=True, old_record=True)], t), t["lead_no_current"])
+        self.assertEqual(SK.lead_for([dict(p, subject="flowers", dated_text=True)], t), t["lead_no_current"])
 
 
 if __name__ == "__main__":

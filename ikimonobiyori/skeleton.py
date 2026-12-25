@@ -179,6 +179,8 @@ def lead_for(picks_flat, t):
     if not picks_flat:
         return t["lead_none"]
     if not any(p.get("has_current") for p in picks_flat):
+        if all(p.get("subject") == "birds" for p in picks_flat) and any(p.get("dated_text") and not p.get("old_record") for p in picks_flat):
+            return None                                                # 2026-12-26(決めてほしいこと 16): 日付つきの今年の記録(「38種」など)がある野鳥の節に「今年の状況は確認できていません」を出さない
         return t["lead_no_current"]
     if any(not p.get("has_current") for p in picks_flat):
         return t["lead_mixed"]
@@ -331,6 +333,7 @@ def compose(facts, plan, offers=(), defaulted_date=False, extra_lines=(), cards=
     else:
         lines.append("")
         lines += _subject_part(facts["subjects"][plan["subject"]], plan, plan["subject"], t, max_quote, urls, mentioned, today)
+    lines = [x for x in lines if x is not None]                        # 冒頭の文を出さない節
     if len(flat) < load_rules()["min_candidates"]:
         lines += ["", t["few"].format(n=len(flat))]
     from . import jma_normals as JN                                    # 段階61 第1部: 街の標本木の平年の目安(気象庁の観測値をもとに計算。山地の見頃とは別)
