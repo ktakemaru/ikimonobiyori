@@ -334,6 +334,9 @@ class SimplePage(unittest.TestCase):
             self.assertNotIn(w, h)
             self.assertNotIn(w, t)
 
+    def test_long_source_urls_wrap(self):
+        self.assertIn("main a { overflow-wrap: anywhere; }", self.page()[1])
+
     def test_the_radar_has_only_the_places_in_the_answer(self):
         import re
         _r, h = self.page()
