@@ -2511,6 +2511,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
     refresh_pages = _refresh_targets(question, cond, cands, now, env, c, F.rows)   # 段階85 第1部: 資料に入る候補の、有効期間切れの現況のページ(2026-12-25: 開いた質問で足した場所も入るように、足したあとで選ぶ)
     add_missing_place_fields(cands, c)                    # あとから足した候補にも、ID・座標の欄を(2026-12-17)
     fill_missing_distances(cands, cond.get("origin"), c)  # 写した座標があるのに距離が無い候補の距離を出す(2026-12-18 L3)
+    _same_distance(targets, cands)                        # 同じ場所の距離を、候補と「最初に読むページ」でそろえる(2026-12-25)
     lower_past_leaves(cands, cond, now, c)                # 時期を過ぎた紅葉を、外さずに並びのうしろへ(先の期間 2026-12-16 夜、近い期間 2026-12-17 夜)
     _one_distance(F.rows, cands)                          # 同じ場所の距離を、候補の表と事実の行で 1 つにそろえる(2026-12-16)
     _drop_no_current_notes(F.rows, c)                     # 「今年の現況」に事実がある場所の行に「今年の現況は分かりません」を残さない
@@ -3203,6 +3204,16 @@ def _birds_without_places(question):
     """質問に出た鳥のうち、名所カタログに無いもの(season_place の known_birds)の和名。"""
     from . import season_place as SP
     return [n for _i, n in sorted(SP._known_birds(question))]
+
+
+def _same_distance(targets, cands):
+    """最初に読むページの一覧の距離を、同じ名前の候補の距離にそろえる(境川遊水地公園が、候補では 15km・一覧では 2km と出た)。
+    名前が同じときだけ(部分の一致では合わせない)。候補に距離が無ければ何もしない。"""
+    km = {r["name"]: r["distance_km"] for r in cands or [] if r.get("name") and r.get("distance_km") is not None}
+    for t in targets or []:
+        for x in t.get("read_first") or []:
+            if x.get("name") in km and x.get("km") is not None:
+                x["km"] = km[x["name"]]
 
 
 def _species_without_cards(question, cards):

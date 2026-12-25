@@ -34,5 +34,19 @@ class BirdsWithoutPlaces(unittest.TestCase):
         self.assertEqual(self.names("今週末、ルリビタキを見たい", c), [])
 
 
+class SameDistance(unittest.TestCase):
+    def test_the_reading_list_uses_the_distance_of_the_same_candidate(self):
+        targets = [{"kind": "open_breadth", "read_first": [{"name": "試験の遊水地", "km": 2}, {"name": "試験の遊水地公園", "km": 40}, {"name": "別の池", "km": 7}]},
+                   {"what": "ルリビタキ"}]
+        GB._same_distance(targets, [{"name": "試験の遊水地", "distance_km": 15}, {"name": "別の池", "distance_km": None}])
+        self.assertEqual([x["km"] for x in targets[0]["read_first"]], [15, 40, 7])
+
+    def test_nothing_happens_without_candidates(self):
+        targets = [{"read_first": [{"name": "試験の遊水地", "km": 2}]}]
+        GB._same_distance(targets, None)
+        GB._same_distance(None, [])
+        self.assertEqual(targets[0]["read_first"][0]["km"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()
