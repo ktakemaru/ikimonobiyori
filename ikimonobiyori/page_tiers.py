@@ -382,8 +382,23 @@ def typical_text(name, brief, r=None):
     for f in rows:
         if f.get("kind") == "typical" and f.get("content"):
             t = re.sub(r"^例年\s*", "", f["content"].split(": ", 1)[-1])
-            return t, f.get("source")
+            return plain_typical(t, f.get("source")), f.get("source")
     return None
+
+
+def plain_typical(t, source=None):
+    """例年の文の、記録の書き方を利用者の言葉にする(2026-12-26)。文の頭の出どころ(「公式: 」、出典名の頭と同じ「国民公園協会: 」)は、
+    後ろに出典名を書くので外す。「12月の欄に紅葉(カエデ、ハナノキなど)」→「12月にカエデやハナノキなどの紅葉が案内されています」。ほかの文は変えない。"""
+    head, sep, rest = t.partition(": ")
+    if sep and rest and (head == "公式" or (source and str(source).startswith(head))):
+        t = rest
+    C = policy()["labels"]["typical_column"]
+    m = re.match(C["re"], t)
+    if not m:
+        return t
+    kinds = [x for x in re.split(r"[、・,]", m["kinds"].strip()) if x.strip()]
+    names = "や".join(kinds[:2]) + "".join("、" + x for x in kinds[2:])
+    return C["text"].format(month=m["month"], kinds=names + (C["more"] if m["more"] else ""), what=m["what"].strip())
 
 
 def radar_state(r, brief):
