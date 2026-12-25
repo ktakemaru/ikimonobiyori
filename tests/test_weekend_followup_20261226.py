@@ -1,10 +1,11 @@
 """指示書 biyori-followup-instructions-20261226: 週末のおすすめの続きの直し。通信しない。合成データ・一時フォルダだけ。"""
 import tempfile
 import unittest
+from datetime import date
 
 import helpers as H  # noqa: F401  (通信禁止)
 
-from ikimonobiyori import guide_brief as GB, guide_verify as GV
+from ikimonobiyori import guide_brief as GB, guide_verify as GV, observations as O, page_tiers as PT
 import test_stage75_guide as G75
 
 NL = "\n"
@@ -70,6 +71,78 @@ class NegatedPeak(unittest.TestCase):
         typ = G75.fact("F102", "typical", "試験の岬: 例年 12月下旬〜1月下旬", url="https://example.org/typ2")
         self.assertEqual(self.errors("11/9時点で3分咲きです。[F101] 見頃は例年12月下旬からです。[F102]", self.BLOOM, typ), set())
         self.assertEqual(self.errors("11/9時点で3分咲きで、これから見頃に向かう見込みです。[F101]", self.BLOOM), set())
+
+
+DAY = date(2026, 12, 26)
+
+
+def row(name, subject="flowers", state="状態不明", day=None, outlook=None, basis="current", **kw):
+    return {"name": name, "subject": subject, "current_state": state, "current_date": day, "outlook": outlook, "basis": basis, "chosen": False, "rank": None, **kw}
+
+
+def seen(fid, place, state, day, subject="flowers", norm="状態不明", part=None, cls="official", **kw):
+    return {"id": fid, "kind": "current", "place": place, "content": f"{place}: {state}", "source": "試験の公園", "source_class": cls, "url": "https://example.org/x",
+            "observed": day, "read_at": "2026-12-25T10:00:00+09:00", "subject": subject, "fields": {"state": state, "state_norm": norm, "part": part}, **kw}
+
+
+class NewestRecord(unittest.TestCase):
+    """第2部: 札・段は、いちばん新しい公式の記録で決める。"""
+    LIST = "花だより(12月24日): ソシンロウバイ、スノードロップ、サザンカ"
+    TYP = "見頃中の見込み"
+
+    def tier(self, r, *facts):
+        return PT.tier_of(r, list(facts), DAY, PT.policy())[0]
+
+    def test_colored_leaves_are_not_unknown_and_not_peak(self):
+        n = lambda t: O.normalize("autumn_leaves", t)  # noqa: E731
+        self.assertEqual(n("参道のまわりのもみじが色づき、見ごたえがある。これから色づく木も多い"), "色づき始め")
+        for t in ("イチョウが色づき、見頃を迎えています",):
+            self.assertEqual(n(t), "見頃")
+        for t in ("色づき前", "まつりは終了。紅葉は見ごたえがありました", "色を楽しめる所が残る", "例年は色づき、見ごたえがある", "また来年"):
+            self.assertEqual(n(t), "状態不明", t)
+        self.assertEqual(n("もみじが色づき、落葉も進む"), "見頃過ぎ")
+
+    def test_a_dated_flower_list_is_this_year(self):
+        r = row("試験の公園", day="2026-12-24", outlook=self.TYP)
+        self.assertEqual(self.tier(r, seen("F1", "試験の公園", self.LIST, "2026-12-24")), "this_year")
+
+    def test_monthly_lists_usual_seasons_and_notices_are_not_evidence(self):
+        r = row("試験の公園", day="2026-12-24", outlook=self.TYP)
+        for t in ("12月園内見ごろ予想: ネリネ、サザンカ", "12月の花の見どころ: サザンカ", "例年この時期はサザンカが咲く", "開花状況の記載なし", "サザンカはまだ咲いていません",
+                  "花だよりを更新しました", "コスモスまつり開催中", ""):
+            self.assertEqual(self.tier(r, seen("F1", "試験の公園", t, "2026-12-24")), "typical", t)
+        self.assertEqual(self.tier(r, seen("F1", "試験の公園", self.LIST, None)), "typical")                       # 日付が無い
+        self.assertEqual(self.tier(r, seen("F1", "試験の公園", self.LIST, "2026-12-05")), "typical")               # 21 日前
+        self.assertEqual(self.tier(r, seen("F1", "試験の公園", self.LIST, "2026-12-24", cls="secondary")), "typical")
+        self.assertEqual(self.tier(r, seen("F1", "試験の公園", "カエデ類が色とりどり", "2026-12-24", subject="autumn_leaves")), "typical")   # 別の対象の記録
+
+    def test_the_newest_record_wins_over_an_old_state(self):
+        r = row("試験寺", "autumn_leaves", "見頃", "2026-12-03", "終盤の見込み")
+        f = lambda t, **k: seen("F1", "試験寺", t, "2026-12-23", subject="autumn_leaves", **k)  # noqa: E731
+        self.assertEqual(self.tier(r), "typical")
+        self.assertEqual(self.tier(r, f("橋のあたりに、色を楽しめる所が残る")), "this_year")
+        for t in ("もみじまつり(2026終了)。今季の更新を終了します", "また来年"):
+            self.assertEqual(self.tier(r, f(t)), "hidden", t)
+        self.assertEqual(self.tier(r, f("終了", part="山頂")), "typical")                                         # 一部の場所の終わりで、全体を隠さない
+
+    def test_past_places_stay_hidden(self):
+        r = row("試験の公園", day="2026-12-24", outlook="見頃を過ぎている見込み")
+        self.assertEqual(self.tier(r, seen("F1", "試験の公園", self.LIST, "2026-12-24")), "hidden")
+
+    def test_an_ended_flower_does_not_make_its_older_record_evidence(self):
+        r = row("試験の公園", outlook=self.TYP)
+        end = seen("F1", "試験の公園", "コスモスは見納めです", "2026-12-20")
+        self.assertEqual(self.tier(r, end, seen("F2", "試験の公園", "コスモスが咲いています", "2026-12-10")), "typical")
+        self.assertEqual(self.tier(r, end, seen("F2", "試験の公園", "サザンカが咲いています", "2026-12-10")), "this_year")
+
+    def test_a_dated_place_with_the_unconfirmed_badge_is_warned(self):
+        f = seen("F1", "試験の公園", self.LIST, "2026-12-24")
+        b = {"dates": {"today": "2026-12-26", "periods": [["2026-12-26", "2026-12-27"]]}, "facts": [f]}
+        text = "- **試験の公園**(試験県) — 12月24日の花だよりにサザンカの名前があります。"
+        self.assertEqual(len(PT.badge_conflicts(b, text, ["試験の公園"], ["F1"])), 1)
+        self.assertEqual(PT.badge_conflicts(b, text, [], ["F1"]), [])
+        self.assertEqual(PT.badge_conflicts(b, text, ["試験の公園"], []), [])
+        self.assertEqual(PT.badge_conflicts(b, "- **試験の公園** — 例年12月に咲きます。", ["試験の公園"], ["F1"]), [])
 
 
 if __name__ == "__main__":

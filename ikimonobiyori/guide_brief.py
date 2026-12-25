@@ -1022,7 +1022,8 @@ class _Facts:
         return row
 
 
-def _candidate_facts(F, c_row, pick=None):
+def _candidate_facts(F, c_row, pick=None, subject=None):
+    """subject: 候補の対象。今年の現況の事実に書く(ページの段が、同じ場所の別の対象の記録と混ぜないため。2026-12-26)。"""
     name = c_row.get("name")
     cur = c_row.get("current") or {}
     from .answer_plan import has_state_record, has_state_text
@@ -1031,12 +1032,14 @@ def _candidate_facts(F, c_row, pick=None):
         from . import current_status as CS
         st = (cur.get("display") or cur.get("state_raw") or cur.get("state")) + CS.post_mark(cur)
         where = f"{name}({cur['part']})" if cur.get("part") else name      # 場所を分けた記録は、その場所のことだけを書く
-        F.add("current", f"{where}: {st}({md}時点、{cur.get('publisher')})" if md else          # 段階79 第1部 5: 日付のない発信は、いつの記録か分からないと書く
+        fr = F.add("current", f"{where}: {st}({md}時点、{cur.get('publisher')})" if md else          # 段階79 第1部 5: 日付のない発信は、いつの記録か分からないと書く
               F.c["current_undated"].format(name=where, state=st, publisher=cur.get("publisher")),
               place=name, source=cur.get("publisher"), url=cur.get("url"), source_class=cur.get("source_class"),
               observed=cur.get("state_date"), read_at=cur.get("read_at"),
               extra={"state": cur.get("state_raw") or cur.get("state"), "state_norm": cur.get("state"),
                      "freshness": cur.get("freshness_label"), **({"part": cur["part"]} if cur.get("part") else {})})
+        if fr is not None and subject:
+            fr["subject"] = subject
     for t in c_row.get("typical") or []:
         if t.get("text"):
             F.add("typical", f"{name}: 例年 {t.get('text_thirds') or t['text']}", place=name, source=t.get("publisher"), url=t.get("url"),   # 段階81 第1部 1: 旬で書く
@@ -1177,10 +1180,11 @@ def _plan_facts(F, work, cands, picks, extra):
     if not fpath.exists():
         return known_pubs
     facts_doc = json.loads(fpath.read_text(encoding="utf-8"))
-    by = {}
+    by, sj_of = {}, {}
     for sj, sub in (facts_doc.get("subjects") or {}).items():
         for cr in sub.get("candidates") or []:
             by.setdefault(cr["name"], cr)
+            sj_of.setdefault(cr["name"], sj)
             cur = cr.get("current") or {}
             if cur.get("publisher") and cur.get("url"):
                 known_pubs.setdefault(cur["publisher"], cur["url"])
@@ -1191,7 +1195,7 @@ def _plan_facts(F, work, cands, picks, extra):
               if cr["name"] not in names and AP.event_only(cr)]
     for name in names:
         if name in by:
-            _candidate_facts(F, by[name], picks.get(name))
+            _candidate_facts(F, by[name], picks.get(name), sj_of.get(name))
     return known_pubs
 
 

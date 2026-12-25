@@ -1034,7 +1034,7 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
         remember_page(doc, title, path, now, env, check=chk, summary=summary, sha=_sha(html_text), omitted=om, simple=simple)
     return {"path": path, "title": title, "simple": simple, "line": pp["reply_line"].format(path=path), "species": [{"name": n, "photo": x} for n, x in shown],
             "photos": sum(1 for _n, x in shown if x), "fetched": fetched, "check": chk, "omitted": om,
-            "notes": [place_cfg()["title_line"].format(title=title)] + ([cfg()["simple"]["stderr"]] if simple else []) + simple_notes + APG.omitted_lines(om)}
+            "notes": [place_cfg()["title_line"].format(title=title)] + ([cfg()["simple"]["stderr"]] if simple else []) + simple_notes + APG.omitted_lines(om) + list((tiers or {}).get("warnings") or [])}
 
 
 def _scene_credit_text(name, meta):
@@ -1072,6 +1072,7 @@ def _tier_plan(doc, pplan, env=None):
     names = [it["name"] for it in pplan["items"].values() if not it.get("dup_of")]
     got = PT.page_plan(brief, doc.get("text") or "", names)
     if got is not None:
+        got["warnings"] = PT.badge_conflicts(brief, doc.get("text") or "", got["typical_names"], doc.get("cited"))
         from . import event_picks as EP
         got["events"] = EP.marks(brief)
         got["radar_src"] = {**PT.radar_sources(brief), **EP.radar_sources(brief)}                # 2026-12-20 第2部: レーダーの数字の確かめ(C)の出どころ(資料から)
