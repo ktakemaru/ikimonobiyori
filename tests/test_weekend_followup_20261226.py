@@ -2,10 +2,12 @@
 import tempfile
 import unittest
 from datetime import date
+from unittest import mock
 
 import helpers as H  # noqa: F401  (通信禁止)
 
 from ikimonobiyori import guide_brief as GB, guide_verify as GV, observations as O, page_tiers as PT, skeleton as SK
+import test_page_tiers_20261219 as TP
 import test_stage75_guide as G75
 
 NL = "\n"
@@ -233,6 +235,65 @@ class FallbackBirdLead(unittest.TestCase):
         self.assertEqual(SK.lead_for([dict(p)], t), t["lead_no_current"])
         self.assertEqual(SK.lead_for([dict(p, dated_text=True, old_record=True)], t), t["lead_no_current"])
         self.assertEqual(SK.lead_for([dict(p, subject="flowers", dated_text=True)], t), t["lead_no_current"])
+
+
+class PageLines(unittest.TestCase):
+    """第3部 7・8: 札は続けて 2 つ出さない。例年の文は利用者の言葉。「ほかに」は今年の裏づけがある場所が先。"""
+
+    def test_the_usual_season_line_is_plain(self):
+        p = PT.plain_typical
+        self.assertEqual(p("国民公園協会: 12月の欄に紅葉(カエデ、ハナノキなど)", "国民公園協会 新宿御苑"), "12月にカエデやハナノキなどの紅葉が案内されています")
+        self.assertEqual(p("公式: モミジ類 10月下旬〜12月上旬(日本庭園など)", "試験の公園"), "モミジ類 10月下旬〜12月上旬(日本庭園など)")
+        for t in ("11月下旬～12月下旬", "別の出どころ: 12月", "神奈川の秋バラは例年10月中旬～11月上旬頃のスポットが多い"):
+            self.assertEqual(p(t, "試験の公園"), t)
+
+    def page(self, rows, facts=()):
+        b = {"dates": {"today": "2026-12-26", "periods": [["2026-12-26", "2026-12-27"]]}, "candidates": rows, "facts": list(facts)}
+        PT.assign(b)
+        return PT.page_plan(b, "", [])
+
+    def test_more_puts_this_years_places_first_with_the_date(self):
+        got = self.page([row("例年の丘%d" % i, outlook="見頃中の見込み", basis="typical") for i in range(9)]
+                        + [row("試験寺", "autumn_leaves", "見頃", "2026-12-23", "見頃中の見込み")],
+                        [seen("F1", "試験寺", "見頃", "2026-12-23", subject="autumn_leaves", norm="見頃")])
+        self.assertEqual(got["more"][0], "試験寺")
+        self.assertTrue(got["more_line"].startswith("ほかに: 試験寺(12/23時点)、例年の丘"), got["more_line"])
+
+
+class OneTypicalPlace(TP.Page):
+    """下の段の場所が 1 つだけのページ。ほかのテストは test_page_tiers_20261219 で動く。"""
+
+    def test_one_place_has_one_badge(self):
+        with mock.patch.object(PT, "policy", return_value={**PT.policy(), "max_places": {"value": 7}}):
+            _r, html = self.make()
+        lower = html.split("<h2>例年の見頃にあたる場所</h2>", 1)[1].split("<h2>", 1)[0]
+        self.assertEqual(lower.count('<section class="place">'), 1)
+        self.assertEqual(lower.count("例年の目安・今年の様子は未確認"), 1)
+
+
+for _n in [n for n in dir(TP.Page) if n.startswith("test_")]:
+    setattr(OneTypicalPlace, _n, None)
+
+
+class PlacePoints(unittest.TestCase):
+    """第3部 6: 名所の件が無い場所の座標の表。名前と都県がちょうど同じ候補だけ。野鳥には使わない。"""
+
+    def fill(self, **kw):
+        r = {**dict.fromkeys(GB.PLACE_KEYS), **kw}
+        GB.fill_places_by_name([r], GB.cfg())
+        return r["lat"], r["lon"]
+
+    def test_only_the_same_name_and_prefecture(self):
+        from ikimonobiyori import regional
+        box = {**regional.load_policy()["coordinates"]["spot_bounds_by_prefecture"], **regional.load_policy()["coordinates"]["bounds_by_prefecture"]}
+        for e in GB.cfg()["concierge_fields"]["place_points"]:
+            self.assertEqual(self.fill(name=e["name"], prefecture=e["prefecture"], subject="autumn_leaves"), (e["lat"], e["lon"]))
+            self.assertEqual(self.fill(name=e["name"], prefecture="千葉県", subject="autumn_leaves"), (None, None))
+            self.assertTrue(e["source"] and e["checked_on"] and e["city"])
+            b = box[e["prefecture"]]
+            self.assertTrue(b["lat"][0] <= e["lat"] <= b["lat"][1] and b["lon"][0] <= e["lon"] <= b["lon"][1])
+        self.assertEqual(self.fill(name="野川公園", prefecture="東京都", subject="birds"), (None, None))
+        self.assertEqual(self.fill(name="湯ノ湖", prefecture="栃木県", subject="birds"), (36.8, 139.4))
 
 
 if __name__ == "__main__":

@@ -511,9 +511,15 @@ def page_plan(brief, text, text_names):
         if name in used or name in lower or name in more:
             continue
         (lower if len(lower) < room else more).append(name)
-    more = list(dict.fromkeys(more + [n for n in [x["name"] for x in b["shown"] if x["tier"] == "this_year"]
-                                       + [r["name"] for r in cands if r.get("page_tier") == "this_year"] if n not in used]))
     L = P["labels"]
+    seen_now = list(dict.fromkeys(n for n in [x["name"] for x in b["shown"] if x["tier"] == "this_year"]
+                                  + [r["name"] for r in cands if r.get("page_tier") == "this_year"] if n not in used))
+    more = list(dict.fromkeys(seen_now + more))                    # 今年の裏づけがある場所を先に(2026-12-26)
+    dated = {}
+    for n in seen_now:
+        d = _day((status_for(next((r for r in cands if r["name"] == n and r.get("page_tier") == "this_year"), cand_for(n)), brief) or {}).get("date"))
+        if d:
+            dated[n] = L["more_date"].format(name=n, m=d.month, d=d.day)
     rows = []
     for name in lower:
         r = cand_for(name)
@@ -531,5 +537,5 @@ def page_plan(brief, text, text_names):
     return {"lower": rows, "more": more, "typical_names": typical_names, "notices": notices, "upper": upper, "origin": brief.get("origin"),
             "hidden_named": hidden_named,
             "this_year_head": L["this_year"], "lower_heading": L["typical"], "badge": L["typical_badge"],
-            "species_label": L["species"], "more_line": L["more"].format(names="、".join(more)) if more else None,
+            "species_label": L["species"], "more_line": L["more"].format(names="、".join(dated.get(n, n) for n in more)) if more else None,
             "small": P.get("typical_card", "small") == "small", "before": ["注意"], "css": CSS}
