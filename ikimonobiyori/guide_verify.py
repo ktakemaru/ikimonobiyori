@@ -789,6 +789,8 @@ def check(draft, brief, c=None, env=None):
     n = len(body.strip())
     if n < c["length"]["min"] or n > c["length"]["max"]:
         warns.append(f"長さ {n} 字(目安 {c['length']['min']}〜{c['length']['max']} 字)")
+    from . import page_tiers as PT
+    warns += PT.hidden_advice(brief, place_line_names(parsed, c))      # 2026-12-26: ページで出さない場所をすすめたら知らせる(止めない)
     return {"ok": not errs, "errors": errs, "final": final, "final_chat": chat, "sources_full": src, "checked": len(sents), "marked": marked,
             "cited": cited_ids, "warnings": warns,
             "knowledge_places": parsed["knowledge"]}
@@ -1188,6 +1190,20 @@ def open_spread_errors(parsed, sents, brief, c):
     if first is None:
         return []
     return [_err(S["code"], first, S["why"].format(home=home, names="・".join(outside[:3])), S["fix"].format(names="・".join(outside[:3])))]
+
+
+def place_line_names(parsed, c):
+    """場所の行(「注意」の見出しより前の「- **名前**」)の名前の一覧。"""
+    P = c.get("place_line") or {}
+    out, caution = [], False
+    for line in parsed["body"] if P.get("line_re") else []:
+        if line.lstrip().startswith("#"):
+            caution = any(w in line for w in P.get("caution_heading_words") or [])
+        elif not caution and re.match(P["line_re"], line):
+            m = re.search(r"\*\*(.+?)\*\*", line)
+            if m:
+                out.append(m.group(1).strip())
+    return out
 
 
 def place_line_errors(parsed, sents, brief, c):

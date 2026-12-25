@@ -145,5 +145,36 @@ class NewestRecord(unittest.TestCase):
         self.assertEqual(PT.badge_conflicts(b, "- **試験の公園** — 例年12月に咲きます。", ["試験の公園"], ["F1"]), [])
 
 
+class HiddenAdviceAndZeroBirds(unittest.TestCase):
+    """第3部 1・2: ページで出さない場所をすすめたら警告(止めない)。「0羽」「見られません」は今年の裏づけにしない。"""
+
+    def check(self, line, bt):
+        b = G75.brief()
+        b["facts"].append(current("F101", "試験の岬", "全体的に3分咲き", "見頃前"))
+        b["candidates"].append({"rank": 2, "name": "試験の岬", "chosen": True})
+        b["page_tiers"] = bt
+        d = "今週末のおすすめです。" + NL + NL + line + NL + NL + "[場所]" + NL + "記録: 試験の岬" + NL + "知識: なし" + NL
+        with tempfile.TemporaryDirectory() as tmp:
+            return GV.check(d, b, env={"IKIMONOBIYORI_DATA_DIR": tmp})
+
+    LINE = "- **試験の岬**(試験県) — 11/9時点で全体的に3分咲きです。[F101]"
+
+    def test_a_hidden_place_is_warned_but_does_not_stop(self):
+        hid = {"shown": [], "more": [], "hidden": [{"name": "試験の岬", "why": "past"}]}
+        got, plain = self.check(self.LINE, hid), self.check(self.LINE, {"shown": [], "more": [], "hidden": []})
+        self.assertEqual(got["errors"], plain["errors"])
+        self.assertEqual([w for w in got["warnings"] if w not in plain["warnings"]], PT.hidden_advice({"page_tiers": hid}, ["試験の岬"]))
+        self.assertIn("見頃を過ぎた", got["warnings"][-1])
+
+    def test_a_place_shown_for_another_subject_or_a_caution_is_not_warned(self):
+        hid = [{"name": "試験の岬", "why": "past"}]
+        self.assertEqual(PT.hidden_advice({"page_tiers": {"shown": [{"name": "試験の岬"}], "more": [], "hidden": hid}}, ["試験の岬"]), [])
+        self.assertEqual(PT.hidden_advice({"page_tiers": {"shown": [], "more": ["試験の岬"], "hidden": hid}}, ["試験の岬"]), [])
+        got = self.check("## 注意" + NL + self.LINE, {"shown": [], "more": [], "hidden": hid})
+        self.assertFalse([w for w in got["warnings"] if "出さない場所" in w])
+        self.assertEqual(PT.hidden_advice({}, ["試験の岬"]), [])
+
+
+
 if __name__ == "__main__":
     unittest.main()

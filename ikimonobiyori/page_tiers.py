@@ -175,6 +175,20 @@ def newest_evidence(r, rows, day, P):
     return None
 
 
+def hidden_advice(brief, names):
+    """答えの場所の行の名前のうち、ページでは出さない場所 → 警告の文の一覧(照合の結果に添える。止めない)。"""
+    b = (brief or {}).get("page_tiers") or {}
+    seen = {x["name"] for x in b.get("shown") or []} | set(b.get("more") or [])
+    why = {x["name"]: x.get("why") for x in b.get("hidden") or [] if x.get("name") not in seen}
+    P = policy()
+    out = []
+    for n in dict.fromkeys(names):
+        key = n if n in why else re.sub(r"[(（].*$", "", n).strip()
+        if key in why:
+            out.append(P["hidden_advice"].format(name=n, why=P["hidden_why"].get(why[key], P["hidden_why"]["unknown"])))
+    return out
+
+
 def tier_of(r, facts, day, P, rows=None):
     """→ (段, 理由, 閉まる期間か None)。rows: この候補の場所の事実(省くと名前で引く)。"""
     closed = closed_of(r.get("name"), facts, day, P)
