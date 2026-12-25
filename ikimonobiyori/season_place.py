@@ -96,7 +96,28 @@ def resolve_all(question, c=None):
         if i >= 0:
             found.append((i, k))
             rest = rest[:i] + "\0" * len(k) + rest[i + len(k):] if k in group_members(c) else rest.replace(k, "\0" * len(k))
+    if not found:
+        found = _known_birds(q, c)
     return [_with_members({"name": k, "match": [k], "words": [k], "includes": []}, c) for _i, k in sorted(found)]
+
+
+def _known_birds(question, c=None):
+    """名所カタログに載っていない鳥の名前(「ルリビタキ」)→ [(位置, 和名)]。2026-12-25 冬のヒタキ。
+    カタログに名所が無い鳥は、種の質問として読めず、紅葉・花まで広く並べていた。和名は写真の事前取得の一覧(guide/policy.yaml。鳥の和名だけ)を使い、
+    前後がカタカナでない所だけ(「ルリビタキ」の中の「ヒタキ」のような当て方をしない)。名所があるとは言わない(場所は記録か調べた結果から出す)。"""
+    c = c or cfg()
+    kb = c.get("known_birds") or {}
+    theme = kb.get("prefetch_theme")
+    if not theme:
+        return []
+    from . import guide
+    names = (((guide.load_policy().get("photos") or {}).get("prefetch") or {}).get(theme)) or []
+    out = []
+    for n in names:
+        m = re.search(f"(?<![{_KATA}]){re.escape(n)}(?![{_KATA}])", question or "") if len(n) >= int(kb.get("min_len") or 3) else None
+        if m:
+            out.append((m.start(), n))
+    return out
 
 
 def resolve_species(question, c=None):

@@ -2472,6 +2472,8 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
     if not researched:
         targets += [{"what": sp, "where": None, "why": T["research_why"].format(sp=sp), "kind": "species_card"}
                     for sp in no_trait if not any(t.get("what") == sp and t.get("kind") == "species_card" for t in targets)]
+        if (res.get("route") or cond.get("route")) == "species_dated" and not cands:      # 2026-12-25: 名所の記録が 1 つも無い鳥(ルリビタキなど)は、場所を調べてから答える
+            targets += [{"what": x, "where": None, "why": T["no_place_why"].format(sp=x)} for x in _birds_without_places(question)]
     sobs = seasonal_rows(question, {**cond, "_towns": towns}, cands, now, env, c)     # 段階83 第2部: 例年この時期の観察記録
     _vc_facts(F, question, cands, now, env, c)              # 本人の判断(2026-11-15 の 1): 承認済みの施設の発信(新しいものを先に・古い現況を外す)
     mat, cards, sobs = _reserve_slots(mat, cards, sobs, question, cond, cands, months, now, env, c)   # 段階85 第4部 2: 観察記録と暦の枠
@@ -3195,6 +3197,12 @@ def _theme_card_filter(cards, question):
             continue
         keep.append(k)
     return [{**k, "id": f"K{i + 1:03d}"} for i, k in enumerate(keep)]
+
+
+def _birds_without_places(question):
+    """質問に出た鳥のうち、名所カタログに無いもの(season_place の known_birds)の和名。"""
+    from . import season_place as SP
+    return [n for _i, n in sorted(SP._known_birds(question))]
 
 
 def _species_without_cards(question, cards):
