@@ -730,7 +730,7 @@ def omitted_lines(om):
 
 
 def _page(title, body, csp, pool, css=""):
-    css = pool.css() + (NL + css if css else "")
+    css = pool.css() + (NL + css if css else "") + NL + "main a { overflow-wrap: anywhere; }"      # 2026-12-25: 出典の長い URL がスマホの幅(390px)からはみ出さないように折り返す
     return ("<!DOCTYPE html>\n<html lang=\"ja\">\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
             + (f'<meta http-equiv="Content-Security-Policy" content="{esc(csp)}">\n' if csp else "")      # 2026-12-19: ガイドの答えのページは CSP なし(イキモノレーダーのスクリプト)

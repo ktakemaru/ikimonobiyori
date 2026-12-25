@@ -1402,6 +1402,8 @@ def main(argv=None, http_get=None):
         else:                                            # 2026-12-11: 咲く前の場所の警告だけは、合格のときも標準エラーに 1 行ずつ(終了コードは変えない)
             for w in res.get("not_yet_warnings") or []:
                 print(w, file=sys.stderr)
+            for t in res.get("trimmed") or []:           # [仮] 2026-12-25: 外した行と理由(標準エラーだけ。答えの文には書かない)
+                print(f"外した行: {t['line']}行目 {t['place'] or t['text']}({'・'.join(t['codes'])})", file=sys.stderr)
         if res["text"]:
             sys.stdout.flush(); sys.stdout.buffer.write(res["text"].encode("utf-8"))
         return 1 if res["status"] == "FAIL" else 0

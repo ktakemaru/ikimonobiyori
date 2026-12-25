@@ -13,7 +13,7 @@ from pathlib import Path
 
 from .park_page import esc, link, safe_url
 
-URL_RE = re.compile(r"https?://[^\s<>\"]+")
+URL_RE = re.compile(r"https?://[^\s<>\"、。，．（）「」『』【】〈〉《》]+")     # 2026-12-25: 全角の句読点・かっこで止まる(漢字の入った URL はそのまま)
 _HIRA = re.compile(r"[ぁ-ゖー]+")
 NL = chr(10)
 
@@ -738,7 +738,7 @@ def split_knowledge_sources(text, cited_cards):
     keep, know = [], []
     for ln in src:
         m = URL_RE.search(ln)
-        (know if m and m.group(0) in cited_cards else keep).append(ln)
+        (know if m and m.group(0)[:url_end(m.group(0))] in cited_cards else keep).append(ln)
     if not know:
         return text
     while keep and not keep[-1].strip():
@@ -789,6 +789,13 @@ def ensure_photos(names_themes, env=None, http_get=None, http_bytes=None):
     if total["requests"]:
         guide_photos._log_requests(total["requests"], "guide_answer_page")
     return total
+
+
+def without_page_offer(text):
+    """「写真つきのページにもできます。」の行を外す(もうページなので。今までの形の答えだけに付く)。"""
+    from . import offers as OF
+    drop = {o["text"] for o in OF.load()["offers"] if o["id"] == "photo_page"}
+    return "\n".join(ln for ln in (text or "").split("\n") if ln.strip() not in drop)
 
 
 def clean_text(text):
@@ -854,6 +861,59 @@ def place_photo_getter(doc, env=None, candidates=False, net=None):
     return get
 
 
+# ---- [仮] 2026-12-25(指示書 1-3): 今までの形の答えのページ ----
+
+def is_simple(doc):
+    return bool((doc or {}).get("simple")) and bool((cfg().get("simple") or {}).get("enabled"))
+
+
+def with_simple_note(text):
+    """結論(最初の行)のすぐ下に「今回は簡易版です。…」を置く。"""
+    lines = (text or "").split("\n")
+    i = next((k for k, ln in enumerate(lines) if ln.strip()), None)
+    if i is None:
+        return text
+    return "\n".join(lines[: i + 1] + ["", cfg()["simple"]["note"], ""] + lines[i + 1:])
+
+
+def simple_radar(doc, env=None):
+    """答えの文に出ている場所だけのイキモノレーダー → (HTML, CSS, 数字の出どころ) か None(資料に段・座標が無い・場所が無い)。"""
+    from . import guide_brief as GB
+    from . import origins as OR
+    from . import page_tiers as PT
+    from . import radar as RD
+    try:
+        brief = (GB.load(doc.get("brief"), env) or {}) if doc.get("brief") else {}
+    except (OSError, ValueError, TypeError):
+        return None
+    body = _body_text(doc.get("text"))
+    names = list(dict.fromkeys(r["name"] for r in brief.get("candidates") or [] if r.get("name") and r["name"] in body))
+    got = PT.page_plan(brief, body, names)
+    if not got or not got["upper"]:
+        return None
+    pts = [dict(u, species="") for u in got["upper"] if u.get("lat") is not None]
+    origin = OR.lookup(got["origin"]) if got.get("origin") else None
+    html_text, _missing = RD.build(pts, origin)
+    return (html_text, RD.CSS, PT.radar_sources(brief)) if html_text else None
+
+
+def add_simple_radar(html_text, doc, env=None):
+    """ページの「簡易版」の段落のすぐ後ろにレーダーを入れる → (HTML, 数字の出どころ か None, 標準エラーの行の一覧)。数字の確かめに通らなければ入れない。"""
+    from . import radar as RD
+    got = simple_radar(doc, env)
+    if got is None:
+        return html_text, None, []
+    rhtml, css, src = got
+    if RD.check(rhtml, src):
+        return html_text, None, [cfg()["simple"]["radar_dropped"]]
+    at = html_text.find("</p>", html_text.find(esc(cfg()["simple"]["note"])))
+    if at < 0:
+        return html_text, None, []
+    at += len("</p>")
+    out = html_text[:at] + "\n" + rhtml + html_text[at:]
+    return out.replace("</style>", css + "</style>", 1), src, []
+
+
 def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candidates=False):
     """直前のガイドの答えのページを作ってデータ置き場に書く。→ {path, line, species, photos, fetched}
     candidates=True(見本だけ): 承認していない場所の写真も印つきで載せる。別の名前のファイルに書き、公開するページの記録は変えない。"""
@@ -911,7 +971,8 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
         icon = PP.species_icon(row["taxon_id"], env) if row else None
         return ({**got[0], "image_type": icon[0]["image_type"]}, icon[1]) if icon else None
     allowed, card_urls = cited_urls(doc, env)
-    text = split_knowledge_sources(doc.get("text"), card_urls)    # 第4部: 知識カードの出典は「知識の出典」に分ける
+    simple = is_simple(doc)
+    text = split_knowledge_sources(with_simple_note(without_page_offer(doc.get("text"))) if simple else without_page_offer(doc.get("text")), card_urls)    # 第4部: 知識カードの出典は「知識の出典」に分ける
     if pplan is not None:
         words = pplan["words"]
         named = pplan["named"]
@@ -929,6 +990,9 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
     mx = pp["max_embed_bytes"]
     html_text, _lines, shown = APG.build(page_doc, photo_for=photo_for, photo_credit=credit, csp=None,     # 2-3: CSP の meta を外す(ページの中のスクリプトのため。外のファイル・通信は使わない)
                                          max_bytes=mx["value"] if isinstance(mx, dict) else mx, linkify=True)
+    simple_src, simple_notes = None, []
+    if simple and not (tiers or {}).get("radar"):                 # [仮] 2026-12-25: 今までの形の答えにも、答えの文に出ている場所だけのレーダー
+        html_text, simple_src, simple_notes = add_simple_radar(html_text, doc, env)
     label_of_rep = {APG.representative(n)["label"]: APG.representative(n)["name"] for n, _ in sp if APG.representative(n)}
 
     def credit_for(label):
@@ -949,7 +1013,7 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
         plain = {k: v for k, v in got[0].items() if k != "_not_yet"}
         return f"{label}: {plan_page.author_credit(plain, gp)}"
     info = {"sections": plan is not None, "places": pplan is not None, "words": words, "hidden_places": (tiers or {}).get("hidden_named") or [],
-            "radar_src": (tiers or {}).get("radar_src"), "credit_for": credit_for,
+            "radar_src": simple_src or (tiers or {}).get("radar_src"), "credit_for": credit_for,
             "derived": (plan or {}).get("derived") if plan is not None else ({} if pplan is not None else {n: "record" for n, _ in sp_all if n not in named}),
             "allowed_urls": sorted(allowed) if allowed is not None else None,
             "centers": {s["heading"]: s["center"] for s in (plan or {}).get("sections") or [] if s.get("center")}}
@@ -967,10 +1031,10 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
     if not summary.get("no_photo"):                               # 2026-12-12 §3-6: 写真が取れなかった種はページに出さないので、作業の記録から(作り直しの返事で比べる)
         summary["no_photo"] = list(om.get("no_photo") or [])
     if not candidates:
-        remember_page(doc, title, path, now, env, check=chk, summary=summary, sha=_sha(html_text), omitted=om)
-    return {"path": path, "title": title, "line": pp["reply_line"].format(path=path), "species": [{"name": n, "photo": x} for n, x in shown],
+        remember_page(doc, title, path, now, env, check=chk, summary=summary, sha=_sha(html_text), omitted=om, simple=simple)
+    return {"path": path, "title": title, "simple": simple, "line": pp["reply_line"].format(path=path), "species": [{"name": n, "photo": x} for n, x in shown],
             "photos": sum(1 for _n, x in shown if x), "fetched": fetched, "check": chk, "omitted": om,
-            "notes": [place_cfg()["title_line"].format(title=title)] + APG.omitted_lines(om)}
+            "notes": [place_cfg()["title_line"].format(title=title)] + ([cfg()["simple"]["stderr"]] if simple else []) + simple_notes + APG.omitted_lines(om)}
 
 
 def _scene_credit_text(name, meta):
@@ -1333,7 +1397,7 @@ def last_page_path(env=None):
     return data_path(cfg()["reply"]["last_file"], env)
 
 
-def remember_page(doc, title, path, now, env=None, check=None, summary=None, sha=None, omitted=None):
+def remember_page(doc, title, path, now, env=None, check=None, summary=None, sha=None, omitted=None, simple=False):
     """ページを、合格した最終の文(doc)から作ったことを覚える(案内の文を受け入れる条件)。
     指示書 weekend-page-sections 第5部: 確かめの結果(check)と HTML の sha256、第6部: 中身の要約(summary)。
     同じ質問のページをもう送っていた(案内の文がある)ときは、その要約を prev に残す(作り直したときに何を変えたかを言うため。ページの材料にはしない)。"""
@@ -1350,7 +1414,7 @@ def remember_page(doc, title, path, now, env=None, check=None, summary=None, sha
         pass
     p.write_text(json.dumps({"saved_at": now.isoformat(), "brief": doc.get("brief"), "final_saved_at": doc.get("saved_at"),
                              "question": doc.get("question"), "title": title, "path": path, "reply": None, "check": check,
-                             "summary": summary, "sha256": sha, "prev": prev,
+                             "summary": summary, "sha256": sha, "prev": prev, **({"simple": True} if simple else {}),
                              "omitted": omitted}, ensure_ascii=False, indent=1), encoding="utf-8")   # 2026-12-12 §3-6: ページに出さない作業の記録
 
 
@@ -1392,6 +1456,9 @@ def page_reply(url, now, env=None):
         text = r["rebuilt"].format(title=d["title"], changes=change_text((d["prev"] or {}).get("summary"), d.get("summary")), url=url or d["path"])
     else:
         text = r["text"].format(title=d["title"], url=url or d["path"])
+    if d.get("simple") and not (chk and not chk.get("ok")):   # [仮] 2026-12-25: 今までの形の答えのページ(リンクの行の前に 1 文)
+        head, _nl, last = text.rpartition("\n")
+        text = head + cfg()["simple"]["note"] + "\n" + last
     d["reply"] = text
     if url:
         d["url"] = url
@@ -1485,11 +1552,25 @@ def loose(s):
     return re.sub(r"\s+", "", s)
 
 
+def url_end(u):
+    """URL の終わりの位置: 対になる開きかっこの無い「)」の前まで(「…html)」の閉じかっこは文のもの。「File:A_(B).jpg」のかっこは URL のもの)。"""
+    depth = 0
+    for i, ch in enumerate(u):
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth < 0:
+                return i
+    return len(u)
+
+
 def linkify(escaped):
     """エスケープ済みの文の中の URL をリンクにする(http・https だけ)。"""
     def rep(m):
-        u = m.group(0).replace("&amp;", "&")
-        return link(u, u) if safe_url(u) else m.group(0)
+        n = url_end(m.group(0))
+        u, rest = m.group(0)[:n].replace("&amp;", "&"), m.group(0)[n:]
+        return link(u, u) + rest if safe_url(u) else m.group(0)
     return URL_RE.sub(rep, escaped)
 
 

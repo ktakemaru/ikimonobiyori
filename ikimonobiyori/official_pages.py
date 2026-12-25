@@ -77,5 +77,11 @@ def notice_lines(candidates):
         for n in c.get("notices") or []:
             d = n.get("date")
             md = f"{int(d[5:7])}/{int(d[8:10])}" if d else ""
-            out.append({"line": cfg()["notice_line"].format(name=c["name"], text=n["text"], md=md), "url": n.get("url")})
+            form = cfg()["notice_line"] if md else cfg()["notice_line_undated"]      # 2026-12-25: 日付が無ければ「(公式のお知らせ)」
+            out.append({"line": form.format(name=c["name"], text=n["text"], md=md), "url": n.get("url")})
     return out
+
+
+def notice_tails():
+    """お知らせの行の終わりの決まった形(日付つき・日付なし)。"""
+    return tuple(cfg()[k].split(s)[-1] for k, s in (("notice_line", "{md}"), ("notice_line_undated", "{text}")))

@@ -420,8 +420,12 @@ def check(text, facts, rules=None, gazetteer=(), plan=None, offers=None):
     AP.add_target_dates(mat)                                    # 段階58 第7部: 見頃を狙う週(コードの計算)の日付は事実として通す
     mat.planned_picks = set(AP._all_picks(plan)) if plan else set()      # 段階63a: 冒頭の文と今回のおすすめの照合は、計画の採用を正とする
     sents = []
+    noted = recorded_notice_lines(text, mat)
     for line, s in split_sentences(text):
-        sents.append({"line": line, "text": s, "errors": check_sentence(s, mat)})
+        errs = check_sentence(s, mat)
+        if line in noted:                                       # 2026-12-25: 記録のお知らせそのままの行の状態の語は、今の状態ではない
+            errs = [e for e in errs if e["code"] != "unknown_state"]
+        sents.append({"line": line, "text": s, "errors": errs})
     answer_errors = []
     mentioned = []
     segs = AP.split_segments(text, plan)                        # 段階57 第3部: 対象別(期間別)の節があれば、節ごとに数える
@@ -487,6 +491,15 @@ def check(text, facts, rules=None, gazetteer=(), plan=None, offers=None):
         answer_errors.append({"code": "too_long", "detail": f"{len(text)} 字(目安 {limit} 字)"})
     ok = not answer_errors and all(not x["errors"] for x in sents)
     return {"ok": ok, "sentences": sents, "answer_errors": answer_errors, "candidates_mentioned": mentioned}
+
+
+def recorded_notice_lines(text, mat):
+    """「行く前に確認すること」のお知らせの行のうち、記録のお知らせ(facts の notices)から作った行と 1 行まるごと同じものの行番号。
+    2026-12-25: 施設の注意書き(「同じ園内でも満開の場所と遅咲きの場所があり…」)の語を、今の状態と読まない。
+    1 字でも足した行・おすすめの行は入らない(状態の語は今までどおり名所の記録と照らす)。"""
+    from . import official_pages as OP
+    known = {_n(x["line"]).strip() for x in OP.notice_lines(mat.spots)}
+    return {i for i, l in enumerate(text.splitlines()) if known and _n(l).strip() in known}
 
 
 def reread_errors(text, facts, rules):
@@ -700,8 +713,9 @@ def stage51_errors(text, facts, mat, rules, plan=None, segs=None):
         for u in sorted(urls - allowed - {""}):
             errs.append({"code": "source_unused", "detail": u[:60]})
     if (facts.get("lines") or {}).get("practical_rules"):                  # 段階53: まつりの期間は主催者が設定した日程。現況（色づき状況）とは別の行にする
-        tail = AP.load_policy()["official_pages"]["notice_line"].split("{md}")[-1]
-        blk_lines = [l for l in lines if not l.rstrip().endswith(tail)]   # 段階63a(衝突2): 「行く前に確認すること」のお知らせの行(骨組みの決まった形)は対象外
+        from . import official_pages as OP
+        tails = OP.notice_tails()
+        blk_lines = [l for l in lines if not l.rstrip().endswith(tails)]   # 段階63a(衝突2): 「行く前に確認すること」のお知らせの行(骨組みの決まった形)は対象外
         for c in mentioned_cands(mat, norm):
             if not c.get("festivals"):
                 continue
