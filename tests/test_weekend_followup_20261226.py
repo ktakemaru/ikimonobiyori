@@ -6,7 +6,7 @@ from unittest import mock
 
 import helpers as H  # noqa: F401  (通信禁止)
 
-from ikimonobiyori import guide_brief as GB, guide_verify as GV, observations as O, page_tiers as PT, skeleton as SK
+from ikimonobiyori import guide_brief as GB, guide_verify as GV, observations as O, page_tiers as PT, skeleton as SK, swan_pick as SW
 import test_page_tiers_20261219 as TP
 import test_stage75_guide as G75
 
@@ -294,6 +294,53 @@ class PlacePoints(unittest.TestCase):
             self.assertTrue(b["lat"][0] <= e["lat"] <= b["lat"][1] and b["lon"][0] <= e["lon"] <= b["lon"][1])
         self.assertEqual(self.fill(name="野川公園", prefecture="東京都", subject="birds"), (None, None))
         self.assertEqual(self.fill(name="湯ノ湖", prefecture="栃木県", subject="birds"), (36.8, 139.4))
+
+
+class SwanPick(unittest.TestCase):
+    """第4部 [仮]: 近場の冬の白鳥を候補に 1 件。照合では強制しない。"""
+
+    def pick(self, *facts, km=44, days=(date(2026, 12, 26),), subject="birds"):
+        cands = [{"name": p, "subject": subject, "distance_km": km + i, "distance_text": "直線で約44km", "prefecture": "試験県", "city": "試験市"} for i, p in enumerate(("試験の池", "試験の沼"))]
+        return SW.pick(list(facts), cands, list(days), date(2026, 12, 26), SW.cfg(), 50)
+
+    def swan(self, text="白鳥の飛来数 278羽", day="2026-12-16", place="試験の池", **k):
+        return seen("F1", place, text, day, subject="birds", **{"record_kind": "白鳥", **k})
+
+    def test_a_near_place_with_a_recent_official_count(self):
+        got = self.pick(self.swan())
+        self.assertEqual((got["name"], got["count"], got["date"], got["fact"]), ("試験の池", 278, "2026-12-16", "F1"))
+        md = NL.join(SW.md_lines({"swan_pick": got}))
+        self.assertIn("その後の数は確かめていません", md)
+        self.assertIn("12/16時点", md)
+        self.assertEqual(self.pick(self.swan(), self.swan(place="試験の沼", day="2026-12-20"))["name"], "試験の沼")      # 新しいほう
+        self.assertEqual(SW.count("白鳥 5,395羽", SW.cfg()), 5395)
+
+    def test_not_shown(self):
+        self.assertIsNone(self.pick(self.swan(day="2026-12-11")))                              # 15 日前
+        self.assertIsNotNone(self.pick(self.swan(day="2026-12-12")))                           # 14 日前
+        self.assertIsNone(self.pick(self.swan("白鳥の飛来数 0羽")))
+        self.assertIsNone(self.pick(self.swan(day="2026-12-14"), self.swan("白鳥の飛来数 0羽", day="2026-12-21")))   # 新しい記録が 0 羽
+        self.assertIsNone(self.pick(self.swan(cls="secondary")))
+        self.assertIsNone(self.pick(self.swan("カモ 120羽", record_kind="水鳥")))
+        self.assertIsNone(self.pick(self.swan(), km=51))
+        self.assertIsNone(self.pick(self.swan("白鳥が来ています")))                              # 数が無い
+        self.assertIsNone(self.pick(self.swan(), days=(date(2027, 7, 3),)))                    # 時期の外
+        self.assertEqual(SW.md_lines({}), [])
+
+    def test_only_open_questions_and_never_enforced(self):
+        from datetime import datetime
+        f, now = [self.swan()], datetime(2026, 12, 26, 8)
+        cands = [{"name": "試験の池", "subject": "birds", "distance_km": 44}]
+        cond = {"route": "plan", "periods": [["2026-12-26", "2026-12-27"]]}
+        self.assertIsNotNone(SW.find("今週末のおすすめ教えて", cond, f, cands, now, GB.cfg()))
+        self.assertIsNone(SW.find("今週末の紅葉のおすすめは?", {**cond, "subjects": ["autumn_leaves"]}, f, cands, now, GB.cfg()))
+        self.assertIsNone(SW.find("今週末のおすすめ教えて", {**cond, "region": "静岡"}, f, cands, now, GB.cfg()))
+        self.assertIsNone(SW.find("今週末のおすすめ教えて", cond, f, cands, now, {**GB.cfg(), "swan_pick": {**SW.cfg(), "enabled": False}}))
+        b = G75.brief()
+        d = "今週末のおすすめです。" + NL + NL + "[場所]" + NL + "記録: なし" + NL + "知識: なし" + NL
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"IKIMONOBIYORI_DATA_DIR": tmp}
+            self.assertEqual(GV.check(d, b, env=env)["errors"], GV.check(d, {**b, "swan_pick": self.pick(*f)}, env=env)["errors"])
 
 
 if __name__ == "__main__":

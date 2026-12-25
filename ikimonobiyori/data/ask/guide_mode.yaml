@@ -1011,6 +1011,19 @@ conditional_phenomena:
         - {name: 秩父ミューズパーク, prefecture: 埼玉県, city: 秩父市, text: "12月中旬〜1月中旬(2016年のページの記載)", window: {start: "12-11", end: "01-20"}, publisher: 秩父ミューズパーク, url: "https://www.muse-park.com/eventpage/%E3%82%B7%E3%83%A2%E3%83%90%E3%82%B7%E3%83%A9%EF%BC%88%E6%A4%8D%E7%89%A9%EF%BC%89%E3%80%80%E6%B0%B7%E3%81%AE%E8%8A%B1%E3%81%8C%E5%92%B2%E3%81%8D%E3%81%BE%E3%81%97%E3%81%9F", checked_on: "2026-12-23", provisional: true}
 
 # 開いた質問に足す「参加できるイベント」(本人の決定 2026-12-23: 最大 2 件・締め切りを過ぎたものは出さない・申込の状況は公式ページで)。ikimonobiyori/event_picks.py が読む。
+# [仮] 2026-12-26(指示書 followup-20261226 第4部): 対象を決めない「おすすめ」の質問に、近場の冬の白鳥を候補として 1 件。照合では強制しない。やめるときは enabled: false
+swan_pick:
+  enabled: true
+  routes: [plan]
+  words: [白鳥, ハクチョウ]
+  recent_days: {value: 14, source: "指示書 followup-20261226 第4部(14 日以内)", provisional: true}
+  min_count: {value: 1, source: "指示書 followup-20261226 第4部(1 羽以上)", provisional: true}
+  count_re: '(?<![\d,.])(\d[\d,]*)\s*羽'
+  # 近場は plan.yaml の aims.near_max_km(50 km)、時期は冬鳥の名所カタログの例年の時期を使う(ここに値を書かない)
+  section:
+    heading: "## 冬の白鳥(おすすめに入れる候補)"
+    lead: "近場で、公式の飛来数がある場所です。おすすめに入れてかまいません(入れなくても照合は止まりません)。書くときは、数といっしょに日付を書き、「その後の数は確かめていません」を同じ文に添えてください。今も同じ数がいるとは書かないでください。"
+    row: "- {name}({where}、{distance_text}): {text}({m}/{d}時点。その後の数は確かめていません)([{fact}])"
 event_picks:
   enabled: true
   routes: [plan]
