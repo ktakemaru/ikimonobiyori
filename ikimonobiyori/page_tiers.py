@@ -425,6 +425,17 @@ def status_for(r, brief):
     return (b.get("status") or {}).get(r.get("name"))
 
 
+def _seen_day(r, brief):
+    """「ほかに」に書く日付。様子を書いた、いちばん新しい今年の記録の日。休園のお知らせだけの記録(状態不明)の日は使わない(2026-12-26)。"""
+    unknown = set(policy()["unknown_states"])
+    rows = [f for f in facts_for(r, brief.get("candidates") or [], brief.get("facts") or []) if f.get("kind") == "current" and _day(f.get("observed"))]
+    seen = [f for f in rows if (f.get("fields") or {}).get("state", f.get("content")) and (f.get("fields") or {}).get("state") not in unknown
+            and not re.search(r"[:：]\s*状態不明", f.get("content") or "")]
+    if rows:
+        return max((_day(f["observed"]) for f in seen), default=None)
+    return _day((status_for(r, brief) or {}).get("date"))
+
+
 def mark_key_of(r):
     """候補の行 → レーダーのマークの鍵(ページの文の名前ではなく、候補の行から。2026-12-20)。"""
     return mark_key(r.get("place_id"), r.get("name"))
@@ -517,7 +528,7 @@ def page_plan(brief, text, text_names):
     more = list(dict.fromkeys(seen_now + more))                    # 今年の裏づけがある場所を先に(2026-12-26)
     dated = {}
     for n in seen_now:
-        d = _day((status_for(next((r for r in cands if r["name"] == n and r.get("page_tier") == "this_year"), cand_for(n)), brief) or {}).get("date"))
+        d = _seen_day(next((r for r in cands if r["name"] == n and r.get("page_tier") == "this_year"), cand_for(n)), brief)
         if d:
             dated[n] = L["more_date"].format(name=n, m=d.month, d=d.day)
     rows = []

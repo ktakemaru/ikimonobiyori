@@ -296,6 +296,17 @@ class PlacePoints(unittest.TestCase):
         self.assertEqual(self.fill(name="湯ノ湖", prefecture="栃木県", subject="birds"), (36.8, 139.4))
 
 
+class SeenDay(unittest.TestCase):
+    """「ほかに」の日付は、様子を書いた記録の日。休園のお知らせだけの記録の日にしない。"""
+
+    def test_a_notice_only_record_does_not_move_the_date(self):
+        r = {"name": "試験公園", "subject": "birds"}
+        ok = {"id": "F1", "kind": "current", "place": "試験公園", "content": "試験公園: 34種(12/25時点、試験)", "observed": "2026-12-25", "fields": {"state": "34種"}}
+        no = {"id": "F2", "kind": "current", "place": "試験公園", "content": "試験公園: 状態不明(12/26時点、試験)", "observed": "2026-12-26", "fields": {}}
+        self.assertEqual(PT._seen_day(r, {"candidates": [r], "facts": [no, ok]}), date(2026, 12, 25))
+        self.assertIsNone(PT._seen_day(r, {"candidates": [r], "facts": [no]}))
+
+
 class SwanPick(unittest.TestCase):
     """第4部 [仮]: 近場の冬の白鳥を候補に 1 件。照合では強制しない。"""
 
