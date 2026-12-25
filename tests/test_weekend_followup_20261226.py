@@ -189,5 +189,39 @@ class HiddenAdviceAndZeroBirds(unittest.TestCase):
         self.assertNotEqual(self.tier(f("氷の花は見られません"), subject="flowers")[1], "none_seen")
 
 
+class OlderRecords(unittest.TestCase):
+    """第3部 3: 新しい公式の記録がある場所の、古い記録を資料から外す。"""
+
+    def left(self, *rows, block=None, keep=()):
+        rows = list(rows)
+        GB._drop_older_current(rows, block if block is not None else {}, keep)
+        return [f["id"] for f in rows]
+
+    def leaf(self, fid, day, text="見頃", **k):
+        return seen(fid, "試験寺", text, day, subject="autumn_leaves", **k)
+
+    def test_the_older_record_goes_and_the_newer_stays(self):
+        self.assertEqual(self.left(self.leaf("F1", "2026-12-03"), self.leaf("F2", "2026-12-23", "落葉")), ["F2"])
+        self.assertEqual(self.left(self.leaf("F1", "2026-12-23"), self.leaf("F2", "2026-12-23", "落葉")), ["F1", "F2"])          # 同じ日
+        self.assertEqual(self.left(self.leaf("F1", "2026-12-03"), self.leaf("F2", "2026-12-23", cls="secondary")), ["F1", "F2"])  # 新しいほうが公式でない
+        self.assertEqual(self.left(self.leaf("F1", "2026-12-03"), self.leaf("F2", "2026-12-23", "")), ["F1", "F2"])               # 休園のお知らせだけ
+
+    def test_other_parts_flowers_and_subjects_stay(self):
+        self.assertEqual(self.left(self.leaf("F1", "2026-12-03", part="山頂"), self.leaf("F2", "2026-12-23", part="山麓")), ["F1", "F2"])
+        self.assertEqual(self.left(self.leaf("F1", "2026-12-03"), seen("F2", "試験寺", "ロウバイが見頃", "2026-12-23")), ["F1", "F2"])
+        a, b = seen("F1", "試験の公園", "サザンカが見頃", "2026-12-03"), seen("F2", "試験の公園", "ロウバイが咲き始め", "2026-12-23")
+        self.assertEqual(self.left(a, b), ["F1", "F2"])
+        self.assertEqual(self.left(a, seen("F2", "試験の公園", "サザンカは見納め、ロウバイが咲き始め", "2026-12-23")), ["F2"])
+        self.assertEqual(self.left(seen("F1", "試験の公園", "見頃です", "2026-12-03"), b), ["F1", "F2"])                          # どの花の記録か分からない
+
+    def test_used_facts_and_asked_places_stay(self):
+        old, new = self.leaf("F1", "2026-12-03"), self.leaf("F2", "2026-12-23")
+        self.assertEqual(self.left(old, new, keep=["F1"]), ["F1", "F2"])
+        self.assertEqual(self.left(old, new, block={"places": [{"name": "試験寺"}]}), ["F1", "F2"])
+        block = {"open": {"known": [{"fact": "F1"}, {"fact": "F2"}]}}
+        self.assertEqual(self.left(old, new, block=block), ["F2"])
+        self.assertEqual(block["open"]["known"], [{"fact": "F2"}])
+
+
 if __name__ == "__main__":
     unittest.main()
