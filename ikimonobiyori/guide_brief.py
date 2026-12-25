@@ -103,7 +103,12 @@ def values(text, c=None):
     if "無料" in t3:
         money.add("無料")
     people = {m.group(1) for m in re.finditer(r"(?<![\d:])(\d+)\s*(?:人|名)(?!所|物)", t3)}
-    states = sorted({norm_state(w, c) for w in c["state_words"] if w in t3})
+    phrases = set()
+    for pat, word in c.get("state_phrases") or []:            # 2026-12-26: 「見頃前」「見頃はまだこれから」「見頃を過ぎた」を先に読み、その中の「見頃」を拾わない
+        t3, n = re.subn(pat, " ", t3)
+        if n:
+            phrases.add(word)
+    states = sorted(phrases | {norm_state(w, c) for w in c["state_words"] if w in t3})
     return {"dates": sorted(dates), "years": sorted(years), "months": sorted(months), "jun": sorted(jun), "times": sorted(times),
             "money": sorted(money), "phones": sorted(phones), "urls": urls, "states": states, "people": sorted(people)}
 
