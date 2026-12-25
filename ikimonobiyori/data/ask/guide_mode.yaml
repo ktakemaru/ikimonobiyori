@@ -741,6 +741,7 @@ concierge_fields:
     catalog: catalog                        # 名所カタログ(data/catalog/*.yaml)の point
     catalog_ref: catalog_via_spot           # 観察の名所の catalog_ref が指す名所カタログの point
     spot: observation_spot                  # 観察の名所(data/observations/spots.yaml)の point(point.source に出典が書かれたものだけ)
+    place_table: place_table                # 下の place_points(出典つきの座標の表)
     spot_coarsened: observation_spot_coarsened   # 下の対象の観察の名所の座標を、プロファイルの位置の粗さに丸めたもの
   # 野鳥の観察の名所の座標(出典の書かれた point か bird_range。小数 2 桁)は、野鳥のプロファイルの位置の粗さ(birds は area_10km = 小数 1 桁)に
   # 丸めて出す(利用者の決定 2026-11-27。丸める前の値は資料に入れない。絶対ルール 7)。丸め方は提案の出力と同じ(proposals.coarse_precision・engine.round_coord)
@@ -758,6 +759,14 @@ concierge_fields:
       source: "bird_range を小数 1 桁に丸めた"
       bird_range: {lat: 35.82, lon: 140.22, source: "本人の確認(地図上の位置。2026-12-17)"}
       checked_on: "2026-12-17"
+    # 奥日光 湯ノ湖の野鳥(紅葉のほうは名所カタログ kouyou-0001 に座標がある)。現況の記録の名前は「湯ノ湖」。項目の説明「栃木県日光市にある湖」で都県・市を確かめた
+    - {name: 湯ノ湖, prefecture: 栃木県, lat: 36.8, lon: 139.4, precision: area_10km, source: "bird_range を小数 1 桁に丸めた", bird_range: {lat: 36.8, lon: 139.42, source: "Wikidata Q11563442(CC0)"}, checked_on: "2026-12-26"}
+    - {name: 奥日光 湯ノ湖, prefecture: 栃木県, lat: 36.8, lon: 139.4, precision: area_10km, source: "bird_range を小数 1 桁に丸めた", bird_range: {lat: 36.8, lon: 139.42, source: "Wikidata Q11563442(CC0)"}, checked_on: "2026-12-26"}
+  # 名所カタログ・観察の名所に件が無く、現況の記録などの名前だけで候補になる場所(野鳥のほか)の座標(2026-12-26 本人の決定。決めてほしいこと 12)。
+  # 名前と都県がちょうど同じ候補にだけ使う(同じ名前の別の寺に当てない)。野鳥の候補には使わない(上の bird_points だけ)。小数 2 桁
+  place_points:
+    - {name: 野川公園, prefecture: 東京都, city: 三鷹市, lat: 35.68, lon: 139.52, source: "Wikidata Q6983548(CC0)。所在地は東京都公園協会 https://www.tokyo-park.or.jp/park/nogawa/ の「調布市野水一・二丁目、小金井市東町一丁目、三鷹市大沢二・三・六丁目」で、国土地理院の住所検索(三鷹市大沢六丁目4番 35.6798, 139.5258)と約 300 m の差", checked_on: "2026-12-26"}
+    - {name: 妙本寺, prefecture: 神奈川県, city: 鎌倉市, lat: 35.32, lon: 139.56, source: "Wikidata Q11446912(CC0)。項目の説明「神奈川県鎌倉市にある日蓮宗の本山」で都県・市を確かめた", checked_on: "2026-12-26"}
   merge_conflict_reason: まとめた候補の元の ID が食い違うので、ID・座標を入れていない
   git:
     timeout_s: 5                            # commit を読む git の待ち時間の上限(仮の値。超えたら null)

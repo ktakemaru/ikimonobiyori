@@ -776,6 +776,12 @@ def fill_places_by_name(cands, c):
             r.update(_place_of({PLACE_SRC_KEY: sid}, ix, c))
             r["mountain_site_ref"] = ref
             continue
+        coarse = c["concierge_fields"]["spot_coords_coarsen_subjects"]
+        own = next((x for x in c["concierge_fields"].get("place_points") or []
+                    if (x["name"], x["prefecture"]) == (r.get("name"), r.get("prefecture"))), None)
+        if own and r.get("subject") and r["subject"] not in coarse and r.get("lat") is None:
+            r.update(lat=own["lat"], lon=own["lon"], coord_source=c["concierge_fields"]["coord_source"]["place_table"])       # 件の無い場所の表(2026-12-26)
+            continue
         pt = next((x for x in c["concierge_fields"].get("bird_points") or []
                    if (x["name"], x["prefecture"]) == (r.get("name"), r.get("prefecture"))), None)
         if pt and r.get("subject") in c["concierge_fields"]["spot_coords_coarsen_subjects"] and r.get("lat") is None:
