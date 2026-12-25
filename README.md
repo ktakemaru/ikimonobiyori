@@ -76,7 +76,7 @@
 - 写真は点検します(`ask photo-review list|set --name <和名> --verdict ok|ng`)。生きた姿でないもの・人の手が大きく写るもの・花の種なのに花がないものなどは使いません。会話で写真を指摘されたときの直し方は `docs/guide-mode.md` にあります。
 - おすすめのページは 2 段です(0.7.0)。上の段は答えの文に書いた場所(今年の裏づけがある場所が中心)、下の段は答えに書かなかった「例年の見頃にあたる場所」(今年の様子は未確認。小さいカード)です。見頃を過ぎた場所・古い情報しかなく時期の外の場所・対象の日より前に拝観や営業が終わる場所は、下の段と地図に出しません(決まりの値は `ikimonobiyori/data/ask/guide_mode.yaml` の `page_tiers`)。
 - 文のすぐ後に、場所を置いた地図「イキモノレーダー」が付きます。「全部・花・紅葉・野鳥」のボタンで絞れ、マークを押すと名前・様子・種が出ます。大きいマークは今年の裏づけがある場所、小さいマークは例年の目安の場所です。外のサイトは読み込みません。
-- 見た目の決まりはビヨリシリーズ共通です([`docs/page-style.md`](docs/page-style.md)。正本はビヨリコンシェル)。
+- 見た目の決まりはビヨリシリーズ共通です([`docs/page-style.md`](docs/page-style.md))。
 - 段の分からないページは、場所ごとのブロック(場所の名前・様子・その場所で名前の出る種の写真)の並びになります。縦長の写真は切らずに全体を見せます。
 - ページを頼まれたときは、合格した答えから `ask page` でページを作り、公開したら `ask page-reply --url <リンク>` の決まった案内の文を送ります。
 
@@ -204,10 +204,10 @@ ChatGPT アプリの Codex で、コマンドを自分で打たずに試せま�
 
 ## ビヨリコンシェルとの関係
 
-[biyori-hub](https://github.com/ktakemaru/biyori-hub) は 2026-11-15 に開発を中止しました。山・星・生き物を合わせて答える役割は、ビヨリコンシェル(biyori-concierge)に移りました。
+[biyori-hub](https://github.com/ktakemaru/biyori-hub) は 2026-11-15 に開発を中止しました。山・星・生き物を合わせて答える役割は、ビヨリコンシェル(biyori-concierge。開発者だけが使い、公開していません)に移りました。
 
 - ビヨリコンシェルは、このリポジトリを取り込まず(固定 commit の取り込み・`vendor.lock` はしません)、手元にある版をそのまま呼びます。入口は `python -X utf8 -m ikimonobiyori.ask brief "<質問>"` と `python -X utf8 -m ikimonobiyori.guide wildflower --site mNNN --month <月> --json` です。コンシェルが読むのは資料で、イキモノビヨリが仕上げた文(`ask verify` の出力)ではありません。
-- 契約 `biyori-proposal/1` と語彙の正本は、ビヨリコンシェルの `schemas/` にあります。このリポジトリでは変えません。`tests/contract/biyori-proposal.schema.json` は検査用の写しです(`tests/contract/README.md`)。2026-11-27 に、ビヨリコンシェルの `schemas/biyori-proposal.schema.json` と同じ中身であることを確かめました。
+- 契約 `biyori-proposal/1` と語彙の正本は、開発用のリポジトリ(公開していません)にあります。このリポジトリでは変えません。`tests/contract/biyori-proposal.schema.json` は検査用の写しです(`tests/contract/README.md`)。2026-11-27 に、正本と同じ中身であることを確かめました。
 - イキモノビヨリは単体で動きます(ビヨリコンシェルが無くても答えられます)。`ikimonobiyori/` は自分のフォルダの外を指さず、biyori-hub のモジュールを import しません(`tests/test_self_contained.py` が検査します)。
 - 単体で聞かれてもビヨリコンシェルから呼ばれても、同じコマンド・同じ書き込み先(`IKIMONOBIYORI_DATA_DIR`)を使います。
 - 資料の JSON には、コンシェル向けの項目があります(2026-11-27): 候補の `place_id`(名所の ID)・`lat`・`lon`(緯度・経度)・`coord_source`(座標を写した元)・`coord_precision`(座標の細かさ)・`mountain_site_ref`(山の地点 `yamabiyori:mNNN` との結びつき)と、資料を作った版 `generator`(版・commit・未 commit の変更・作った時刻)です。名所カタログ・観察の名所・山の地点にある値を写すだけで、無ければ `null` です。資料の Markdown と答えの決まりには出しません。項目の一覧は `docs/concierge-brief-fields.md`、形は `ikimonobiyori/schemas/guide-brief.schema.json` です。

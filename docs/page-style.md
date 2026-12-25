@@ -1,6 +1,6 @@
 # おすすめページの見せ方の共通の決まり(page-style)
 
-> **正本は biyori-concierge の docs/page-style.md**(これは写し。直すときは正本を先に直し、ここを同じ内容にする)。
+> 開発用の注意: **正本は biyori-concierge の docs/page-style.md**(開発用のリポジトリ。公開していない)。これは写しで、決まりの全文がここにある。直すときは正本を先に直し、ここを同じ内容にする。
 
 - 作成: 2026-12-19(指示書 biyori-page-unify-instructions-20261219 第1部。本人の決定にもとづく)
 - **この文書が正本**です(C:\biyori-concierge の docs/page-style.md)。イキモノビヨリの docs/page-style.md は写しです。

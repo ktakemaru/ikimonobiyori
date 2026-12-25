@@ -13,7 +13,7 @@ Claude Code と Codex は同じ規則に従う(`CLAUDE.md` と `AGENTS.md` は�
 1. **閾値・係数・窓・年数・件数の下限は、プロファイル(`ikimonobiyori/profiles/*.yaml` の `method.params`)にだけ書く。コードに数値の閾値を書かない**(`tests/test_ikimonobiyori.py` の `test_no_threshold_literals_in_code` が検査する)。各値に出典または理由と `provisional` を付ける。出典のない値を推測で埋めない。不明は `null` か「未確認」と書く。
 2. **数値はコードが決めた式で作る。** 点数は必ず `scale` つき。他のビヨリの点数と比べない(比較は `band` = go/maybe/no と確信度)。`validated: false` の間は `band` の上限が `maybe`(`go` を出さない)。確信度の数値は手法が出さないので `null`。
 3. **時刻は ISO 8601 でオフセット必須。欠損は 0 で埋めず `null`。** 現在時刻は外から注入する(`--now`)。同じ入力・同じ `now` なら同じ出力(決定論)。
-4. **出力の契約は `biyori-proposal/1`。** 正本はビヨリコンシェルの `schemas/` にあり、このリポジトリで変えない。`tests/contract/` は検査用の写し(`tests/contract/README.md`)。契約の変更が要るときは、提案としてユーザーに報告して承認を待つ。
+4. **出力の契約は `biyori-proposal/1`。** 正本は開発用のリポジトリ(公開していない)にあり、このリポジトリで変えない。`tests/contract/` は検査用の写し(`tests/contract/README.md`)。契約の変更が要るときは、提案としてユーザーに報告して承認を待つ。
 5. **挙動を変えない。** 閾値・式・band の判定・出力の項目を変えたいときは、変更せず「提案」としてユーザーに報告して承認を待つ。
 6. **Python のコードが行う実通信(`--live`)は、ユーザーがその場で認めたときだけ。**写真の取得（`guide photos-ensure`・`photos-prefetch`・`ask photos`・`guide page` が補う分）は確認なしで行ってよい**（通信先・間隔・1 回の上限は方針 `photos` のまま）。****市区町村の代表点の取得（`guide places-fetch`。通信先は `www.wikidata.org` だけ）も確認なしで行ってよい（上限は方針 `budget.places_requests` のまま。1 回の実行は `--max-requests` 5 まで。本人の承認 2026-12-18）。**iNaturalist の集計と写真は、質問のときに古ければ自分で取りに行く。** `ask brief` は、資料に入る候補の、台帳で承認済みの現況のページと施設の情報ページ(有効期間切れ)を確認なしで読み直す(1 問 5 ページ・25 秒まで。robots.txt・間隔・`netlog` は `ask research` と同じ)。野鳥の集計も取り直す(1 問 10 リクエストまで。作り直しでは取り直さない)。WebSearch・WebFetch による公開ページの読み取りはこの規則の対象外で、自由に行う(作法は下の C)。
    - テストは通信しない(ソケットは `tests/nonet.py` で禁止、子プロセスも `tests/nonet_child/` で禁止、`BIYORI_UNDER_TEST=1` は `--live` を常に拒否)。テストから子プロセスを起動するのは `tests/helpers.py` の `run_child` / `run_child_env` だけ。
@@ -107,14 +107,14 @@ Claude Code ではスキル `.claude/skills/ikimono-weekend/SKILL.md`(同じ内�
 - **読めなかった情報源は黙らない**(上の「作業の報告は書かない」の例外): 調べた情報源のうち、取得に失敗した・中身が読めなかった(本文がほとんど無い・エラーのページ)ものがあるときは、下書きの「## 注意」に「3件は読めなかったため、確かめられていません(対象: 桜山公園の開花状況・養老渓谷・境川の自然)。」の形の 1 文を必ず書く(件数と対象の名前。URL は書かない。読めなかったら `ask research unread --brief <id> --place <対象> <URL>` で残す。資料に決まった文が入り、無ければ照合が止める(`unread_sources_missing`)。書き方は `docs/guide-voice.md` の 4)。
 
 ## ビヨリコンシェルとの関係
-- シリーズ共通の開発方針は biyori-concierge の `docs/series-principles.md`。
+- シリーズ共通の開発方針: 各ビヨリは単体で動き、Claude Code でも Codex でも同じ手順で同じ形の答えを出す。答えは「資料 → AI が書く → 照合」で作る。安全に関わることは、裏の取れた範囲で言う。
 - コンシェルはこのリポジトリを取り込まず、手元の版を呼ぶ(入口は `ask brief` と `guide wildflower`)。読むのは資料で、仕上げた文ではない。イキモノビヨリは単体で動く(コンシェルが無くても答えられる)。
 - 資料の JSON には、コンシェル向けに候補の `place_id`・`lat`・`lon`・`coord_source`・`coord_precision`(座標の細かさ)・`mountain_site_ref`(山の地点) と `generator`(版・commit・作った時刻)がある。カタログなどにある値を写すだけで、無ければ `null`。Markdown・`rules` には出さず、答えに書かない(`docs/concierge-brief-fields.md`)。
 - コンシェルが渡す `ask brief` の引数: 出発地 `--origin <出発地>`(表の名前か「緯度,経度」。既定の東京(東京駅)は省いたのと同じ。表に無い名前は終了コード 2)・読み直しを切る `--no-refresh`(くわしくは `docs/concierge-brief-fields.md` 7 章)。
 - プロファイルの `phenology_labels`・`stage_order`、`ikimonobiyori/config.yaml` の有効期間、提案の `id`・`phenology_stage` の値・`details.component`・`diagnostics` の項目を変えるときは、必ず事前にユーザーに報告する。
 
 ## 長い作業の前に伝える
-4 つのビヨリ共通(正本はコンシェルの `docs/wait-notice.md` §7。手本は `docs/wait-notice-timings.md`):
+シリーズ共通の決まり(手本は `docs/wait-notice-timings.md`):
 1. 30 秒以上(仮の値)かかる作業の前に、何をするかと目安を 1 行で伝え、許可を待たずに実行する(質問ごとに 1 回。文は資料の「予告」の行。目安は下の表。無ければ「時間の目安はまだ測っていません」)。
    - 予告は資料を最後まで読んでから。節「読み直したページ」があるあいだ(`ask brief` の 4 行目が「予告の前に: …」)は出さず、先に記録して作り直した資料で出す(「調べる」は記録の後)。「調べる」だけなら最初の検索の前に出し、調べて作り直した資料では出し直さない(1 回まで。まだなら「調べた結果をまとめて答えます。1 分半ほどかかります。」。調べ終えた質問をもう一度聞いたときは出す)。
 2. 途中の実況・前置きを書かない(照合の不合格のあとも)。
