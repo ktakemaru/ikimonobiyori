@@ -6,7 +6,8 @@
 - hidden(どの段にも出さない): 見頃を過ぎた・古くて時期の外・見込みが分からない・対象の日より前に拝観や営業が終わる場所。
 数(日数・か所数・種の数)は data/ask/guide_mode.yaml の page_tiers(21 日・8 か所・4 種。本人の決定 2026-12-20)。"""
 import re
-from datetime import date
+import unicodedata
+from datetime import date, timedelta
 
 TIERS = ("this_year", "typical")
 PHOTO_THEME = {"birds": "野鳥", "flowers": "花", "autumn_leaves": "紅葉"}     # 下の段の種の写真を取るときのテーマ(guide_photos の themes の名前)
@@ -99,6 +100,42 @@ def _status_from(rows):
     f = max(rows, key=lambda f: (str(f.get("observed"))[:10], str(f.get("read_at") or "")))
     st = (f.get("fields") or {}).get("state") or f.get("content")
     return {"state": st, "date": str(f["observed"])[:10], "source": f.get("source"), "url": f.get("url"), "fact": f.get("id")}
+
+
+def last_day(doc):
+    """対象の最後の日(資料の dates.periods の最初の期間の終わり。無ければ最初の日)。"""
+    d = first_day(doc)
+    for p in (doc.get("dates") or {}).get("periods") or []:
+        if p and p[0]:
+            return max(d, _day(p[-1]) or d)
+    return d
+
+
+def closed_span(name, facts, day, last, P):
+    """対象の日が全部、年末年始などの休園の期間に入る場所 → {until(休みの前の日), text, fact} か None。
+    園の中の施設だけの休み(センター・温室など)と、1 日でも開いている期間には当てない。年の無い期間は「年末年始」「年内」の文だけ読む。"""
+    S = P.get("closed_span") or {}
+    if not S.get("enabled"):
+        return None
+    for f in place_facts(name, facts):
+        text = re.sub(r"^[^:：]*[:：]\s*", "", unicodedata.normalize("NFKC", f.get("content") or ""), count=1)
+        for rx in S["res"]:
+            m = re.search(rx, text)
+            if not m or re.search(S["unless_re"], text[:m.end()]):
+                continue
+            g = m.groupdict()
+            if not g.get("y") and not re.search(S["yearless_re"], text):
+                continue
+            for y in ([int(g["y"])] if g.get("y") else [day.year - 1, day.year]):
+                try:
+                    a = date(y, int(g["m"]), int(g["d"]))
+                    b = date(y, int(g["m2"] or g["m"]), int(g["d2"]))
+                    b = b if b >= a else b.replace(year=y + 1)
+                except ValueError:
+                    continue
+                if a <= day and last <= b:
+                    return {"until": (a - timedelta(days=1)).isoformat(), "text": m.group(0), "fact": f.get("id")}
+    return None
 
 
 def closed_of(name, facts, day, P):
@@ -203,9 +240,9 @@ def hidden_advice(brief, names):
     return out
 
 
-def tier_of(r, facts, day, P, rows=None):
-    """→ (段, 理由, 閉まる期間か None)。rows: この候補の場所の事実(省くと名前で引く)。"""
-    closed = closed_of(r.get("name"), facts, day, P)
+def tier_of(r, facts, day, P, rows=None, last=None):
+    """→ (段, 理由, 閉まる期間か None)。rows: この候補の場所の事実(省くと名前で引く)。last: 対象の最後の日(省くと最初の日)。"""
+    closed = closed_of(r.get("name"), facts, day, P) or closed_span(r.get("name"), facts, day, last or day, P)
     if closed:
         return "hidden", "closed", closed
     st, od = r.get("current_state"), _day(r.get("current_date"))
@@ -240,7 +277,7 @@ def assign(doc, c=None):
     hidden, status, by_id = [], {}, {}
     cands = doc.get("candidates") or []
     for r in cands:
-        t, why, closed = tier_of(r, facts, day, P, facts_for(r, cands, facts))
+        t, why, closed = tier_of(r, facts, day, P, facts_for(r, cands, facts), last_day(doc))
         r["page_tier"], r["page_tier_why"] = t, why
         if closed:
             r["closed"] = closed

@@ -307,6 +307,32 @@ class SeenDay(unittest.TestCase):
         self.assertIsNone(PT._seen_day(r, {"candidates": [r], "facts": [no]}))
 
 
+class ClosedSpan(unittest.TestCase):
+    """第6部 [仮]: 対象の日が全部休園の場所は出さない。施設だけの休み・1 日でも開く期間では隠さない。"""
+
+    def got(self, text, a=date(2027, 1, 2), b=date(2027, 1, 3), P=None):
+        f = {"id": "F9", "kind": "safety", "place": "試験公園", "content": "試験公園: " + text, "observed": None}
+        return PT.closed_span("試験公園", [f], a, b, P or PT.policy())
+
+    def test_closed_on_every_day(self):
+        for text in ("年末年始は休園(12月28日〜1月4日)", "年末年始は休園(2026年12月28日〜2027年1月4日)", "年内は12月28日まで。12月29日〜1月3日は完全閉園"):
+            self.assertEqual(self.got(text)["fact"], "F9", text)
+        self.assertEqual(self.got("年末年始は休園(12月28日〜1月4日)")["until"], "2026-12-27")
+        f = {"id": "F9", "kind": "safety", "place": "試験公園", "content": "試験公園: 年末年始は休園(12月28日〜1月4日)", "observed": None}
+        r = {"name": "試験公園", "subject": "birds", "basis": "current", "current_state": "確認", "current_date": "2026-12-25"}
+        self.assertEqual(PT.tier_of(r, [f], date(2027, 1, 2), PT.policy(), last=date(2027, 1, 3))[:2], ("hidden", "closed"))
+
+    def test_not_hidden(self):
+        self.assertIsNone(self.got("年末年始は休園(12月28日〜1月4日)", date(2026, 12, 26), date(2026, 12, 27)))      # 休みの前
+        self.assertIsNone(self.got("年末年始は休園(12月28日〜1月2日)"))                                             # 1/3 は開いている
+        self.assertIsNone(self.got("自然観察センターは年末年始は休館(12月28日〜1月4日)"))                              # 施設だけの休み
+        self.assertIsNone(self.got("温室は年末年始は休園(12月28日〜1月4日)"))
+        self.assertIsNone(self.got("工事のため休園(1月2日〜1月3日)"))                                               # 年が分からない
+        self.assertIsNone(self.got("年末年始は休園(2025年12月28日〜2026年1月4日)"))                                  # 去年
+        P = PT.policy()
+        self.assertIsNone(self.got("年末年始は休園(12月28日〜1月4日)", P={**P, "closed_span": {**P["closed_span"], "enabled": False}}))
+
+
 class SwanPick(unittest.TestCase):
     """第4部 [仮]: 近場の冬の白鳥を候補に 1 件。照合では強制しない。"""
 
