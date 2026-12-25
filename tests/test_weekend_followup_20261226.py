@@ -174,6 +174,19 @@ class HiddenAdviceAndZeroBirds(unittest.TestCase):
         self.assertFalse([w for w in got["warnings"] if "出さない場所" in w])
         self.assertEqual(PT.hidden_advice({}, ["試験の岬"]), [])
 
+    def tier(self, *facts, subject="birds"):
+        return PT.tier_of(row("試験の池", subject, day="2026-12-24"), list(facts), DAY, PT.policy())[:2]
+
+    def test_zero_birds_is_not_evidence(self):
+        f = lambda t, day="2026-12-24", **k: seen("F1", "試験の池", t, day, subject="birds", **k)  # noqa: E731
+        for t in ("白鳥の飛来数 0羽", "コハクチョウ:0 羽", "今季の白鳥は見られません", "まだ飛来していません"):
+            self.assertEqual(self.tier(f(t)), ("hidden", "none_seen"), t)
+        for t in ("白鳥の飛来数 278羽", "10羽", "1,200羽", "オオハクチョウ 0羽、コハクチョウ 12羽", "2026年の野鳥公園 38種", "コガモが多く見られます"):
+            self.assertNotEqual(self.tier(f(t))[1], "none_seen", t)
+        self.assertEqual(self.tier(f("白鳥 12羽", "2026-12-10"), f("白鳥 0羽")), ("hidden", "none_seen"))              # 新しいほうが 0 羽
+        self.assertNotEqual(self.tier(f("白鳥 0羽", "2026-12-10"), f("白鳥 12羽"))[1], "none_seen")
+        self.assertNotEqual(self.tier(f("白鳥 0羽", part="東の池"))[1], "none_seen")
+        self.assertNotEqual(self.tier(f("氷の花は見られません"), subject="flowers")[1], "none_seen")
 
 
 if __name__ == "__main__":

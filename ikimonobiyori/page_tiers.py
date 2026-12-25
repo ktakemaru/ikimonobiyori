@@ -175,6 +175,20 @@ def newest_evidence(r, rows, day, P):
     return None
 
 
+def none_seen(r, rows, P):
+    """野鳥の候補の、いちばん新しい公式の記録が「0羽」「見られません」だけか(その場所の一部だけの記録は見ない)。"""
+    N = P.get("none_seen")
+    if not N or r.get("subject") != "birds":
+        return False
+    own = [f for f in rows if f.get("kind") == "current" and f.get("source_class") == "official" and _day(f.get("observed"))
+           and f.get("subject") in (None, "birds") and not (f.get("fields") or {}).get("part") and str((f.get("fields") or {}).get("state") or "").strip()]
+    if not own:
+        return False
+    d = max(str(f["observed"])[:10] for f in own)
+    texts = [f["fields"]["state"] for f in own if str(f["observed"])[:10] == d]
+    return all(re.search(N["re"], t) and not re.search(N["unless_re"], t) for t in texts)
+
+
 def hidden_advice(brief, names):
     """答えの場所の行の名前のうち、ページでは出さない場所 → 警告の文の一覧(照合の結果に添える。止めない)。"""
     b = (brief or {}).get("page_tiers") or {}
@@ -197,7 +211,10 @@ def tier_of(r, facts, day, P, rows=None):
     st, od = r.get("current_state"), _day(r.get("current_date"))
     if r.get("outlook") in P["past_outlooks"] or st in P["hidden_states"]:
         return "hidden", "past", None
-    newer = newest_evidence(r, place_facts(r.get("name"), facts) if rows is None else rows, day, P)
+    rows = place_facts(r.get("name"), facts) if rows is None else rows
+    if none_seen(r, rows, P):
+        return "hidden", "none_seen", None
+    newer = newest_evidence(r, rows, day, P)
     if newer:
         return ("this_year", None, None) if newer == "this_year" else ("hidden", "past", None)
     fresh = od is not None and (day - od).days < _v(P["stale_days"])
