@@ -296,5 +296,32 @@ class YearlyReview(unittest.TestCase):
         self.assertEqual([r["name"] for r in CD.rows() if r["name"] not in part], [])
 
 
+class DatedHours(unittest.TestCase):
+    """第1部: 手元の現況から足した候補にも、年つきの開館時間の事実を足す。"""
+
+    def test_short_hours_reach_the_brief(self):
+        class F:                                                             # 資料の事実の入れ物の形だけ
+            def __init__(self):
+                self.rows = []
+
+            def add(self, kind, content, **k):
+                self.rows.append({"id": f"F{len(self.rows) + 1:03d}", "kind": kind, "content": content, **k})
+                return self.rows[-1]
+        s = {"id": "obs-x", "name": "試験公園", "hours": {"text": "試験センターは2026年12月29日～2027年1月3日は16時まで開館", "url": "https://example.org/x", "publisher": "試験センター"}}
+        old = PT._spots
+        PT._spots = lambda: {"obs-x": s}
+        try:
+            got = []
+            for a, b in ((D(2027, 1, 2), D(2027, 1, 3)), (D(2027, 1, 9), D(2027, 1, 11))):
+                f = F()
+                r = {"name": "試験公園", "place_id": "ikimonobiyori:obs-x"}
+                GB._add_dated_hours(f, r, a, b)
+                GB._add_dated_hours(f, r, a, b)                                  # 2 回目は足さない
+                got.append([x["content"] for x in f.rows])
+        finally:
+            PT._spots = old
+        self.assertEqual(got, [["試験公園: 試験センターは2026年12月29日～2027年1月3日は16時まで開館"], []])
+
+
 if __name__ == "__main__":
     unittest.main()
