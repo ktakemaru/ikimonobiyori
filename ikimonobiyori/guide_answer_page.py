@@ -1068,7 +1068,7 @@ def line_cites(doc, env=None):
     from . import guide_verify as GV
     if not doc.get("brief"):
         return {}
-    want = {ln.strip() for ln in (doc.get("text") or "").splitlines() if ln.strip()}
+    want = {GV.strip_markers([ln]).strip(): ln.strip() for ln in (doc.get("text") or "").splitlines() if ln.strip()}   # 行事の名前の中の空白の有無で外れないように、同じ形にそろえて比べる
     rx = re.compile(GV.cfg()["draft"]["marker_re"])
     num = lambda p: int(re.search(r"\.draft-(\d+)\.md$", p.name).group(1))
     out = {}
@@ -1081,7 +1081,7 @@ def line_cites(doc, env=None):
             ids = [i for m in rx.finditer(row) for i in re.findall(r"[A-Z]\d+", m.group(0))]
             key = GV.strip_markers([row]).strip()
             if ids and key in want:
-                out.setdefault(key, list(dict.fromkeys(ids)))
+                out.setdefault(want[key], list(dict.fromkeys(ids)))
     return out
 
 

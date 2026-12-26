@@ -2,7 +2,7 @@
 import unittest
 from datetime import date
 import helpers as H  # noqa: F401  (通信禁止)
-from ikimonobiyori import answer_plan as AP, closures as C, event_picks as EP, guide_brief as GB, observations as O, page_tiers as PT
+from ikimonobiyori import answer_plan as AP, closures as C, event_picks as EP, guide_brief as GB, guide_verify as GV, observations as O, page_tiers as PT
 
 
 def D(*a):
@@ -321,6 +321,31 @@ class DatedHours(unittest.TestCase):
         finally:
             PT._spots = old
         self.assertEqual(got, [["試験公園: 試験センターは2026年12月29日～2027年1月3日は16時まで開館"], []])
+
+
+class EventTitles(unittest.TestCase):
+    """第7部で見つけた直し: 行事の名前の中の「!」と「カード」で、正しい下書きが止まらない。名前の外では今までどおり止める。"""
+    T = "お年玉企画! オリジナルポストカードプレゼント"
+
+    def test_title_is_one_sentence(self):
+        line = f"- 試験の館「{self.T}」: 1月2日(土)の9時から(事前の申し込みは要りません)。[F080]"
+        got = GV.sentences([line], None, [self.T])
+        self.assertEqual([(x["ids"], self.T in x["clean"]) for x in got], [(["F080"], True)])
+        self.assertEqual(len(GV.sentences([line])), 2)
+        self.assertEqual(len(GV.sentences(["見頃です!行きましょう。"], None, [self.T])), 2)
+
+    def test_words_in_title(self):
+        code = lambda t, ts: [e["code"] for e in GV.common_errors(t, "来週末のおすすめは", GV.cfg(), ts)]
+        self.assertNotIn("internal_word", code(f"「{self.T}」があります。\n", [self.T]))
+        self.assertIn("internal_word", code(f"「{self.T}」があります。\n", []))
+        self.assertIn("internal_word", code(f"「{self.T}」はカードにあります。\n", [self.T]))
+
+    def test_pick_is_found(self):
+        b = {"event_picks": [{"title": self.T, "facility": "試験の館", "when": "1月2日", "signup_text": "", "fact": "F080", "facility_id": "x"}]}
+        self.assertEqual(GV.event_titles(b), [self.T])
+        body = GV.strip_markers([f"- 試験の館「{self.T}」: 1月2日。[F080]"], GV.cfg(), [self.T])
+        self.assertEqual(EP.errors(body, b), [])
+        self.assertEqual(len(EP.marks(b, body)), 1)
 
 
 if __name__ == "__main__":
