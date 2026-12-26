@@ -252,11 +252,23 @@ def normalize(subject, raw, policy=None):
         return "見頃"
     for word, norm in st.get("words") or []:
         if unicodedata.normalize("NFKC", word) in text:
-            return norm
+            return _past_peak(text, policy) or norm if norm == "見頃" else norm
     C = st.get("coloring") or {}                                # 2026-12-26: 「色づき、見ごたえがある」は、見頃と言い切らない側に読む
     if C and any(w in text for w in C["words"]) and not any(w in text for w in C["unless_words"]):
         return C["state"]
     return unknown
+
+
+def _past_peak(text, policy):
+    """「見頃は過ぎ」「見頃を過ぎました」「見頃のピークをほぼ過ぎ」→ 見頃過ぎ。過ぎた木もある・ほかの所は見頃、のように両方ある文 → 状態不明(見頃と言い切らない)。
+    過ぎたの語が無ければ None(2026-12-26)。"""
+    C = policy.get("past_peak") or {}
+    if not C or not re.search(C["re"], text):
+        return None
+    rest = re.sub(C["re"], " ", text)
+    if re.search(C["partial_re"], text) or any(w in rest for w in C["peak_words"]):
+        return policy["unknown_state"]
+    return "見頃過ぎ"
 
 
 def _late_peak_text(text, st):
