@@ -2637,7 +2637,9 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
         "fallback": {"text": res.get("text") or "", "stage": res.get("stage"), "status": res.get("status")},
     }
     from . import page_tiers as PT
-    PT.assign(doc, c)                                    # 2026-12-19 指示書 page-unify 2-2・2-4: ページの段・閉まる場所・いちばん新しい今年の現況(ページ・レーダー・コンシェルが読む)
+    PT.assign(doc, c)
+    PT.plain_reasons(cands, c)                           # 2026-12-26: 「今年の情報がない」が段(今年の裏づけあり)と食い違う行の文だけ直す
+                                                         # 2026-12-19 指示書 page-unify 2-2・2-4: ページの段・閉まる場所・いちばん新しい今年の現況(ページ・レーダー・コンシェルが読む)
     unread = RS.unread_for(question, bid, now, env)      # 2026-12-07 夜 第7部 7-2: 読めなかった情報源の決まった文(照合で確かめる)
     if unread:
         doc["unread_sources"] = unread

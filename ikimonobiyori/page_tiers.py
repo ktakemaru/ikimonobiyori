@@ -359,6 +359,15 @@ def assign(doc, c=None):
     return block
 
 
+def plain_reasons(cands, c=None):
+    """(6) 今年の裏づけがある段なのに「選ばなかった: 今年の情報がない」と書いてある候補の、文だけを直す(点数・順位は変えない)。"""
+    from . import answer_plan as AP
+    old = AP.load_policy()["reasons"]["no_this_year"]
+    for r in cands:
+        if r.get("page_tier") == "this_year" and r.get("not_chosen_reason") == old:
+            r["not_chosen_reason"] = policy(c)["reason_this_year"]
+
+
 def md_lines(doc):
     """資料の Markdown の節(答える側が読む。閉まる場所はすすめない)。"""
     b = doc.get("page_tiers")
