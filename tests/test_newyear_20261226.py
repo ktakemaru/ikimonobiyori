@@ -70,5 +70,135 @@ class NewYearEvents(unittest.TestCase):
         self.assertEqual(O.place_alias_keys()[O._key("三井金属北本自然観察公園")], O._key("北本自然観察公園"))
 
 
+def fact(fid, place, state, observed="2026-12-24", kind="current", subject=None, source="試験の協会", content=None, **fl):
+    return {"id": fid, "kind": kind, "place": place, "content": content or f"{place}: {state}", "source": source, "source_class": "official", "url": "https://example.org/x",
+            "observed": observed, "read_at": "2026-12-24T10:00:00+09:00", "subject": subject, "fields": {"state": state, **fl} if kind == "current" else {}}
+
+
+def cand(name, subject, tier="this_year", **k):
+    return {"name": name, "subject": subject, "page_tier": tier, "place_id": f"ikimonobiyori:{subject}-{name}", "city": "甲市", "prefecture": "試験県", "current_state": "状態不明",
+            "current_date": "2026-12-24", "lat": 35.6, "lon": 139.8, **k}
+
+
+class RadarMarks(unittest.TestCase):
+    """第6部: マークの種類は答えの節、様子の文は答えのその行が引いた事実から。合成の場所だけを使う。"""
+
+    def plan(self, cands, facts, draft, names):
+        """資料と下書きを一時の置き場に書き、合格した答えのページと同じ道筋(_tier_plan)で計画を作る。"""
+        import json
+        import tempfile
+        from pathlib import Path
+        from ikimonobiyori import guide_answer_page as GAP, guide_verify as GV
+        b = {"id": "b20261226-test0001", "dates": {"today": "2026-12-26", "periods": [["2026-12-26", "2026-12-27"]]}, "candidates": cands, "facts": facts,
+             "page_tiers": {"max_places": 8, "max_species": 4, "shown": [], "more": [], "hidden": [], "notices": [], "first_day": "2026-12-26",
+                            "status": {}, "status_by_id": {}}}
+        for r in cands:                                                    # 資料と同じ形: いちばん新しい現況(対象は見ない)
+            st = PT._status_from(PT.facts_for(r, cands, facts))
+            if st:
+                b["page_tiers"]["status_by_id"][r["place_id"]] = st
+        with tempfile.TemporaryDirectory() as td:
+            env = {"IKIMONOBIYORI_DATA_DIR": td}
+            d = GB.brief_dir(env)
+            Path(d).mkdir(parents=True)
+            (d / f"{b['id']}.json").write_text(json.dumps(b, ensure_ascii=False), encoding="utf-8")
+            (d / f"{b['id']}.draft-1.md").write_text("## 花\n\n- 別の下書き。[F009]\n", encoding="utf-8")
+            (d / f"{b['id']}.draft-2.md").write_text(draft, encoding="utf-8")
+            text = GV.strip_markers(draft.splitlines())
+            return GAP._tier_plan({"brief": b["id"], "text": text}, {"items": {str(i): {"name": n} for i, n in enumerate(names)}}, env)
+
+    def up(self, got):
+        return {x["name"]: x for x in got["upper"]}
+
+    def page_errors(self, got):
+        from ikimonobiyori import radar as RD
+        html, _m = RD.build([dict(u, species="") for u in got["upper"]], None)
+        return RD.check(html, got["radar_src"])
+
+    def test_mark_follows_the_section_of_the_answer(self):
+        # 節の対象と同じ候補が 2 つ目にあるとき
+        got = self.plan([cand("試験寺", "autumn_leaves"), cand("試験寺", "flowers")],
+                        [fact("F001", "試験寺", "各所で見頃", subject="autumn_leaves"), fact("F002", "試験寺", "ロウバイが咲いている", "2026-12-23", subject="flowers")],
+                        "結論。\n\n## 花\n\n- **試験寺**(甲市) — ロウバイが咲いています。[F002]\n", ["試験寺"])
+        u = self.up(got)["試験寺"]
+        self.assertEqual((u["subject"], u["key"]), ("flowers", "ikimonobiyori:flowers-試験寺"))
+        self.assertTrue(u["state"].startswith("ロウバイが咲いている("), u["state"])
+        self.assertEqual(self.page_errors(got), [])
+        # 節の対象の候補が無いとき: 種類は節に合わせる
+        got = self.plan([cand("試験御苑", "flowers")],
+                        [fact("F001", "試験御苑", "カエデの紅葉は見頃", subject="autumn_leaves"), fact("F002", "試験御苑", "サザンカが見頃", "2026-12-25", subject="flowers")],
+                        "結論。\n\n## 紅葉\n\n- **試験御苑**(甲市) — カエデの紅葉は見頃です。[F001] サザンカも見頃です。[F002]\n", ["試験御苑"])
+        u = self.up(got)["試験御苑"]
+        self.assertEqual(u["subject"], "autumn_leaves")
+        self.assertTrue(u["state"].startswith("カエデの紅葉は見頃(12月24日時点"), u["state"])
+        self.assertEqual(self.page_errors(got), [])
+
+    def test_showable_row_wins_over_a_hidden_row_of_the_same_subject(self):
+        got = self.plan([cand("試験山", "autumn_leaves", "hidden"), cand("試験山", "flowers", "typical", current_state=None)], [],
+                        "結論。\n\n## 紅葉\n\n- **試験山**(甲市) — 山です。\n", ["試験山"])
+        self.assertEqual(got["hidden_named"], [])
+        self.assertEqual(self.up(got)["試験山"]["subject"], "autumn_leaves")
+
+    def test_text_of_the_mark_is_what_the_line_cited(self):
+        # 例年: 別の対象の例年の時期を書かない
+        rows = [cand("試験山", "flowers", "typical", current_state=None), cand("試験山", "autumn_leaves", "hidden")]
+        facts = [fact("F001", "試験山", None, None, "typical", content="試験山: 例年 11月中旬～12月上旬"),
+                 fact("F002", "試験山", None, None, "typical", content="試験山: 氷の花は例年 12月中旬〜2月。冷え込んだ朝だけ")]
+        got = self.plan(rows, facts, "結論。\n\n## 花\n\n- **試験山**(甲市) — 氷の花は例年12月中旬から2月です。[F002]\n", ["試験山"])
+        self.assertIn("12月中旬〜2月", self.up(got)["試験山"]["state"])
+        self.assertNotIn("11月", self.up(got)["試験山"]["state"])
+        self.assertEqual(self.page_errors(got), [])
+        # 印が無いとき: 対象の分からない例年の事実は、対象の違う候補がある場所では使わない(名前と種だけ)
+        got = self.plan(rows, facts, "結論。\n\n## 花\n\n- **試験山**(甲市) — 冬の山です。\n", ["試験山"])
+        self.assertEqual(self.up(got)["試験山"]["state"], "")
+        # 今年: 同じ場所の別の花の記録ではなく、引いた記録
+        row = [cand("試験公園", "flowers", current_state="見頃前")]
+        facts = [fact("F001", "試験公園", "咲き始め", "2026-12-25", subject="flowers", content="試験公園(温室): チューリップ: 咲き始め", part="温室"),
+                 fact("F002", "試験公園", "ロウバイが咲いています", "2026-12-24", subject="flowers", content="試験公園(里): ロウバイが咲いています", part="里")]
+        got = self.plan(row, facts, "結論。\n\n## 花\n\n- **試験公園**(甲市) — ロウバイが咲いています。[F002]\n", ["試験公園"])
+        self.assertEqual(self.up(got)["試験公園"]["state"], "ロウバイが咲いています(12月24日時点・試験の協会)")
+        self.assertEqual(self.page_errors(got), [])
+        # 印が無くても、文に書いた種と違う種の記録は使わない
+        got = self.plan(row, [facts[0]], "結論。\n\n## 花\n\n- **試験公園**(甲市) — ロウバイが咲いています。\n", ["試験公園"])
+        self.assertNotIn("咲き始め", self.up(got)["試験公園"]["state"])
+
+    def test_numbers_of_another_place_still_fail(self):
+        from ikimonobiyori import radar as RD
+        got = self.plan([cand("甲の池", "birds"), cand("乙の池", "birds")], [fact("F001", "甲の池", "カモが86羽"), fact("F002", "乙の池", "カモが278羽")],
+                        "結論。\n\n## 野鳥\n\n- **甲の池**(甲市) — カモが86羽です。[F001][F002]\n- **乙の池**(甲市) — カモが278羽です。[F002]\n", ["甲の池", "乙の池"])
+        self.assertEqual(self.page_errors(got), [])
+        self.assertIn("86羽", self.up(got)["甲の池"]["state"])
+        bad = [dict(u, species="", state="カモが278羽") if u["name"] == "甲の池" else dict(u, species="") for u in got["upper"]]
+        self.assertEqual([e["number"] for e in RD.check(RD.build(bad, None)[0], got["radar_src"])], ["278"])
+
+    def test_long_state_ends_at_a_sentence(self):
+        long_ = "本日は朝の冷え込みにより、氷の花を観察できました。早朝の開園を予定しています(期間: 12月24日〜27日)。開園の前でもフェンスの外から見られる場所があります。係の案内に従ってください。"
+        mx = O.load_policy()["record"]["max_raw_chars"]["value"]
+        cut = "本日は朝の冷え込みにより、氷の花を観察できました。早朝の開園を予定しています(期間: 12月24日〜27日)。"
+        rec = O.make_record({"subject": "flowers", "state": long_, "url": "https://example.org/x"}, O.load_policy(), __import__("datetime").datetime(2026, 12, 24))
+        self.assertEqual(rec["state"], cut + "…")
+        self.assertLessEqual(len(rec["state"]), mx)
+        # 前に途中で切れたまま残っている記録(ちょうど上限の長さ)も、マークの文では文の切れ目まで
+        got = self.plan([cand("試験園", "flowers")], [fact("F001", "試験園", long_[:mx], subject="flowers")],
+                        "結論。\n\n## 花\n\n- **試験園**(甲市) — 氷の花を観察できました。[F001]\n", ["試験園"])
+        self.assertTrue(self.up(got)["試験園"]["state"].startswith(cut + "…("), self.up(got)["試験園"]["state"])
+        self.assertEqual(O.make_record({"subject": "flowers", "state": "見頃", "url": "https://example.org/x"}, O.load_policy(), __import__("datetime").datetime(2026, 12, 24))["state"], "見頃")
+
+    def test_no_heading_when_the_lower_tier_has_no_place(self):
+        from ikimonobiyori import answer_page as APG, guide_answer_page as GAP
+        cands = [cand("試験公園", "flowers"), cand("試験の丘", "flowers", "typical", current_state=None)]
+        text = "結論。\n\n## 花\n\n- **試験公園**(甲市) — サザンカが見頃です。[F001]\n\n## 注意\n\n- 足もとに注意してください。\n"
+        got = self.plan(cands, [fact("F001", "試験公園", "サザンカが見頃", subject="flowers")], text, ["試験公園"])
+        got["lower"], got["more"] = [], ["試験の丘"]                       # 上限まで埋まって、下の段に場所が残らないとき
+        got["more_line"] = "ほかに: 試験の丘"
+        body = text.replace("[F001]", "")
+        plan = {"items": {"2:0": {"name": "試験公園", "meta": "甲市", "body": "サザンカが見頃です。", "species": [], "unread": False, "dup_of": None}}, "rename": {}, "into": {},
+                "aside": [], "names": [], "named": [], "words": {}, "unread": [], "extra": {}, "centers": {}, "sections": False}
+        page = APG.build({"text": body, "title": "試験", "markdown": True, "places_plan": plan, "tiers": got}, photo_for=lambda *a, **k: None, photo_credit=lambda *a, **k: "", csp="", max_bytes=10 ** 6)
+        page = page if isinstance(page, str) else page[0]
+        self.assertNotIn("例年の見頃にあたる場所", page)
+        self.assertNotIn("例年の目安・今年の様子は未確認", page)
+        self.assertIn("ほかに: 試験の丘", page)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -894,7 +894,7 @@ def simple_radar(doc, env=None):
     pts = [dict(u, species="") for u in got["upper"] if u.get("lat") is not None]
     origin = OR.lookup(got["origin"]) if got.get("origin") else None
     html_text, _missing = RD.build(pts, origin)
-    return (html_text, RD.CSS, PT.radar_sources(brief)) if html_text else None
+    return (html_text, RD.CSS, PT.with_used(PT.radar_sources(brief), got)) if html_text else None
 
 
 def add_simple_radar(html_text, doc, env=None):
@@ -1061,6 +1061,30 @@ def _add_radar(tiers, pplan):
     tiers["radar_css"] = RD.CSS
 
 
+def line_cites(doc, env=None):
+    """答えの行(印を外した文)→ その行が下書きで引いた事実の id の並び(2026-12-26 指示書 newyear 第6部 2)。
+    答えの文からは印が消えているので、その資料の下書き(briefs/<id>.draft-<回>.md)のうち、印を外すと同じ文になる行を新しい回から探す。無ければ {}。"""
+    from . import guide_brief as GB
+    from . import guide_verify as GV
+    if not doc.get("brief"):
+        return {}
+    want = {ln.strip() for ln in (doc.get("text") or "").splitlines() if ln.strip()}
+    rx = re.compile(GV.cfg()["draft"]["marker_re"])
+    num = lambda p: int(re.search(r"\.draft-(\d+)\.md$", p.name).group(1))
+    out = {}
+    for p in sorted((p for p in GB.brief_dir(env).glob(f"{doc['brief']}.draft-*.md") if re.search(r"\.draft-\d+\.md$", p.name)), key=num, reverse=True):
+        try:
+            rows = p.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        for row in rows:
+            ids = [i for m in rx.finditer(row) for i in re.findall(r"[A-Z]\d+", m.group(0))]
+            key = GV.strip_markers([row]).strip()
+            if ids and key in want:
+                out.setdefault(key, list(dict.fromkeys(ids)))
+    return out
+
+
 def _tier_plan(doc, pplan, env=None):
     """ページの段の計画(page_tiers.page_plan)。資料が読めない・段の節が無いときは None(今までのページ)。"""
     from . import guide_brief as GB
@@ -1070,12 +1094,12 @@ def _tier_plan(doc, pplan, env=None):
     except (OSError, ValueError, TypeError):
         return None
     names = [it["name"] for it in pplan["items"].values() if not it.get("dup_of")]
-    got = PT.page_plan(brief, doc.get("text") or "", names)
+    got = PT.page_plan(brief, doc.get("text") or "", names, line_cites(doc, env))
     if got is not None:
         got["warnings"] = PT.badge_conflicts(brief, doc.get("text") or "", got["typical_names"], doc.get("cited"))
         from . import event_picks as EP
         got["events"] = EP.marks(brief, doc.get("text") or "")
-        got["radar_src"] = {**PT.radar_sources(brief), **EP.radar_sources(brief)}                # 2026-12-20 第2部: レーダーの数字の確かめ(C)の出どころ(資料から)
+        got["radar_src"] = {**PT.with_used(PT.radar_sources(brief), got), **EP.radar_sources(brief)}                # 2026-12-20 第2部: レーダーの数字の確かめ(C)の出どころ(資料から)
     return got
 
 
