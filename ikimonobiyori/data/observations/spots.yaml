@@ -1447,6 +1447,20 @@ spots:
     pages:
       - {url: "https://www.flowerpark.or.jp/news-column/moonlight2026/", publisher: いばらきフラワーパーク, source_class: official}
     search: "いばらきフラワーパーク バラ"
+  # 2026-12-27(本人の指示書 auto-20261227 1-3): 休止を書くために足した。再開が公式に出たら closed を消す
+  - id: obs-hana-0011
+    subject: flowers
+    name: 生田緑地ばら苑
+    prefecture: 神奈川県
+    city: 川崎市多摩区
+    area: 川崎
+    point: {lat: 35.61, lon: 139.57, source: "名所カタログ hana-0034 の座標を写した(細かさ area_1km)", checked_on: "2026-12-27"}
+    catalog_ref: hana-0034
+    flower_kinds: [秋バラ]
+    closed: {text: "周辺地域の再整備の関係により、当面の間休止", url: "https://www.ikuta-rose.jp/open/open.html", publisher: 生田緑地ばら苑, checked_on: "2026-12-26"}   # 原文「周辺地域の再整備の関係により、当面の間休止となります」
+    pages:
+      - {url: "https://www.ikuta-rose.jp/open/open.html", publisher: 生田緑地ばら苑, source_class: official}
+    search: "生田緑地ばら苑 開苑"
   # 段階55 第4部: 施設の行事による候補（festivals.yaml）。座標は確認できていないため付けない
   - id: obs-yacho-0008
     subject: birds

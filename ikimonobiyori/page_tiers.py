@@ -170,14 +170,27 @@ def closed_days(r, facts, day, last, P):
     if not cl:
         return None
     from . import closures as C
+    fact = next((f.get("id") for f in place_facts(r.get("name"), facts) if cl["text"] in (f.get("content") or "")), None)
+    if C.evaluate(cl["text"], day)["reason"] == "suspended":         # 2026-12-27: 「当面の間休止」は終わりの日が無い。期間の長さによらず休みで、前の開いている日も分からない
+        return {"until": None, "text": P["closed_days"]["suspended_notice"].format(text=cl["text"]), "fact": fact}
     days = [day + timedelta(days=i) for i in range((last - day).days + 1)]
     if len(days) > P["closed_days"]["max_days"] or not all(C.evaluate(cl["text"], d)["closed"] is True for d in days):
         return None
     prev = day - timedelta(days=1)
     while C.evaluate(cl["text"], prev)["closed"] is True and (day - prev).days < 60:
         prev -= timedelta(days=1)
-    fact = next((f.get("id") for f in place_facts(r.get("name"), facts) if cl["text"] in (f.get("content") or "")), None)
     return {"until": prev.isoformat(), "text": P["closed_days"]["notice"].format(days="・".join(f"{d.month}/{d.day}" for d in days)), "fact": fact}
+
+
+def suspended_named(question, day, P):
+    """質問の文に名前のある場所のうち、「当面の間休止」のもの → [{name, text, url, publisher}]。"""
+    from . import closures as C
+    S = P.get("closed_days") or {}
+    if not S.get("enabled"):
+        return []
+    rows = [{"name": s["name"], **s["closed"]} for s in _spots().values() if isinstance(s.get("closed"), dict)] + list(S.get("places") or [])
+    return [{**x, "publisher": x.get("publisher") or x["name"]} for x in rows
+            if x["name"] in (question or "") and C.evaluate(x.get("text") or "", day)["reason"] == "suspended"]
 
 
 def closed_of(name, facts, day, P):
@@ -302,6 +315,10 @@ def tier_of(r, facts, day, P, rows=None, last=None, skip_closed=False):
     """→ (段, 理由, 閉まる期間か None)。skip_closed: 閉まることを見ない段(休みでなければ出ていたか)。rows: この候補の場所の事実(省くと名前で引く)。last: 対象の最後の日(省くと最初の日)。"""
     closed = None if skip_closed else closed_of(r.get("name"), facts, day, P) or closed_span(r.get("name"), facts, day, last or day, P) \
         or closed_days(r, facts, day, last or day, P)
+    if closed and closed["until"] is None:                      # 2026-12-27: 「当面の間休止」の場所は、見頃の外でも「注意」に出し続けない(休みでなければ出ていたときだけ、休みと書く)
+        t = tier_of(r, facts, day, P, rows, last, skip_closed=True)
+        if t[0] == "hidden":
+            return t
     if closed:
         return "hidden", "closed", closed
     st, od = r.get("current_state"), _day(r.get("current_date"))

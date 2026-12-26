@@ -45,3 +45,32 @@ class ClosedDays(unittest.TestCase):
             t = _rule(name, pref)
             got = [d for d in range(2, 32) if C.evaluate(t, date(2027, 1, d))["closed"]]
             self.assertEqual(got, list(range(first, 23)), name)
+
+
+class Suspended(unittest.TestCase):
+    """1-3 終わりの日の無い休み(「当面の間休止」)。"""
+
+    R = {"name": "生田緑地ばら苑", "prefecture": "神奈川県", "subject": "flowers", "outlook": "見頃中の見込み"}
+
+    def test_every_day_is_closed(self):
+        for t in ("当面の間休止", "周辺地域の再整備の関係により、当面の間休止", "当面の間、閉苑となります"):
+            self.assertIs(C.evaluate(t, date(2027, 5, 15))["closed"], True, t)
+        self.assertIsNone(C.evaluate("当面の間、9時に開園", date(2027, 5, 15))["closed"])
+
+    def test_hidden_with_the_reason_in_season_even_for_a_long_period(self):
+        t, why, closed = PT.tier_of(dict(self.R), [], date(2027, 5, 15), PT.policy(), [], date(2027, 6, 20))
+        self.assertEqual((t, why), ("hidden", "closed"))
+        self.assertIn("当面の間休止", closed["text"])
+
+    def test_no_notice_when_it_is_out_of_season_anyway(self):
+        t, why, closed = PT.tier_of(dict(self.R, outlook="見頃を過ぎている見込み"), [], date(2027, 1, 9), PT.policy(), [])
+        self.assertEqual((t, why, closed), ("hidden", "past", None))
+
+    def test_the_named_place_is_found(self):
+        P = PT.policy()
+        self.assertEqual([x["name"] for x in PT.suspended_named("5/15の生田緑地ばら苑のバラは見頃?", date(2027, 5, 15), P)], ["生田緑地ばら苑"])
+        self.assertEqual(PT.suspended_named("5/15のバラのおすすめは?", date(2027, 5, 15), P), [])
+
+    def test_one_candidate_with_the_same_catalog_place(self):
+        got = [c for c in O.all_candidates("flowers") if "生田緑地ばら苑" in c["name"]]
+        self.assertEqual([(c["catalog_ref"], c["flower_kinds"]) for c in got], [("hana-0034", ["秋バラ"])])

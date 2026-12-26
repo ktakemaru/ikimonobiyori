@@ -970,6 +970,7 @@ page_tiers:                       # 2026-12-19 指示書 biyori-page-unify 2-2�
     enabled: true
     max_days: 14                 # これより長い期間の質問では当てない
     notice: "{days}は休みです(公式の休園日の案内)"
+    suspended_notice: "{text}(公式の案内)"      # 2026-12-27: 終わりの日の無い休み(「当面の間休止」)
     places:
       - {name: 神奈川県自然環境保全センター, prefecture: 神奈川県, city: 厚木市, text: "毎週月曜日(祝日の場合は開館・開園)、祝日の翌日(土曜・日曜・祝日の場合は開館・開園)、12月28日から1月4日", publisher: 神奈川県自然環境保全センター, url: "https://www.pref.kanagawa.jp/docs/f4y/access.html", checked_on: "2026-12-26"}
       - {name: 国営昭和記念公園, prefecture: 東京都, city: 立川市, text: "12月31日～1月1日、2027年1月18日～2027年1月22日", publisher: 国営昭和記念公園(昭和管理センター), url: "https://www.showakinen-koen.jp/park-information/schedule/", checked_on: "2026-12-27", note: "「1月の第3月曜日から金曜日」は 2027 年の日付にして書いた。ほかに 2027年2月1日から、6〜9月・12〜2月の毎週火曜日の休園が加わる(月を限った曜日の決まりは読める形が無いので入れていない。https://www.ktr.mlit.go.jp/kisha/kisha_03918.pdf )"}
