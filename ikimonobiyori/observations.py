@@ -1237,7 +1237,7 @@ def best_record(rows):
         return None
     unknown = load_policy()["unknown_state"]
     with_state = [r for r in rows if r.get("state_norm") != unknown]       # 段階47: 状態を持つ記録を使う。「状態の記載なし」の記録が新しくても、状態を持つ記録を隠さない
-    rows = with_state or rows
+    rows = with_state or [r for r in rows if r.get("state")] or rows        # 2026-12-26: 休園のお知らせだけの記録(状態の文が無い)で、様子を書いた記録を隠さない
     return sorted(rows, key=lambda r: (basis_date(r), r.get("source_class") == "official", r["read_at"]), reverse=True)[0]
 
 

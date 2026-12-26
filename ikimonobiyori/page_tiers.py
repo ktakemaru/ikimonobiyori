@@ -93,8 +93,15 @@ def status_of(name, facts):
     return _status_from(place_facts(name, facts))
 
 
+def notice_only(f):
+    """様子を書いていない記録(休園のお知らせだけ。状態不明)の現況の事実か。今の様子・今年の裏づけには数えない(休園の判断には使う。2026-12-26)。"""
+    unknown = policy()["unknown_states"]
+    fl = f.get("fields") or {}
+    return f.get("kind") == "current" and (("state" in fl and (not fl["state"] or fl["state"] in unknown)) or bool(re.search(r"[:：]\s*状態不明", f.get("content") or "")))
+
+
 def _status_from(rows):
-    rows = [f for f in rows if f.get("kind") == "current" and _day(f.get("observed"))]
+    rows = [f for f in rows if f.get("kind") == "current" and _day(f.get("observed")) and not notice_only(f)]
     if not rows:
         return None
     f = max(rows, key=lambda f: (str(f.get("observed"))[:10], str(f.get("read_at") or "")))
@@ -290,6 +297,9 @@ def tier_of(r, facts, day, P, rows=None, last=None):
         return ("this_year", None, None) if newer == "this_year" else ("hidden", "past", None)
     fresh = od is not None and (day - od).days < _v(P["stale_days"])
     known = st not in P["unknown_states"] or r.get("subject") in P["unknown_ok_subjects"]
+    cur = [f for f in rows if f.get("kind") == "current"]
+    if cur and all(notice_only(f) for f in cur):
+        known = False                                              # 休園のお知らせだけの記録は、今年の裏づけにしない
     if r.get("basis") == "current" and fresh and known and st:
         return "this_year", None, None
     if r.get("outlook") in (P["in_season_outlooks_by_subject"].get(r.get("subject")) or P["in_season_outlooks"]):
@@ -498,10 +508,8 @@ def status_for(r, brief):
 
 def _seen_day(r, brief):
     """「ほかに」に書く日付。様子を書いた、いちばん新しい今年の記録の日。休園のお知らせだけの記録(状態不明)の日は使わない(2026-12-26)。"""
-    unknown = set(policy()["unknown_states"])
     rows = [f for f in facts_for(r, brief.get("candidates") or [], brief.get("facts") or []) if f.get("kind") == "current" and _day(f.get("observed"))]
-    seen = [f for f in rows if (f.get("fields") or {}).get("state", f.get("content")) and (f.get("fields") or {}).get("state") not in unknown
-            and not re.search(r"[:：]\s*状態不明", f.get("content") or "")]
+    seen = [f for f in rows if not notice_only(f)]
     if rows:
         return max((_day(f["observed"]) for f in seen), default=None)
     return _day((status_for(r, brief) or {}).get("date"))
