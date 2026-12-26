@@ -673,7 +673,7 @@ spots:
     events:
       - {name: "菊花展", kind: 菊, start: "2026-10-31", end: "2026-11-23", publisher: 三溪園, url: "https://www.sankeien.or.jp/", source_class: official, checked_on: "2026-11-01"}
     hours: {text: "9:00～17:00(最終入園 16:30)", url: "https://www.sankeien.or.jp/", checked_on: "2026-11-01"}
-    closed: {text: "12月26日～31日", url: "https://www.sankeien.or.jp/price-service/", publisher: 三溪園, checked_on: "2026-12-26"}
+    closed: {text: "2026年12月26日～2026年12月31日", url: "https://www.sankeien.or.jp/news/11085/", publisher: 三溪園, checked_on: "2026-12-26"}
     pages:
       - {url: "https://www.sankeien.or.jp/", publisher: 三溪園, source_class: official}
     search: "三溪園 菊花展"
@@ -856,6 +856,8 @@ spots:
     city: 江戸川区
     area: 都内
     catalog_ref: yacho-0002
+    # 2026-12-26: 園内の施設だけの休み(公園は常時開園)。公式の「年末年始のお知らせ(令和8年度)」の「12月29日（火）～1月3日（日）休館」
+    closed: {text: "鳥類園ウォッチングセンターは2026年12月29日～2027年1月3日", facility: 鳥類園ウォッチングセンター, open_note: "公園は常時開園です", url: "https://www.tokyo-park.or.jp/park/kasairinkai/news/2026/8.html", publisher: 東京都公園協会, checked_on: "2026-12-26"}
     pages: []
     search: "葛西臨海公園 鳥類園 野鳥"
     # 公園の代表点の出典が無いため、探鳥地ごとの範囲(bird_range)は付けない。区域は既存の kasai(data/sites.yaml。葛西臨海公園周辺・半径10km)
@@ -1451,6 +1453,9 @@ spots:
     prefecture: 埼玉県
     city: 北本市
     area: 埼玉
+    # 2026-12-26: 事業ページの「年末年始特別開館期間中（12/29〜1/3）は16:00まで開館（12/31、1/1は休館日）」。休むのはセンターだけなので、場所は消さない
+    hours: {text: "埼玉県自然学習センターは2026年12月29日～2027年1月3日は16時まで開館(12月31日と1月1日は休館)", url: "https://www.saitama-shizen.info/event/event.html", publisher: 埼玉県自然学習センター, checked_on: "2026-12-26"}
+    closed: {text: "埼玉県自然学習センターは2026年12月31日～2027年1月1日", facility: 埼玉県自然学習センター, url: "https://www.saitama-shizen.info/event/event.html", publisher: 埼玉県自然学習センター, checked_on: "2026-12-26"}
     # 住所検索の結果: 埼玉県北本市荒井五丁目２００番地 36.012245, 139.511261(2026-12-16)
     bird_range: {lat: 36.01, lon: 139.51, radius_km: null, source: "所在地: 埼玉県自然学習センター https://www.saitama-shizen.info/today/index.html の「埼玉県北本市荒井5-200」、座標: 国土地理院 住所検索(2026-12-16)", checked_on: "2026-12-16"}
     origin: festival
