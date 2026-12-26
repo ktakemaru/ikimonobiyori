@@ -207,7 +207,7 @@
 | 御岳ビジターセンター（mitake-vc-events） | user（2026-12-23） | https://mitakevc.ces-net.jp/eventlist.html |
 | かながわトラストみどり財団（kanagawa-trust-events） | user（2026-12-23） | https://ktm.or.jp/events-nature/ |
 
-### 2-D. 名所カタログ（承認済み 140件。うち本人の承認 17件を列挙）
+### 2-D. 名所カタログ（承認済み 140件。うち本人の承認 18件を列挙）
 
 | 台帳 | 名所（id） | 承認した日 |
 |---|---|---|
@@ -224,6 +224,7 @@
 | catalog/flowers.yaml | 県立相模原公園（hana-0093） | 2026-11-28 |
 | catalog/flowers.yaml | 新宿御苑（hana-0094） | 2026-11-28 |
 | catalog/flowers.yaml | さむかわ冬のひまわり（hana-0095） | 2026-11-28 |
+| catalog/flowers.yaml | 土肥桜(土肥松原公園ほか)（hana-0097） | 2026-12-27 |
 | catalog/wintering_birds.yaml | 瓢湖(阿賀野市)（hakucho-0001） | 2026-10-23 |
 | catalog/wintering_birds.yaml | 安曇野(犀川白鳥湖・御宝田遊水池)（hakucho-0002） | 2026-10-23 |
 | catalog/wintering_birds.yaml | 多々良沼(館林市)（hakucho-0003） | 2026-10-23 |
@@ -231,7 +232,7 @@
 - catalog/autumn_leaves.yaml: 承認した人 claude_code_provisional が 17件
 - catalog/autumn_leaves.yaml: 承認した人 記入なし（段階19 以前の承認） が 20件
 - catalog/birds.yaml: 承認した人 claude_code_provisional が 5件
-- catalog/flowers.yaml: 承認した人 claude_code_provisional が 81件
+- catalog/flowers.yaml: 承認した人 claude_code_provisional が 80件
 
 ## 3. 取り消し・引退（5件）
 

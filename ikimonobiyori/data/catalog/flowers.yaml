@@ -3718,7 +3718,7 @@ entries:
     kind: area
     location_precision: area_10km
     status: approved
-    approved_by: claude_code_provisional
+    approved_by: user      # 本人の返事(2026-12-27 のチャット): 名所の一覧に載せてよい。座標と例年の時期は空のままでよい
     approved_at: '2026-12-27'
     status_sources: [toi-annai-news]
     tags:
