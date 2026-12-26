@@ -1068,7 +1068,8 @@ def line_cites(doc, env=None):
     from . import guide_verify as GV
     if not doc.get("brief"):
         return {}
-    want = {GV.strip_markers([ln]).strip(): ln.strip() for ln in (doc.get("text") or "").splitlines() if ln.strip()}   # 行事の名前の中の空白の有無で外れないように、同じ形にそろえて比べる
+    from . import year_end_open as YE
+    want = {GV.strip_markers([YE.without_notes(ln)]).strip(): ln.strip() for ln in (doc.get("text") or "").splitlines() if ln.strip()}   # 行事の名前の中の空白の有無で外れないように、同じ形にそろえて比べる
     rx = re.compile(GV.cfg()["draft"]["marker_re"])
     num = lambda p: int(re.search(r"\.draft-(\d+)\.md$", p.name).group(1))
     out = {}

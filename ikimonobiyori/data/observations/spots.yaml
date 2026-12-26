@@ -715,7 +715,7 @@ spots:
     point: {lat: 35.221, lon: 139.704, source: "名所カタログ hana-0027 の座標を写した(細かさ exact)", checked_on: "2026-12-19"}
     catalog_ref: hana-0027
     flower_kinds: [コスモス]
-    closed: {text: "2026年12月29日～2027年1月3日", url: "https://www.kanagawaparks.com/kurihama/news/2026121017143210721.html", publisher: くりはま花の国, checked_on: "2026-12-26"}   # 原文「12月28日（月）16:30～1月4日（月）9:00」。終日休みの日だけを書いた
+    closed: {text: "2026年12月29日～2027年1月3日", url: "https://www.kanagawaparks.com/kurihama/news/2026121017143210721.html", publisher: くりはま花の国, checked_on: "2026-12-26"}   # 原文は 2 つ: 12/10 のお知らせ「12月28日（月）16:30～1月4日（月）9:00」「完全閉鎖」と、12/25 のブログ「１２月２８日（月）までの開園」「１２月２９日（火）～１月３日（日）まで完全閉園」(https://www.kanagawaparks.com/kurihama/blog/2026122517413510912.html)。どちらでも終日休みの日だけを書いた(12/28 は夕方まで開く、1/4 は 9 時に開く)
     events:
       # 公式ブログの 11/16「コスモスまつり終了について」と 11/20 の開花情報: 「今期は11月19日で…コスモスまつりは終了」「11月29日の無料花摘みイベントも中止」(2026-11-28 に本文で確認。始まりは 10/27 のお知らせ)
       - {name: "コスモスまつり", kind: コスモス, start: "2026-10-31", end: "2026-11-19", publisher: くりはま花の国, url: "https://www.kanagawaparks.com/kurihama/blog/", source_class: official, checked_on: "2026-11-28"}

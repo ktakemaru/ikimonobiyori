@@ -786,10 +786,13 @@ def check(draft, brief, c=None, env=None):
     errs += [] if CH.named(brief.get("question"), c) else open_spread_errors(parsed, sents, brief, c)    # 指示書 weekend-page-sections 第8部の続き: 出発地の地域の外の今年の現況を使わない答えにしない
     errs += place_line_errors(parsed, sents, brief, c)     # 返事の反映2 の 3・4: 場所の行に状態を書く・見られる根拠のない場所を一覧に入れない
     errs += CS.current_status_errors(sents, strip_markers(parsed["body"], c), brief, c, env, _err)
+    from . import year_end_open as YE
+    errs += YE.errors(parsed, sents, brief, c, _err)       # 2026-12-26: 年末年始で休みの場所をおすすめに書かない
     errs += unread_errors(body, brief, c)                  # 2026-12-07 夜 第7部 7-2: 読めなかった情報源の決まった文
     by = {r["id"]: r for r in (brief.get("facts") or []) + (brief.get("seasonal_obs") or []) + (brief.get("cards") or [])}
     cited = [{**by[i], "_year": str(brief.get("now") or "")[:4]} for i in cited_ids if i in by]
     src = final_sources(cited, c)
+    body = YE.add_notes(body, brief, c)                    # 2026-12-26: 年末年始の開園を確かめられない場所の行に、そのことを付ける
     body = with_opening(body, brief)                       # 返事 6: 今週末が終わって次の週末で答えるときは、最初の文を決まった文に
     wl = weather_line(brief, body, c)                       # 指示書 open-question-breadth 第4部 6: 出かける日の答えの最後に、天気の一言
     if wl:
@@ -1537,7 +1540,8 @@ def run(draft, bid, *, now, env=None):
     elif r["ok"]:
         status, text = "PASS", r["final_chat"]             # 段階85 第2部: URL つきの形(r["final"])はページと ask source-urls に
     elif rewrites >= c["rewrites"]["max"]:
-        status, text = "FALLBACK", with_opening((brief.get("fallback") or {}).get("text") or "", brief)   # 返事 6: 今までの形の答えにも最初の文
+        from . import year_end_open as YE
+        status, text = "FALLBACK", with_opening(YE.add_notes((brief.get("fallback") or {}).get("text") or "", brief, c), brief)   # 返事 6: 今までの形の答えにも最初の文
     else:
         status, text = "FAIL", None
     st["history"].append({"attempt": st["attempts"], "status": status, "errors": [e["code"] for e in failed],

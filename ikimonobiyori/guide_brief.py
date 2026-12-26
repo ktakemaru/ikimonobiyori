@@ -2655,7 +2655,11 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
         "fallback": {"text": res.get("text") or "", "stage": res.get("stage"), "status": res.get("status")},
     }
     from . import page_tiers as PT
+    from . import year_end_open as YE
+    ck = YE.of(F, cond, now, env, c)
+    YE.mark_facts(F, cands, ck)
     PT.assign(doc, c)
+    YE.add_block(doc, F, ck, c)                          # 2026-12-26: 年末年始の日は、場所ごとの開園の照らしを資料に書く
     PT.plain_reasons(cands, c)                           # 2026-12-26: 「今年の情報がない」が段(今年の裏づけあり)と食い違う行の文だけ直す
                                                          # 2026-12-19 指示書 page-unify 2-2・2-4: ページの段・閉まる場所・いちばん新しい今年の現況(ページ・レーダー・コンシェルが読む)
     unread = RS.unread_for(question, bid, now, env)      # 2026-12-07 夜 第7部 7-2: 読めなかった情報源の決まった文(照合で確かめる)
@@ -3622,6 +3626,8 @@ def render_md(doc):
     if doc.get("page_tiers"):                              # 2026-12-19 指示書 page-unify 2-2: ページの段と出さない場所(候補と順位のすぐ後)
         from . import page_tiers as PT
         L += PT.md_lines(doc)
+        from . import year_end_open as YE
+        L += YE.md_lines(doc)                              # 2026-12-26: 年末年始の開園(対象の日が年末年始のときだけ)
     L += ["## 確かめた事実", ""]
     for f in doc["facts"]:
         L.append(_fact_md(f))

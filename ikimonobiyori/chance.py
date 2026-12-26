@@ -37,10 +37,12 @@ def add(F, question, cond, cands, now, env, c):
     from . import current_status as CS
     from . import guide_brief as GB
     from . import observations as O
+    from . import year_end_open as YE
     C = cfg(c)
     out = []
     if not C.get("enabled"):
         return out
+    ck = YE.of(F, cond, now, env, c)                       # 2026-12-26: 年末年始で休みの場所を、おすすめに入れるように書かない
     mds = [x[5:10] for ds in cond.get("periods") or [] for x in ds] or [now.strftime("%m-%d")]
     for item in C.get("items") or []:
         if not _applies(item, question, cond, c):
@@ -53,15 +55,19 @@ def add(F, question, cond, cands, now, env, c):
         def push(name, pref, city, fact, **row):
             if fact is None:
                 return
-            facts.append(fact["id"])
-            if name in places:
-                return
-            places.append(name)
+            closed = ck is not None and ck.status(name, pref)["status"] == "closed"      # 候補には残す(段の側で「注意」に書く)
+            if not closed:
+                facts.append(fact["id"])
+                if name in places:
+                    return
+                places.append(name)
             cands.append({"subject": item["subject"], "rank": None, "name": name, "chosen": False, "prefecture": pref, "city": city,
                           "group": GB._group_of(pref, c), "phenomenon": item["name"], "reasons": [C["label"].format(name=item["name"])], **row})
 
         L = C["lines"]
         for r in CS.open_records(question, {**cond, "subjects": [item["subject"]]}, now, env, c, species_words=item["words"]):
+            if ck is not None and ck.closed_record(r):
+                continue
             label = r["_name"] + (f"({r['part']})" if r.get("part") else "")
             f = F.add("current", CS.open_cfg(c)["lines"]["dated"].format(name=label, state=CS._flower_state(r, r["state"]), md=CS._md(r["_sd"]), publisher=r.get("publisher") or ""),
                       place=r["_name"], source=r.get("publisher"), url=r.get("url"), source_class=r.get("source_class"), observed=r["_sd"], read_at=r.get("read_at"),

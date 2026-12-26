@@ -895,6 +895,10 @@ def add_open_facts(F, question, cond, cands, now, env, c, only=None, grow=True):
     recs = open_records(question, cond, now, env, c, species_words=words if species else None)
     if only is not None:
         recs = [r for r in recs if only(r)]
+    from . import year_end_open as YE
+    ck = YE.of(F, cond, now, env, c)                       # 2026-12-26: 年末年始で対象の日が全部休みの場所(と、園の休みの一部)の記録は使わない(件数の枠も使わない)
+    if ck is not None:
+        recs = [r for r in recs if not ck.closed_record(r)]
     known = []
     by_name = {O._key(n): r for r in cands for n in [r.get("name"), *(r.get("merged_from") or [])] if n}
     policy = O.load_policy()
@@ -936,6 +940,8 @@ def add_open_facts(F, question, cond, cands, now, env, c, only=None, grow=True):
     recent_names = {O._key(k["name"]) for k in known}      # 2026-12-07 夜: 実際に入れた分だけを除く(上限で切った記録の名所は、少し前の様子に出てよい)
     for r in open_records(question, cond, now, env, c, species_words=words if species else None, older=True):
         if only is not None and not only(r):
+            continue
+        if ck is not None and ck.closed_record(r):
             continue
         if (O._key(r["_name"]), r.get("url")) in newer_on_page:
             continue
