@@ -44,5 +44,31 @@ class ClosedDaysData(unittest.TestCase):
         self.assertEqual([x["closed"] for x in O.closed_on(s, [D(2027, 1, 2), D(2027, 1, 3)])], [False, False])
 
 
+class NewYearEvents(unittest.TestCase):
+    """第2部: 北本の年始の行事。"""
+
+    def pick(self, a, b, today=D(2026, 12, 26)):
+        return EP.select({"periods": [(a, b)]}, today, EP.cfg())
+
+    def test_postcards_are_offered_and_resting_programs_are_not(self):
+        rows = self.pick("2027-01-02", "2027-01-03")
+        titles = [r["events"][0]["title"] for r in rows if r["facility"]["id"] == "kitamoto-events"]
+        self.assertEqual(titles, ["お年玉企画! オリジナルポストカードプレゼント"])
+        from ikimonobiyori import event_index as EI
+        on = [e["title"] for e in EI.build(D(2026, 12, 26))["events"] if e["facility"] == "kitamoto-events"
+              and (e.get("date") or e["start"]) <= "2027-01-03" and (e.get("date") or e["end"]) >= "2027-01-02"]
+        self.assertEqual(on, titles)                                                          # 休みの定例自然かんさつ会・しぜん工作教室は無い
+
+    def test_line_uses_the_kind_and_observation_lines_do_not_change(self):
+        L = EP.cfg()["line"]
+        got = L.format(facility="ア", kind="観察会", title="イ", when="ウ", target="", signup="エ")
+        self.assertEqual(got, "アの観察会「イ」: ウ。エ。")
+        self.assertIn("アのイベント「イ」", L.format(facility="ア", kind="イベント", title="イ", when="ウ", target="", signup="エ"))
+
+    def test_nickname_is_the_same_place(self):
+        self.assertEqual(O.place_alias_table()["三井金属北本自然観察公園"], "北本自然観察公園")
+        self.assertEqual(O.place_alias_keys()[O._key("三井金属北本自然観察公園")], O._key("北本自然観察公園"))
+
+
 if __name__ == "__main__":
     unittest.main()

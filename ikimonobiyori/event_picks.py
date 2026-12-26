@@ -82,7 +82,7 @@ def add(F, question, cond, now, c, doc=None):
         fac, e = r["facility"], r["events"][0]
         when = _when(r["events"], pol) + (" " + e["time"] if e.get("time") else "")
         signup = C["signup"][e.get("signup") or "unknown"]
-        f = F.add("event", C["line"].format(facility=fac["name"], title=e["title"], when=when, target=C["target"].format(target=e["target"]) if e.get("target") else "",
+        f = F.add("event", C["line"].format(facility=fac["name"], kind=e["kind"], title=e["title"], when=when, target=C["target"].format(target=e["target"]) if e.get("target") else "",
                                             signup=signup), place=fac["name"], source=fac["name"], url=e["url"], source_class="official",
                   extra={"_pref": fac.get("prefecture"), "_city": fac.get("city")})
         if f is None:

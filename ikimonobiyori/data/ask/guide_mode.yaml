@@ -1050,18 +1050,18 @@ swan_pick:
 event_picks:
   enabled: true
   routes: [plan]
-  kinds: [観察会]
+  kinds: [観察会, イベント]      # 2026-12-26(本人の指示書 newyear-20261226 第2部): 公式の施設の年始の催しなども候補にする(行事の種類は台帳の kind のまま書く)
   max_items: {value: 2, source: 本人の決定 2026-12-23, provisional: false}
   signup_order: [none, advance, unknown]      # 申し込みの要らないものを先に
   signup:
     none: 事前の申し込みは要りません
     advance: 事前の申し込みが要ります。申込の状況は公式ページで確かめてください
     unknown: 申し込みの方法は公式ページで確かめてください
-  line: "{facility}の観察会「{title}」: {when}。{target}{signup}。"
+  line: "{facility}の{kind}「{title}」: {when}。{target}{signup}。"
   target: "対象は{target}。"
   section:
     heading: "## 参加できるイベント(おすすめに入れる)"
-    lead: "対象の日に開かれる観察会です。答えの「## 注意」の前に見出し「## 参加できるイベント」を置き、1 件以上を「- 施設の名前「行事の名前」: 日時(申し込みのこと)。[印]」の形の 1 文で書いてください(途中で句点を打たない。施設の名前を太字にしない)。"
+    lead: "対象の日に開かれる観察会や催しです。答えの「## 注意」の前に見出し「## 参加できるイベント」を置き、1 件以上を「- 施設の名前「行事の名前」: 日時(申し込みのこと)。[印]」の形の 1 文で書いてください(途中で句点を打たない。施設の名前を太字にしない)。"
     row: "- {facility}「{title}」: {when}。{signup_text}([{fact}])"
   check:
     why: "対象の日に参加できるイベントがあるのに、答えに入っていない"

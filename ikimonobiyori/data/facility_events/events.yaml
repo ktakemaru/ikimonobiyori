@@ -906,3 +906,65 @@ events:
   signup: unknown
   url: "https://ktm.or.jp/events-nature/"
   checked_on: '2026-12-23'
+# 2026-12-26: 北本の年始の行事(事業ページ。最終更新 2026-12-19)。日付のはっきりしたものだけ。満員の野あそび教室(1/9)は入れていない
+- facility: kitamoto-events
+  kind: "イベント"
+  title: "お年玉企画! オリジナルポストカードプレゼント"
+  topics: [自然]
+  start: "2027-01-02"
+  end: "2027-01-03"
+  time: "9時から16時"
+  target: "センターに来館した方全員"
+  place: "埼玉県自然学習センター"
+  signup: none
+  url: "https://www.saitama-shizen.info/event/event.html"
+  checked_on: '2026-12-26'
+- facility: kitamoto-events
+  kind: "展示"
+  title: "写真展「北本自然観察公園・季節のうつろい」(市役所での外部出展)"
+  topics: [自然]
+  start: "2027-01-04"
+  end: "2027-01-07"
+  time: "9時から16時30分(初日は12時から)"
+  place: "北本市役所1階 庁舎ホールA"
+  note: "入場無料"
+  signup: none
+  url: "https://www.saitama-shizen.info/event/event.html"
+  checked_on: '2026-12-26'
+- facility: kitamoto-events
+  kind: "展示"
+  title: "写真展「北本自然観察公園・季節のうつろい」"
+  topics: [自然]
+  start: "2027-01-09"
+  end: "2027-02-23"
+  time: "9時から17時"
+  place: "埼玉県自然学習センター 2階"
+  note: "入場無料"
+  signup: none
+  url: "https://www.saitama-shizen.info/event/event.html"
+  checked_on: '2026-12-26'
+- facility: kitamoto-events
+  kind: "イベント"
+  title: "北本自然観察公園 フォトコンテスト 冬編"
+  topics: [自然]
+  start: "2027-01-09"
+  end: "2027-01-11"
+  place: "北本自然観察公園"
+  note: "撮影と作品の受付の期間。開催日当日に公園内で撮った写真に限る。無料"
+  signup: none
+  url: "https://www.saitama-shizen.info/event/event.html"
+  checked_on: '2026-12-26'
+- facility: kitamoto-events
+  kind: "イベント"
+  title: "生きものいきいき隊 高尾の森の落ち葉かき"
+  topics: [自然]
+  date: "2027-01-16"
+  weekday_text: "土曜"
+  time: "9時30分から12時"
+  capacity: 20
+  target: "中学生以上(中学生は保護者同伴)"
+  place: "北本自然観察公園"
+  note: "前月の第3土曜日から電話で申込。無料。雨天中止"
+  signup: advance
+  url: "https://www.saitama-shizen.info/event/event.html"
+  checked_on: '2026-12-26'
