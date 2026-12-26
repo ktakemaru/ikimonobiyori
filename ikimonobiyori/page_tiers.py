@@ -684,6 +684,39 @@ def badge_conflicts(brief, text, typical_names, cited):
     return out
 
 
+def notice_over(text, observed, day):
+    """案内の文に書いてある期限(「…12月6日まで」「10/31〜12/6」の終わりの日)が、対象の最初の日より前か。期限が読めなければ False(案内の日数の上限は資料の側で見ている)。"""
+    t = unicodedata.normalize("NFKC", text or "").replace("〜", "~").replace("～", "~")
+    ends = re.findall(r"~\s*(?:翌年)?(?:(\d{4})年)?(\d{1,2})[/月](\d{1,2})", t) + re.findall(r"(?:(\d{4})年)?(\d{1,2})[/月](\d{1,2})日?(?:\([^()]*\))?\s*(?:まで|頃まで)", t)
+    if not ends or not observed:
+        return False
+    out = []
+    for y, m, d in ends:
+        try:
+            out.append(date(int(y) if y else observed.year + (int(m) < observed.month - 6), int(m), int(d)))
+        except ValueError:
+            return False
+    return max(out) < day
+
+
+def lower_notices(r, brief, text):
+    """ページが自分で足す下の段の場所 r の、今も有効な公式の通行止め・閉鎖の案内 → 「注意」に足す文(2026-12-26 指示書 newyear 第4部)。
+    資料の、答えに添える案内(must_attach。いちばん新しい公式の案内だけ・解除と古いものは入っていない)だけを使う。答えの文が、その場所の通行止めなどをもう書いていれば出さない。"""
+    from .guide_brief import cfg
+    N, words = policy().get("lower_notice") or {}, (cfg().get("must_attach") or {}).get("words") or []
+    if not N.get("enabled") or any(r["name"] in line and any(w in line for w in words) for line in (text or "").splitlines()):
+        return []
+    out = []
+    for f in _rows_of(r, brief):
+        if f.get("kind") != "safety" or not (f.get("fields") or {}).get("must_attach") or f.get("source_class") not in (None, "official"):
+            continue
+        body = re.sub(N["tail_re"], "", str(f.get("content") or "").split(N["lead"], 1)[-1])
+        d = _day(f.get("observed"))
+        if body and d and not notice_over(body, d, first_day(brief)):
+            out.append(N["text"].format(name=r["name"], notice=body, m=d.month, d=d.day, source=f.get("source") or ""))
+    return list(dict.fromkeys(out))
+
+
 def _answer_lines(text, names):
     """答えの文 → {場所の名前: (その場所の行, 節の対象 か None)}。最初に出る行(ページは 2 回目の行を最初のブロックにまとめる)。"""
     from . import guide_answer_page as GAP
@@ -767,6 +800,8 @@ def page_plan(brief, text, text_names, cites=None):
                      "species": sp, "species_source": sp_src})
     note_part = text.split("## 注意", 1)[1] if "## 注意" in (text or "") else ""
     notices = [n for n, x in zip(b["notices"], [h for h in b["hidden"] if h.get("closed")]) if x["name"] not in note_part]
+    for name in lower:
+        notices += [x for x in lower_notices(cand_for(name), brief, text) if x not in notices]
     hidden_named = [n for n in text_names if (cand_for(n) or {}).get("page_tier") == "hidden"]   # 答えの文が出さない場所を書いた(ページの確かめでエラー)
     return {"lower": rows, "more": more, "typical_names": typical_names, "notices": notices, "upper": upper, "used_src": used_src, "origin": brief.get("origin"),
             "hidden_named": hidden_named,

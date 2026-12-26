@@ -222,5 +222,40 @@ class CandidateLines(unittest.TestCase):
         self.assertNotIn("現況なし", GB._cand_md(rows[1]))
 
 
+class LowerTierNotices(unittest.TestCase):
+    """第4部: ページが自分で足した場所の、今も有効な公式の通行止めを「注意」に出す。"""
+
+    def setUp(self):
+        mk = lambda n, tier="typical", **k: cand(n, "flowers", tier, current_state=None, **k)
+        self.cands = [mk("甲の庭"), mk("乙の庭"), mk("丙の庭")]
+        self.facts = [fact("F001", "甲の庭", None, None, "typical", subject="flowers", content="甲の庭: 例年 1月上旬〜2月下旬")]
+
+    def safety(self, fid, place, notice, observed="2026-12-20", must=True):
+        md = f"{int(observed[5:7])}/{int(observed[8:])}"
+        f = fact(fid, place, None, observed, "safety", content=f"{place}: 行く前に(公式の案内): {notice}({md}時点の案内)")
+        return {**f, "fields": {"must_attach": True} if must else {}}
+
+    def notices(self, extra, text="結論。\n", cap=1):
+        b = {"dates": {"today": "2026-12-26", "periods": [["2027-01-02", "2027-01-03"]]}, "candidates": self.cands, "facts": self.facts + extra,
+             "page_tiers": {"max_places": cap, "max_species": 4, "shown": [], "more": [], "hidden": [], "notices": [], "status": {}, "status_by_id": {}}}
+        got = PT.page_plan(b, text, [])
+        self.assertEqual([r["name"] for r in got["lower"]], ["甲の庭"])
+        return got["notices"]
+
+    def test_valid_notice_is_shown_once(self):
+        x = self.safety("F002", "甲の庭", "北の道は倒木のため通行止め")
+        self.assertEqual(self.notices([x]), ["甲の庭: 北の道は倒木のため通行止め(12月20日時点の公式の案内・試験の協会)"])
+        self.assertEqual(self.notices([x], "結論。\n\n## 注意\n\n- 甲の庭は、北の道が通行止めです。\n"), [])       # 答えの文がもう書いている
+        self.assertEqual(len(self.notices([x], "結論。\n\n## 注意\n\n- 乙の庭は、道が通行止めです。\n")), 1)
+
+    def test_not_shown(self):
+        self.assertEqual(self.notices([self.safety("F002", "乙の庭", "道が通行止め")]), [])                         # 「ほかに」の名前だけの場所・別の場所の案内
+        self.assertEqual(self.notices([self.safety("F002", "甲の庭", "道が通行止め", must=False)]), [])              # 今も有効とは言えない案内
+        for t in ("北の道は12月25日まで通行止め", "北の道は12/1〜12/28のあいだ通行止め"):                              # 期限が対象の日より前
+            self.assertEqual(self.notices([self.safety("F002", "甲の庭", t)]), [], t)
+        for t in ("北の道は1月5日まで通行止め", "北の道は12/1〜2/末まで通行止め", "北の道は12/29〜1/3通行止め"):
+            self.assertEqual(len(self.notices([self.safety("F002", "甲の庭", t)])), 1, t)
+
+
 if __name__ == "__main__":
     unittest.main()
