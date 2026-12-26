@@ -58,6 +58,14 @@ class SectionsPageIsPlaceBlocks(SecBase):
         self.assertIn(note, block)
         self.assertEqual(html.count(note), 1)
 
+    def test_substitute_note_names_only_the_photos_of_its_block(self):
+        """2026-12-26: 節のほかの場所の写真の種を、その場所の写真のように並べない。"""
+        text = SEC_TEXT.replace("## 花\n", "## 花\n- **試験干潟**: キクが咲いています。\n").replace("カリアンドラが開花中です。", "カリアンドラが開花中です。カリアンドラは赤い花です。")
+        _r, html = self.make(text=text)
+        self.assertIn('aria-label="キク"', html)
+        notes = re.findall(r"写真は[^<]*の写真は取れませんでした[^<]*", html)
+        self.assertEqual(notes, [GAP.sec_cfg()["substitute_note"].format(shown="サザンカ", center="カリアンドラ")])
+
     def test_same_place_under_two_headings_is_one_block(self):
         text = SEC_TEXT.replace("## 花\n", "## 花\n- **試験の庭園**(直線で約6km): 茶室の前でサザンカが咲いています。\n")
         r, html = self.make(text=text)

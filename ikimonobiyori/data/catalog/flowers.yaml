@@ -2357,6 +2357,7 @@ entries:
       terrain: [coast]
       flower_kinds: [水仙]
       source: Claude Code が付けた(段階68 第2部。出典の公式ページの本文を 2026-11-09 に読んだ。座標は住所検索(2026-12-17))
+    status_sources: [shimoda-city-suisen]
     sources:
       - {url: "https://www.city.shimoda.shizuoka.jp/category/100500hanameguri/110732.html", title: "下田市 水仙(2023年3月5日更新。須崎半島爪木崎に300万本の野水仙)", checked_on: '2026-11-09'}
     note: "水仙まつりは毎年12月20日〜1月31日(行事の期間。例年の見ごろとは別)。2026〜27年の開催の告知は確認できず(下田市観光協会のフォトコンテストの応募期間 2026/12/20〜2027/1/31 は行事の期間ではない)"
@@ -3709,3 +3710,23 @@ entries:
     annual_events:   # 公式ページの「例年」の行事の期間(例年の見頃ではない。年つきの日付が無いので events には入れない)
       - {name: 梅の宴, text: 例年2月上旬〜3月中旬, source_url: "https://www.yugawara.or.jp/sightseeing/657/", publisher: 湯河原温泉観光協会, checked_on: '2026-12-13'}
     note: "標高626mの幕山のふもとの公園。白梅・紅梅あわせて約4,000本。「梅の宴」【2月上旬～3月中旬】は行事の期間で、見頃・開花の時期の文がページに無いので、例年の時期(flower_windows)は入れない(行事の期間を時期にしない決まり)。2027年の梅の宴の日付は未確認"
+  # 情報源 toi-annai-news(本人の承認 2026-12-26)を結ぶ名所。台帳の承認済みのページは、名所カタログの名所に結ぶ決まり(tests/test_birds_and_flowers.py・test_approved_refresh.py)
+  - id: hana-0097
+    name: 土肥桜(土肥松原公園ほか)
+    subjects: [flowers]
+    timing_type: managed
+    kind: area
+    location_precision: area_10km
+    status: approved
+    approved_by: user      # 本人の返事(2026-12-27 のチャット): 名所の一覧に載せてよい。座標と例年の時期は空のままでよい
+    approved_at: '2026-12-27'
+    status_sources: [toi-annai-news]
+    tags:
+      prefecture: 静岡県
+      area: 土肥
+      city: 伊豆市
+      flower_kinds: [桜]      # 土肥桜は早咲きの桜。種類の語はほかの名所と同じ「桜」にそろえる
+      source: Claude Code が付けた(本人の承認した情報源を結ぶため。伊豆市観光協会土肥支部の開花の記事の本文)
+    sources:
+      - {url: "https://toi-annai.com/", title: "伊豆市観光協会土肥支部(お知らせ 2026年12月23日「早咲きで知られる土肥桜が開花しました!」)", checked_on: '2026-12-26'}
+    note: "座標は確かめていないので入れない(地図に出さない)。例年の時期(flower_windows)も入れない: 記事は「例年１月中旬には見ごろ」だけで終わりの時期が無い。土肥桜まつり(2027年1月16日〜2月7日)は行事の期間で、見頃ではない"

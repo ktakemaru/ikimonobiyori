@@ -697,3 +697,28 @@ sources:
     readable: {status: ok, checked_on: "2026-11-28", robots: no_file, note: "robots.txt は 404。公園のトップページに「指定管理者:神奈川県公園協会・サカタのタネ・サカタのタネGS グループ」"}
     terms: {status: no_prohibition_found, note: "公園・神奈川県公園協会のサイトに利用規約・著作権・免責事項のページは見つからない(Copyright 表示だけ。2026-11-28 確認)"}
     approval: {status: approved, approved_by: user, approved_on: "2026-11-28", reason: "本人の承認(2026-11-28 のチャットの指示文。一覧 research/pending_sources.jsonl の ps-1e347d22。一覧の行に、トップページで確かめた運営者が書いてある)。条件: 事実のみ・自分の言葉・出典明記"}
+  # 本人の返事(2026-12-26 のチャット「決めてほしいことの返事」の 1): 下田市観光協会と伊豆市観光協会土肥支部を承認で足した
+  - id: shimoda-city-suisen
+    publisher: 一般社団法人下田市観光協会
+    publisher_kind: tourism_association
+    url: "https://www.shimoda-city.info/suisen"
+    kind: status_page
+    flower_kinds: [水仙]
+    covers:
+      - {site: hana-0064, label: 水仙開花状況, flower_kind: 水仙}
+    notation: {style: none, map: {}, updated: per_article, year_shown: false, date_basis: observed_date, note: "水仙まつりのページの「水仙開花状況」の欄に、日付ごとの記事(post/20261224 など)が並ぶ。12月20日から最終日まで不定期の更新。状態・見頃の見込みは記事の本文で読む。題は「12月24日 …開花状況【3分咲き】」で、年は記事の URL と まつりの回数で分かる"}
+    readable: {status: ok, checked_on: "2026-12-26", robots: allows, observed_latest_update: "2026-12-24", note: "robots.txt は lightbox の付いた URL などだけ拒否。Content-Signal は search=yes, ai-input=yes。フッター「©一般社団法人 下田市観光協会」"}
+    terms: {status: no_prohibition_found, note: "利用規約・サイトポリシーのページは見つからない(フッターは協会について・広告募集・プライバシーポリシー・旅行業)。プライバシーポリシーに転載・二次利用・自動取得の規定はない(2026-12-26 確認)"}
+    approval: {status: approved, approved_by: user, approved_on: "2026-12-26", reason: "本人の承認(2026-12-26 のチャットの指示文「下田市観光協会(shimoda-city.info)を情報源として承認する」。一覧 research/pending_sources.jsonl の ps-cc750fc9)。本人の指示による記入"}
+  - id: toi-annai-news
+    publisher: 伊豆市観光協会土肥支部
+    publisher_kind: tourism_association
+    url: "https://toi-annai.com/"
+    kind: status_page
+    flower_kinds: [桜]
+    covers:
+      - {site: hana-0097, label: お知らせ, flower_kind: 桜}
+    notation: {style: none, map: {}, updated: per_article, year_shown: true, date_basis: updated_date, note: "トップページのお知らせ欄に、記事が日付つきで並ぶ(2026年12月23日「早咲きで知られる土肥桜が開花しました!」)。状態は記事の本文で読む。「例年１月中旬には見ごろ」は例年の時期で、今年の見込みではない"}
+    readable: {status: ok, checked_on: "2026-12-26", robots: allows, observed_latest_update: "2026-12-23", note: "robots.txt は /wp-admin/ だけ拒否。フッター「Copyright © 伊豆市観光協会土肥支部 All Rights Reserved.」"}
+    terms: {status: no_prohibition_found, note: "利用規約・サイトポリシーのページは見つからない(フッターはサイトマップ・個人情報保護)。個人情報保護方針に転載・二次利用・自動取得の規定はない(2026-12-26 確認)"}
+    approval: {status: approved, approved_by: user, approved_on: "2026-12-26", reason: "本人の承認(2026-12-26 のチャットの指示文「伊豆市観光協会土肥支部(toi-annai.com)を情報源として承認する」。一覧 research/pending_sources.jsonl の ps-f1433f32)。本人の指示による記入"}

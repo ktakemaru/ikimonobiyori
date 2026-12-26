@@ -473,14 +473,16 @@ def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
         if center not in with_photo and sec_photos.get(h):
             subst[h] = S["substitute_note"].format(shown="・".join(n for n in _ordered(picks, tags, h, sec_of) if n != center), center=center)
 
-    def subst_html(h, key=None):
+    def subst_html(h, key=None, here=()):
+        """here: このブロックに載せた写真の種。ブロックの中に置くときは、節のほかの場所の種を並べない(2026-12-26)。"""
         if h not in subst or h in said:
             return ""
         if key is not None and not any(x["name"] == plan["centers"][h] for x in plan["items"][key]["species"]) \
                 and plan["centers"][h] not in _unbold(plan["items"][key].get("body") or ""):
             return ""
         said.add(h)
-        return f'<p class="note">{say(subst[h])}</p>'
+        mine = [n for n in here if n != plan["centers"][h]]
+        return f'<p class="note">{say(S["substitute_note"].format(shown="・".join(mine), center=plan["centers"][h]) if mine else subst[h])}</p>'
 
     T = doc.get("tiers")                                        # 2026-12-19 指示書 page-unify 2-2: 上の段・下の段
 
@@ -507,7 +509,7 @@ def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
         if cards:
             ul = '<ul class="photos">' + "".join(cards) + "</ul>"
             out.append(f'<div class="icons">{ul}</div>' if key in scenes else ul)
-        note = subst_html(h, key) if cards else ""
+        note = subst_html(h, key, [n for n, _g, _r, _i in here]) if cards else ""
         if note:
             out.append(note)
         for i in moved.get(key, []):
@@ -545,6 +547,8 @@ def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
                 out.append(f'<p class="place-meta">{say(row["meta"])}</p>')
             if row.get("typical"):
                 out.append(f"<p>{say(row['typical'])}</p>")
+            if row.get("open_note"):                            # 2026-12-26: 年末年始の開園は未確認
+                out.append(f'<p class="note">{say(row["open_note"])}</p>')
             if row.get("scene"):
                 img = pool.tag(row["scene"][0], row["scene"][1], _scene_cfg()["alt"].format(name=row["name"]))
                 if img:

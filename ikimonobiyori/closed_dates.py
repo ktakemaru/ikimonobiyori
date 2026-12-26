@@ -19,6 +19,7 @@ def rows():
     from . import page_tiers as PT
     src = [(s.get("name"), k, s[k], "data/observations/spots.yaml") for s in PT._spots().values() for k in FIELDS if isinstance(s.get(k), dict)]
     src += [(x.get("name"), "closed", x, "data/ask/guide_mode.yaml(page_tiers.closed_days.places)") for x in (PT.policy().get("closed_days") or {}).get("places") or []]
+    src += [(x.get("name"), "open", x, "data/ask/guide_mode.yaml(page_tiers.year_end_open.places)") for x in (PT.policy().get("year_end_open") or {}).get("places") or []]
     out = []
     for name, field, v, where in src:
         ends = [date(r["year"] + (r["end"] < r["start"]), *r["end"]) for r in closures.parse(v.get("text") or "")["rules"] if r["kind"] == "range" and r.get("year")]

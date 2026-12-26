@@ -8,9 +8,9 @@
 | 台帳 | 承認済み | 承認待ち | 取り消し・引退 |
 |---|---|---|---|
 | 施設（visitor_centers/centers.yaml） | 14 | 17 | 0 |
-| 現況の情報源（sources/） | 54 | 34 | 3 |
+| 現況の情報源（sources/） | 56 | 34 | 3 |
 | 行事・展示（facility_events/events.yaml） | 8 | 1 | 0 |
-| 名所カタログ（catalog/） | 139 | 14 | 2 |
+| 名所カタログ（catalog/） | 140 | 14 | 2 |
 
 ## 推奨の基準
 - **承認してよい**: 公式・範囲内・転載禁止の明示がなく、最新の更新日が近く、状態や種名が読める。
@@ -133,7 +133,7 @@
 | 谷津干潟自然観察センター | yatsuhigata-nature-center | user（2026-11-07） | https://www.seibu-la.co.jp/yatsuhigata/blog/ | 転載禁止の明示なし。利用規約・サイトポリシー・著作権のリンクは確認できず（フッターは Copyright SEIBU Landscape のみ）。転載禁止の明示なし。robots.txt は /wp-admin/ のみ拒否で /yatsuhigata/ は許可 | **承認してよい**: 指定管理者の公式。『自然情報』に渡り鳥の観察記録。転載禁止の明示なし。最新は 10/13 で11月分はまだない |
 | 尾瀬沼・山ノ鼻ビジターセンター（尾瀬保護財団） | oze-fnd | user（2026-11-09） | https://oze-fnd.or.jp/archives/category/if/ | **無断転載を禁じます** | **要判断**: 事実のみの扱いでよいか |
 
-### 2-B. 現況の情報源の台帳（承認済み 54件）
+### 2-B. 現況の情報源の台帳（承認済み 56件）
 
 | 台帳 | 情報源（id） | 承認した人・日 | 最新情報のページ |
 |---|---|---|---|
@@ -183,6 +183,8 @@
 | flowers.yaml | 藤岡市 鬼石総合支所にぎわい観光課（fujioka-sakurayama-fuyuzakura） | user（2026-11-28） | https://www.city.fujioka.gunma.jp/soshiki/onisisogoshisho/nigiwaikanko/4/11865.html |
 | flowers.yaml | 神川町観光協会（kamikawa-kankou-jomine） | user（2026-11-28） | https://www.kamikawa-kanko.com/news/ |
 | flowers.yaml | 県立相模原公園 指定管理者 神奈川県公園協会・サカタのタネ・サカタのタネGS グループ（kanagawa-park-sagamihara-flower） | user（2026-11-28） | https://www.kanagawa-park.or.jp/sagamihara/feed/feed-flower.php |
+| flowers.yaml | 一般社団法人下田市観光協会（shimoda-city-suisen） | user（2026-12-26） | https://www.shimoda-city.info/suisen |
+| flowers.yaml | 伊豆市観光協会土肥支部（toi-annai-news） | user（2026-12-26） | https://toi-annai.com/ |
 | secondary/autumn_leaves.yaml | ウォーカープラス(紹介サイト。公式ではない)（walkerplus-koyo-kanagawa） | user（2026-11-04） | https://koyo.walkerplus.com/list/ar0314/ |
 | secondary/autumn_leaves.yaml | ウォーカープラス(紹介サイト。公式ではない)（walkerplus-koyo-tokyo） | user（2026-11-04） | https://koyo.walkerplus.com/list/ar0313/ |
 | secondary/autumn_leaves.yaml | GO TOKYO(東京都観光財団。紹介サイト)（gotokyo-autumn-leaves-ja） | user（2026-11-05） | https://www.gotokyo.org/jp/story/guide/autumn-leaves-forecast/ |
@@ -205,7 +207,7 @@
 | 御岳ビジターセンター（mitake-vc-events） | user（2026-12-23） | https://mitakevc.ces-net.jp/eventlist.html |
 | かながわトラストみどり財団（kanagawa-trust-events） | user（2026-12-23） | https://ktm.or.jp/events-nature/ |
 
-### 2-D. 名所カタログ（承認済み 139件。うち本人の承認 17件を列挙）
+### 2-D. 名所カタログ（承認済み 140件。うち本人の承認 18件を列挙）
 
 | 台帳 | 名所（id） | 承認した日 |
 |---|---|---|
@@ -222,6 +224,7 @@
 | catalog/flowers.yaml | 県立相模原公園（hana-0093） | 2026-11-28 |
 | catalog/flowers.yaml | 新宿御苑（hana-0094） | 2026-11-28 |
 | catalog/flowers.yaml | さむかわ冬のひまわり（hana-0095） | 2026-11-28 |
+| catalog/flowers.yaml | 土肥桜(土肥松原公園ほか)（hana-0097） | 2026-12-27 |
 | catalog/wintering_birds.yaml | 瓢湖(阿賀野市)（hakucho-0001） | 2026-10-23 |
 | catalog/wintering_birds.yaml | 安曇野(犀川白鳥湖・御宝田遊水池)（hakucho-0002） | 2026-10-23 |
 | catalog/wintering_birds.yaml | 多々良沼(館林市)（hakucho-0003） | 2026-10-23 |

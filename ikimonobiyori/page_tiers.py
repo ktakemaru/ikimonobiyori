@@ -95,6 +95,8 @@ def status_of(name, facts):
 
 def notice_only(f):
     """様子を書いていない記録(休園のお知らせだけ。状態不明)の現況の事実か。今の様子・今年の裏づけには数えない(休園の判断には使う。2026-12-26)。"""
+    if f.get("closed_days"):                                    # 2026-12-26: 対象の日が休みの、園の一部の記録(year_end_open.mark_facts)
+        return True
     unknown = policy()["unknown_states"]
     fl = f.get("fields") or {}
     return f.get("kind") == "current" and (("state" in fl and (not fl["state"] or fl["state"] in unknown)) or bool(re.search(r"[:：]\s*状態不明", f.get("content") or "")))
@@ -231,7 +233,7 @@ def newest_evidence(r, rows, day, P):
     for f in sorted(rows, key=lambda f: str(f.get("observed") or "")[:10], reverse=True):
         d, fl = _day(f.get("observed")), f.get("fields") or {}
         raw = str(fl.get("state") or "").strip()
-        if f.get("kind") != "current" or f.get("source_class") != "official" or f.get("subject") != r["subject"] or not d or not raw:
+        if f.get("kind") != "current" or f.get("source_class") != "official" or f.get("subject") != r["subject"] or not d or not raw or f.get("closed_days"):
             continue
         if (day - d).days >= _v(P["stale_days"]) or (od and d <= od):
             break
@@ -296,9 +298,9 @@ def hidden_advice(brief, names):
     return out
 
 
-def tier_of(r, facts, day, P, rows=None, last=None):
-    """→ (段, 理由, 閉まる期間か None)。rows: この候補の場所の事実(省くと名前で引く)。last: 対象の最後の日(省くと最初の日)。"""
-    closed = closed_of(r.get("name"), facts, day, P) or closed_span(r.get("name"), facts, day, last or day, P) \
+def tier_of(r, facts, day, P, rows=None, last=None, skip_closed=False):
+    """→ (段, 理由, 閉まる期間か None)。skip_closed: 閉まることを見ない段(休みでなければ出ていたか)。rows: この候補の場所の事実(省くと名前で引く)。last: 対象の最後の日(省くと最初の日)。"""
+    closed = None if skip_closed else closed_of(r.get("name"), facts, day, P) or closed_span(r.get("name"), facts, day, last or day, P) \
         or closed_days(r, facts, day, last or day, P)
     if closed:
         return "hidden", "closed", closed
@@ -563,12 +565,26 @@ def plain_typical_line(line):
     return f"例年は{got}{m['tail']}" if got != body.split(": ", 1)[-1] else line
 
 
-def _state_text(f):
-    """現況の事実 → マークの文(原文と日付・出典)。途中で切れたまま残っている原文は、文の切れ目までにする。"""
+def without_ended(text, observed, day):
+    """様子の原文から、対象の日より前に終わる期間の案内の文(「早朝開園を予定(期間: 12月24日〜27日)」)を外す。全部外れるときは元のまま(2026-12-26)。"""
+    d = _day(observed)
+    if not d or not text:
+        return text
+
+    def over(s):
+        t = unicodedata.normalize("NFKC", s).replace("〜", "~").replace("～", "~")
+        return notice_over(re.sub(r"(\d{1,2})月(\d{1,2})日?\s*~\s*(\d{1,2})日", r"\1月\2日~\1月\3日", t), d, day)      # 終わりの月の省略(12月24日〜27日)
+    keep = [s for s in re.findall(r"[^。]+。?", text) if not over(s)]
+    return "".join(keep).strip() or text
+
+
+def _state_text(f, day=None):
+    """現況の事実 → マークの文(原文と日付・出典)。途中で切れたまま残っている原文は、文の切れ目までにする。day(対象の最初の日)より前に終わる案内の文は外す。"""
     from . import observations as O
     st = (f.get("fields") or {}).get("state")
     if not st:                                                      # 原文の欄が無い事実(候補の行から作った控えの行)は、中身の文から場所と「(…時点、出典)」を外す
         st = re.sub(r"[(（][^()（）]*時点[^()（）]*[)）]\s*$", "", str(f.get("content") or "").split(": ", 1)[-1])
+    st = without_ended(st, f.get("observed"), day) if day else st
     d = _day(f.get("observed"))
     when = f"{d.month}月{d.day}日時点" if d else ""
     tail = "・".join(x for x in (when, f.get("source")) if x)
@@ -599,7 +615,7 @@ def radar_state(r, brief, subject=None, line=None, cited=()):
     P = policy()
     f = radar_fact(r, brief, subject, line, cited)
     if f:
-        return _state_text(f) if f["kind"] == "current" else P["labels"]["typical_badge"].split("・")[0] + ": " + _typical_of(f)[0]
+        return _state_text(f, first_day(brief)) if f["kind"] == "current" else P["labels"]["typical_badge"].split("・")[0] + ": " + _typical_of(f)[0]
     st = r.get("current_state")
     same = subject in (None, r.get("subject"))
     if r.get("page_tier") == "this_year" and same and st and st not in P["unknown_states"] and not any(x.get("kind") == "current" for x in _rows_of(r, brief)):
@@ -772,6 +788,7 @@ def page_plan(brief, text, text_names, cites=None):
     seen_now = list(dict.fromkeys(n for n in [x["name"] for x in b["shown"] if x["tier"] == "this_year"]
                                   + [r["name"] for r in cands if r.get("page_tier") == "this_year"] if n not in used))
     more = list(dict.fromkeys(seen_now + more))                    # 今年の裏づけがある場所を先に(2026-12-26)
+    from . import year_end_open as YE
     dated = {}
     for n in seen_now:
         d = _seen_day(next((r for r in cands if r["name"] == n and r.get("page_tier") == "this_year"), cand_for(n)), brief)
@@ -787,14 +804,17 @@ def page_plan(brief, text, text_names, cites=None):
                      "place_id": r.get("place_id"),
                      "meta": "・".join(x for x in (where, r.get("distance_text")) if x),
                      "typical": L["typical_line"].format(text=tt[0], source=tt[1] or "") if tt else None,
+                     "open_note": YE.note_for(brief, name),
                      "species": sp, "species_source": sp_src})
     note_part = text.split("## 注意", 1)[1] if "## 注意" in (text or "") else ""
-    notices = [n for n, x in zip(b["notices"], [h for h in b["hidden"] if h.get("closed")]) if x["name"] not in note_part]
+    quiet = YE.no_caution(brief)                                   # 2026-12-26(本人の決定): 休みで外したのではない場所の休みは書かない
+    notices = [n for n, x in zip(b["notices"], [h for h in b["hidden"] if h.get("closed")]) if x["name"] not in note_part and x["name"] not in quiet]
+    notices += [x for x in YE.page_notices(brief, note_part) if x not in notices]        # 2026-12-26: 年末年始で休みなので外した場所
     for name in lower:
         notices += [x for x in lower_notices(cand_for(name), brief, text) if x not in notices]
-    hidden_named = [n for n in text_names if (cand_for(n) or {}).get("page_tier") == "hidden"]   # 答えの文が出さない場所を書いた(ページの確かめでエラー)
+    hidden_named = [n for n in text_names if (cand_for(n) or {}).get("page_tier") == "hidden" or (YE.status_in(brief, n) or {}).get("status") == "closed"]   # 答えの文が出さない場所を書いた(ページの確かめでエラー)
     return {"lower": rows, "more": more, "typical_names": typical_names, "notices": notices, "upper": upper, "origin": brief.get("origin"),
             "hidden_named": hidden_named,
             "this_year_head": L["this_year"], "lower_heading": L["typical"], "badge": L["typical_badge"],
-            "species_label": L["species"], "more_line": L["more"].format(names="、".join(dated.get(n, n) for n in more)) if more else None,
+            "species_label": L["species"], "more_line": L["more"].format(names="、".join(dated.get(n, n) for n in more)) + YE.more_note(brief, more) if more else None,
             "small": P.get("typical_card", "small") == "small", "before": ["注意"], "css": CSS}
