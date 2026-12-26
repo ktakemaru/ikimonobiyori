@@ -346,6 +346,14 @@ def _order(r):
     return (not r.get("chosen"), r.get("rank") is None, r.get("rank") or 0)
 
 
+def _far_last(names, rows):
+    """「ほかに」の並び: 距離の分からない場所(地図にも出せない)をうしろに回す。それぞれの中の順(新しい記録が先)は変えない。"""
+    def unknown(n):
+        r = rows.get(n) or {}
+        return r.get("distance_km") is None and not r.get("distance_text")
+    return sorted(names, key=unknown)
+
+
 def assign(doc, c=None):
     """資料の候補に page_tier・page_tier_why(閉まる場所は closed も)を書き、資料に page_tiers の節を足す。→ その節。
     いちばん新しい今年の現況(status)は、候補の行ではなく節の status {場所の名前: …} に書く(候補の行は事実から変えない決まり)。"""
@@ -387,7 +395,7 @@ def assign(doc, c=None):
     L = P["labels"]
     notices = [P["closed_notice"].format(name=x["name"], text=x["closed"]["text"]) for x in hidden if x.get("closed")]
     block = {"first_day": day.isoformat(), "stale_days": _v(P["stale_days"]), "max_places": cap, "max_species": _v(P["max_species"]),
-             "shown": shown, "more": [x["name"] for x in more], "hidden": hidden, "notices": notices, "status": status,
+             "shown": shown, "more": _far_last([x["name"] for x in more], {r.get("name"): r for r, _t in order}), "hidden": hidden, "notices": notices, "status": status,
              "status_by_id": by_id,
              "labels": {"this_year": L["this_year"], "typical": L["typical"], "typical_badge": L["typical_badge"]}}
     doc["page_tiers"] = block
@@ -818,7 +826,7 @@ def page_plan(brief, text, text_names, cites=None):
     L = P["labels"]
     seen_now = list(dict.fromkeys(n for n in [x["name"] for x in b["shown"] if x["tier"] == "this_year"]
                                   + [r["name"] for r in cands if r.get("page_tier") == "this_year"] if n not in used))
-    more = list(dict.fromkeys(seen_now + more))                    # 今年の裏づけがある場所を先に(2026-12-26)
+    more = _far_last(list(dict.fromkeys(seen_now + more)), {n: cand_for(n) for n in seen_now + more})      # 今年の裏づけがある場所を先に(2026-12-26)。距離の分からない場所はうしろ(2026-12-27)
     from . import year_end_open as YE
     dated = {}
     for n in seen_now:

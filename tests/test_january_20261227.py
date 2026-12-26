@@ -4,7 +4,7 @@ import unittest
 from datetime import date, datetime
 
 import nonet  # noqa: F401
-from ikimonobiyori import chance as CH, closures as C, festivals as FE, guide_brief as GB, observations as O, page_tiers as PT
+from ikimonobiyori import chance as CH, closures as C, festivals as FE, guide_answer_page as GA, guide_brief as GB, observations as O, page_tiers as PT, radar as RD
 
 
 def _cand(name, subject="flowers"):
@@ -134,3 +134,31 @@ class Wording(unittest.TestCase):
         t = tempfile.TemporaryDirectory()
         self.addCleanup(t.cleanup)
         self.dir = t.name
+
+
+class SmallLooks(unittest.TestCase):
+    """1-6 見え方の小さな直し。"""
+
+    LONG = "第16回お年玉企画! オリジナルポストカードプレゼントと新春の野鳥観察会のお知らせ"
+
+    def _radar(self, name):
+        ev = {"name": name, "subject": "events", "tier": "this_year", "lat": 35.98, "lon": 139.5, "state": "", "key": "event:x"}
+        far = {"name": "試験公園", "subject": "flowers", "tier": "this_year", "lat": 35.0, "lon": 139.0, "state": "", "key": "name:試験公園"}
+        return RD.build([ev, far], {"name": "東京", "lat": 35.681, "lon": 139.767}, {"rings": []})[0]
+
+    def test_a_long_event_name_is_cut_on_the_map_only(self):
+        got = self._radar(self.LONG)
+        self.assertIn(">" + self.LONG[:10] + "…</text>", got)
+        self.assertIn('data-n="' + self.LONG + '"', got)                       # 押したときは全部の名前
+        self.assertEqual(RD.check(got, {}), [])                                # 切った名前の数字は、名前の数字として通る
+        self.assertTrue(RD.check(got.replace(self.LONG[:10] + "…", "第17回お年玉企画…"), {}))
+        self.assertIn(">定例自然かんさつ会</text>", self._radar("定例自然かんさつ会"))
+
+    def test_unknown_distance_goes_last_and_keeps_the_order(self):
+        rows = {"遠い湖": {}, "近い郷": {"distance_km": 40}, "別の湖": {}, "公園": {"distance_text": "直線で約9km"}}
+        self.assertEqual(PT._far_last(["遠い湖", "近い郷", "別の湖", "公園"], rows), ["近い郷", "公園", "遠い湖", "別の湖"])
+
+    def test_species_of_the_mark_include_the_ones_pictured_elsewhere(self):
+        it = {"species": [{"name": "イロハモミジ"}], "again": [{"name": "ソシンロウバイ"}], "hit_order": ["ソシンロウバイ", "イロハモミジ"]}
+        self.assertEqual(GA._in_text_order(it), ["ソシンロウバイ", "イロハモミジ"])
+        self.assertEqual(GA._in_text_order({"species": [{"name": "ウメ"}]}), ["ウメ"])

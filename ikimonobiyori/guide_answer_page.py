@@ -576,7 +576,7 @@ def place_plan(doc, env=None, title=None, sections=None, has_photo=None):
         dup = first_of.get(base) if sections is not None else None
         if sections is not None:
             first_of.setdefault(base, f"{i}:{k}")
-        sp, again = [], []                                       # again: ほかの場所のブロックに写真を載せた種(場所の写真があるブロックのアイコンだけに使う)
+        sp, again, hit_order = [], [], []                                       # again: ほかの場所のブロックに写真を載せた種(場所の写真があるブロックのアイコンだけに使う)
         if unread:
             unread_places.append(name)
             if True:                                             # 確かめられていない場所の文の種を、節の最後の写真にも回さない(総合ページ・それ以外とも)
@@ -588,6 +588,7 @@ def place_plan(doc, env=None, title=None, sections=None, has_photo=None):
             if dup and src == "name":                            # 2 回目の場所: 名前から拾う種は最初のブロックで拾っている
                 hits = []
             hits = [h for h in hits if h["name"] not in drop]
+            hit_order = [h["name"] for h in hits]
             for h in hits:
                 if h["name"] in seen:
                     if not dup and h["name"] not in [x["name"] for x in again + sp]:
@@ -599,7 +600,7 @@ def place_plan(doc, env=None, title=None, sections=None, has_photo=None):
         if dup:                                                  # 写真は最初のブロックにまとめる(同じ場所を 2 回出さない)
             items[dup]["species"] += sp
             sp = []
-        items[f"{i}:{k}"] = {**it, "species": sp, "unread": unread, "dup_of": dup, **({"again": again} if again else {})}
+        items[f"{i}:{k}"] = {**it, "species": sp, "unread": unread, "dup_of": dup, **({"again": again, "hit_order": hit_order} if again else {})}
     scenes = has_photo is not None and any(has_photo(it["name"]) for it in items.values())
     blocks = APG.md_blocks(text)
     stops = set(cfg()["stop_headings"])
@@ -1043,6 +1044,15 @@ def _scene_credit_text(name, meta):
     return APG._scene_cfg()["credit"].format(name=name, author=meta["author"], license=meta["license"])
 
 
+def _in_text_order(it):
+    """場所の項目 → この場所の文に出る種(文に出る順。どこに出るか分からない種はうしろ)。"""
+    names = [x["name"] for x in it["species"]]
+    if not it.get("again"):
+        return names
+    order = it.get("hit_order") or []
+    return sorted(dict.fromkeys(names + [x["name"] for x in it["again"]]), key=lambda n: order.index(n) if n in order else len(order))
+
+
 def _add_radar(tiers, pplan):
     """イキモノレーダーの HTML を tiers["radar"] に(指示書 page-unify 2-3)。場所・段・様子・種はページの段と同じ値。"""
     from . import origins as OR
@@ -1050,7 +1060,8 @@ def _add_radar(tiers, pplan):
     from . import radar as RD
     n = PT.policy()["max_species"]["value"]
     label = PT.policy()["labels"]["species"]
-    sp_of = {it["name"]: [x["name"] for x in it["species"]] for it in pplan["items"].values() if not it.get("dup_of")}
+    # again: ほかの場所のブロックに写真を載せた種。写真は重ねないが、この場所の文にも出る種なので、マークの種には文の順で入れる(妙本寺のロウバイ。2026-12-27)
+    sp_of = {it["name"]: _in_text_order(it) for it in pplan["items"].values() if not it.get("dup_of")}
     pts = [dict(u, species=(PT.policy()["labels"]["radar_species"] + ": " + "・".join(sp_of[u["name"]][:n])) if sp_of.get(u["name"]) else "") for u in tiers["upper"]]
     pts += [{"name": r["name"], "subject": r["subject"], "tier": "typical", "lat": r.get("lat"), "lon": r.get("lon"), "state": r.get("state"),
              "place_id": r.get("place_id"), "key": r.get("key"),
