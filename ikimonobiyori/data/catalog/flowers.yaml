@@ -3728,7 +3728,14 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 静岡県伊豆市土肥２６５７番地 34.910706, 138.79039(2026-12-27)
+    point:
+      lat: 34.91
+      lon: 138.79
+      elevation_m: null
+      source: "所在地: 伊豆市観光協会土肥支部 https://toi-annai.com/attraction/attraction_sights/matsubarakouen/ の「松原公園 静岡県伊豆市土肥2657-6」、座標: 国土地理院 住所検索(2026-12-27)。土肥桜まつりの会場。桜は町内のほかの場所にもある"
+      checked_on: '2026-12-27'
+    location_precision: area_1km
     status: approved
     approved_by: user      # 本人の返事(2026-12-27 のチャット): 名所の一覧に載せてよい。座標と例年の時期は空のままでよい
     approved_at: '2026-12-27'
@@ -3741,4 +3748,4 @@ entries:
       source: Claude Code が付けた(本人の承認した情報源を結ぶため。伊豆市観光協会土肥支部の開花の記事の本文)
     sources:
       - {url: "https://toi-annai.com/", title: "伊豆市観光協会土肥支部(お知らせ 2026年12月23日「早咲きで知られる土肥桜が開花しました!」)", checked_on: '2026-12-26'}
-    note: "座標は確かめていないので入れない(地図に出さない)。例年の時期(flower_windows)も入れない: 記事は「例年１月中旬には見ごろ」だけで終わりの時期が無い。土肥桜まつり(2027年1月16日〜2月7日)は行事の期間で、見頃ではない"
+    note: "座標は松原公園の位置(2026-12-27 に足した)。例年の時期(flower_windows)も入れない: 記事は「例年１月中旬には見ごろ」だけで終わりの時期が無い。土肥桜まつり(2027年1月16日〜2月7日)は行事の期間で、見頃ではない"

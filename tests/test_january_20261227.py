@@ -74,3 +74,12 @@ class Suspended(unittest.TestCase):
     def test_one_candidate_with_the_same_catalog_place(self):
         got = [c for c in O.all_candidates("flowers") if "生田緑地ばら苑" in c["name"]]
         self.assertEqual([(c["catalog_ref"], c["flower_kinds"]) for c in got], [("hana-0034", ["秋バラ"])])
+
+
+class Toi(unittest.TestCase):
+    """1-5 土肥桜の位置(松原公園)。"""
+
+    def test_the_place_has_a_point_near_the_park(self):
+        p = _cand("土肥桜(土肥松原公園ほか)")["point"]
+        self.assertAlmostEqual(p["lat"], 34.9107, delta=0.006)
+        self.assertAlmostEqual(p["lon"], 138.7904, delta=0.006)
