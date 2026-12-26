@@ -252,6 +252,22 @@ def newest_evidence(r, rows, day, P):
     return None
 
 
+def other_flower_now(r, rows, day, P):
+    """(7) 候補の「過ぎている見込み」が、記録に書いてある花とは別の花の例年の時期から出たものか。
+    新しい公式の記録が花の名前つきで見頃と書き、その場所の例年の事実がどれもその花のことではない(別の花の名前を書いている)ときだけ True(2026-12-26)。"""
+    if r.get("subject") != "flowers":
+        return False
+    typ = " ".join(str(f.get("content") or "").split(": ", 1)[-1] for f in rows if f.get("kind") == "typical")
+    named = {k for k in flower_names() if k in typ}
+    for f in rows:
+        d, fl = _day(f.get("observed")), f.get("fields") or {}
+        kinds = kinds_of(f)
+        if f.get("kind") == "current" and f.get("source_class") == "official" and f.get("subject") in (None, "flowers") and d and 0 <= (day - d).days < _v(P["stale_days"]) \
+                and fl.get("state_norm") == "見頃" and kinds and named and not any(k in typ for k in kinds):
+            return True
+    return False
+
+
 def none_seen(r, rows, P):
     """野鳥の候補の、いちばん新しい公式の記録が「0羽」「見られません」だけか(その場所の一部だけの記録は見ない)。"""
     N = P.get("none_seen")
@@ -287,9 +303,9 @@ def tier_of(r, facts, day, P, rows=None, last=None):
     if closed:
         return "hidden", "closed", closed
     st, od = r.get("current_state"), _day(r.get("current_date"))
-    if r.get("outlook") in P["past_outlooks"] or st in P["hidden_states"]:
-        return "hidden", "past", None
     rows = place_facts(r.get("name"), facts) if rows is None else rows
+    if (r.get("outlook") in P["past_outlooks"] and not other_flower_now(r, rows, day, P)) or st in P["hidden_states"]:
+        return "hidden", "past", None
     if none_seen(r, rows, P):
         return "hidden", "none_seen", None
     newer = newest_evidence(r, rows, day, P)
