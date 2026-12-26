@@ -19,7 +19,8 @@ class ClosedDaysData(unittest.TestCase):
         return next(s for s in SPOTS.values() if s.get("closed") and all(s.get(a) == b for a, b in k.items()))
 
     def test_year_written_only_that_year(self):
-        t = self.spot(name="三溪園")["closed"]["text"]
+        t = "2026年12月26日～2026年12月31日"                                                  # 三溪園の書き方(データは毎年 12 月に書き直すので、ここでは文を直接見る)
+        self.assertTrue(C.parse(self.spot(name="三溪園")["closed"]["text"])["rules"])
         for d in range(26, 32):
             self.assertIs(C.evaluate(t, D(2026, 12, d))["closed"], True)
         self.assertIs(C.evaluate(t, D(2026, 12, 25))["closed"], False)
@@ -30,9 +31,11 @@ class ClosedDaysData(unittest.TestCase):
         for pid in ("obs-yacho-0010", "obs-yacho-0008"):
             s = SPOTS[pid]
             r = {"name": s["name"], "prefecture": s["prefecture"], "subject": "birds", "place_id": "ikimonobiyori:" + pid, "outlook": "見頃中の見込み", "basis": "typical"}
-            for a, b in ((D(2027, 1, 2), D(2027, 1, 3)), (D(2026, 12, 31), D(2027, 1, 1))):
-                self.assertEqual(PT.tier_of(r, [], a, PT.policy(), last=b)[0], "typical", s["name"])
-            row = {"name": s["name"], "closed": s["closed"], "closed_on": O.closed_on(s, [D(2026, 12, 31), D(2027, 1, 1)])}
+            rule = next(x for x in C.parse(s["closed"]["text"])["rules"] if x["kind"] == "range")
+            y = rule["year"]
+            a, b = D(y, *rule["start"]), D(y + (rule["end"] < rule["start"]), *rule["end"])
+            self.assertEqual(PT.tier_of(r, [], a, PT.policy(), last=b)[0], "typical", s["name"])
+            row = {"name": s["name"], "closed": s["closed"], "closed_on": O.closed_on(s, [a, b])}
             self.assertTrue(all(x["closed"] is True for x in row["closed_on"]))              # センターは休み
             self.assertTrue(AP._facility_only(row))                                          # 場所は休みにしない(計画でも外さない)
         self.assertFalse(AP._facility_only({"closed": {"text": "毎週月曜"}}))
@@ -40,8 +43,9 @@ class ClosedDaysData(unittest.TestCase):
 
     def test_kitamoto_hours_in_new_year(self):
         s = SPOTS["obs-yacho-0008"]
-        self.assertIn("16時まで", s["hours"]["text"])
-        self.assertEqual([x["closed"] for x in O.closed_on(s, [D(2027, 1, 2), D(2027, 1, 3)])], [False, False])
+        self.assertIn("時まで", s["hours"]["text"])
+        self.assertEqual([x["closed"] for x in O.closed_on({"name": "北本", "closed": {"text": "埼玉県自然学習センターは2026年12月31日～2027年1月1日"}}, [D(2027, 1, 1), D(2027, 1, 2), D(2027, 1, 3)])],
+                         [True, False, False])
 
 
 class NewYearEvents(unittest.TestCase):
@@ -255,6 +259,41 @@ class LowerTierNotices(unittest.TestCase):
             self.assertEqual(self.notices([self.safety("F002", "甲の庭", t)]), [], t)
         for t in ("北の道は1月5日まで通行止め", "北の道は12/1〜2/末まで通行止め", "北の道は12/29〜1/3通行止め"):
             self.assertEqual(len(self.notices([self.safety("F002", "甲の庭", t)])), 1, t)
+
+
+class YearlyReview(unittest.TestCase):
+    """第5部: 年つきの休園日で過ぎたものを知らせる(直さない・止めない)。"""
+
+    def test_expired_list(self):
+        from ikimonobiyori import closed_dates as CD
+        data = [{"name": "甲の庭", "last": "2026-12-31"}, {"name": "乙の庭", "last": "2027-01-04"}]
+        names = lambda d: [r["name"] for r in CD.expired(d, data)]
+        self.assertEqual(names(D(2026, 12, 31)), [])                             # 最後の日のうちは出さない
+        self.assertEqual(names(D(2027, 1, 4)), ["甲の庭"])
+        self.assertEqual(names(D(2027, 1, 5)), ["甲の庭", "乙の庭"])
+        yearless = {s["name"] for s in SPOTS.values() if s.get("closed") and "年" not in s["closed"]["text"].replace("年末年始", "").replace("翌年", "")}
+        self.assertTrue(yearless and not yearless & {r["name"] for r in CD.expired(D(2099, 1, 1))})   # 年の無い決まりは毎年効くので出さない
+
+    def test_only_tells(self):
+        import contextlib
+        import importlib.util
+        import io
+        from ikimonobiyori import closed_dates as CD
+        with contextlib.redirect_stdout(io.StringIO()) as buf:
+            self.assertEqual(CD.main(["--today", "2027-12-01"]), 0)
+        self.assertIn("件", buf.getvalue())
+        sp = importlib.util.spec_from_file_location("check_setup_t", PT.__file__.replace("ikimonobiyori" + __import__("os").sep + "page_tiers.py", "tools" + __import__("os").sep + "check_setup.py"))
+        m = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(m)
+        self.assertEqual(m.closed_dates_row(D(2020, 1, 1))[0], "OK")
+        self.assertEqual(m.closed_dates_row(D(2099, 1, 1))[0], "注意")
+
+    def test_every_dated_place_is_in_the_yearly_list(self):
+        from pathlib import Path
+        from ikimonobiyori import closed_dates as CD
+        doc = (Path(PT.__file__).resolve().parent.parent / "docs" / "operations.md").read_text(encoding="utf-8")
+        part = doc.split("### 5-1.", 1)[1].split("\n## ", 1)[0]
+        self.assertEqual([r["name"] for r in CD.rows() if r["name"] not in part], [])
 
 
 if __name__ == "__main__":

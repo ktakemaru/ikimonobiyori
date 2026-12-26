@@ -5,7 +5,8 @@
 
 確かめること: Python の版 / 要るライブラリ(requirements.txt)/ 要るファイル(設定・プロファイル・台帳など)/
 標準出力が UTF-8 か / 書き込み先(データ置き場。IKIMONOBIYORI_DATA_DIR が未設定のときは利用者ごとの既定)に書けるか /
-送る前の検査のフック(Claude Code・Codex)の設定があるか。
+送る前の検査のフック(Claude Code・Codex)の設定があるか /
+年つきの休園日で過ぎたものがあるか(知らせるだけ。2026-12-26)。
 通信はしない。データ置き場には、書けるかを確かめる一時ファイルを作ってすぐ消すだけ(フォルダは作らない)。
 終了コード: 0 = 直す項目なし(注意があっても 0)、1 = 直す項目([NG])がある。
 """
@@ -40,7 +41,20 @@ def writable(path):
         return False
 
 
-def checks(env=None, root=None, version=None, importer=None, encoding=None):
+def closed_dates_row(today=None):
+    """年つきの休園日で、最後の日を過ぎたもの(ikimonobiyori/closed_dates.py)。過ぎていても「注意」まで(終了コードは変えない)。"""
+    try:
+        from ikimonobiyori import closed_dates as CD
+        hit = CD.expired(today)
+    except Exception as ex:                              # 確かめの確かめで、セットアップの確認を止めない
+        return ("情報", f"年つきの休園日は確かめられませんでした({type(ex).__name__})", "")
+    if not hit:
+        return ("OK", "年つきの休園日に、過ぎたものはありません", "")
+    return ("注意", f"年つきの休園日で過ぎたものが {len(hit)} 件あります: " + "、".join(dict.fromkeys(r["name"] for r in hit)),
+            "12 月に公式ページを読み直してください(python -X utf8 -m ikimonobiyori.closed_dates で一覧。手順は docs/operations.md の「年末年始の休園日の読み直し」)")
+
+
+def checks(env=None, root=None, version=None, importer=None, encoding=None, today=None):
     """[(状態, 文, 直し方)]。状態は OK / NG / 注意 / 情報。"""
     from ikimonobiyori import paths as P
     e = os.environ if env is None else env
@@ -80,6 +94,7 @@ def checks(env=None, root=None, version=None, importer=None, encoding=None):
             out.append(("OK", f"{what}: {rel}", ""))
         except (OSError, ValueError):
             out.append(("注意", f"{what}: {rel} が読めません", "送る前の検査は docs/guide-mode.md §4 の手順で守ってください"))
+    out.append(closed_dates_row(today))
     return out
 
 
