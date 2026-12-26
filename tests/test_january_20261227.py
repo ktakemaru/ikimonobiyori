@@ -24,6 +24,13 @@ class Yadoriki(unittest.TestCase):
         self.assertIn("500円", got)
         self.assertEqual(FE.practical_for("hana-0048", date(2027, 2, 15)), [])
 
+    def test_the_first_day_can_be_checked(self):
+        """祭りの前の日の資料にも載る文。初日も終わりの日も、照合が日付として読める。"""
+        import yaml
+        rows = yaml.safe_load((GB.DATA_FILES_DIR / "observations" / "practical.yaml").read_text(encoding="utf-8"))["items"]
+        t = next(r["text"] for r in rows if "寄ロウバイまつり" in str(r.get("text")))
+        self.assertEqual(sorted(GB.values(t)["dates"]), ["1/16", "2/14"])
+
 
 HOLIDAY_WEEKENDS = [date(2027, 1, d) for d in (9, 10, 11, 16, 17, 23, 24)]
 
