@@ -507,6 +507,16 @@ def plain_typical(t, source=None):
     return C["text"].format(month=m["month"], kinds=names + (C["more"] if m["more"] else ""), what=m["what"].strip())
 
 
+def plain_typical_line(line):
+    """(8) 控えの答えの「例年の見頃: 国民公園協会: 12月の欄に紅葉(カエデ、ハナノキなど)」→「例年は12月にカエデやハナノキなどの紅葉が案内されています」。ほかの文は変えない。"""
+    m = re.match(r"^例年の見頃: (?P<body>(?:[^:：]{1,30}: )?\d{1,2}月.*?)(?P<tail>(?:[(（]今年の[^()（）]*[)）])?。?)$", line or "")
+    if not m:
+        return line
+    body = m["body"]
+    got = plain_typical(body.split(": ", 1)[-1])
+    return f"例年は{got}{m['tail']}" if got != body.split(": ", 1)[-1] else line
+
+
 def radar_state(r, brief):
     """レーダーのマークを押したときの「今の様子」: 上の段はいちばん新しい今年の現況の原文と日付・出典、下の段は「例年の目安」と例年の時期。"""
     P = policy()

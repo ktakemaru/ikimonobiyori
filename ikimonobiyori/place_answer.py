@@ -154,7 +154,8 @@ def section(c, facts_doc):
     else:
         out.append(t["no_current"])
     if c.get("typical_line"):
-        out.append(c["typical_line"])
+        from .page_tiers import plain_typical_line
+        out.append(plain_typical_line(c["typical_line"]))
     for f in c.get("festivals") or []:
         if f.get("named_line"):                                     # 段階67 第3部 2: 行事の名前を先に
             out.append(f["named_line"])
