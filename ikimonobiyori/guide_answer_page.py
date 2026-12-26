@@ -1074,7 +1074,7 @@ def _tier_plan(doc, pplan, env=None):
     if got is not None:
         got["warnings"] = PT.badge_conflicts(brief, doc.get("text") or "", got["typical_names"], doc.get("cited"))
         from . import event_picks as EP
-        got["events"] = EP.marks(brief)
+        got["events"] = EP.marks(brief, doc.get("text") or "")
         got["radar_src"] = {**PT.radar_sources(brief), **EP.radar_sources(brief)}                # 2026-12-20 第2部: レーダーの数字の確かめ(C)の出どころ(資料から)
     return got
 

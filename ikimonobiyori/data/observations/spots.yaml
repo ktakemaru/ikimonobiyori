@@ -673,6 +673,7 @@ spots:
     events:
       - {name: "菊花展", kind: 菊, start: "2026-10-31", end: "2026-11-23", publisher: 三溪園, url: "https://www.sankeien.or.jp/", source_class: official, checked_on: "2026-11-01"}
     hours: {text: "9:00～17:00(最終入園 16:30)", url: "https://www.sankeien.or.jp/", checked_on: "2026-11-01"}
+    closed: {text: "12月26日～31日", url: "https://www.sankeien.or.jp/price-service/", publisher: 三溪園, checked_on: "2026-12-26"}
     pages:
       - {url: "https://www.sankeien.or.jp/", publisher: 三溪園, source_class: official}
     search: "三溪園 菊花展"
@@ -714,6 +715,7 @@ spots:
     point: {lat: 35.221, lon: 139.704, source: "名所カタログ hana-0027 の座標を写した(細かさ exact)", checked_on: "2026-12-19"}
     catalog_ref: hana-0027
     flower_kinds: [コスモス]
+    closed: {text: "2026年12月29日～2027年1月3日", url: "https://www.kanagawaparks.com/kurihama/news/2026121017143210721.html", publisher: くりはま花の国, checked_on: "2026-12-26"}   # 原文「12月28日（月）16:30～1月4日（月）9:00」。終日休みの日だけを書いた
     events:
       # 公式ブログの 11/16「コスモスまつり終了について」と 11/20 の開花情報: 「今期は11月19日で…コスモスまつりは終了」「11月29日の無料花摘みイベントも中止」(2026-11-28 に本文で確認。始まりは 10/27 のお知らせ)
       - {name: "コスモスまつり", kind: コスモス, start: "2026-10-31", end: "2026-11-19", publisher: くりはま花の国, url: "https://www.kanagawaparks.com/kurihama/blog/", source_class: official, checked_on: "2026-11-28"}
@@ -866,6 +868,7 @@ spots:
     city: 大田区
     area: 都内
     catalog_ref: yacho-0001
+    closed: {text: "毎週月曜(祝日の場合は翌平日)、2026年12月28日～2027年1月4日", url: "https://www.tptc.co.jp/park/03_08", publisher: "東京港埠頭株式会社(指定管理者・東京港野鳥公園グループ)", checked_on: "2026-12-26"}   # 月曜の決まりは /guide(2026-12-26)。年末年始は「2026年12月28日(月)～2027年1月4日(月)の期間中は休園日」
     pages: []
     search: "東京港野鳥公園 野鳥"
     # 住所検索の結果: 東京都大田区東海三丁目１番 35.58392, 139.758606(2026-12-15)

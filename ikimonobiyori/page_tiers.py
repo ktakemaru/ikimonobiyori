@@ -93,8 +93,15 @@ def status_of(name, facts):
     return _status_from(place_facts(name, facts))
 
 
+def notice_only(f):
+    """様子を書いていない記録(休園のお知らせだけ。状態不明)の現況の事実か。今の様子・今年の裏づけには数えない(休園の判断には使う。2026-12-26)。"""
+    unknown = policy()["unknown_states"]
+    fl = f.get("fields") or {}
+    return f.get("kind") == "current" and (("state" in fl and (not fl["state"] or fl["state"] in unknown)) or bool(re.search(r"[:：]\s*状態不明", f.get("content") or "")))
+
+
 def _status_from(rows):
-    rows = [f for f in rows if f.get("kind") == "current" and _day(f.get("observed"))]
+    rows = [f for f in rows if f.get("kind") == "current" and _day(f.get("observed")) and not notice_only(f)]
     if not rows:
         return None
     f = max(rows, key=lambda f: (str(f.get("observed"))[:10], str(f.get("read_at") or "")))
@@ -136,6 +143,39 @@ def closed_span(name, facts, day, last, P):
                 if a <= day and last <= b:
                     return {"until": (a - timedelta(days=1)).isoformat(), "text": m.group(0), "fact": f.get("id")}
     return None
+
+
+def closed_rule(r, P):
+    """候補 r の休園日の決まり → {text, url, publisher, checked_on} か None。観察の名所(spots.yaml)の closed:、無ければ closed_days.places(名前と都県がちょうど同じもの)。
+    園の中の施設だけの休み(facility・open_note のあるもの)は、園内に入れるので None。"""
+    S = P.get("closed_days") or {}
+    if not S.get("enabled"):
+        return None
+    pid = str(r.get("place_id") or "").split(":", 1)[-1]
+    sp = _spots()
+    s = (sp.get(pid) or next((x for x in sp.values() if x.get("catalog_ref") == pid and x.get("closed")), None)) if pid else None
+    s = s if (s or {}).get("closed") else next((x for x in sp.values() if x.get("closed") and x.get("name") == r.get("name") and x.get("prefecture") == r.get("prefecture")), s)
+    cl = (s or {}).get("closed") or next((x for x in S.get("places") or [] if x["name"] == r.get("name") and x["prefecture"] == r.get("prefecture")), None)
+    from . import closures as C
+    if not cl or not cl.get("text") or cl.get("facility") or cl.get("open_note") or C.parse(cl["text"])["facility"]:
+        return None
+    return {**cl, "publisher": cl.get("publisher") or (s or {}).get("name")}
+
+
+def closed_days(r, facts, day, last, P):
+    """対象の日が全部、休園日の決まりで休みの場所 → {until(その前の開いている日), text, fact} か None。1 日でも開いている・読めない日があれば None。"""
+    cl = closed_rule(r, P)
+    if not cl:
+        return None
+    from . import closures as C
+    days = [day + timedelta(days=i) for i in range((last - day).days + 1)]
+    if len(days) > P["closed_days"]["max_days"] or not all(C.evaluate(cl["text"], d)["closed"] is True for d in days):
+        return None
+    prev = day - timedelta(days=1)
+    while C.evaluate(cl["text"], prev)["closed"] is True and (day - prev).days < 60:
+        prev -= timedelta(days=1)
+    fact = next((f.get("id") for f in place_facts(r.get("name"), facts) if cl["text"] in (f.get("content") or "")), None)
+    return {"until": prev.isoformat(), "text": P["closed_days"]["notice"].format(days="・".join(f"{d.month}/{d.day}" for d in days)), "fact": fact}
 
 
 def closed_of(name, facts, day, P):
@@ -212,6 +252,22 @@ def newest_evidence(r, rows, day, P):
     return None
 
 
+def other_flower_now(r, rows, day, P):
+    """(7) 候補の「過ぎている見込み」が、記録に書いてある花とは別の花の例年の時期から出たものか。
+    新しい公式の記録が花の名前つきで見頃と書き、その場所の例年の事実がどれもその花のことではない(別の花の名前を書いている)ときだけ True(2026-12-26)。"""
+    if r.get("subject") != "flowers":
+        return False
+    typ = " ".join(str(f.get("content") or "").split(": ", 1)[-1] for f in rows if f.get("kind") == "typical")
+    named = {k for k in flower_names() if k in typ}
+    for f in rows:
+        d, fl = _day(f.get("observed")), f.get("fields") or {}
+        kinds = kinds_of(f)
+        if f.get("kind") == "current" and f.get("source_class") == "official" and f.get("subject") in (None, "flowers") and d and 0 <= (day - d).days < _v(P["stale_days"]) \
+                and fl.get("state_norm") == "見頃" and kinds and named and not any(k in typ for k in kinds):
+            return True
+    return False
+
+
 def none_seen(r, rows, P):
     """野鳥の候補の、いちばん新しい公式の記録が「0羽」「見られません」だけか(その場所の一部だけの記録は見ない)。"""
     N = P.get("none_seen")
@@ -242,13 +298,14 @@ def hidden_advice(brief, names):
 
 def tier_of(r, facts, day, P, rows=None, last=None):
     """→ (段, 理由, 閉まる期間か None)。rows: この候補の場所の事実(省くと名前で引く)。last: 対象の最後の日(省くと最初の日)。"""
-    closed = closed_of(r.get("name"), facts, day, P) or closed_span(r.get("name"), facts, day, last or day, P)
+    closed = closed_of(r.get("name"), facts, day, P) or closed_span(r.get("name"), facts, day, last or day, P) \
+        or closed_days(r, facts, day, last or day, P)
     if closed:
         return "hidden", "closed", closed
     st, od = r.get("current_state"), _day(r.get("current_date"))
-    if r.get("outlook") in P["past_outlooks"] or st in P["hidden_states"]:
-        return "hidden", "past", None
     rows = place_facts(r.get("name"), facts) if rows is None else rows
+    if (r.get("outlook") in P["past_outlooks"] and not other_flower_now(r, rows, day, P)) or st in P["hidden_states"]:
+        return "hidden", "past", None
     if none_seen(r, rows, P):
         return "hidden", "none_seen", None
     newer = newest_evidence(r, rows, day, P)
@@ -256,6 +313,9 @@ def tier_of(r, facts, day, P, rows=None, last=None):
         return ("this_year", None, None) if newer == "this_year" else ("hidden", "past", None)
     fresh = od is not None and (day - od).days < _v(P["stale_days"])
     known = st not in P["unknown_states"] or r.get("subject") in P["unknown_ok_subjects"]
+    cur = [f for f in rows if f.get("kind") == "current"]
+    if cur and all(notice_only(f) for f in cur):
+        known = False                                              # 休園のお知らせだけの記録は、今年の裏づけにしない
     if r.get("basis") == "current" and fresh and known and st:
         return "this_year", None, None
     if r.get("outlook") in (P["in_season_outlooks_by_subject"].get(r.get("subject")) or P["in_season_outlooks"]):
@@ -315,6 +375,15 @@ def assign(doc, c=None):
     return block
 
 
+def plain_reasons(cands, c=None):
+    """(6) 今年の裏づけがある段なのに「選ばなかった: 今年の情報がない」と書いてある候補の、文だけを直す(点数・順位は変えない)。"""
+    from . import answer_plan as AP
+    old = AP.load_policy()["reasons"]["no_this_year"]
+    for r in cands:
+        if r.get("page_tier") == "this_year" and r.get("not_chosen_reason") == old:
+            r["not_chosen_reason"] = policy(c)["reason_this_year"]
+
+
 def md_lines(doc):
     """資料の Markdown の節(答える側が読む。閉まる場所はすすめない)。"""
     b = doc.get("page_tiers")
@@ -331,7 +400,7 @@ def md_lines(doc):
         out.append(M["more"].format(names="・".join(b["more"])))
     for x in b["hidden"]:
         if x.get("closed"):
-            out.append(M["closed"].format(name=x["name"], text=x["closed"]["text"], fact=x["closed"]["fact"]))
+            out.append(M["closed"].format(name=x["name"], text=x["closed"]["text"], fact=x["closed"]["fact"]).replace("[None]", ""))
     out_names = {x["name"] for x in b["shown"]} | set(b["more"])
     hid = [x["name"] for x in b["hidden"] if not x.get("closed") and x["name"] not in out_names]
     if hid:
@@ -438,6 +507,16 @@ def plain_typical(t, source=None):
     return C["text"].format(month=m["month"], kinds=names + (C["more"] if m["more"] else ""), what=m["what"].strip())
 
 
+def plain_typical_line(line):
+    """(8) 控えの答えの「例年の見頃: 国民公園協会: 12月の欄に紅葉(カエデ、ハナノキなど)」→「例年は12月にカエデやハナノキなどの紅葉が案内されています」。ほかの文は変えない。"""
+    m = re.match(r"^例年の見頃: (?P<body>(?:[^:：]{1,30}: )?\d{1,2}月.*?)(?P<tail>(?:[(（]今年の[^()（）]*[)）])?。?)$", line or "")
+    if not m:
+        return line
+    body = m["body"]
+    got = plain_typical(body.split(": ", 1)[-1])
+    return f"例年は{got}{m['tail']}" if got != body.split(": ", 1)[-1] else line
+
+
 def radar_state(r, brief):
     """レーダーのマークを押したときの「今の様子」: 上の段はいちばん新しい今年の現況の原文と日付・出典、下の段は「例年の目安」と例年の時期。"""
     P = policy()
@@ -464,10 +543,8 @@ def status_for(r, brief):
 
 def _seen_day(r, brief):
     """「ほかに」に書く日付。様子を書いた、いちばん新しい今年の記録の日。休園のお知らせだけの記録(状態不明)の日は使わない(2026-12-26)。"""
-    unknown = set(policy()["unknown_states"])
     rows = [f for f in facts_for(r, brief.get("candidates") or [], brief.get("facts") or []) if f.get("kind") == "current" and _day(f.get("observed"))]
-    seen = [f for f in rows if (f.get("fields") or {}).get("state", f.get("content")) and (f.get("fields") or {}).get("state") not in unknown
-            and not re.search(r"[:：]\s*状態不明", f.get("content") or "")]
+    seen = [f for f in rows if not notice_only(f)]
     if rows:
         return max((_day(f["observed"]) for f in seen), default=None)
     return _day((status_for(r, brief) or {}).get("date"))

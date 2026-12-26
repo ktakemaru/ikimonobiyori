@@ -77,7 +77,8 @@ def season_text(c, sj, t, max_quote):
         if "iNaturalist" in line and t["not_official"] not in line:
             line = line.rstrip("。") + "(" + t["not_official"] + "。" + t["inat_scope"] + ")"
         return _no_long_quote(line, max_quote)
-    return _no_long_quote(c.get("typical_line") or t["typical_unknown"], max_quote)
+    from .page_tiers import plain_typical_line
+    return _no_long_quote(plain_typical_line(c.get("typical_line")) or t["typical_unknown"], max_quote)
 
 
 def pick_block(p, i, c, sj, t, max_quote, today=None):
@@ -221,7 +222,8 @@ def _no_this_year(plan, facts, t, max_quote):
         if grouped and r.get("region") != region:
             region = r.get("region")
             out.append(region)
-        typ = _no_long_quote(r.get("typical_line") or "", max_quote)
+        from .page_tiers import plain_typical_line
+        typ = _no_long_quote(plain_typical_line(r.get("typical_line")) or "", max_quote)
         known = typ and not typ.startswith(t["typical_unknown"])
         out.append("・" + (ty["line"].format(name=r["name"], typical=typ) if known else ty["line_no_typical"].format(name=r["name"])))
     return out if grouped else out[: ty["max_lines"]]

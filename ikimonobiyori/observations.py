@@ -252,11 +252,23 @@ def normalize(subject, raw, policy=None):
         return "見頃"
     for word, norm in st.get("words") or []:
         if unicodedata.normalize("NFKC", word) in text:
-            return norm
+            return _past_peak(text, policy) or norm if norm == "見頃" else norm
     C = st.get("coloring") or {}                                # 2026-12-26: 「色づき、見ごたえがある」は、見頃と言い切らない側に読む
     if C and any(w in text for w in C["words"]) and not any(w in text for w in C["unless_words"]):
         return C["state"]
     return unknown
+
+
+def _past_peak(text, policy):
+    """「見頃は過ぎ」「見頃を過ぎました」「見頃のピークをほぼ過ぎ」→ 見頃過ぎ。過ぎた木もある・ほかの所は見頃、のように両方ある文 → 状態不明(見頃と言い切らない)。
+    過ぎたの語が無ければ None(2026-12-26)。"""
+    C = policy.get("past_peak") or {}
+    if not C or not re.search(C["re"], text):
+        return None
+    rest = re.sub(C["re"], " ", text)
+    if re.search(C["partial_re"], text) or any(w in rest for w in C["peak_words"]):
+        return policy["unknown_state"]
+    return "見頃過ぎ"
 
 
 def _late_peak_text(text, st):
@@ -1225,7 +1237,7 @@ def best_record(rows):
         return None
     unknown = load_policy()["unknown_state"]
     with_state = [r for r in rows if r.get("state_norm") != unknown]       # 段階47: 状態を持つ記録を使う。「状態の記載なし」の記録が新しくても、状態を持つ記録を隠さない
-    rows = with_state or rows
+    rows = with_state or [r for r in rows if r.get("state") and r.get("state_date")] or rows        # 2026-12-26: 休園のお知らせだけの記録(状態の文が無い)で、様子を書いた日付つきの記録を隠さない
     return sorted(rows, key=lambda r: (basis_date(r), r.get("source_class") == "official", r["read_at"]), reverse=True)[0]
 
 
