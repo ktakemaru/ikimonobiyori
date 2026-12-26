@@ -138,6 +138,39 @@ def closed_span(name, facts, day, last, P):
     return None
 
 
+def closed_rule(r, P):
+    """候補 r の休園日の決まり → {text, url, publisher, checked_on} か None。観察の名所(spots.yaml)の closed:、無ければ closed_days.places(名前と都県がちょうど同じもの)。
+    園の中の施設だけの休み(facility・open_note のあるもの)は、園内に入れるので None。"""
+    S = P.get("closed_days") or {}
+    if not S.get("enabled"):
+        return None
+    pid = str(r.get("place_id") or "").split(":", 1)[-1]
+    sp = _spots()
+    s = (sp.get(pid) or next((x for x in sp.values() if x.get("catalog_ref") == pid and x.get("closed")), None)) if pid else None
+    s = s if (s or {}).get("closed") else next((x for x in sp.values() if x.get("closed") and x.get("name") == r.get("name") and x.get("prefecture") == r.get("prefecture")), s)
+    cl = (s or {}).get("closed") or next((x for x in S.get("places") or [] if x["name"] == r.get("name") and x["prefecture"] == r.get("prefecture")), None)
+    from . import closures as C
+    if not cl or not cl.get("text") or cl.get("facility") or cl.get("open_note") or C.parse(cl["text"])["facility"]:
+        return None
+    return {**cl, "publisher": cl.get("publisher") or (s or {}).get("name")}
+
+
+def closed_days(r, facts, day, last, P):
+    """対象の日が全部、休園日の決まりで休みの場所 → {until(その前の開いている日), text, fact} か None。1 日でも開いている・読めない日があれば None。"""
+    cl = closed_rule(r, P)
+    if not cl:
+        return None
+    from . import closures as C
+    days = [day + timedelta(days=i) for i in range((last - day).days + 1)]
+    if len(days) > P["closed_days"]["max_days"] or not all(C.evaluate(cl["text"], d)["closed"] is True for d in days):
+        return None
+    prev = day - timedelta(days=1)
+    while C.evaluate(cl["text"], prev)["closed"] is True and (day - prev).days < 60:
+        prev -= timedelta(days=1)
+    fact = next((f.get("id") for f in place_facts(r.get("name"), facts) if cl["text"] in (f.get("content") or "")), None)
+    return {"until": prev.isoformat(), "text": P["closed_days"]["notice"].format(days="・".join(f"{d.month}/{d.day}" for d in days)), "fact": fact}
+
+
 def closed_of(name, facts, day, P):
     """対象の最初の日より前に拝観・営業などが終わる場所 → {until, text, fact} か None。
     「年内の」が付いた期間は、その年のうちの日だけを閉まっているとみなす(年が明けたら開くため)。"""
@@ -242,7 +275,8 @@ def hidden_advice(brief, names):
 
 def tier_of(r, facts, day, P, rows=None, last=None):
     """→ (段, 理由, 閉まる期間か None)。rows: この候補の場所の事実(省くと名前で引く)。last: 対象の最後の日(省くと最初の日)。"""
-    closed = closed_of(r.get("name"), facts, day, P) or closed_span(r.get("name"), facts, day, last or day, P)
+    closed = closed_of(r.get("name"), facts, day, P) or closed_span(r.get("name"), facts, day, last or day, P) \
+        or closed_days(r, facts, day, last or day, P)
     if closed:
         return "hidden", "closed", closed
     st, od = r.get("current_state"), _day(r.get("current_date"))
@@ -331,7 +365,7 @@ def md_lines(doc):
         out.append(M["more"].format(names="・".join(b["more"])))
     for x in b["hidden"]:
         if x.get("closed"):
-            out.append(M["closed"].format(name=x["name"], text=x["closed"]["text"], fact=x["closed"]["fact"]))
+            out.append(M["closed"].format(name=x["name"], text=x["closed"]["text"], fact=x["closed"]["fact"]).replace("[None]", ""))
     out_names = {x["name"] for x in b["shown"]} | set(b["more"])
     hid = [x["name"] for x in b["hidden"] if not x.get("closed") and x["name"] not in out_names]
     if hid:

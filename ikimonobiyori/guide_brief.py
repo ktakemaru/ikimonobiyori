@@ -2233,6 +2233,21 @@ def _flower_place_kinds():
     return out
 
 
+def _add_closed_rules(F, cands, cond, now, c):
+    """2026-12-26: 対象の日が全部、休園日の決まり(page_tiers.closed_rule)で休みの候補に、休園日の事実を足す(答えの「## 注意」に印つきで書けるように)。"""
+    from . import page_tiers as PT
+    P = PT.policy(c)
+    doc = {"dates": _dates_block(cond, now), "now": now.isoformat()}
+    day, last, seen = PT.first_day(doc), PT.last_day(doc), set()
+    for r in cands:
+        hit = None if r.get("name") in seen else PT.closed_days(r, F.rows, day, last, P)
+        if hit:
+            seen.add(r["name"])
+            if hit["fact"] is None:
+                cl = PT.closed_rule(r, P)
+                F.add("safety", f"{r['name']}: 休園日は{cl['text']}", place=r["name"], source=cl["publisher"], url=cl.get("url"), source_class="official")
+
+
 def _drop_older_current(rows, cs_block, keep_ids=()):
     """2026-12-26(本人の決定。決めてほしいこと 15): 同じ場所・同じ対象に新しい公式の記録があれば、古い「今年の現況」の事実を資料から外す。
     場所の中の区画(part)・花の種類・鳥の種類の違う記録と、どの花の記録か分からない古い記録(花の種類が 2 つ以上ある場所)は残す。
@@ -2580,6 +2595,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
     _same_distance(targets, cands)                        # 同じ場所の距離を、候補と「最初に読むページ」でそろえる(2026-12-25)
     lower_past_leaves(cands, cond, now, c)                # 時期を過ぎた紅葉を、外さずに並びのうしろへ(先の期間 2026-12-16 夜、近い期間 2026-12-17 夜)
     _one_distance(F.rows, cands)                          # 同じ場所の距離を、候補の表と事実の行で 1 つにそろえる(2026-12-16)
+    _add_closed_rules(F, cands, cond, now, c)             # 対象の日が休園日の決まりで全部休みの場所の、休園日の事実(2026-12-26)
     _drop_no_current_notes(F.rows, c)                     # 「今年の現況」に事実がある場所の行に「今年の現況は分かりません」を残さない
     _mark_stale(F.rows, cond, now, c)
     _drop_older_current(F.rows, cs_block, re.findall(r"F\d{3,}", json.dumps([chances, epicks, solo], ensure_ascii=False, default=str)))   # 新しい公式の記録がある場所の、古い記録を外す(2026-12-26)
