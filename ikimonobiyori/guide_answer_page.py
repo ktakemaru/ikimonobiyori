@@ -894,7 +894,7 @@ def simple_radar(doc, env=None):
     pts = [dict(u, species="") for u in got["upper"] if u.get("lat") is not None]
     origin = OR.lookup(got["origin"]) if got.get("origin") else None
     html_text, _missing = RD.build(pts, origin)
-    return (html_text, RD.CSS, PT.with_used(PT.radar_sources(brief), got)) if html_text else None
+    return (html_text, RD.CSS, PT.radar_sources(brief)) if html_text else None
 
 
 def add_simple_radar(html_text, doc, env=None):
@@ -1099,7 +1099,7 @@ def _tier_plan(doc, pplan, env=None):
         got["warnings"] = PT.badge_conflicts(brief, doc.get("text") or "", got["typical_names"], doc.get("cited"))
         from . import event_picks as EP
         got["events"] = EP.marks(brief, doc.get("text") or "")
-        got["radar_src"] = {**PT.with_used(PT.radar_sources(brief), got), **EP.radar_sources(brief)}                # 2026-12-20 第2部: レーダーの数字の確かめ(C)の出どころ(資料から)
+        got["radar_src"] = {**PT.radar_sources(brief), **EP.radar_sources(brief)}                # 2026-12-20 第2部: レーダーの数字の確かめ(C)の出どころ(資料から)
     return got
 
 

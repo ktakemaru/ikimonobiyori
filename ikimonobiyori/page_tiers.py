@@ -638,7 +638,8 @@ def mark_key(place_id, name):
 
 def radar_sources(brief):
     """レーダーのマークの押したときの文(data-s・data-p)の数字の出どころ → {mark_key: [文]}(check_page の C)。
-    その場所の今年の現況(status_for)・候補の行の現況・その場所の例年の事実(typical)だけ。ほかの場所の値は入れない。"""
+    その場所の今年の現況(status_for と、資料にあるその場所の記録)・候補の行の現況・その場所の例年の事実(typical)だけ。ほかの場所の値は入れない。
+    ページの作り方(page_plan がどの事実を選んだか)からは決めない(2026-12-26: 作る側が出どころを渡すと、確かめにならない)。"""
     out = {}
     for r in brief.get("candidates") or []:
         if r.get("page_tier") not in TIERS:
@@ -650,15 +651,8 @@ def radar_sources(brief):
         texts += [str(r.get("current_state") or ""), str(r.get("current_date") or "")]
         rows = facts_for(r, brief.get("candidates"), brief.get("facts")) if r.get("place_id") else place_facts(r.get("name"), brief.get("facts"))
         texts += [str(f.get("content") or "") + " " + str(f.get("source") or "") for f in rows if f.get("kind") == "typical"]
+        texts += [" ".join(str(f.get(k) or "") for k in ("content", "observed", "source")) for f in rows if f.get("kind") == "current" and not notice_only(f)]
         out.setdefault(mark_key(r.get("place_id"), r.get("name")), []).extend(t for t in texts if t)
-    return out
-
-
-def with_used(sources, plan):
-    """radar_sources に、マークの文に使った事実(page_plan の used_src)を足す。"""
-    out = {k: list(v) for k, v in sources.items()}
-    for k, v in ((plan or {}).get("used_src") or {}).items():
-        out.setdefault(k, []).extend(v)
     return out
 
 
@@ -757,7 +751,6 @@ def page_plan(brief, text, text_names, cites=None):
             used.add(r["name"])
             if r.get("page_tier") == "typical":
                 typical_names.append(n)
-    used_src = {}
     upper = []                                                    # レーダーの上の段の場所(答えの文の場所のうち、段のあるもの)
     for n in text_names:
         r = cand_for(n)
@@ -767,9 +760,6 @@ def page_plan(brief, text, text_names, cites=None):
             upper.append({"name": n, "subject": subject, "tier": r["page_tier"], "lat": r.get("lat"), "lon": r.get("lon"),
                           "place_id": r.get("place_id"), "key": mark_key_of(r),
                           "state": radar_state(r, brief, subject, line, cited)})
-            f = radar_fact(r, brief, subject, line, cited)
-            if f:                                                 # 数字の確かめ(C)の出どころに、マークの文に使った事実だけを足す
-                used_src.setdefault(mark_key_of(r), []).append(" ".join(str(f.get(k) or "") for k in ("content", "observed", "source")))
     room = max(0, b["max_places"] - len(text_names))
     shown = [x["name"] for x in b["shown"]]
     order = [x["name"] for x in b["shown"] if x["tier"] == "typical"] + [r["name"] for r in cands if r.get("page_tier") == "typical" and r["name"] not in shown]
@@ -803,7 +793,7 @@ def page_plan(brief, text, text_names, cites=None):
     for name in lower:
         notices += [x for x in lower_notices(cand_for(name), brief, text) if x not in notices]
     hidden_named = [n for n in text_names if (cand_for(n) or {}).get("page_tier") == "hidden"]   # 答えの文が出さない場所を書いた(ページの確かめでエラー)
-    return {"lower": rows, "more": more, "typical_names": typical_names, "notices": notices, "upper": upper, "used_src": used_src, "origin": brief.get("origin"),
+    return {"lower": rows, "more": more, "typical_names": typical_names, "notices": notices, "upper": upper, "origin": brief.get("origin"),
             "hidden_named": hidden_named,
             "this_year_head": L["this_year"], "lower_heading": L["typical"], "badge": L["typical_badge"],
             "species_label": L["species"], "more_line": L["more"].format(names="、".join(dated.get(n, n) for n in more)) if more else None,

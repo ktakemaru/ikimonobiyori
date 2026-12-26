@@ -348,5 +348,19 @@ class EventTitles(unittest.TestCase):
         self.assertEqual(len(EP.marks(b, body)), 1)
 
 
+class RadarNumbersStayIndependent(unittest.TestCase):
+    """第6部の直しのあとも、数字の確かめは資料とだけ照らす(ページの作り方が出どころを渡さない)。"""
+
+    def test_sources_come_from_the_brief(self):
+        a, b = {"name": "甲の庭", "subject": "flowers", "page_tier": "this_year"}, {"name": "乙の庭", "subject": "flowers", "page_tier": "this_year"}
+        brief = {"candidates": [a, b], "page_tiers": {"status": {}}, "facts": [
+            {"id": "F001", "kind": "current", "place": "甲の庭", "content": "甲の庭: 梅が 12 輪(12/20時点)", "observed": "2026-12-20", "source": "甲の館"},
+            {"id": "F002", "kind": "current", "place": "乙の庭", "content": "乙の庭: 梅が 34 輪(12/21時点)", "observed": "2026-12-21", "source": "乙の館"}]}
+        src = PT.radar_sources(brief)
+        self.assertIn("12 輪", " ".join(src[PT.mark_key_of(a)]))
+        self.assertNotIn("34", " ".join(src[PT.mark_key_of(a)]))
+        self.assertFalse(hasattr(PT, "with_used"))
+
+
 if __name__ == "__main__":
     unittest.main()
