@@ -846,10 +846,26 @@ def _pref_of(r):
     return r.get("_pref") or (O.prefecture_of_city(r["_city"]) if r.get("_city") else None)
 
 
+def _one_per_place(recs, subjects):
+    """決めた対象の記録を、場所ごとに 1 件にする(並びは変えない)。一部(part)だけの記録は候補の場所にならないので、場所全体の記録を先に選ぶ。"""
+    from . import observations as O
+    if not subjects:
+        return recs
+    best = {}
+    for i, r in enumerate(recs):
+        k = (r.get("subject"), O._key(r.get("_name")))
+        if k[0] in subjects and (k not in best or (recs[best[k]].get("part") and not r.get("part"))):
+            best[k] = i
+    keep = set(best.values())
+    return [r for i, r in enumerate(recs) if r.get("subject") not in subjects or i in keep]
+
+
 def capped_records(recs, OC):
     """手元の今年の現況の記録(新しい順)を上限で切る(2026-12-07 夜の自動運転 第7部 7-1)。
     まず対象(紅葉・花・野鳥)ごとに max_known_by_subject の件数まで新しい順に取り、残りの枠(全体の上限 max_known まで)を
-    新しい順に埋める。対象が 1 つだけの質問は、今までどおり全体の上限まで入る。並びは元の新しい順のまま。"""
+    新しい順に埋める。対象が 1 つだけの質問は、今までどおり全体の上限まで入る。並びは元の新しい順のまま。
+    one_per_place の対象(花)は、1 つの場所は 1 件まで(本人の決定 2026-12-26)。場所全体の記録を先に、無ければいちばん新しい一部の記録。"""
+    recs = _one_per_place(recs, _v(OC.get("one_per_place")) or [])
     total = _v(OC["max_known"])
     share = _v(OC.get("max_known_by_subject")) or {}
     spread = _v(OC.get("spread_prefectures")) or []
@@ -897,8 +913,11 @@ def add_open_facts(F, question, cond, cands, now, env, c, only=None, grow=True):
         recs = [r for r in recs if only(r)]
     from . import year_end_open as YE
     ck = YE.of(F, cond, now, env, c)                       # 2026-12-26: 年末年始で対象の日が全部休みの場所(と、園の休みの一部)の記録は使わない(件数の枠も使わない)
+    if not grow:
+        OC = {**OC, "one_per_place": None}                 # 候補の名所の現況を足すだけの経路は、今までどおり
     if ck is not None:
-        recs = [r for r in recs if not ck.closed_record(r)]
+        picked = {id(r) for r in capped_records(recs, OC)}      # 休みでなければ資料に載っていた記録(「注意」に書くかの判断)
+        recs = [r for r in recs if not ck.closed_record(r, picked=id(r) in picked)]
     known = []
     by_name = {O._key(n): r for r in cands for n in [r.get("name"), *(r.get("merged_from") or [])] if n}
     policy = O.load_policy()
@@ -919,6 +938,9 @@ def add_open_facts(F, question, cond, cands, now, env, c, only=None, grow=True):
         fr.setdefault("subject", r["subject"])               # 2026-12-26: ページの段が、同じ場所の別の対象の記録と混ぜないため
         if r.get("kind"):
             fr.setdefault("record_kind", r["kind"])
+        if grow and r.get("typical") and r["subject"] == "flowers":     # 2026-12-26(本人の指示): 同じ記事に例年の見ごろが書いてあれば、見ごろの前かどうかを書けるように事実にする
+            F.add("typical", OC["lines"]["typical"].format(name=name, typical=r["typical"], publisher=r.get("publisher") or ""), place=name, source=r.get("publisher"),
+                  url=r.get("url"), source_class=r.get("source_class"), extra={"_pref": r.get("_pref"), "_city": r.get("_city")})
         cand = by_name.get(O._key(name))
         if not grow:
             pass                                          # 候補の名所の現況を事実にするだけ(候補・順位は計画のまま)

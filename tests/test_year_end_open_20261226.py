@@ -197,7 +197,35 @@ class Wiring(unittest.TestCase):
         self.rules(rule("甲公園", "2026年12月29日～2027年1月3日"))
         F, _c, known = self.open_facts({**self.COND, "periods": [["2027-01-09", "2027-01-10"]]})
         self.assertIsNone(F.year_end)
-        self.assertEqual(known, ["甲公園", "甲公園"])
+        self.assertEqual(known, ["甲公園", "乙公園"])                                            # 休みの照らしは働かない。花の枠は 1 つの場所に 1 件
+
+    def test_caution_only_for_places_the_closing_took_away(self):
+        """「注意」に書く休み: 園全体は、休みでなければ資料に載っていた場所。園の一部は、園が候補にある場所(本人の決定 2026-12-26)。"""
+        self.rules(rule("甲公園", "2026年12月29日～2027年1月3日"), rule("丙公園", "温室は2026年12月28日～2027年1月4日", part="温室"),
+                   rule("丁公園", "観察園は2026年12月28日～2027年1月4日", part="観察園"), rule("戊公園", "2026年12月29日～2027年1月3日"))
+        now = [rec("甲公園", "ツバキが見頃"), rec("丙公園", "ランが開花中", part="温室"), rec("丁公園", "ツバキが見頃", part="観察園"), rec("乙公園", "ツバキが見頃")]
+        old = [rec("戊公園", "ツバキが見頃", "2026-12-06")]
+        c = GB.cfg()
+        F, cands = GB._Facts(c, set()), [{"name": "丁公園", "subject": "flowers", "prefecture": "試験県"}]
+        with mock.patch.object(CS, "open_records", side_effect=lambda *a, older=False, **k: [dict(r) for r in (old if older else now)]):
+            CS.add_open_facts(F, "来週末のおすすめは?", self.COND, cands, NOW, None, c)
+        d = {**doc("2027-01-02", "2027-01-03"), "candidates": cands, "facts": F.rows}
+        YE.add_block(d, F, F.year_end)
+        got = {x["name"]: x["caution"] for x in d["year_end"]["places"] if x["status"] == "closed"}
+        self.assertEqual(got, {"甲公園": True, "丙公園": False, "丁公園": True, "戊公園": False})
+        self.assertEqual(YE.no_caution(d), {"丙公園", "戊公園"})
+        text = "\n".join(YE.page_notices(d, ""))
+        self.assertTrue("甲公園" in text and "丁公園" in text and "丙公園" not in text and "戊公園" not in text)
+        md = "\n".join(YE.md_lines(d))
+        self.assertEqual(md.count("おすすめにも「## 注意」にも書かない"), 2)
+
+    def test_closed_candidate_that_was_over_anyway_is_quiet(self):
+        base = {"subject": "flowers", "page_tier": "hidden", "page_tier_why": "closed", "closed": {"text": "2026年12月29日～2027年1月3日", "fact": "F001"}, "prefecture": "試験県"}
+        cands = [{**base, "name": "甲公園", "basis": "current", "current_state": "見頃", "current_date": "2026-12-24"}, {**base, "name": "乙公園", "outlook": PT.policy()["past_outlooks"][0]}]
+        F = GB._Facts(GB.cfg(), set())
+        d = {**doc("2027-01-02", "2027-01-03"), "candidates": cands, "facts": F.rows, "page_tiers": {}}
+        YE.add_block(d, F, checker(rule("甲公園", "2026年12月29日～2027年1月3日"), rule("乙公園", "2026年12月29日～2027年1月3日")))
+        self.assertEqual({x["name"]: x["caution"] for x in d["year_end"]["places"]}, {"甲公園": True, "乙公園": False})
 
     def test_closed_place_is_not_offered_for_the_ice_flower(self):
         def names(*rules):
@@ -245,6 +273,69 @@ class Check(unittest.TestCase):
         for k in ("final", "final_chat"):
             self.assertEqual(r[k].count("年末年始の開園は未確認です。"), 1)
         self.assertNotIn("年末年始", self.run_check()["final"])
+
+
+class NoGate(unittest.TestCase):
+    """門や開園時間のない場所(本人が示した場所だけ)には、開園の未確認を付けない。"""
+
+    def test_named_places_have_no_note(self):
+        ck = checker()
+        self.assertEqual(ck.status("高尾山", "東京都")["status"], "no_gate")
+        self.assertEqual(ck.status("土肥桜(土肥松原公園ほか)", "静岡県")["status"], "no_gate")
+        self.assertEqual(ck.status("高尾山", "福岡県")["status"], "unconfirmed")                 # 同じ名前の別の場所
+        self.assertEqual(ck.status("甲公園", "試験県")["status"], "unconfirmed")                 # 門の有無が分からない場所は今までどおり
+        self.assertEqual(checker(rule("高尾山", "2026年12月29日～2027年1月3日")).status("高尾山")["status"], "closed")     # 休みの記載があれば休み
+        b = brief(place("高尾山", "no_gate"), place("甲公園", "unconfirmed"))
+        t = "- **高尾山** — 氷の花です。\n- **本埜白鳥の郷** — 白鳥です。\n- **甲公園** — 花です。"
+        self.assertEqual(YE.add_notes(t, b), t + "年末年始の開園は未確認です。")
+        self.assertEqual(YE.more_note(b, ["高尾山", "甲公園"]), "。このうち年末年始の開園が未確認の場所: 甲公園")
+
+    def test_notices_are_pointed_to(self):
+        F = GB._Facts(GB.cfg(), set())
+        f = F.add("safety", "高尾山: 試験の道が通行止め", place="高尾山", source="試験", url="https://example.org/t", source_class="official", extra={"must_attach": True})
+        d = {**doc("2027-01-02", "2027-01-03"), "candidates": [{"name": "高尾山", "prefecture": "東京都", "subject": "flowers", "page_tier": "typical"}], "facts": F.rows, "page_tiers": {}}
+        YE.add_block(d, F, checker())
+        self.assertEqual(d["year_end"]["places"][0]["notices"], [f["id"]])
+        self.assertIn(f"高尾山の通行止めなどのお知らせ: [{f['id']}]", "\n".join(YE.md_lines(d)))
+
+
+    def test_only_gateless_places_without_a_notice_are_looked_up_again(self):
+        """手元の現況から足した候補(本埜白鳥の郷など)は、お知らせを引く前に候補に無かった。"""
+        F = GB._Facts(GB.cfg(), set())
+        F.add("safety", "高尾山: 試験の道が通行止め", place="高尾山", source="試験", url="https://example.org/t", source_class="official", extra={"must_attach": True})
+        cands = [{"name": n, "prefecture": p} for n, p in (("高尾山", "東京都"), ("本埜白鳥の郷", "千葉県"), ("甲公園", "試験県"))]
+        self.assertEqual([r["name"] for r in YE.no_gate_without_notice(F, cands, checker())], ["本埜白鳥の郷"])
+        self.assertEqual(YE.no_gate_without_notice(F, cands, None), [])                          # 年末年始の日でなければ何もしない
+
+
+class TypicalOfTheSameArticle(unittest.TestCase):
+    def test_typical_in_the_record_becomes_a_fact(self):
+        c, rows = GB.cfg(), [{**rec("甲公園", "サクラが開花"), "typical": "例年1月中旬には見ごろ"}, rec("乙公園", "サクラが開花")]
+        F = GB._Facts(c, set())
+        with mock.patch.object(CS, "open_records", side_effect=lambda *a, older=False, **k: [] if older else [dict(r) for r in rows]):
+            CS.add_open_facts(F, "週末のおすすめは?", {"subjects": ["flowers"], "periods": [["2027-01-09", "2027-01-10"]]}, [], NOW, None, c)
+        got = [f for f in F.rows if f["kind"] == "typical"]
+        self.assertEqual([f["place"] for f in got], ["甲公園"])
+        self.assertIn("例年1月中旬には見ごろ", got[0]["content"])
+
+
+class OnePerPlace(unittest.TestCase):
+    OC = {"max_known": 20, "max_known_by_subject": {"flowers": 6}, "one_per_place": {"value": ["flowers"]}}
+
+    def names(self, recs, oc=None):
+        return [(r["_name"], r.get("part")) for r in CS.capped_records(recs, oc or self.OC)]
+
+    def test_a_place_takes_one_flower_slot(self):
+        recs = [rec("甲公園", "開花", part="ハーブ園"), rec("甲公園", "見頃", part="つばき園"), rec("乙公園", "見頃", part="温室"), rec("乙公園", "見頃", "2026-12-20"), rec("丙公園", "見頃", "2026-12-19")]
+        self.assertEqual(self.names(recs), [("甲公園", "ハーブ園"), ("乙公園", None), ("丙公園", None)])      # 一部だけなら新しいもの・場所全体があればそれ
+        self.assertEqual(len(self.names(recs, {**self.OC, "one_per_place": None})), 5)
+
+    def test_other_subjects_do_not_change(self):
+        recs = [{**rec("甲公園", "見頃", part=p), "subject": "autumn_leaves"} for p in ("山門", "参道")]
+        self.assertEqual(len(self.names(recs)), 2)
+
+    def test_the_setting_is_on(self):
+        self.assertEqual(CS.open_cfg()["one_per_place"]["value"], ["flowers"])
 
 
 class RadarText(unittest.TestCase):

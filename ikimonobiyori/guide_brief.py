@@ -2658,6 +2658,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
     from . import year_end_open as YE
     ck = YE.of(F, cond, now, env, c)
     YE.mark_facts(F, cands, ck)
+    _notice_facts(F, YE.no_gate_without_notice(F, cands, ck), now, env, c)      # 2026-12-26(本人の指示): 門のない場所は、通行止めなどのお知らせがあれば書く(あとから足した候補の分)
     PT.assign(doc, c)
     YE.add_block(doc, F, ck, c)                          # 2026-12-26: 年末年始の日は、場所ごとの開園の照らしを資料に書く
     PT.plain_reasons(cands, c)                           # 2026-12-26: 「今年の情報がない」が段(今年の裏づけあり)と食い違う行の文だけ直す

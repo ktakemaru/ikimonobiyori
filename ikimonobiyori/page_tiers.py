@@ -298,9 +298,9 @@ def hidden_advice(brief, names):
     return out
 
 
-def tier_of(r, facts, day, P, rows=None, last=None):
-    """→ (段, 理由, 閉まる期間か None)。rows: この候補の場所の事実(省くと名前で引く)。last: 対象の最後の日(省くと最初の日)。"""
-    closed = closed_of(r.get("name"), facts, day, P) or closed_span(r.get("name"), facts, day, last or day, P) \
+def tier_of(r, facts, day, P, rows=None, last=None, skip_closed=False):
+    """→ (段, 理由, 閉まる期間か None)。skip_closed: 閉まることを見ない段(休みでなければ出ていたか)。rows: この候補の場所の事実(省くと名前で引く)。last: 対象の最後の日(省くと最初の日)。"""
+    closed = None if skip_closed else closed_of(r.get("name"), facts, day, P) or closed_span(r.get("name"), facts, day, last or day, P) \
         or closed_days(r, facts, day, last or day, P)
     if closed:
         return "hidden", "closed", closed
@@ -807,7 +807,8 @@ def page_plan(brief, text, text_names, cites=None):
                      "open_note": YE.note_for(brief, name),
                      "species": sp, "species_source": sp_src})
     note_part = text.split("## 注意", 1)[1] if "## 注意" in (text or "") else ""
-    notices = [n for n, x in zip(b["notices"], [h for h in b["hidden"] if h.get("closed")]) if x["name"] not in note_part]
+    quiet = YE.no_caution(brief)                                   # 2026-12-26(本人の決定): 休みで外したのではない場所の休みは書かない
+    notices = [n for n, x in zip(b["notices"], [h for h in b["hidden"] if h.get("closed")]) if x["name"] not in note_part and x["name"] not in quiet]
     notices += [x for x in YE.page_notices(brief, note_part) if x not in notices]        # 2026-12-26: 年末年始で休みなので外した場所
     for name in lower:
         notices += [x for x in lower_notices(cand_for(name), brief, text) if x not in notices]

@@ -66,7 +66,7 @@ def add(F, question, cond, cands, now, env, c):
 
         L = C["lines"]
         for r in CS.open_records(question, {**cond, "subjects": [item["subject"]]}, now, env, c, species_words=item["words"]):
-            if ck is not None and ck.closed_record(r):
+            if ck is not None and ck.closed_record(r, picked=True):
                 continue
             label = r["_name"] + (f"({r['part']})" if r.get("part") else "")
             f = F.add("current", CS.open_cfg(c)["lines"]["dated"].format(name=label, state=CS._flower_state(r, r["state"]), md=CS._md(r["_sd"]), publisher=r.get("publisher") or ""),
