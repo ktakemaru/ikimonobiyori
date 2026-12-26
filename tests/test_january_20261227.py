@@ -3,7 +3,7 @@ import unittest
 from datetime import date
 
 import nonet  # noqa: F401
-from ikimonobiyori import festivals as FE, observations as O
+from ikimonobiyori import closures as C, festivals as FE, observations as O, page_tiers as PT
 
 
 def _cand(name, subject="flowers"):
@@ -22,3 +22,26 @@ class Yadoriki(unittest.TestCase):
         self.assertIn("9:00〜16:00", got)
         self.assertIn("500円", got)
         self.assertEqual(FE.practical_for("hana-0048", date(2027, 2, 15)), [])
+
+
+HOLIDAY_WEEKENDS = [date(2027, 1, d) for d in (9, 10, 11, 16, 17, 23, 24)]
+
+
+def _rule(name, prefecture, place_id=None):
+    return PT.closed_rule({"name": name, "prefecture": prefecture, "place_id": place_id}, PT.policy())["text"]
+
+
+class ClosedDays(unittest.TestCase):
+    """1-2 1 月の週末に効く休園日。"""
+
+    def test_closed_over_the_new_year_and_open_on_the_january_weekends(self):
+        for name, pref in (("花菜ガーデン", "神奈川県"), ("府中市郷土の森博物館", "東京都")):
+            t = _rule(name, pref)
+            self.assertTrue(all(C.evaluate(t, d)["closed"] for d in (date(2026, 12, 28), date(2027, 1, 2), date(2027, 1, 4))), name)
+            self.assertFalse(any(C.evaluate(t, d)["closed"] for d in HOLIDAY_WEEKENDS), name)
+
+    def test_national_parks_close_in_the_third_week_only(self):
+        for name, pref, first in (("国営昭和記念公園", "東京都", 18), ("国営武蔵丘陵森林公園", "埼玉県", 19)):
+            t = _rule(name, pref)
+            got = [d for d in range(2, 32) if C.evaluate(t, date(2027, 1, d))["closed"]]
+            self.assertEqual(got, list(range(first, 23)), name)

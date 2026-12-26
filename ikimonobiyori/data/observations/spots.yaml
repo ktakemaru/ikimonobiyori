@@ -705,6 +705,8 @@ spots:
       - {name: "ローズフェスティバル2026～秋～", kind: 秋バラ, start: "2026-10-10", end: "2026-11-08", publisher: 神奈川県観光協会, url: "https://www.kanagawa-kankou.or.jp/event/7882", source_class: secondary, checked_on: "2026-11-01"}
     pages:
       - {url: "https://kana-garden.com/", publisher: 花菜ガーデン, source_class: official}
+    # 2026-12-27: 営業時間・入園料金のページの休園日「12～2月 毎週水曜日（祝日の場合は翌日）および12月28日～1月4日」。曜日の休みは月で変わり(3〜6月・9〜11月は無休)、今の形では書けないので、年末年始だけを書く
+    closed: {text: "2026年12月28日～2027年1月4日", url: "https://kana-garden.com/info/", publisher: 花菜ガーデン, checked_on: "2026-12-27"}
     search: "花菜ガーデン 秋バラ 開花"
   - id: obs-hana-0004
     subject: flowers
