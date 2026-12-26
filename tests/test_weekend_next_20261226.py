@@ -217,6 +217,15 @@ class OtherFlower(unittest.TestCase):
 
 
 class Wording(unittest.TestCase):
+    def test_closed_dates_say_they_are_holidays(self):
+        def text(closed):
+            F = GB._Facts(GB.cfg(), [])
+            GB._candidate_facts(F, {"name": "試験園", "closed": {"publisher": "試験園", **closed}})
+            return [f["content"] for f in F.rows if f["kind"] == "facility"][0]
+        self.assertEqual(text({"text": "12月26日～31日"}), "試験園: 休園日は12月26日～31日")
+        self.assertEqual(text({"text": "小谷戸の里は毎月第1・3月曜", "facility": "小谷戸の里"}), "試験園: 小谷戸の里は毎月第1・3月曜")
+        self.assertEqual(text({"text": "毎週月曜休館"}), "試験園: 毎週月曜休館")
+
     def test_reason_matches_the_tier(self):
         rows = [{"page_tier": "this_year", "not_chosen_reason": "今年の情報がない", "score": 33.9}, {"page_tier": "typical", "not_chosen_reason": "今年の情報がない", "score": 1}]
         PT.plain_reasons(rows)

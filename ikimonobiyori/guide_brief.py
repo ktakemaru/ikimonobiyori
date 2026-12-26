@@ -1069,7 +1069,8 @@ def _candidate_facts(F, c_row, pick=None, subject=None):
     for k in ("hours", "closed"):
         v = c_row.get(k)
         if isinstance(v, dict) and (v.get("text") or v.get("line")):
-            F.add("facility", f"{name}: {v.get('text') or v.get('line')}", place=name, source=v.get("publisher"), url=v.get("url"))
+            lead = "休園日は" if k == "closed" and not v.get("facility") and not v.get("line") and "休園" not in v["text"] and "休館" not in v["text"] else ""      # 2026-12-26: 日付だけの事実(「12月26日～31日」)でも、休みの日だと分かるように
+            F.add("facility", f"{name}: {lead}{v.get('text') or v.get('line')}", place=name, source=v.get("publisher"), url=v.get("url"))
         elif isinstance(v, str) and v:
             F.add("facility", f"{name}: {v}", place=name)
 
