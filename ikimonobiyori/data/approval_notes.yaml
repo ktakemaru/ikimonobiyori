@@ -43,7 +43,7 @@ yamakei: '## C. 山と溪谷オンライン（取り扱い規則）
 centers:
   kitamoto-shizen-gakushu:
     operator: 指定管理者 公益財団法人埼玉県生態系保護協会（県の案内の原文）
-    page: http://www.saitama-shizen.info/today/index.html
+    page: https://www.saitama-shizen.info/today/index.html
     frequency: 不明（更新日 2026-11-06）
     form: html
     terms: 転載禁止の明示なし。プライバシーポリシー・免責事項のみ（転載・自動取得の記載なし）。robots.txt は 404（拒否の記述なし）。ページ全体が Shift_JIS（CP932。文字コードの宣言なし）で、要約の道具では UTF-8 として読まれて日本語が全部文字化けする（2026-11-07 に今日の様子・事業ページ・トップで確認）

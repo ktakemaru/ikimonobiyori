@@ -1449,11 +1449,11 @@ spots:
     city: 北本市
     area: 埼玉
     # 住所検索の結果: 埼玉県北本市荒井五丁目２００番地 36.012245, 139.511261(2026-12-16)
-    bird_range: {lat: 36.01, lon: 139.51, radius_km: null, source: "所在地: 埼玉県自然学習センター http://www.saitama-shizen.info/today/index.html の「埼玉県北本市荒井5-200」、座標: 国土地理院 住所検索(2026-12-16)", checked_on: "2026-12-16"}
+    bird_range: {lat: 36.01, lon: 139.51, radius_km: null, source: "所在地: 埼玉県自然学習センター https://www.saitama-shizen.info/today/index.html の「埼玉県北本市荒井5-200」、座標: 国土地理院 住所検索(2026-12-16)", checked_on: "2026-12-16"}
     origin: festival
     typical:
     pages:
-      - {url: "http://www.saitama-shizen.info/today/index.html", publisher: 埼玉県自然学習センター, source_class: official}
+      - {url: "https://www.saitama-shizen.info/today/index.html", publisher: 埼玉県自然学習センター, source_class: official}
     search: "北本自然観察公園 野鳥 バードウォッチング"
   # 段階56 第5部: 狭山丘陵いきものふれあいの里センターの観察会（festivals.yaml）。所在地は埼玉県の公式ページ（所沢市上山口2090-3）で確認した。座標は確認できていないため付けない
   - id: obs-kouyou-0115

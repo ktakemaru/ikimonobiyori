@@ -789,6 +789,8 @@ def check(draft, brief, c=None, env=None):
     n = len(body.strip())
     if n < c["length"]["min"] or n > c["length"]["max"]:
         warns.append(f"長さ {n} 字(目安 {c['length']['min']}〜{c['length']['max']} 字)")
+    from . import page_tiers as PT
+    warns += PT.hidden_advice(brief, place_line_names(parsed, c))      # 2026-12-26: ページで出さない場所をすすめたら知らせる(止めない)
     return {"ok": not errs, "errors": errs, "final": final, "final_chat": chat, "sources_full": src, "checked": len(sents), "marked": marked,
             "cited": cited_ids, "warnings": warns,
             "knowledge_places": parsed["knowledge"]}
@@ -1111,6 +1113,39 @@ def _line_tokens(text, P, exclude=()):
     return [t for t in dict.fromkeys(re.findall(P["token_re"], text or "")) if not any(t in e for e in ex)]
 
 
+def _bloom(text, P):
+    """文の中の「N分咲き」の数の集まり(全角・半角はそろえる)。"""
+    return set(re.findall(P["bloom_re"], unicodedata.normalize("NFKC", text or ""))) if P.get("bloom_re") else set()
+
+
+def _raw_state_written(raw, st, clean, have, P, c):
+    """2026-12-26: 事実の状態の語(見頃前など)でなく、原文の語が行に書かれているか。
+    原文が「N分咲き」なら、行の「N分咲き」の数がすべて原文にあること。
+    ほかの原文は、状態の語を 1 つも含まない(そろえた語だけの)ときだけ、原文の言葉のどれかがあり、行にほかの状態の語が無いこと。"""
+    want = _bloom(raw, P)
+    if want:
+        got = _bloom(clean, P)
+        return bool(got) and got <= want
+    if GB.values(raw, c)["states"]:
+        return False
+    return not (have - set(st)) and any(t in clean for t in _line_tokens(raw, P))
+
+
+def _says_peak(i, ss, st, facts, c):
+    """見頃前・見頃過ぎの事実 i を印にした文が、「見頃」と言い切っているか(例年の話・見込みの文と、同じ文の別の事実に「見頃」があるときは除く)。"""
+    peak = GB.norm_state("見頃", c)
+    if peak in st:
+        return False
+    for s in ss:
+        if i not in s["ids"] or peak not in GB.values(s["clean"], c)["states"]:
+            continue
+        if GB.has_any((c.get("typical_words") or []) + c["stale_as_target"]["hedge_words"] + (c.get("honest_words") or []), s["clean"]):
+            continue
+        if not any(peak in ((facts.get(x) or {}).get("values") or {}).get("states", []) for x in s["ids"]):
+            return True
+    return False
+
+
 def open_spread_errors(parsed, sents, brief, c):
     """第8部の続き(2026-12-04。本人の指示 A): 開いた質問で、手元に出発地の地域の組の外の今年の現況(資料の節「聞かれた対象の今年の現況」)があるのに、
     場所の行(「注意」の見出しより前の「- **名前**」)が出発地の地域の組の場所だけなら止める(12-04 の試しで、千葉の本埜白鳥の郷の現況があっても神奈川・東京だけになった)。"""
@@ -1157,6 +1192,20 @@ def open_spread_errors(parsed, sents, brief, c):
     return [_err(S["code"], first, S["why"].format(home=home, names="・".join(outside[:3])), S["fix"].format(names="・".join(outside[:3])))]
 
 
+def place_line_names(parsed, c):
+    """場所の行(「注意」の見出しより前の「- **名前**」)の名前の一覧。"""
+    P = c.get("place_line") or {}
+    out, caution = [], False
+    for line in parsed["body"] if P.get("line_re") else []:
+        if line.lstrip().startswith("#"):
+            caution = any(w in line for w in P.get("caution_heading_words") or [])
+        elif not caution and re.match(P["line_re"], line):
+            m = re.search(r"\*\*(.+?)\*\*", line)
+            if m:
+                out.append(m.group(1).strip())
+    return out
+
+
 def place_line_errors(parsed, sents, brief, c):
     """場所の行(「- **名前**」の行)の照らし。
     3: 今年の現況の事実を印にした行には、その事実の状態を書く(日付と発行元だけの行にしない)。
@@ -1192,8 +1241,10 @@ def place_line_errors(parsed, sents, brief, c):
             st = (f.get("values") or {}).get("states") or []
             fs = (f.get("fields") or {}).get("state") or ""
             if st:
-                same = [w for x in st for g in P.get("state_same") or [] if any(x.startswith(y) or y in x for y in g) for w in g]
-                ok = bool(set(st) & have) or any(w in clean for w in same)
+                neg = {w for _p, w in c.get("state_phrases") or []}                # 見頃前・見頃過ぎ: 「見頃」の組の言い換えに当てない
+                same = [w for x in st if x not in neg for g in P.get("state_same") or [] if any(x.startswith(y) or y in x for y in g) for w in g]
+                ok = bool(set(st) & have) or any(w in clean for w in same) or _raw_state_written(fs, st, clean, have, P, c)
+                ok = ok and not (set(st) & neg and _says_peak(i, ss, st, facts, c))
             else:
                 toks = _line_tokens(fs, P, (f.get("place"), (f.get("fields") or {}).get("part"), f.get("source"), name))
                 ok = not toks or any(t in clean for t in toks)

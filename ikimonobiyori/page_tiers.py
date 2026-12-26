@@ -6,7 +6,8 @@
 - hidden(どの段にも出さない): 見頃を過ぎた・古くて時期の外・見込みが分からない・対象の日より前に拝観や営業が終わる場所。
 数(日数・か所数・種の数)は data/ask/guide_mode.yaml の page_tiers(21 日・8 か所・4 種。本人の決定 2026-12-20)。"""
 import re
-from datetime import date
+import unicodedata
+from datetime import date, timedelta
 
 TIERS = ("this_year", "typical")
 PHOTO_THEME = {"birds": "野鳥", "flowers": "花", "autumn_leaves": "紅葉"}     # 下の段の種の写真を取るときのテーマ(guide_photos の themes の名前)
@@ -101,6 +102,42 @@ def _status_from(rows):
     return {"state": st, "date": str(f["observed"])[:10], "source": f.get("source"), "url": f.get("url"), "fact": f.get("id")}
 
 
+def last_day(doc):
+    """対象の最後の日(資料の dates.periods の最初の期間の終わり。無ければ最初の日)。"""
+    d = first_day(doc)
+    for p in (doc.get("dates") or {}).get("periods") or []:
+        if p and p[0]:
+            return max(d, _day(p[-1]) or d)
+    return d
+
+
+def closed_span(name, facts, day, last, P):
+    """対象の日が全部、年末年始などの休園の期間に入る場所 → {until(休みの前の日), text, fact} か None。
+    園の中の施設だけの休み(センター・温室など)と、1 日でも開いている期間には当てない。年の無い期間は「年末年始」「年内」の文だけ読む。"""
+    S = P.get("closed_span") or {}
+    if not S.get("enabled"):
+        return None
+    for f in place_facts(name, facts):
+        text = re.sub(r"^[^:：]*[:：]\s*", "", unicodedata.normalize("NFKC", f.get("content") or ""), count=1)
+        for rx in S["res"]:
+            m = re.search(rx, text)
+            if not m or re.search(S["unless_re"], text[:m.end()]):
+                continue
+            g = m.groupdict()
+            if not g.get("y") and not re.search(S["yearless_re"], text):
+                continue
+            for y in ([int(g["y"])] if g.get("y") else [day.year - 1, day.year]):
+                try:
+                    a = date(y, int(g["m"]), int(g["d"]))
+                    b = date(y, int(g["m2"] or g["m"]), int(g["d2"]))
+                    b = b if b >= a else b.replace(year=y + 1)
+                except ValueError:
+                    continue
+                if a <= day and last <= b:
+                    return {"until": (a - timedelta(days=1)).isoformat(), "text": m.group(0), "fact": f.get("id")}
+    return None
+
+
 def closed_of(name, facts, day, P):
     """対象の最初の日より前に拝観・営業などが終わる場所 → {until, text, fact} か None。
     「年内の」が付いた期間は、その年のうちの日だけを閉まっているとみなす(年が明けたら開くため)。"""
@@ -122,14 +159,101 @@ def closed_of(name, facts, day, P):
     return None
 
 
-def tier_of(r, facts, day, P):
-    """→ (段, 理由, 閉まる期間か None)。"""
-    closed = closed_of(r.get("name"), facts, day, P)
+def flower_names():
+    """名所カタログ・名所の一覧にある花の種類の名前(記録の文から、どの花の記録かを読むため)。"""
+    global _FLOWERS
+    if _FLOWERS is None:
+        from . import observations as O
+        _FLOWERS = frozenset(k for x in O.all_candidates("flowers") for k in x.get("flower_kinds") or [] if len(k) >= 2)
+    return _FLOWERS
+
+
+_FLOWERS = None
+
+
+def kinds_of(f):
+    """現況の事実が書いている花の名前の集まり(記録の花の種類と、状態の原文)。"""
+    text = f"{f.get('record_kind') or ''} {(f.get('fields') or {}).get('state') or ''}"
+    return {k for k in flower_names() if k in text}
+
+
+def newest_evidence(r, rows, day, P):
+    """候補の現況(状態の語が読める記録)より新しい、公式の今年の記録 → "this_year"・"past"・None(無い・どちらとも言えない)。
+    2026-12-26: 花だよりの一覧や「色を楽しめる所が残る」のように、状態の語では読めない記録が新しいとき、古い記録の状態だけで段を決めないため。
+    対象(紅葉・花)の分かる事実だけを見る。原文の無い記録(休園のお知らせだけ)・予想・月別の一覧・行事だけの記録は数えない。"""
+    N = P.get("newest")
+    if not N or r.get("subject") not in ("flowers", "autumn_leaves"):
+        return None
+    from . import current_status as CS
+    known = r.get("current_state") and r.get("current_state") not in P["unknown_states"]
+    od = _day(r.get("current_date")) if known else None
+    ended = set()
+    for f in sorted(rows, key=lambda f: str(f.get("observed") or "")[:10], reverse=True):
+        d, fl = _day(f.get("observed")), f.get("fields") or {}
+        raw = str(fl.get("state") or "").strip()
+        if f.get("kind") != "current" or f.get("source_class") != "official" or f.get("subject") != r["subject"] or not d or not raw:
+            continue
+        if (day - d).days >= _v(P["stale_days"]) or (od and d <= od):
+            break
+        if fl.get("state_norm") in P["hidden_states"] or re.search(N["ended_re"], raw):
+            if r["subject"] == "autumn_leaves" and not fl.get("part"):
+                return "past"
+            if not kinds_of(f):
+                return None                                    # 何の花が終わったか分からなければ、その前の記録で「今年の裏づけ」にしない
+            ended |= kinds_of(f)
+            continue
+        if re.search(N["not_evidence_re"], raw) or CS.event_only(raw):
+            continue
+        if re.search(N["list_re"], raw) and not kinds_of(f):
+            continue
+        if kinds_of(f) and kinds_of(f) <= ended:
+            continue
+        return "this_year"
+    return None
+
+
+def none_seen(r, rows, P):
+    """野鳥の候補の、いちばん新しい公式の記録が「0羽」「見られません」だけか(その場所の一部だけの記録は見ない)。"""
+    N = P.get("none_seen")
+    if not N or r.get("subject") != "birds":
+        return False
+    own = [f for f in rows if f.get("kind") == "current" and f.get("source_class") == "official" and _day(f.get("observed"))
+           and f.get("subject") in (None, "birds") and not (f.get("fields") or {}).get("part") and str((f.get("fields") or {}).get("state") or "").strip()]
+    if not own:
+        return False
+    d = max(str(f["observed"])[:10] for f in own)
+    texts = [f["fields"]["state"] for f in own if str(f["observed"])[:10] == d]
+    return all(re.search(N["re"], t) and not re.search(N["unless_re"], t) for t in texts)
+
+
+def hidden_advice(brief, names):
+    """答えの場所の行の名前のうち、ページでは出さない場所 → 警告の文の一覧(照合の結果に添える。止めない)。"""
+    b = (brief or {}).get("page_tiers") or {}
+    seen = {x["name"] for x in b.get("shown") or []} | set(b.get("more") or [])
+    why = {x["name"]: x.get("why") for x in b.get("hidden") or [] if x.get("name") not in seen}
+    P = policy()
+    out = []
+    for n in dict.fromkeys(names):
+        key = n if n in why else re.sub(r"[(（].*$", "", n).strip()
+        if key in why:
+            out.append(P["hidden_advice"].format(name=n, why=P["hidden_why"].get(why[key], P["hidden_why"]["unknown"])))
+    return out
+
+
+def tier_of(r, facts, day, P, rows=None, last=None):
+    """→ (段, 理由, 閉まる期間か None)。rows: この候補の場所の事実(省くと名前で引く)。last: 対象の最後の日(省くと最初の日)。"""
+    closed = closed_of(r.get("name"), facts, day, P) or closed_span(r.get("name"), facts, day, last or day, P)
     if closed:
         return "hidden", "closed", closed
     st, od = r.get("current_state"), _day(r.get("current_date"))
     if r.get("outlook") in P["past_outlooks"] or st in P["hidden_states"]:
         return "hidden", "past", None
+    rows = place_facts(r.get("name"), facts) if rows is None else rows
+    if none_seen(r, rows, P):
+        return "hidden", "none_seen", None
+    newer = newest_evidence(r, rows, day, P)
+    if newer:
+        return ("this_year", None, None) if newer == "this_year" else ("hidden", "past", None)
     fresh = od is not None and (day - od).days < _v(P["stale_days"])
     known = st not in P["unknown_states"] or r.get("subject") in P["unknown_ok_subjects"]
     if r.get("basis") == "current" and fresh and known and st:
@@ -153,7 +277,7 @@ def assign(doc, c=None):
     hidden, status, by_id = [], {}, {}
     cands = doc.get("candidates") or []
     for r in cands:
-        t, why, closed = tier_of(r, facts, day, P)
+        t, why, closed = tier_of(r, facts, day, P, facts_for(r, cands, facts), last_day(doc))
         r["page_tier"], r["page_tier_why"] = t, why
         if closed:
             r["closed"] = closed
@@ -295,8 +419,23 @@ def typical_text(name, brief, r=None):
     for f in rows:
         if f.get("kind") == "typical" and f.get("content"):
             t = re.sub(r"^例年\s*", "", f["content"].split(": ", 1)[-1])
-            return t, f.get("source")
+            return plain_typical(t, f.get("source")), f.get("source")
     return None
+
+
+def plain_typical(t, source=None):
+    """例年の文の、記録の書き方を利用者の言葉にする(2026-12-26)。文の頭の出どころ(「公式: 」、出典名の頭と同じ「国民公園協会: 」)は、
+    後ろに出典名を書くので外す。「12月の欄に紅葉(カエデ、ハナノキなど)」→「12月にカエデやハナノキなどの紅葉が案内されています」。ほかの文は変えない。"""
+    head, sep, rest = t.partition(": ")
+    if sep and rest and (head == "公式" or (source and str(source).startswith(head))):
+        t = rest
+    C = policy()["labels"]["typical_column"]
+    m = re.match(C["re"], t)
+    if not m:
+        return t
+    kinds = [x for x in re.split(r"[、・,]", m["kinds"].strip()) if x.strip()]
+    names = "や".join(kinds[:2]) + "".join("、" + x for x in kinds[2:])
+    return C["text"].format(month=m["month"], kinds=names + (C["more"] if m["more"] else ""), what=m["what"].strip())
 
 
 def radar_state(r, brief):
@@ -321,6 +460,17 @@ def status_for(r, brief):
     if by_id is not None and r.get("place_id"):
         return by_id.get(r["place_id"])
     return (b.get("status") or {}).get(r.get("name"))
+
+
+def _seen_day(r, brief):
+    """「ほかに」に書く日付。様子を書いた、いちばん新しい今年の記録の日。休園のお知らせだけの記録(状態不明)の日は使わない(2026-12-26)。"""
+    unknown = set(policy()["unknown_states"])
+    rows = [f for f in facts_for(r, brief.get("candidates") or [], brief.get("facts") or []) if f.get("kind") == "current" and _day(f.get("observed"))]
+    seen = [f for f in rows if (f.get("fields") or {}).get("state", f.get("content")) and (f.get("fields") or {}).get("state") not in unknown
+            and not re.search(r"[:：]\s*状態不明", f.get("content") or "")]
+    if rows:
+        return max((_day(f["observed"]) for f in seen), default=None)
+    return _day((status_for(r, brief) or {}).get("date"))
 
 
 def mark_key_of(r):
@@ -353,6 +503,24 @@ def radar_sources(brief):
 
 def _loose(a, b):
     return bool(a) and bool(b) and (a == b or a in b or b in a)
+
+
+def badge_conflicts(brief, text, typical_names, cited):
+    """本文に、印のついた今年の現況の日付(「12月24日」)を書いた場所に「今年の様子は未確認」の札が付くとき → 警告の文の一覧(公開は止めない)。
+    cited: 合格した下書きの印の id。"""
+    from .guide_brief import values
+    P = policy()
+    day = first_day(brief)
+    facts = [f for f in brief.get("facts") or [] if f.get("id") in set(cited or []) and f.get("kind") == "current" and _day(f.get("observed"))
+             and 0 <= (day - _day(f["observed"])).days < _v(P["stale_days"])]
+    out = []
+    for n in typical_names:
+        own = {f"{_day(f['observed']).month}/{_day(f['observed']).day}" for f in facts if same_place(f.get("place"), n)}
+        lines = [l for l in (text or "").splitlines() if f"**{n}**" in l]
+        hit = sorted(own & {d for l in lines for d in values(l)["dates"]})
+        if hit:
+            out.append(P["badge_conflict"].format(name=n, md="・".join(hit), badge=P["labels"]["typical_badge"]))
+    return out
 
 
 def page_plan(brief, text, text_names):
@@ -391,9 +559,15 @@ def page_plan(brief, text, text_names):
         if name in used or name in lower or name in more:
             continue
         (lower if len(lower) < room else more).append(name)
-    more = list(dict.fromkeys(more + [n for n in [x["name"] for x in b["shown"] if x["tier"] == "this_year"]
-                                       + [r["name"] for r in cands if r.get("page_tier") == "this_year"] if n not in used]))
     L = P["labels"]
+    seen_now = list(dict.fromkeys(n for n in [x["name"] for x in b["shown"] if x["tier"] == "this_year"]
+                                  + [r["name"] for r in cands if r.get("page_tier") == "this_year"] if n not in used))
+    more = list(dict.fromkeys(seen_now + more))                    # 今年の裏づけがある場所を先に(2026-12-26)
+    dated = {}
+    for n in seen_now:
+        d = _seen_day(next((r for r in cands if r["name"] == n and r.get("page_tier") == "this_year"), cand_for(n)), brief)
+        if d:
+            dated[n] = L["more_date"].format(name=n, m=d.month, d=d.day)
     rows = []
     for name in lower:
         r = cand_for(name)
@@ -411,5 +585,5 @@ def page_plan(brief, text, text_names):
     return {"lower": rows, "more": more, "typical_names": typical_names, "notices": notices, "upper": upper, "origin": brief.get("origin"),
             "hidden_named": hidden_named,
             "this_year_head": L["this_year"], "lower_heading": L["typical"], "badge": L["typical_badge"],
-            "species_label": L["species"], "more_line": L["more"].format(names="、".join(more)) if more else None,
+            "species_label": L["species"], "more_line": L["more"].format(names="、".join(dated.get(n, n) for n in more)) if more else None,
             "small": P.get("typical_card", "small") == "small", "before": ["注意"], "css": CSS}

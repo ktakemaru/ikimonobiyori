@@ -25,7 +25,7 @@ facilities:
   events_url: "https://www.saitama-shizen.info/event/event.html"
   class: official
   terms:
-    url: "http://www.saitama-shizen.info/privacypolicy.html"
+    url: "https://www.saitama-shizen.info/privacypolicy.html"
     note: "プライバシーポリシー・免責事項のみ(転載・自動取得の記載なし。2026-11-07 の確認)。robots.txt は 404。使い方: 行事の名前・日時・対象・定員・締め切り・URL の事実だけ。文章と画像は写さない"
   checked_on: '2026-12-23'
   approval:

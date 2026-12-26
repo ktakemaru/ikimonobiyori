@@ -532,8 +532,10 @@ def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
     def lower_html():
         """下の段「例年の見頃にあたる場所」: 場所の代表写真(小さめ)・例年見られる種の丸い写真。種の名前はカードの文にも書く(ページの確かめ)。"""
         tiers_done.add(1)
-        out = [f"<h2>{say(T['lower_heading'])}</h2>", f'<p class="tier-badge">{say(T["badge"])}</p>',
-               f'<div class="tier-typical{" small" if T["small"] else ""}">']
+        out = [f"<h2>{say(T['lower_heading'])}</h2>"]
+        if len(T["lower"]) != 1:                                # 場所が 1 つだけなら、同じ札が続けて並ぶので場所の側だけに出す(2026-12-26)
+            out.append(f'<p class="tier-badge">{say(T["badge"])}</p>')
+        out += [f'<div class="tier-typical{" small" if T["small"] else ""}">']
         for row in T["lower"]:
             out += ['<section class="place">', f"<h3>{say(row['name'])}</h3>", f'<p class="tier-badge">{say(T["badge"])}</p>']
             if row.get("meta"):

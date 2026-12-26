@@ -912,6 +912,9 @@ def add_open_facts(F, question, cond, cands, now, env, c, only=None, grow=True):
                                   "freshness": O.freshness(r, now.date(), r["subject"], policy)["label"]})
         if fr is None:
             continue
+        fr.setdefault("subject", r["subject"])               # 2026-12-26: ページの段が、同じ場所の別の対象の記録と混ぜないため
+        if r.get("kind"):
+            fr.setdefault("record_kind", r["kind"])
         cand = by_name.get(O._key(name))
         if not grow:
             pass                                          # 候補の名所の現況を事実にするだけ(候補・順位は計画のまま)
@@ -944,6 +947,9 @@ def add_open_facts(F, question, cond, cands, now, env, c, only=None, grow=True):
                    extra={"state": r.get("state"), "state_norm": r.get("state_norm"), "part": r.get("part"), "earlier": True, "_pref": r.get("_pref"), "_city": r.get("_city")})
         if fr is None:
             continue
+        fr.setdefault("subject", r["subject"])
+        if r.get("kind"):
+            fr.setdefault("record_kind", r["kind"])
         recent_names.add(O._key(r["_name"]))
         earlier.append({"name": r["_name"], "fact": fr["id"], "state_date": r["_sd"], "publisher": fr.get("source")})
     return {"where": _open_where(cond, c), "what": _open_what(cond, species, c), "species": species, "known": known, "earlier": earlier}

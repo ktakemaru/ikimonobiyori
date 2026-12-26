@@ -202,14 +202,14 @@ centers:
   operator: 指定管理者 公益財団法人埼玉県生態系保護協会（県の案内の原文）
   operator_kind: 指定管理者
   prefecture: 埼玉県
-  site_url: http://www.saitama-shizen.info/
-  info_url: http://www.saitama-shizen.info/today/index.html
+  site_url: https://www.saitama-shizen.info/
+  info_url: https://www.saitama-shizen.info/today/index.html
   frequency: null
   format: html
   last_update: '2026-11-06'
   class: official
   terms:
-    url: http://www.saitama-shizen.info/privacypolicy.html
+    url: https://www.saitama-shizen.info/privacypolicy.html
     reprint_banned: false
     note: プライバシーポリシー・免責事項のみ（転載・自動取得の記載なし）。robots.txt は 404（拒否の記述なし）。ページ全体が Shift_JIS（CP932。文字コードの宣言なし）で、要約の道具では UTF-8 として読まれて日本語が全部文字化けする（2026-11-07 に今日の様子・事業ページ・トップで確認）
   within_range: true

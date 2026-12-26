@@ -103,7 +103,12 @@ def values(text, c=None):
     if "無料" in t3:
         money.add("無料")
     people = {m.group(1) for m in re.finditer(r"(?<![\d:])(\d+)\s*(?:人|名)(?!所|物)", t3)}
-    states = sorted({norm_state(w, c) for w in c["state_words"] if w in t3})
+    phrases = set()
+    for pat, word in c.get("state_phrases") or []:            # 2026-12-26: 「見頃前」「見頃はまだこれから」「見頃を過ぎた」を先に読み、その中の「見頃」を拾わない
+        t3, n = re.subn(pat, " ", t3)
+        if n:
+            phrases.add(word)
+    states = sorted(phrases | {norm_state(w, c) for w in c["state_words"] if w in t3})
     return {"dates": sorted(dates), "years": sorted(years), "months": sorted(months), "jun": sorted(jun), "times": sorted(times),
             "money": sorted(money), "phones": sorted(phones), "urls": urls, "states": states, "people": sorted(people)}
 
@@ -771,6 +776,12 @@ def fill_places_by_name(cands, c):
             r.update(_place_of({PLACE_SRC_KEY: sid}, ix, c))
             r["mountain_site_ref"] = ref
             continue
+        coarse = c["concierge_fields"]["spot_coords_coarsen_subjects"]
+        own = next((x for x in c["concierge_fields"].get("place_points") or []
+                    if (x["name"], x["prefecture"]) == (r.get("name"), r.get("prefecture"))), None)
+        if own and r.get("subject") and r["subject"] not in coarse and r.get("lat") is None:
+            r.update(lat=own["lat"], lon=own["lon"], coord_source=c["concierge_fields"]["coord_source"]["place_table"])       # 件の無い場所の表(2026-12-26)
+            continue
         pt = next((x for x in c["concierge_fields"].get("bird_points") or []
                    if (x["name"], x["prefecture"]) == (r.get("name"), r.get("prefecture"))), None)
         if pt and r.get("subject") in c["concierge_fields"]["spot_coords_coarsen_subjects"] and r.get("lat") is None:
@@ -1017,7 +1028,8 @@ class _Facts:
         return row
 
 
-def _candidate_facts(F, c_row, pick=None):
+def _candidate_facts(F, c_row, pick=None, subject=None):
+    """subject: 候補の対象。今年の現況の事実に書く(ページの段が、同じ場所の別の対象の記録と混ぜないため。2026-12-26)。"""
     name = c_row.get("name")
     cur = c_row.get("current") or {}
     from .answer_plan import has_state_record, has_state_text
@@ -1026,12 +1038,14 @@ def _candidate_facts(F, c_row, pick=None):
         from . import current_status as CS
         st = (cur.get("display") or cur.get("state_raw") or cur.get("state")) + CS.post_mark(cur)
         where = f"{name}({cur['part']})" if cur.get("part") else name      # 場所を分けた記録は、その場所のことだけを書く
-        F.add("current", f"{where}: {st}({md}時点、{cur.get('publisher')})" if md else          # 段階79 第1部 5: 日付のない発信は、いつの記録か分からないと書く
+        fr = F.add("current", f"{where}: {st}({md}時点、{cur.get('publisher')})" if md else          # 段階79 第1部 5: 日付のない発信は、いつの記録か分からないと書く
               F.c["current_undated"].format(name=where, state=st, publisher=cur.get("publisher")),
               place=name, source=cur.get("publisher"), url=cur.get("url"), source_class=cur.get("source_class"),
               observed=cur.get("state_date"), read_at=cur.get("read_at"),
               extra={"state": cur.get("state_raw") or cur.get("state"), "state_norm": cur.get("state"),
                      "freshness": cur.get("freshness_label"), **({"part": cur["part"]} if cur.get("part") else {})})
+        if fr is not None and subject:
+            fr["subject"] = subject
     for t in c_row.get("typical") or []:
         if t.get("text"):
             F.add("typical", f"{name}: 例年 {t.get('text_thirds') or t['text']}", place=name, source=t.get("publisher"), url=t.get("url"),   # 段階81 第1部 1: 旬で書く
@@ -1172,10 +1186,11 @@ def _plan_facts(F, work, cands, picks, extra):
     if not fpath.exists():
         return known_pubs
     facts_doc = json.loads(fpath.read_text(encoding="utf-8"))
-    by = {}
+    by, sj_of = {}, {}
     for sj, sub in (facts_doc.get("subjects") or {}).items():
         for cr in sub.get("candidates") or []:
             by.setdefault(cr["name"], cr)
+            sj_of.setdefault(cr["name"], sj)
             cur = cr.get("current") or {}
             if cur.get("publisher") and cur.get("url"):
                 known_pubs.setdefault(cur["publisher"], cur["url"])
@@ -1186,7 +1201,7 @@ def _plan_facts(F, work, cands, picks, extra):
               if cr["name"] not in names and AP.event_only(cr)]
     for name in names:
         if name in by:
-            _candidate_facts(F, by[name], picks.get(name))
+            _candidate_facts(F, by[name], picks.get(name), sj_of.get(name))
     return known_pubs
 
 
@@ -2209,6 +2224,57 @@ def _candidates(workdir, c):
     return rows, picks, {"no_this_year": no_year, "origin_line": plan.get("origin_line")}
 
 
+def _flower_place_kinds():
+    """名所の名前(照合用の形)→ 花の種類(名所カタログ・名所の一覧)。"""
+    from . import observations as O
+    out = {}
+    for x in O.all_candidates("flowers"):
+        out.setdefault(O._key(x["name"]), set()).update(x.get("flower_kinds") or [])
+    return out
+
+
+def _drop_older_current(rows, cs_block, keep_ids=()):
+    """2026-12-26(本人の決定。決めてほしいこと 15): 同じ場所・同じ対象に新しい公式の記録があれば、古い「今年の現況」の事実を資料から外す。
+    場所の中の区画(part)・花の種類・鳥の種類の違う記録と、どの花の記録か分からない古い記録(花の種類が 2 つ以上ある場所)は残す。
+    聞かれた名所の節(出どころごとに並べる)がある資料では何もしない。記録のファイルは変えない。→ 外した id の一覧。"""
+    from . import observations as O
+    from . import page_tiers as PT
+    if (cs_block or {}).get("places"):
+        return []
+    no = PT.policy()["newest"]["not_evidence_re"]
+    groups = {}
+    for f in rows:
+        fl = f.get("fields") or {}
+        if f.get("kind") == "current" and f.get("subject") and f.get("observed") and f.get("place") and f.get("source_class") != "user":
+            groups.setdefault((O._key(f["place"]), f["subject"], fl.get("part") or None), []).append(f)
+    drop, place_kinds = set(), None
+    for (place, subject, _part), fs in groups.items():
+        for old in fs:
+            for new in fs:
+                raw = str((new.get("fields") or {}).get("state") or "").strip()
+                if str(new["observed"])[:10] <= str(old["observed"])[:10] or new.get("source_class") != "official" or not raw or re.search(no, raw):
+                    continue
+                if subject == "flowers":
+                    a, b = PT.kinds_of(old), PT.kinds_of(new)
+                    if place_kinds is None:
+                        place_kinds = _flower_place_kinds()
+                    one = len(place_kinds.get(place) or ()) == 1
+                    if not (one or (a and a <= b) or (not a and not b)):
+                        continue
+                elif subject == "birds" and (old.get("record_kind") or None) != (new.get("record_kind") or None):
+                    continue
+                drop.add(old["id"])
+                break
+    drop -= set(keep_ids)
+    if drop:
+        rows[:] = [f for f in rows if f["id"] not in drop]
+        op = (cs_block or {}).get("open") or {}
+        for k in ("known", "earlier"):
+            if op.get(k):
+                op[k] = [x for x in op[k] if x.get("fact") not in drop]
+    return sorted(drop)
+
+
 def places_with_current(facts):
     """今年の現況(日付のある公式の記録。「少し前の様子」を除く)の事実がある場所の名前(照合用の形)。「足りないもの」を食い違わせないために使う。"""
     from . import observations as O
@@ -2516,6 +2582,9 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
     _one_distance(F.rows, cands)                          # 同じ場所の距離を、候補の表と事実の行で 1 つにそろえる(2026-12-16)
     _drop_no_current_notes(F.rows, c)                     # 「今年の現況」に事実がある場所の行に「今年の現況は分かりません」を残さない
     _mark_stale(F.rows, cond, now, c)
+    _drop_older_current(F.rows, cs_block, re.findall(r"F\d{3,}", json.dumps([chances, epicks, solo], ensure_ascii=False, default=str)))   # 新しい公式の記録がある場所の、古い記録を外す(2026-12-26)
+    from . import swan_pick as SWP
+    swan = SWP.find(question, {**cond, "route": res.get("route") or cond.get("route")}, F.rows, cands, now, c)      # [仮] 2026-12-26: 近場の冬の白鳥(候補 1 件。強制しない)
     species_note = None
     if asked_places is not None and not off_species and any(r.get("rank") is not None for r in cands):
         n_asked = sum(1 for r in cands if r["name"] not in ranked_names or _place_key(r["name"]) in asked_places)     # あとから足した今年の現況の場所も数える
@@ -2545,6 +2614,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
         **({"current_status": cs_block} if cs_block is not None else {}),
         **({"conditional_phenomena": chances} if chances else {}),
         **({"event_picks": epicks} if epicks else {}),
+        **({"swan_pick": swan} if swan else {}),
         **({"solo_watch": solo} if solo else {}),
         **({"photos": fp} if (fp := form_photos(question, env)) else {}),
         "rules": _rules_for(c, cond),
@@ -3500,6 +3570,8 @@ def render_md(doc):
     from . import solo_watch as SW
     L += SW.md_lines(doc)                                  # 2026-12-23: 自分でできる観察
     L += EP.md_lines(doc)                                  # 2026-12-23: 参加できるイベント
+    from . import swan_pick as SWP
+    L += SWP.md_lines(doc)                                 # [仮] 2026-12-26: 冬の白鳥(候補。強制しない)
     L += CH.md_lines(doc)                                  # 2026-12-23: 条件がそろえば見られるもの
     L += CS.md_lines(doc, _fact_md)                        # 指示書 current-status 第 2〜5 部: 聞かれた名所の今年の現況(場所ごと・出どころごと。記録があるときだけ)
     L += CS.open_md_lines(doc, _fact_md)                   # 指示書 open-question-breadth 第 1 部: 開いた質問の手元の今年の現況(新しい順)

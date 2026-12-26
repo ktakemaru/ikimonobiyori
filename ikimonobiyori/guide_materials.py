@@ -72,6 +72,9 @@ def _index():
     for e in cfg()["concierge_fields"].get("bird_points") or []:      # 座標の件が無い野鳥の場所(bird_range があれば距離はそこから測る)
         pt = e.get("bird_range") or e
         put(e["name"], e["prefecture"], None, {"lat": pt["lat"], "lon": pt["lon"]})
+    for e in cfg()["concierge_fields"].get("place_points") or []:     # 名所の件が無い場所の座標の表(都県が合うものだけ。2026-12-26)
+        if (out.get(e["name"]) or {}).get("prefecture") in (None, e["prefecture"]):
+            put(e["name"], e["prefecture"], e.get("city"), e)
     try:                                                   # 沼・湖などの中心(名前がちょうど同じ名所にだけ。都県が合うもの)
         for a in (yamlcache.load(DATA_FILES_DIR / "ask" / "areas.yaml") or {}).get("pending_areas") or []:
             cur = out.get(a.get("name"))
