@@ -726,11 +726,34 @@ def state_date_from_text(text, read_at, with_kind=False):
     return out if with_kind else out[0]
 
 
+SENTENCE_ENDS = "。！？!?"
+
+
+def clip_text(text, mx):
+    """長い原文を mx 字以内に。語の途中では切らず、文の終わり(無ければ「、」「・」の前)で切って「…」を付ける(2026-12-26)。"""
+    t = str(text or "")
+    if len(t) <= mx:
+        return t
+    head = t[: mx - 1]
+    i = max(head.rfind(ch) for ch in SENTENCE_ENDS)
+    if i > 0:
+        return head[: i + 1] + "…"
+    i = max(head.rfind(ch) for ch in "、・,")
+    return (head[:i] if i > 0 else head) + "…"
+
+
+def mend_cut(text, policy=None):
+    """前に上限の字数ちょうどで切れたまま残っている記録の原文を、文の切れ目までにして「…」を付ける(記録は書き換えない。見せるときだけ)。"""
+    t = str(text or "")
+    mx = _v((policy or load_policy())["record"]["max_raw_chars"])
+    return clip_text(t + "…", mx) if len(t) == mx and t[-1] not in SENTENCE_ENDS + "…" else t
+
+
 def make_record(rec, policy, read_at):
     """検査に通った読んだ事実 → 記録の 1 行(原文は 80 字まで。正規化した語・読んだ時刻はコードが入れる)。"""
     mx = _v(policy["record"]["max_raw_chars"])
     out = {k: rec.get(k) for k in FIELDS if rec.get(k) is not None}
-    out["state"] = str(rec.get("state") or "")[:mx]          # 段階69 第3部 4: 名所の登録(種と例年の時期)・行事は今の状態がなくてよい(状態不明として持つ)
+    out["state"] = clip_text(rec.get("state"), mx)          # 段階69 第3部 4: 名所の登録(種と例年の時期)・行事は今の状態がなくてよい(状態不明として持つ)
     if out.get("notice"):                        # 段階58 第2部: 開園日・閉鎖・規制などのお知らせ(短くまとめた語。公式のページのときだけ答えに使う)
         out["notice"] = str(out["notice"])[:mx]
     if out.get("practical"):                     # 段階52: 読めた公式ページの実用情報(アクセス・駐車場・運行・開園時間の変更など)の短い原文

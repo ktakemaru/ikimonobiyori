@@ -253,6 +253,12 @@ def aim_of(c, km, lightup, outlook, pol):
     return "drive"
 
 
+def _facility_only(c):
+    """園の中の施設だけの休み(closed: に facility か open_note がある)か。園には入れるので、場所を「休み」にしない(page_tiers.closed_rule と同じ。2026-12-26)。"""
+    cl = c.get("closed")
+    return isinstance(cl, dict) and bool(cl.get("facility") or cl.get("open_note"))
+
+
 def _dup_key(name, pol):
     n = re.sub(r"\s+", "", name or "")
     for p in pol["duplicate"]["strip_prefixes"]:
@@ -419,7 +425,7 @@ def build(facts_doc, subject, policy=None, overrides=None, refine=None):
                   "target_age_days": _target_age(c, dates[0], facts_doc.get("now")),
                   "has_current": has_current(c), "has_state": has_state_record(c) or (subject == "birds" and bool(c.get("vc_report"))), "this_year": has_this_year(c, dates[0].year),
                   "dated_text": not has_state_record(c) and dated_official_text(c.get("current"), pol),
-                  "has_window": any(t.get("start") and t.get("end") and not t.get("event_derived") for t in c.get("typical") or []), "typical_line": c.get("typical_line"), "closed": bool(c.get("closed_on")) and all(x.get("closed") for x in c["closed_on"]),
+                  "has_window": any(t.get("start") and t.get("end") and not t.get("event_derived") for t in c.get("typical") or []), "typical_line": c.get("typical_line"), "closed": bool(c.get("closed_on")) and all(x.get("closed") for x in c["closed_on"]) and not _facility_only(c),
                   "practical": [p["text"] for p in c.get("practical") or []][:1],
                   "festivals": [{"name": f["name"], "period_line": f.get("period_line"), "lightup_line": f.get("lightup_line")} for f in c.get("festivals") or []],
                   "window_kind": window_kind(c, dates[0])})

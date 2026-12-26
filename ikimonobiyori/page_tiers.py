@@ -376,12 +376,22 @@ def assign(doc, c=None):
 
 
 def plain_reasons(cands, c=None):
-    """(6) 今年の裏づけがある段なのに「選ばなかった: 今年の情報がない」と書いてある候補の、文だけを直す(点数・順位は変えない)。"""
+    """(6) 今年の裏づけがある段なのに「選ばなかった: 今年の情報がない」「現況なし」「過ぎている見込み」と書いてある候補の、文だけを直す(点数・順位・段は変えない)。
+    2026-12-26(指示書 newyear 第3部): 「現況なし」「過ぎている見込み」も。状態の語(見頃など)が読めている候補には、見頃かどうか書かれていない、とは書かない。"""
     from . import answer_plan as AP
-    old = AP.load_policy()["reasons"]["no_this_year"]
+    R, P = AP.load_policy()["reasons"], policy(c)
     for r in cands:
-        if r.get("page_tier") == "this_year" and r.get("not_chosen_reason") == old:
-            r["not_chosen_reason"] = policy(c)["reason_this_year"]
+        why = r.get("not_chosen_reason")
+        if r.get("page_tier") != "this_year" or why not in (R["no_this_year"], R["no_current"], R["past_expected"]):
+            continue
+        known = r.get("current_state") and r["current_state"] not in P["unknown_states"]
+        r["not_chosen_reason"] = P["reason_other_season"] if why == R["past_expected"] else P["reason_this_year_known"] if known else P["reason_this_year"]
+
+
+def outlook_text(r, c=None):
+    """候補の行に書く見込みの文。今年の裏づけがある段なのに「見頃を過ぎている見込み」のときは、別の花の時期のことだと分かる文にする(資料の値 outlook は変えない)。"""
+    P = policy(c)
+    return P["outlook_other_season"] if r.get("page_tier") == "this_year" and r.get("outlook") in P["past_outlooks"] else r.get("outlook")
 
 
 def md_lines(doc):
@@ -481,15 +491,51 @@ def typical_species(r, brief, n):
     return [], None
 
 
-def typical_text(name, brief, r=None):
-    """例年の見頃の事実(資料の事実の kind typical)→ (文, 出典名) か None。
-    候補の行 r(場所 id つき)を渡すと、同じ名前のほかの場所の事実を使わない(facts_for。2026-12-20 第2部)。"""
-    rows = facts_for(r, brief.get("candidates"), brief.get("facts")) if r and r.get("place_id") else place_facts(name, brief.get("facts"))
-    for f in rows:
-        if f.get("kind") == "typical" and f.get("content"):
-            t = re.sub(r"^例年\s*", "", f["content"].split(": ", 1)[-1])
-            return plain_typical(t, f.get("source")), f.get("source")
+def _rows_of(r, brief, name=None):
+    """候補の行 r の場所の事実(場所 id があれば、同じ名前のほかの場所を混ぜない)。"""
+    if r and r.get("place_id"):
+        return facts_for(r, brief.get("candidates"), brief.get("facts"))
+    return place_facts(name or (r or {}).get("name"), brief.get("facts"))
+
+
+def _about(f, r, brief, subject=None, kinds=()):
+    """事実 f が、候補 r の対象 subject(省くと r の対象)のことか(2026-12-26 指示書 newyear 第6部 2)。
+    対象の書いていない事実は、その場所の候補の対象が 1 つだけのときに限って使う(高尾山の「11月中旬〜12月上旬」を氷の花のマークに出さない)。
+    kinds: 文に書いた花の名前。事実がほかの花の名前だけを書いていれば、別の種の話なので使わない。"""
+    want = subject or (r or {}).get("subject")
+    if f.get("subject"):
+        if want and f["subject"] != want:
+            return False
+    else:
+        subs = {x.get("subject") for x in brief.get("candidates") or [] if x.get("name") == (r or {}).get("name") and x.get("subject")} | ({want} if want else set())
+        if len(subs) > 1:
+            return False
+    own = _kinds_in(f)
+    return not (kinds and own and not (set(kinds) & own))
+
+
+def _kinds_in(f):
+    """事実に書いてある花の名前(原文・状態・花の種類)。"""
+    return kinds_of(f) | {k for k in flower_names() if k in str(f.get("content") or "")}
+
+
+def _typical_of(f):
+    t = re.sub(r"^例年\s*", "", f["content"].split(": ", 1)[-1])
+    return plain_typical(t, f.get("source")), f.get("source")
+
+
+def typical_fact(name, brief, r=None, subject=None, kinds=()):
+    """例年の見頃の事実(資料の事実の kind typical)のうち、候補 r と同じ対象の最初のもの か None。"""
+    for f in _rows_of(r, brief, name):
+        if f.get("kind") == "typical" and f.get("content") and (r is None or _about(f, r, brief, subject, kinds)):
+            return f
     return None
+
+
+def typical_text(name, brief, r=None):
+    """例年の見頃の事実 → (文, 出典名) か None。候補の行 r を渡すと、同じ名前のほかの場所(2026-12-20 第2部)・同じ場所の別の対象の事実を使わない。"""
+    f = typical_fact(name, brief, r)
+    return _typical_of(f) if f else None
 
 
 def plain_typical(t, source=None):
@@ -517,18 +563,48 @@ def plain_typical_line(line):
     return f"例年は{got}{m['tail']}" if got != body.split(": ", 1)[-1] else line
 
 
-def radar_state(r, brief):
-    """レーダーのマークを押したときの「今の様子」: 上の段はいちばん新しい今年の現況の原文と日付・出典、下の段は「例年の目安」と例年の時期。"""
+def _state_text(f):
+    """現況の事実 → マークの文(原文と日付・出典)。途中で切れたまま残っている原文は、文の切れ目までにする。"""
+    from . import observations as O
+    st = (f.get("fields") or {}).get("state")
+    if not st:                                                      # 原文の欄が無い事実(候補の行から作った控えの行)は、中身の文から場所と「(…時点、出典)」を外す
+        st = re.sub(r"[(（][^()（）]*時点[^()（）]*[)）]\s*$", "", str(f.get("content") or "").split(": ", 1)[-1])
+    d = _day(f.get("observed"))
+    when = f"{d.month}月{d.day}日時点" if d else ""
+    tail = "・".join(x for x in (when, f.get("source")) if x)
+    return O.mend_cut(st) + (f"({tail})" if tail else "")
+
+
+def radar_fact(r, brief, subject=None, line=None, cited=()):
+    """マークの文に使う事実 → 資料の事実 か None(2026-12-26 指示書 newyear 第6部 2)。
+    1. 答えのその行(line)が印で引いた事実(cited)のうち、この場所の、節の対象(subject)のもの(無ければこの場所のほかの引いた事実)。
+    2. 引いた事実が無いときは、同じ対象・同じ種の、今年のいちばん新しい記録(上の段)か例年の時期(下の段)。"""
+    this_year = r.get("page_tier") == "this_year"
+    rows = _rows_of(r, brief)
+    order = {i: n for n, i in enumerate(cited or ())}
+    mine = sorted((f for f in rows if f.get("id") in order and f.get("kind") in ("current", "typical") and not notice_only(f)), key=lambda f: order[f["id"]])
+    if mine:
+        want = subject or r.get("subject")
+        mine.sort(key=lambda f: ((f["kind"] == "current") != this_year, f.get("subject") not in (want, None)))
+        return mine[0]
+    kinds = {k for k in flower_names() if k in (line or "")}
+    if not this_year:
+        return typical_fact(r.get("name"), brief, r, subject, kinds)
+    now = [f for f in rows if f.get("kind") == "current" and _day(f.get("observed")) and not notice_only(f) and _about(f, r, brief, subject, kinds)]
+    return max(now, key=lambda f: (str(f["observed"])[:10], str(f.get("read_at") or "")), default=None)
+
+
+def radar_state(r, brief, subject=None, line=None, cited=()):
+    """レーダーのマークを押したときの「今の様子」: 今年の現況の原文と日付・出典か、「例年の目安」と例年の時期。どちらも無ければ空(名前と種だけ)。"""
     P = policy()
-    if r.get("page_tier") == "this_year":
-        st = status_for(r, brief)
-        if st and st.get("state"):
-            d = _day(st.get("date"))
-            when = f"{d.month}月{d.day}日時点" if d else ""
-            return f"{st['state']}(" + "・".join(x for x in (when, st.get("source")) if x) + ")"
-        return r.get("current_state") or ""
-    tt = typical_text(r.get("name"), brief, r)
-    return P["labels"]["typical_badge"].split("・")[0] + (f": {tt[0]}" if tt else "")
+    f = radar_fact(r, brief, subject, line, cited)
+    if f:
+        return _state_text(f) if f["kind"] == "current" else P["labels"]["typical_badge"].split("・")[0] + ": " + _typical_of(f)[0]
+    st = r.get("current_state")
+    same = subject in (None, r.get("subject"))
+    if r.get("page_tier") == "this_year" and same and st and st not in P["unknown_states"] and not any(x.get("kind") == "current" for x in _rows_of(r, brief)):
+        return st                                                   # 記録の事実が資料に無い場所だけ、候補の行の状態の語
+    return ""
 
 
 def status_for(r, brief):
@@ -562,7 +638,8 @@ def mark_key(place_id, name):
 
 def radar_sources(brief):
     """レーダーのマークの押したときの文(data-s・data-p)の数字の出どころ → {mark_key: [文]}(check_page の C)。
-    その場所の今年の現況(status_for)・候補の行の現況・その場所の例年の事実(typical)だけ。ほかの場所の値は入れない。"""
+    その場所の今年の現況(status_for と、資料にあるその場所の記録)・候補の行の現況・その場所の例年の事実(typical)だけ。ほかの場所の値は入れない。
+    ページの作り方(page_plan がどの事実を選んだか)からは決めない(2026-12-26: 作る側が出どころを渡すと、確かめにならない)。"""
     out = {}
     for r in brief.get("candidates") or []:
         if r.get("page_tier") not in TIERS:
@@ -574,6 +651,7 @@ def radar_sources(brief):
         texts += [str(r.get("current_state") or ""), str(r.get("current_date") or "")]
         rows = facts_for(r, brief.get("candidates"), brief.get("facts")) if r.get("place_id") else place_facts(r.get("name"), brief.get("facts"))
         texts += [str(f.get("content") or "") + " " + str(f.get("source") or "") for f in rows if f.get("kind") == "typical"]
+        texts += [" ".join(str(f.get(k) or "") for k in ("content", "observed", "source")) for f in rows if f.get("kind") == "current" and not notice_only(f)]
         out.setdefault(mark_key(r.get("place_id"), r.get("name")), []).extend(t for t in texts if t)
     return out
 
@@ -600,9 +678,57 @@ def badge_conflicts(brief, text, typical_names, cited):
     return out
 
 
-def page_plan(brief, text, text_names):
+def notice_over(text, observed, day):
+    """案内の文に書いてある期限(「…12月6日まで」「10/31〜12/6」の終わりの日)が、対象の最初の日より前か。期限が読めなければ False(案内の日数の上限は資料の側で見ている)。"""
+    t = unicodedata.normalize("NFKC", text or "").replace("〜", "~").replace("～", "~")
+    ends = re.findall(r"~\s*(?:翌年)?(?:(\d{4})年)?(\d{1,2})[/月](\d{1,2})", t) + re.findall(r"(?:(\d{4})年)?(\d{1,2})[/月](\d{1,2})日?(?:\([^()]*\))?\s*(?:まで|頃まで)", t)
+    if not ends or not observed:
+        return False
+    out = []
+    for y, m, d in ends:
+        try:
+            out.append(date(int(y) if y else observed.year + (int(m) < observed.month - 6), int(m), int(d)))
+        except ValueError:
+            return False
+    return max(out) < day
+
+
+def lower_notices(r, brief, text):
+    """ページが自分で足す下の段の場所 r の、今も有効な公式の通行止め・閉鎖の案内 → 「注意」に足す文(2026-12-26 指示書 newyear 第4部)。
+    資料の、答えに添える案内(must_attach。いちばん新しい公式の案内だけ・解除と古いものは入っていない)だけを使う。答えの文が、その場所の通行止めなどをもう書いていれば出さない。"""
+    from .guide_brief import cfg
+    N, words = policy().get("lower_notice") or {}, (cfg().get("must_attach") or {}).get("words") or []
+    if not N.get("enabled") or any(r["name"] in line and any(w in line for w in words) for line in (text or "").splitlines()):
+        return []
+    out = []
+    for f in _rows_of(r, brief):
+        if f.get("kind") != "safety" or not (f.get("fields") or {}).get("must_attach") or f.get("source_class") not in (None, "official"):
+            continue
+        body = re.sub(N["tail_re"], "", str(f.get("content") or "").split(N["lead"], 1)[-1])
+        d = _day(f.get("observed"))
+        if body and d and not notice_over(body, d, first_day(brief)):
+            out.append(N["text"].format(name=r["name"], notice=body, m=d.month, d=d.day, source=f.get("source") or ""))
+    return list(dict.fromkeys(out))
+
+
+def _answer_lines(text, names):
+    """答えの文 → {場所の名前: (その場所の行, 節の対象 か None)}。最初に出る行(ページは 2 回目の行を最初のブロックにまとめる)。"""
+    from . import guide_answer_page as GAP
+    out, subject = {}, None
+    for line in (text or "").splitlines():
+        if line.startswith("## "):
+            subject = GAP.heading_subject(line[3:], names)
+            continue
+        for n in names:
+            if f"**{n}**" in line:
+                out.setdefault(n, (line, subject))
+    return out
+
+
+def page_plan(brief, text, text_names, cites=None):
     """ページの段の計画 → {lower: [場所の行], more: [名前], typical_names: [上の段の例年の場所], notices: [注意に足す文], labels, small}。
     上の段 = 答えの文の場所(文は変えない)。下の段 = 資料の typical の場所のうち文に無いもの(上の段と合わせて max_places まで)。
+    cites: 答えの行(印を外した文)→ その行が引いた事実の id の並び(guide_answer_page.line_cites)。
     資料に段の節が無ければ None(今までのページ)。"""
     b = (brief or {}).get("page_tiers")
     if not b:
@@ -610,9 +736,13 @@ def page_plan(brief, text, text_names):
     P = policy()
     cands = [r for r in brief.get("candidates") or [] if r.get("name")]
 
+    lines = _answer_lines(text, text_names)
+
     def cand_for(n):
         hit = [r for r in cands if r["name"] == n] or [r for r in cands if _loose(r["name"], n)]
-        hit.sort(key=lambda r: r.get("page_tier") == "hidden")     # 同じ場所が 2 つの対象で出るとき(高尾山の紅葉と氷の花)は、出せるほうの行
+        want = lines.get(n, (None, None))[1]
+        # 同じ場所が 2 つの対象で出るとき(高尾山の紅葉と氷の花)は、出せるほうの行。その中では答えの節と同じ対象の行(2026-12-26 指示書 newyear 第6部 1)
+        hit.sort(key=lambda r: (r.get("page_tier") == "hidden", bool(want) and r.get("subject") != want))
         return hit[0] if hit else None
     used, typical_names = set(), []
     for n in text_names:
@@ -625,9 +755,11 @@ def page_plan(brief, text, text_names):
     for n in text_names:
         r = cand_for(n)
         if r and r.get("page_tier") in TIERS:
-            upper.append({"name": n, "subject": r.get("subject"), "tier": r["page_tier"], "lat": r.get("lat"), "lon": r.get("lon"),
-                          "place_id": r.get("place_id"), "key": mark_key_of(r), "key": mark_key_of(r),
-                          "state": radar_state(r, brief)})
+            line, want = lines.get(n, (None, None))
+            subject, cited = want or r.get("subject"), (cites or {}).get((line or "").strip()) or ()      # マークの種類は答えの節に合わせる
+            upper.append({"name": n, "subject": subject, "tier": r["page_tier"], "lat": r.get("lat"), "lon": r.get("lon"),
+                          "place_id": r.get("place_id"), "key": mark_key_of(r),
+                          "state": radar_state(r, brief, subject, line, cited)})
     room = max(0, b["max_places"] - len(text_names))
     shown = [x["name"] for x in b["shown"]]
     order = [x["name"] for x in b["shown"] if x["tier"] == "typical"] + [r["name"] for r in cands if r.get("page_tier") == "typical" and r["name"] not in shown]
@@ -658,6 +790,8 @@ def page_plan(brief, text, text_names):
                      "species": sp, "species_source": sp_src})
     note_part = text.split("## 注意", 1)[1] if "## 注意" in (text or "") else ""
     notices = [n for n, x in zip(b["notices"], [h for h in b["hidden"] if h.get("closed")]) if x["name"] not in note_part]
+    for name in lower:
+        notices += [x for x in lower_notices(cand_for(name), brief, text) if x not in notices]
     hidden_named = [n for n in text_names if (cand_for(n) or {}).get("page_tier") == "hidden"]   # 答えの文が出さない場所を書いた(ページの確かめでエラー)
     return {"lower": rows, "more": more, "typical_names": typical_names, "notices": notices, "upper": upper, "origin": brief.get("origin"),
             "hidden_named": hidden_named,

@@ -1834,11 +1834,11 @@ entries:
         end: '2027-03-07'
         year: 2027
         source_url: https://www.ataminews.gr.jp/event/355
-        checked_on: '2026-11-09'
+        checked_on: '2026-12-26'
         verified: false
         source_host: www.ataminews.gr.jp
         source_class: secondary
-        note: "熱海市観光協会の観光サイトの「次回開催期間/2027年1/9（土）～3/7（日）」。主催は熱海市・熱海市観光協会。曜日は2027年の暦と合う。ほかの内容は前回のまま(次回内容が決まり次第更新とある)"
+        note: "熱海市観光協会の観光サイトの「次回開催期間/2027年1/9（土）～3/7（日）」。主催は熱海市・熱海市観光協会。曜日は2027年の暦と合う。2026-12-26 に読み直した(「開催期間 2027年1/9～3/7」「休業日 なし」。ふだんの休園日の記載は無い)"
   - id: hana-0050
     name: 越生梅林
     subjects: [flowers]

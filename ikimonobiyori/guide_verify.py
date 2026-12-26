@@ -55,15 +55,22 @@ def parse_draft(text, c=None):
     return {"body": body, "record": rec, "knowledge": know, "has_places": i is not None}
 
 
-def sentences(body, c=None):
-    """本文の行 → [{line, text(印つき), clean(印なし), ids}]。行の頭の印は前の文のもの(「…です。[F001]」)。"""
+def event_titles(brief):
+    """資料の「参加できるイベント」の行事の名前(公式の書き方のまま)。名前の中の「!」で文を切らず、名前の中の語(「ポストカード」など)を内部の言葉にしない。"""
+    return [r["title"] for r in brief.get("event_picks") or [] if r.get("title")]
+
+
+def sentences(body, c=None, titles=()):
+    """本文の行 → [{line, text(印つき), clean(印なし), ids}]。行の頭の印は前の文のもの(「…です。[F001]」)。
+    titles: この行事の名前の中では文を切らない(event_titles)。"""
     c = c or cfg()
     mre = re.compile(c["draft"]["marker_re"])
     out = []
+    seg_re = re.compile("(?:" + "".join(re.escape(t) + "|" for t in titles) + r"[^。！？!?])+[。！？!?]?")
     for ln, line in enumerate(body, 1):
         if not line.strip():
             continue
-        segs = re.findall(r"[^。！？!?]+[。！？!?]?", line)
+        segs = seg_re.findall(line)
         cur = []
         for s in segs:
             m = re.match(r"^\s*((?:\[[FKO]\d{3,}\]\s*)+)(.*)$", s)
@@ -85,13 +92,14 @@ def sentences(body, c=None):
     return out
 
 
-def strip_markers(body, c=None):
+def strip_markers(body, c=None, titles=()):
     c = c or cfg()
     mk = c["draft"]["marker_re"]
+    keep = "|".join(re.escape(t) for t in titles)              # 行事の名前(公式の書き方のまま)の中の空白は詰めない
 
     def one(line):
         line = re.sub(r"\s*" + mk, "", line)
-        return re.sub(r"(?<=[。！!])[ \u3000]+(?=\S)", "", line)       # 印を外したあとに、文の間の余分な空白を残さない
+        return re.sub((f"({keep})" if keep else "(?!)()") + r"|" + r"(?<=[。！!])[ \u3000]+(?=\S)", lambda m: m.group(1) or "", line)       # 印を外したあとに、文の間の余分な空白を残さない
     return NL.join(one(l) for l in body).strip(NL) + NL
 
 
@@ -322,7 +330,7 @@ def _without_obs_phrases(text, c):
     return text
 
 
-def common_errors(final_body, question, c):
+def common_errors(final_body, question, c, titles=()):
     """今までの検査の部品(使わない情報源・内部の言葉・作業の事情・最後の質問・引用)+ 範囲の外の都県 + 内部の言葉(この形の語)+ 場所のすり替え。"""
     from . import ask_verify as V
     from . import place_guard as PG
@@ -332,13 +340,16 @@ def common_errors(final_body, question, c):
     for e in V.term_errors(final_body, rules):
         errs.append({"code": e["code"], "line": e.get("line", 0), "sentence": "", "detail": e.get("detail", ""), "fix": "その語・文を書かない"})
     skip = set(c.get("skip_reused_codes") or [])
-    obs_body = _without_obs_phrases(final_body, c)      # 段階83 第2部: 「観察記録には…」は過去の観察の記録の話(内部の言葉の決まりで止めない)
+    named = final_body
+    for t in titles:                                    # 2026-12-26: 資料にある行事の名前(公式の書き方のまま)の中の語は、この下の 2 つの照合で数えない
+        named = named.replace(t, "")
+    obs_body = _without_obs_phrases(named, c)      # 段階83 第2部: 「観察記録には…」は過去の観察の記録の話(内部の言葉の決まりで止めない)
     for e in V.internal_word_errors(obs_body, rules) + V.process_excuse_errors(final_body, rules) + V.source_rule_errors(final_body, rules) + \
             V.quote_errors(final_body, rules):
         if e["code"] in skip:
             continue
         errs.append({"code": e["code"], "line": 0, "sentence": "", "detail": e.get("detail", ""), "fix": "その文を書かない(質問・作業の事情・使わない情報源・長い引用)"})
-    for ln, line in enumerate(final_body.splitlines(), 1):          # 段階76 第5部 4: 読む人への問いかけだけを止める(案内の文は止めない)
+    for ln, line in enumerate(named.splitlines(), 1):               # 段階76 第5部 4: 読む人への問いかけだけを止める(案内の文は止めない)
         for sent in re.findall(r"[^。！？!?]+[。！？!?]?", line):
             if re.search(c["question_re"], sent.strip()):
                 errs.append({"code": "question_in_answer", "line": ln, "sentence": sent.strip()[:80], "detail": "読む人への問いかけ",
@@ -737,7 +748,8 @@ def check(draft, brief, c=None, env=None):
     """下書き + 資料 → {ok, errors, final, checked, marked, cited, warnings}。決定的(記録を書かない)。"""
     c = c or cfg()
     parsed = parse_draft(draft, c)
-    sents = sentences(parsed["body"], c)
+    titles = event_titles(brief)
+    sents = sentences(parsed["body"], c, titles)
     rec_places = record_place_names(parsed, brief)
     allowed = allowed_dates(brief)
     errs = []
@@ -751,9 +763,9 @@ def check(draft, brief, c=None, env=None):
         else:
             errs += check_unmarked(s, rec_places, c, allowed)
     errs += check_places(parsed, sents, brief, c, env)
-    body = fix_bold(strip_markers(parsed["body"], c))      # 段階78 第1部 8: 太字の記号が文字のまま見えないように
+    body = fix_bold(strip_markers(parsed["body"], c, titles))      # 段階78 第1部 8: 太字の記号が文字のまま見えないように
     from . import current_status as CS
-    errs += common_errors(body, brief.get("question") or "", CS.verify_cfg(c, brief))   # 指示書 current-status 第 3 部: 利用者の記録の決まった言い方を内部の言葉にしない
+    errs += common_errors(body, brief.get("question") or "", CS.verify_cfg(c, brief), titles)   # 指示書 current-status 第 3 部: 利用者の記録の決まった言い方を内部の言葉にしない
     errs += distance_errors(sents, brief, c)               # 段階78 第1部 3
     errs += edge_note_errors(body, c)                      # 段階78 第1部 1・第3部 3
     errs += narrative_errors(sents, brief, c)              # 段階78 第3部 3
@@ -1300,7 +1312,7 @@ def trim_draft(draft, errors, brief, c=None):
     by = {r["id"]: r for r in (brief.get("facts") or []) + (brief.get("seasonal_obs") or [])}
     line_re = re.compile(P["line_re"])
     sents = {}
-    for s in sentences(body, c):
+    for s in sentences(body, c, event_titles(brief)):
         sents.setdefault(s["line"], []).append(s)
     caution_at, caution = set(), False
     for ln, line in enumerate(body, 1):

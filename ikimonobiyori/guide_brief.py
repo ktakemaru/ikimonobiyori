@@ -2247,6 +2247,23 @@ def _add_closed_rules(F, cands, cond, now, c):
             if hit["fact"] is None:
                 cl = PT.closed_rule(r, P)
                 F.add("safety", f"{r['name']}: 休園日は{cl['text']}", place=r["name"], source=cl["publisher"], url=cl.get("url"), source_class="official")
+        elif r.get("name") not in seen:
+            _add_dated_hours(F, r, day, last)
+
+
+def _add_dated_hours(F, r, day, last):
+    """2026-12-26(指示書 newyear 第1部): 年つきの期間の決まり(園の施設だけの休み・開館時間の短縮)に対象の日が入る候補に、その事実を足す。
+    計画の行から来た候補には _candidate_facts がもう書いているので、手元の現況から足した候補(北本自然観察公園など)で抜けないように。場所は消さない。"""
+    from . import closures as C
+    from . import page_tiers as PT
+    s = PT._spots().get(str(r.get("place_id") or "").split(":", 1)[-1]) or {}
+    for k in ("hours", "closed"):
+        v = s.get(k) if isinstance(s.get(k), dict) else {}
+        dated = [x for x in C.parse(v.get("text") or "")["rules"] if x["kind"] == "range" and x.get("year")]
+        if not dated or not any(C._in_range(day + timedelta(days=i), x) for x in dated for i in range((last - day).days + 1)) \
+                or any(v["text"] in (f.get("content") or "") for f in PT.place_facts(r.get("name"), F.rows)):
+            continue
+        F.add("facility", f"{r['name']}: {v['text']}", place=r["name"], source=v.get("publisher") or s.get("name"), url=v.get("url"), source_class="official")
 
 
 def _drop_older_current(rows, cs_block, keep_ids=()):
@@ -3342,7 +3359,8 @@ def _loc(r):
 
 def _cand_md(r):
     """候補の 1 行(資料の Markdown の「候補と順位」と「聞かれた山の名所」で同じ文)。"""
-    why = "、".join(x for x in [r.get("outlook"), r.get("phrase"), *(r.get("reasons") or [])] if x)
+    from . import page_tiers as PT
+    why = "、".join(x for x in [PT.outlook_text(r), r.get("phrase"), *(r.get("reasons") or [])] if x)
     if r.get("rank") is None and r.get("basis") == "current":   # 第8部の続き: 手元の今年の現況から足した候補(開いた質問)を「例年の目安」と書かない
         st = "・".join(x for x in (r.get("current_state"), _md(r["current_date"]) + "時点" if r.get("current_date") else "") if x)
         return (f"- [{r.get('subject') or ''}・今年の現況あり・{r.get('group') or ''}] {r['name']}({_loc(r)} {_dist(r)})"
