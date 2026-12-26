@@ -5,7 +5,7 @@ from datetime import date, datetime
 from unittest import mock
 
 import helpers as H  # noqa: F401  (通信禁止)
-from ikimonobiyori import guide_brief as GB, guide_verify as GV, page_tiers as PT, year_end_open as YE
+from ikimonobiyori import chance as CH, current_status as CS, guide_brief as GB, guide_verify as GV, page_tiers as PT, year_end_open as YE
 
 NOW = datetime.fromisoformat("2026-12-26T12:00:00+09:00")
 DAYS = [date(2027, 1, 2), date(2027, 1, 3)]
@@ -157,6 +157,94 @@ class Facts(unittest.TestCase):
             ck = YE.Checker(DAYS)
         for r in ck.rules:
             self.assertTrue(r.get("text") and r.get("url") and r.get("checked_on"), r.get("name"))
+
+
+def rec(name, state, day="2026-12-25", part=None):
+    return {"_name": name, "_pref": "試験県", "_city": "甲市", "_sd": day, "subject": "flowers", "kind": "ツバキ", "state": state, "state_norm": "見頃", "part": part,
+            "publisher": "試験公園", "url": "https://park.example.org/" + str(abs(hash((name, part))) % 1000), "source_class": "official", "read_at": day + "T10:00:00+09:00", "state_date": day}
+
+
+class Wiring(unittest.TestCase):
+    """資料・現象・照合のつなぎ目(前は、候補に無い場所に休みの照らしが働いていなかった)。"""
+    COND = {"subjects": ["autumn_leaves", "flowers", "birds"], "route": "plan", "periods": [["2027-01-02", "2027-01-03"]], "origin": "東京"}
+
+    def rules(self, *rules):
+        for a, v in (("_data_rules", list(rules)), ("_record_rules", [])):
+            p = mock.patch.object(YE.Checker, a, return_value=v)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def open_facts(self, cond=None):
+        rows = [rec("甲公園", "ツバキが開花中", part="ハーブ園"), rec("甲公園", "ツバキが見頃", part="つばき園"), rec("乙公園", "ツバキが見頃", "2026-12-24")]
+        c = copy.deepcopy(GB.cfg())
+        c["current_status"]["open"]["max_known"]["value"] = 2                                  # 枠は 2 件: 休みの場所の 2 件が先にある
+        F, cands = GB._Facts(c, set()), []
+        with mock.patch.object(CS, "open_records", side_effect=lambda *a, older=False, **k: [] if older else [dict(r) for r in rows]):
+            ob = CS.add_open_facts(F, "来週末のおすすめは?", cond or self.COND, cands, NOW, None, c)
+        return F, cands, [k["name"] for k in ob["known"]]
+
+    def test_part_records_of_a_closed_place_are_dropped_before_the_cap(self):
+        self.rules(rule("甲公園", "2026年12月29日～2027年1月3日"))
+        F, cands, known = self.open_facts()
+        self.assertEqual(known, ["乙公園"])
+        self.assertFalse([f for f in F.rows if f["place"] == "甲公園"])
+        d = {**doc("2027-01-02", "2027-01-03"), "candidates": cands, "facts": F.rows}
+        YE.add_block(d, F, F.year_end)
+        self.assertIn(("甲公園", "closed"), [(x["name"], x["status"]) for x in d["year_end"]["places"]])
+        self.assertTrue([f for f in F.rows if f["place"] == "甲公園" and f["kind"] == "safety"])     # 「注意」に印つきで書ける
+
+    def test_other_days_do_not_change(self):
+        self.rules(rule("甲公園", "2026年12月29日～2027年1月3日"))
+        F, _c, known = self.open_facts({**self.COND, "periods": [["2027-01-09", "2027-01-10"]]})
+        self.assertIsNone(F.year_end)
+        self.assertEqual(known, ["甲公園", "甲公園"])
+
+    def test_closed_place_is_not_offered_for_the_ice_flower(self):
+        def names(*rules):
+            self.rules(*rules)
+            c, cands = GB.cfg(), []
+            with mock.patch.object(CS, "open_records", return_value=[]):
+                blk = CH.add(GB._Facts(c, set()), "来週末のおすすめは?", self.COND, cands, NOW, None, c)
+            return blk[0]["places"], [r["name"] for r in cands]
+        self.assertIn("高尾山", names()[0])
+        got, cands = names({**rule("高尾山", "2026年12月29日～2027年1月3日"), "prefecture": "東京都"})
+        self.assertNotIn("高尾山", got)
+        self.assertIn("高尾山", cands)                                                          # 候補には残り、段の側で「注意」に書く
+
+    def test_two_notices_of_the_same_day_are_both_recorded(self):
+        from ikimonobiyori import observations as O
+        base = {"name": "甲公園", "prefecture": "試験県", "state": "", "state_date": "2026-12-25"}
+        a = {**base, "notice": "園路の一部が通行止め"}
+        b = {**base, "notice": "年末年始の休園: 2026年12月29日～2027年1月3日", "url": "https://example.org/b"}
+        self.assertNotEqual(O.dup_key_text(a), O.dup_key_text(b))
+        self.assertEqual(O.dup_key_text(b), O.dup_key_text(dict(b)))
+        self.assertEqual(O.dup_key_text(a), O.dup_key_text(base))                               # ほかの記録の鍵は今までどおり
+
+
+class Check(unittest.TestCase):
+    """照合の入口(GV.check)から見る。資料は test_open_question の合成の資料。"""
+
+    def setUp(self):
+        import test_open_question as OQ
+        self.case = OQ.OpenQuestion
+        self.case.setUpClass()
+        self.addCleanup(self.case.tearDownClass)
+        self.name = "試験のさざんか園(作り物)"
+        f = next(f for f in self.case.doc["facts"] if f["place"] == self.name and f["kind"] == "current")
+        self.text = f"サザンカの話です。\n\n## 花\n\n- **{self.name}** — 11月26日時点でサザンカが見ごろです。[{f['id']}]\n"
+
+    def run_check(self, *places):
+        d = {**self.case.doc, **({"year_end": {"days": ["2027-01-02", "2027-01-03"], "places": list(places)}} if places else {})}
+        return self.case("test_records_written").check(self.text, d)
+
+    def test_check_blocks_closed_and_adds_the_note(self):
+        r = self.run_check(place(self.name, "closed", "2026年12月29日～2027年1月3日"))
+        self.assertIn("year_end_closed", [e["code"] for e in r["errors"]])
+        r = self.run_check(place(self.name, "unconfirmed"))
+        self.assertNotIn("year_end_closed", [e["code"] for e in r["errors"]])
+        for k in ("final", "final_chat"):
+            self.assertEqual(r[k].count("年末年始の開園は未確認です。"), 1)
+        self.assertNotIn("年末年始", self.run_check()["final"])
 
 
 class RadarText(unittest.TestCase):
