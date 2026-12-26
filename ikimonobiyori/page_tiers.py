@@ -376,12 +376,22 @@ def assign(doc, c=None):
 
 
 def plain_reasons(cands, c=None):
-    """(6) 今年の裏づけがある段なのに「選ばなかった: 今年の情報がない」と書いてある候補の、文だけを直す(点数・順位は変えない)。"""
+    """(6) 今年の裏づけがある段なのに「選ばなかった: 今年の情報がない」「現況なし」「過ぎている見込み」と書いてある候補の、文だけを直す(点数・順位・段は変えない)。
+    2026-12-26(指示書 newyear 第3部): 「現況なし」「過ぎている見込み」も。状態の語(見頃など)が読めている候補には、見頃かどうか書かれていない、とは書かない。"""
     from . import answer_plan as AP
-    old = AP.load_policy()["reasons"]["no_this_year"]
+    R, P = AP.load_policy()["reasons"], policy(c)
     for r in cands:
-        if r.get("page_tier") == "this_year" and r.get("not_chosen_reason") == old:
-            r["not_chosen_reason"] = policy(c)["reason_this_year"]
+        why = r.get("not_chosen_reason")
+        if r.get("page_tier") != "this_year" or why not in (R["no_this_year"], R["no_current"], R["past_expected"]):
+            continue
+        known = r.get("current_state") and r["current_state"] not in P["unknown_states"]
+        r["not_chosen_reason"] = P["reason_other_season"] if why == R["past_expected"] else P["reason_this_year_known"] if known else P["reason_this_year"]
+
+
+def outlook_text(r, c=None):
+    """候補の行に書く見込みの文。今年の裏づけがある段なのに「見頃を過ぎている見込み」のときは、別の花の時期のことだと分かる文にする(資料の値 outlook は変えない)。"""
+    P = policy(c)
+    return P["outlook_other_season"] if r.get("page_tier") == "this_year" and r.get("outlook") in P["past_outlooks"] else r.get("outlook")
 
 
 def md_lines(doc):

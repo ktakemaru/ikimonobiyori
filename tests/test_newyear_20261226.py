@@ -200,5 +200,27 @@ class RadarMarks(unittest.TestCase):
         self.assertIn("ほかに: 試験の丘", page)
 
 
+class CandidateLines(unittest.TestCase):
+    """第3部: 段が「今年の裏づけあり」の候補の行に、食い違う文を残さない(点数・順位・段は変えない)。"""
+
+    def test_reasons_match_the_tier(self):
+        from ikimonobiyori import answer_plan
+        R, P = answer_plan.load_policy()["reasons"], PT.policy()
+        row = lambda tier, why, state=None, outlook="見込みは不明": {"name": "試験園", "subject": "flowers", "rank": 5, "score": 20.5, "chosen": False, "basis": "current", "page_tier": tier,
+                                                          "current_state": state, "not_chosen_reason": why, "outlook": outlook, "reasons": []}
+        rows = [row("this_year", R["past_expected"], "見頃", "見頃を過ぎている見込み"), row("this_year", R["no_current"], "見頃"), row("this_year", R["no_current"], "状態不明"),
+                row("hidden", R["past_expected"], "見頃過ぎ", "見頃を過ぎている見込み"), row("typical", R["no_current"]), row("this_year", R["same_area"], "見頃")]
+        before = [{k: v for k, v in r.items() if k != "not_chosen_reason"} for r in rows]
+        PT.plain_reasons(rows)
+        self.assertEqual([r["not_chosen_reason"] for r in rows],
+                         [P["reason_other_season"], P["reason_this_year_known"], P["reason_this_year"], R["past_expected"], R["no_current"], R["same_area"]])
+        self.assertEqual([{k: v for k, v in r.items() if k != "not_chosen_reason"} for r in rows], before)
+        md = GB._cand_md(rows[0])
+        self.assertNotIn("過ぎている見込み", md)
+        self.assertIn(P["outlook_other_season"], md)
+        self.assertIn("見頃を過ぎている見込み", GB._cand_md(rows[3]))
+        self.assertNotIn("現況なし", GB._cand_md(rows[1]))
+
+
 if __name__ == "__main__":
     unittest.main()
