@@ -4,7 +4,7 @@ import re
 import unittest
 from datetime import date
 import helpers as H  # noqa: F401  (通信禁止)
-from ikimonobiyori import closures as C, event_picks as EP, page_tiers as PT, radar as RD
+from ikimonobiyori import closures as C, event_picks as EP, guide_brief as GB, observations as O, page_tiers as PT, radar as RD
 
 
 def D(*a):
@@ -146,6 +146,95 @@ class RadarLayout(unittest.TestCase):
         self.assertEqual(len(EP.marks(b)), 2)
         b = {"event_picks": [pick("観察会", "甲の館"), pick("観察会", "乙の森")]}
         self.assertEqual([m["state"][:3] for m in EP.marks(b, "- 乙の森「観察会」: 12月26日")], ["乙の森"])
+
+
+def cur(state, day, place="試験公園", subject="flowers", norm=None, i="F1", **k):
+    return {"id": i, "kind": "current", "place": place, "subject": subject, "observed": day, "source": "試験公園", "source_class": "official",
+            "content": f"{place}: {state or '状態不明'}({day[5:7]}/{day[8:]}時点、試験公園)", "fields": {"state": state or "状態不明", "state_norm": norm or "状態不明"}, **k}
+
+
+class PastPeak(unittest.TestCase):
+    """第3部 1(4): 「見頃は過ぎ」を見頃と読まない。見頃と書いた文は今までどおり見頃。"""
+
+    def test_past(self):
+        for sub in ("autumn_leaves", "flowers"):
+            for t in ("見頃は過ぎました", "見頃を過ぎています", "見ごろはもう過ぎました", "見頃のピークをほぼ過ぎていますが、まだ見ごたえのある木も所々に残っています"):
+                self.assertEqual(O.normalize(sub, t), "見頃過ぎ", (sub, t))
+
+    def test_both_is_not_called_peak(self):
+        for t in ("見頃を過ぎた木もあるが、まだ楽しめる", "山頂の見頃は過ぎ、山麓は見頃です"):
+            self.assertEqual(O.normalize("autumn_leaves", t), "状態不明", t)
+
+    def test_peak_stays_peak(self):
+        for t in ("見頃です", "見頃を迎えています", "見頃はまだ過ぎていません", "境内のもみじが見頃。見頃を過ぎる前にどうぞ"):
+            self.assertEqual(O.normalize("autumn_leaves", t), "見頃", t)
+
+
+class NoticeOnly(unittest.TestCase):
+    """第3部 6(9): 休園のお知らせだけの記録を、今の様子に数えない。休園の判断には使う。"""
+
+    def test_status_and_candidate_keep_the_real_record(self):
+        seen, notice = cur("34種", "2026-12-25", subject="birds"), cur(None, "2026-12-26", subject="birds", i="F2")
+        self.assertEqual(PT._status_from([notice, seen])["state"], "34種")
+        self.assertIsNone(PT._status_from([notice]))
+        rows = [{"state": "34種", "state_norm": "状態不明", "state_date": "2026-12-25", "read_at": "2026-12-26T08:00:00+09:00", "source_class": "official"},
+                {"state": None, "state_norm": "状態不明", "state_date": "2026-12-26", "read_at": "2026-12-26T09:00:00+09:00", "source_class": "official"}]
+        self.assertEqual(O.best_record(rows)["state"], "34種")
+        self.assertIsNone(O.best_record(rows[1:])["state"])
+
+    def test_a_notice_alone_is_not_evidence_of_this_year(self):
+        r = {"name": "試験公園", "subject": "birds", "basis": "current", "current_state": "状態不明", "current_date": "2026-12-26", "outlook": "見頃中の見込み"}
+        self.assertEqual(PT.tier_of(r, [cur(None, "2026-12-26", subject="birds")], D(2026, 12, 26), PT.policy())[0], "typical")
+        self.assertEqual(PT.tier_of(r, [cur("34種", "2026-12-25", subject="birds")], D(2026, 12, 26), PT.policy())[0], "this_year")
+
+    def test_the_notice_still_closes_the_place(self):
+        f = {"id": "F3", "kind": "safety", "place": "試験公園", "content": "試験公園: 年末年始は休園(2026年12月28日〜2027年1月4日)", "observed": None}
+        r = {"name": "試験公園", "subject": "birds", "basis": "current", "current_state": "状態不明", "current_date": "2026-12-26"}
+        self.assertEqual(PT.tier_of(r, [cur(None, "2026-12-26", subject="birds"), f], D(2027, 1, 2), PT.policy(), last=D(2027, 1, 3))[:2], ("hidden", "closed"))
+
+
+class OtherFlower(unittest.TestCase):
+    """第3部 4(7): 別の花の例年の時期で、今咲いている花の記録を隠さない。"""
+
+    def tier(self, state, norm="見頃", typ="例年 秋バラは10月中旬～11月上旬", day="2026-12-19"):
+        t = {"id": "F8", "kind": "typical", "place": "試験公園", "content": "試験公園: " + typ, "observed": None}
+        r = {"name": "試験公園", "subject": "flowers", "basis": "current", "current_state": norm, "current_date": day, "outlook": "見頃を過ぎている見込み"}
+        return PT.tier_of(r, [cur(state, day, norm=norm), t], D(2026, 12, 26), PT.policy())[0]
+
+    def setUp(self):
+        self._old, PT._FLOWERS = PT._FLOWERS, frozenset({"バラ", "チューリップ"})
+
+    def tearDown(self):
+        PT._FLOWERS = self._old
+
+    def test_by_the_flower_in_the_record(self):
+        self.assertEqual(self.tier("【アイスチューリップ】が見ごろ"), "this_year")
+        self.assertEqual(self.tier("バラが見ごろ"), "hidden")                          # 例年の時期の花そのもの: 今までどおり
+        self.assertEqual(self.tier("見ごろです"), "hidden")                            # どの花か分からない
+        self.assertEqual(self.tier("チューリップは終了", "見頃過ぎ"), "hidden")
+        self.assertEqual(self.tier("チューリップが見ごろ", day="2026-12-01"), "hidden")    # 古い
+        self.assertEqual(self.tier("チューリップが見ごろ", typ="例年 10月中旬～11月上旬"), "hidden")     # 例年の事実が花の名前を書いていない
+
+
+class Wording(unittest.TestCase):
+    def test_reason_matches_the_tier(self):
+        rows = [{"page_tier": "this_year", "not_chosen_reason": "今年の情報がない", "score": 33.9}, {"page_tier": "typical", "not_chosen_reason": "今年の情報がない", "score": 1}]
+        PT.plain_reasons(rows)
+        self.assertEqual([r["not_chosen_reason"] for r in rows], [PT.policy()["reason_this_year"], "今年の情報がない"])
+        self.assertEqual([r["score"] for r in rows], [33.9, 1])
+
+    def test_typical_line_in_plain_words(self):
+        f = PT.plain_typical_line
+        self.assertEqual(f("例年の見頃: 国民公園協会: 12月の欄に紅葉(カエデ、ハナノキなど)(今年の情報は確認できていません)"),
+                         "例年は12月にカエデやハナノキなどの紅葉が案内されています(今年の情報は確認できていません)")
+        self.assertEqual(f("例年の見頃: 国民公園協会: 12月の欄に紅葉(カエデ、ハナノキなど)"), "例年は12月にカエデやハナノキなどの紅葉が案内されています")
+        for t in ("例年の見頃: 11月下旬～12月下旬", None, "例年の時期は分かりません"):
+            self.assertEqual(f(t), t)
+
+    def test_takao_point(self):
+        r = {"name": "高尾山", "prefecture": "東京都", "city": "八王子市", "subject": "flowers"}
+        GB.add_missing_place_fields([r], GB.cfg())
+        self.assertEqual((r["lat"], r["lon"], r["coord_source"]), (35.6253, 139.2436, "place_table"))
 
 
 if __name__ == "__main__":
