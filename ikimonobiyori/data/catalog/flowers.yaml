@@ -2357,6 +2357,7 @@ entries:
       terrain: [coast]
       flower_kinds: [水仙]
       source: Claude Code が付けた(段階68 第2部。出典の公式ページの本文を 2026-11-09 に読んだ。座標は住所検索(2026-12-17))
+    status_sources: [shimoda-city-suisen]
     sources:
       - {url: "https://www.city.shimoda.shizuoka.jp/category/100500hanameguri/110732.html", title: "下田市 水仙(2023年3月5日更新。須崎半島爪木崎に300万本の野水仙)", checked_on: '2026-11-09'}
     note: "水仙まつりは毎年12月20日〜1月31日(行事の期間。例年の見ごろとは別)。2026〜27年の開催の告知は確認できず(下田市観光協会のフォトコンテストの応募期間 2026/12/20〜2027/1/31 は行事の期間ではない)"
