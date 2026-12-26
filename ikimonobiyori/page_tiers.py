@@ -348,9 +348,12 @@ def _order(r):
 
 def _far_last(names, rows):
     """「ほかに」の並び: 距離の分からない場所(地図にも出せない)をうしろに回す。それぞれの中の順(新しい記録が先)は変えない。"""
+    from .guide_brief import cfg
+    none = cfg()["distance"]["estimated_label"]                    # 「距離は未計算」
+
     def unknown(n):
         r = rows.get(n) or {}
-        return r.get("distance_km") is None and not r.get("distance_text")
+        return r.get("distance_km") is None and (r.get("distance_text") or none) == none
     return sorted(names, key=unknown)
 
 

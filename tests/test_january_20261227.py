@@ -162,7 +162,8 @@ class SmallLooks(unittest.TestCase):
         self.assertIn(">定例自然かんさつ会</text>", self._radar("定例自然かんさつ会"))
 
     def test_unknown_distance_goes_last_and_keeps_the_order(self):
-        rows = {"遠い湖": {}, "近い郷": {"distance_km": 40}, "別の湖": {}, "公園": {"distance_text": "直線で約9km"}}
+        rows = {"遠い湖": {"distance_km": None, "distance_text": "距離は未計算"}, "近い郷": {"distance_km": 40, "distance_text": "直線で約40km"}, "別の湖": {},
+                "公園": {"distance_km": None, "distance_text": "東京湾の向こう側(距離の数字は書かない)"}}
         self.assertEqual(PT._far_last(["遠い湖", "近い郷", "別の湖", "公園"], rows), ["近い郷", "公園", "遠い湖", "別の湖"])
 
     def test_species_of_the_mark_include_the_ones_pictured_elsewhere(self):
