@@ -1778,8 +1778,8 @@ entries:
       source: Claude Code が付けた(段階65 第2部。松田町の「ロウバイ園について」(2021-11-22 更新)の本文。所在地は地名「寄」だけで番地は未確認。座標は未確認)
     sources:
       - {url: "https://town.matsuda.kanagawa.jp/soshiki/9/roubaimatsuri.html", title: "松田町 ロウバイ園について(2021年11月22日更新。ソシンロウバイ約20,000本以上)", checked_on: '2026-11-09'}
-      - {url: "https://town.matsuda.kanagawa.jp/site/roubai10/", title: "松田町 第14回寄ロウバイまつり(2026年。令和8年1月17日(土曜日)から2月15日(日曜日)。終了)", checked_on: '2026-11-09'}
-    note: "本文に「1月から2月にかけて」葉の出る前の枝に花。ソシンロウバイ約20,000本以上・敷地13,000平方メートル以上。2026年のまつり(1/17〜2/15)は行事の期間で例年の時期には使わない。2027年の日程は未確認。権利メモ: 本人の判断（2026-11-09）: 事実のみ・自分の言葉・出典明記で使用を継続(出典のサイトに無断転載などの禁止の記載あり)"
+      - {url: "https://town.matsuda.kanagawa.jp/site/roubai10/", title: "松田町 第15回寄ロウバイまつりについて(令和9年1月16日(土曜日)から2月14日(日曜日)。2026年12月21日更新)", checked_on: '2026-12-27'}
+    note: "本文に「1月から2月にかけて」葉の出る前の枝に花。ソシンロウバイ約20,000本以上・敷地13,000平方メートル以上。まつり(2026年は1/17〜2/15、2027年は1/16〜2/14)は行事の期間で例年の時期には使わない。入園料は、1〜2月ならまつりの期間の外でもかかることがある(2026-12-27 に読んだ)。権利メモ: 本人の判断（2026-11-09）: 事実のみ・自分の言葉・出典明記で使用を継続(出典のサイトに無断転載などの禁止の記載あり)"
     flower_windows:
       - kind: ロウバイ
         start: '01-01'
@@ -1790,6 +1790,18 @@ entries:
         unapproved_host: true
         source_year: null
         note: "松田町のページの本文「1月から2月にかけて」(2026-11-09 に読んだ)"
+    events:   # 2026-12-27(本人の指示書 auto-20261227 1-1): 2027年のまつり。主催は松田町
+      - kind: ロウバイ
+        name: 第15回寄ロウバイまつり
+        start: '2027-01-16'
+        end: '2027-02-14'
+        year: 2027
+        source_url: https://town.matsuda.kanagawa.jp/site/roubai10/
+        checked_on: '2026-12-27'
+        verified: false
+        source_host: town.matsuda.kanagawa.jp
+        source_class: secondary
+        note: "松田町のページ(2026年12月21日更新)の「令和9年1月16日(土曜日)から2月14日(日曜日)」「開園時間 午前9時から午後4時」「大人(16歳以上)1回500円」。主催は松田町。曜日は2027年の暦と合う。特設ページ(https://yadoriki-roubaien.jp/)は「期間中無休」「降雪等により休園となる場合があります」。通信先が公式の一覧にないので verified: false"
   - id: hana-0049
     name: 熱海梅園
     subjects: [flowers]
@@ -3716,7 +3728,14 @@ entries:
     subjects: [flowers]
     timing_type: managed
     kind: area
-    location_precision: area_10km
+    # 住所検索の結果: 静岡県伊豆市土肥２６５７番地 34.910706, 138.79039(2026-12-27)
+    point:
+      lat: 34.91
+      lon: 138.79
+      elevation_m: null
+      source: "所在地: 伊豆市観光協会土肥支部 https://toi-annai.com/attraction/attraction_sights/matsubarakouen/ の「松原公園 静岡県伊豆市土肥2657-6」、座標: 国土地理院 住所検索(2026-12-27)。土肥桜まつりの会場。桜は町内のほかの場所にもある"
+      checked_on: '2026-12-27'
+    location_precision: area_1km
     status: approved
     approved_by: user      # 本人の返事(2026-12-27 のチャット): 名所の一覧に載せてよい。座標と例年の時期は空のままでよい
     approved_at: '2026-12-27'
@@ -3729,4 +3748,4 @@ entries:
       source: Claude Code が付けた(本人の承認した情報源を結ぶため。伊豆市観光協会土肥支部の開花の記事の本文)
     sources:
       - {url: "https://toi-annai.com/", title: "伊豆市観光協会土肥支部(お知らせ 2026年12月23日「早咲きで知られる土肥桜が開花しました!」)", checked_on: '2026-12-26'}
-    note: "座標は確かめていないので入れない(地図に出さない)。例年の時期(flower_windows)も入れない: 記事は「例年１月中旬には見ごろ」だけで終わりの時期が無い。土肥桜まつり(2027年1月16日〜2月7日)は行事の期間で、見頃ではない"
+    note: "座標は松原公園の位置(2026-12-27 に足した)。例年の時期(flower_windows)も入れない: 記事は「例年１月中旬には見ごろ」だけで終わりの時期が無い。土肥桜まつり(2027年1月16日〜2月7日)は行事の期間で、見頃ではない"

@@ -1028,6 +1028,30 @@ class _Facts:
         return row
 
 
+def _event_key(ev):
+    """同じ行事かを見る鍵: 「第N回」と、終わりの括弧の年を外した名前 + 期間。"""
+    name = unicodedata.normalize("NFKC", str(ev.get("name") or ""))
+    name = re.sub(r"\((?:20\d\d)[^()]*\)$", "", re.sub(r"第\s*\d+\s*回", "", name).strip())
+    return re.sub(r"\s+", "", name), str(ev.get("start") or ""), str(ev.get("end") or "")
+
+
+def _one_per_event(events):
+    """2026-12-27(1-4-4): 名所のカタログと記録から来た、同じ行事の似た名前の行(「第83回熱海梅園梅まつり」と「…(2027)」)を 1 行にまとめる。
+    期間がちょうど同じものだけ。残すのは出典の名前のある方、次に「第N回」のある方、次に先の方。データは変えない。"""
+    out, at = [], {}
+    for ev in events:
+        k = _event_key(ev) if isinstance(ev, dict) and ev.get("name") and ev.get("start") and ev.get("end") else None
+        if k is None or not k[0] or k not in at:
+            if k and k[0]:
+                at[k] = len(out)
+            out.append(ev)
+            continue
+        old = out[at[k]]
+        if (bool(ev.get("publisher")), "第" in ev["name"]) > (bool(old.get("publisher")), "第" in old["name"]):
+            out[at[k]] = ev
+    return out
+
+
 def _candidate_facts(F, c_row, pick=None, subject=None):
     """subject: 候補の対象。今年の現況の事実に書く(ページの段が、同じ場所の別の対象の記録と混ぜないため。2026-12-26)。"""
     name = c_row.get("name")
@@ -1055,7 +1079,7 @@ def _candidate_facts(F, c_row, pick=None, subject=None):
             body = "。".join(x for x in (fe.get("period_line"), fe.get("lightup_line")) if x)
             F.add("event", f"{name}: {fe['name']}" + (f"({body})" if body else ""), place=name, source=fe.get("publisher"),
                   url=fe.get("url"), source_class=fe.get("source_class"))
-    for ev in c_row.get("events") or []:
+    for ev in _one_per_event(c_row.get("events") or []):
         if isinstance(ev, dict):
             txt = "・".join(str(ev[k]) for k in ("name", "period", "text", "start", "end") if ev.get(k))
             F.add("event", f"{name}: {txt}", place=name, source=ev.get("publisher"), url=ev.get("url"), source_class=ev.get("source_class"))
@@ -1069,7 +1093,7 @@ def _candidate_facts(F, c_row, pick=None, subject=None):
     for k in ("hours", "closed"):
         v = c_row.get(k)
         if isinstance(v, dict) and (v.get("text") or v.get("line")):
-            lead = "休園日は" if k == "closed" and not v.get("facility") and not v.get("line") and "休園" not in v["text"] and "休館" not in v["text"] else ""      # 2026-12-26: 日付だけの事実(「12月26日～31日」)でも、休みの日だと分かるように
+            lead = "休園日は" if k == "closed" and not v.get("facility") and not v.get("line") and "休園" not in v["text"] and "休館" not in v["text"] and "当面の間" not in v["text"] else ""      # 2026-12-26: 日付だけの事実(「12月26日～31日」)でも、休みの日だと分かるように
             F.add("facility", f"{name}: {lead}{v.get('text') or v.get('line')}", place=name, source=v.get("publisher"), url=v.get("url"))
         elif isinstance(v, str) and v:
             F.add("facility", f"{name}: {v}", place=name)
@@ -2234,19 +2258,22 @@ def _flower_place_kinds():
     return out
 
 
-def _add_closed_rules(F, cands, cond, now, c):
+def _add_closed_rules(F, cands, cond, now, c, question=None):
     """2026-12-26: 対象の日が全部、休園日の決まり(page_tiers.closed_rule)で休みの候補に、休園日の事実を足す(答えの「## 注意」に印つきで書けるように)。"""
     from . import page_tiers as PT
     P = PT.policy(c)
     doc = {"dates": _dates_block(cond, now), "now": now.isoformat()}
     day, last, seen = PT.first_day(doc), PT.last_day(doc), set()
+    for x in PT.suspended_named(question, day, P):               # 2026-12-27: 名前を挙げて聞かれた場所が「当面の間休止」なら、候補に無くても休みの事実を書く
+        if not any(x["text"] in (f.get("content") or "") for f in PT.place_facts(x["name"], F.rows)):
+            F.add("safety", f"{x['name']}: {x['text']}", place=x["name"], source=x["publisher"], url=x.get("url"), source_class="official")
     for r in cands:
         hit = None if r.get("name") in seen else PT.closed_days(r, F.rows, day, last, P)
         if hit:
             seen.add(r["name"])
             if hit["fact"] is None:
                 cl = PT.closed_rule(r, P)
-                F.add("safety", f"{r['name']}: 休園日は{cl['text']}", place=r["name"], source=cl["publisher"], url=cl.get("url"), source_class="official")
+                F.add("safety", f"{r['name']}: " + ("" if "当面の間" in cl["text"] else "休園日は") + cl["text"], place=r["name"], source=cl["publisher"], url=cl.get("url"), source_class="official")
         elif r.get("name") not in seen:
             _add_dated_hours(F, r, day, last)
 
@@ -2613,7 +2640,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
     _same_distance(targets, cands)                        # 同じ場所の距離を、候補と「最初に読むページ」でそろえる(2026-12-25)
     lower_past_leaves(cands, cond, now, c)                # 時期を過ぎた紅葉を、外さずに並びのうしろへ(先の期間 2026-12-16 夜、近い期間 2026-12-17 夜)
     _one_distance(F.rows, cands)                          # 同じ場所の距離を、候補の表と事実の行で 1 つにそろえる(2026-12-16)
-    _add_closed_rules(F, cands, cond, now, c)             # 対象の日が休園日の決まりで全部休みの場所の、休園日の事実(2026-12-26)
+    _add_closed_rules(F, cands, cond, now, c, question)             # 対象の日が休園日の決まりで全部休みの場所の、休園日の事実(2026-12-26)
     _drop_no_current_notes(F.rows, c)                     # 「今年の現況」に事実がある場所の行に「今年の現況は分かりません」を残さない
     _mark_stale(F.rows, cond, now, c)
     _drop_older_current(F.rows, cs_block, re.findall(r"F\d{3,}", json.dumps([chances, epicks, solo], ensure_ascii=False, default=str)))   # 新しい公式の記録がある場所の、古い記録を外す(2026-12-26)
@@ -3365,7 +3392,8 @@ def _loc(r):
 def _cand_md(r):
     """候補の 1 行(資料の Markdown の「候補と順位」と「聞かれた山の名所」で同じ文)。"""
     from . import page_tiers as PT
-    why = "、".join(x for x in [PT.outlook_text(r), r.get("phrase"), *(r.get("reasons") or [])] if x)
+    outlook = PT.outlook_text(r)
+    why = "、".join(x for x in [outlook, r.get("phrase") if outlook == r.get("outlook") else None, *(r.get("reasons") or [])] if x)      # 見込みの文を置き換えた行には、元の見込みの言い回しも書かない
     if r.get("rank") is None and r.get("basis") == "current":   # 第8部の続き: 手元の今年の現況から足した候補(開いた質問)を「例年の目安」と書かない
         st = "・".join(x for x in (r.get("current_state"), _md(r["current_date"]) + "時点" if r.get("current_date") else "") if x)
         return (f"- [{r.get('subject') or ''}・今年の現況あり・{r.get('group') or ''}] {r['name']}({_loc(r)} {_dist(r)})"
@@ -3377,7 +3405,7 @@ def _cand_md(r):
                 + (f"・{r['theme']}" if r.get("theme") else "") + (f"・{r['note']}" if r.get("note") else "")
                 + (cfg()["reserve"]["obs_ref"].format(ids="・".join(r["seasonal_obs_ids"])) if r.get("seasonal_obs_ids") else ""))
     return (f"{r['rank']}. [{r.get('subject') or ''}{'・今年の現況あり' if r.get('basis') == 'current' else '・例年の目安'}] {r['name']}({_loc(r)} {_dist(r)}・点 {r.get('score')}・"
-            f"{'選んだ' if r['chosen'] else '選ばなかった: ' + (r.get('not_chosen_reason') or '点数が下')}) {why}"
+            f"{PT.chosen_text(r) if r['chosen'] else '選ばなかった: ' + (r.get('not_chosen_reason') or '点数が下')}) {why}"
             + (cfg()["reserve"]["obs_ref"].format(ids="・".join(r["seasonal_obs_ids"])) if r.get("seasonal_obs_ids") else ""))
 
 

@@ -87,6 +87,62 @@ def year_end(q, now):
     return [d + timedelta(days=i) for i in range((end - d).days + 1)]
 
 
+_DAY = r"(\d{1,2})\s*(?:/|月)\s*(\d{1,2})\s*日?"
+_WD = r"(?:\s*[(（][月火水木金土日](?:[・、]?祝)?[)）])?"
+_MORE_DAY = re.compile(r"\s*(〜|～|~|-|−|–|から|・|、|,|，|と)\s*(?:(\d{1,2})\s*(?:/|月)\s*)?(\d{1,2})(?![\d/月.])\s*(日(?!間))?"
+                       r"(?!\s*(?:日間|か所|カ所|ヶ所|箇所|か月|時|人|件|つ|km|分|泊|歳|名|種|羽|位|選|番|座|階|円|本|匹|頭|代|年|回|組|度|%|パーセント))" + _WD)
+_RANGE_MARKS = ("〜", "～", "~", "-", "−", "–", "から")
+
+
+def explicit_days(q, today):
+    """[仮] 2026-12-27: 質問の文の、2 日以上の日付(「1/16・17の週末」「1/9〜11の連休」「1月16日と17日」)→ 期間の一覧。1 日だけなら None。
+    「1/16の週末」のように土日の日付に「週末」が付いた文は、その週末(その日から)。続いた日は 1 つの期間、離れた日(「1/16・1/23」)は別の期間。
+    「今週末」「来週末」「今日」「明日」のある文は、その語で読む(None)。読めない・長すぎる(plan.yaml の explicit_days.max_days)ものは None(今までの読み方)。"""
+    if any(w in q for w in ("今週末", "来週末", "明後日", "明日", "今日")):
+        return None
+    m = re.search(r"(?<![\d/])" + _DAY + _WD, q)
+    if not m:
+        return None
+
+    def day(mo, d, base):
+        try:
+            x = date(base.year, mo, d)
+            return date(base.year + 1, mo, d) if x < base - timedelta(days=60) else x      # 年のない日付は、近い先の日(下の 1 日だけの読み方と同じ)
+        except ValueError:
+            return None
+    first = day(int(m.group(1)), int(m.group(2)), today)
+    if first is None:
+        return None
+    days, pos = [first], m.end()
+    top = AP.load_policy()["dates_default"]["explicit_days"]["max_days"]["value"]
+    while True:
+        n = _MORE_DAY.match(q, pos)
+        if not n:
+            break
+        last = days[-1]
+        nx = day(int(n.group(2) or last.month), int(n.group(3)), last)
+        if nx is None or nx <= last or (nx - first).days >= 60:
+            break
+        if n.group(1) in _RANGE_MARKS:
+            if (nx - last).days >= top:
+                return None
+            days += [last + timedelta(days=i) for i in range(1, (nx - last).days + 1)]
+        else:
+            days.append(nx)
+        pos = n.end()
+    if len(days) == 1:
+        if "週末" in q and first.weekday() >= 5:
+            return [[first + timedelta(days=i) for i in range(7 - first.weekday())]]
+        return None
+    out = [[days[0]]]
+    for x in days[1:]:
+        if (x - out[-1][-1]).days == 1:
+            out[-1].append(x)
+        else:
+            out.append([x])
+    return out
+
+
 def resolve_dates(question, now):
     """質問の文 → (期間の一覧 [[date, ...], ...], 日付の指定がなかったか)。期間が 2 つの質問(「今週末と来週末」)は 2 つ。"""
     got = resolve_dates_info(question, now)
@@ -112,6 +168,9 @@ def resolve_dates_info(question, now):
     ye = year_end(q, now)                                # 2026-12-16: 「年末年始」は 12/28〜1/4(今週末ではない)
     if ye:
         return out([ye], False)
+    ex = explicit_days(q, today)                         # [仮] 2026-12-27: 日付を挙げた質問は「週末」の語より日付を先に(「1/16・17の週末」が今週末の答えになっていた)
+    if ex:
+        return out(ex, False)
     mw = month_weekend(q, today)                         # 段階85 第3部: 「2月の週末」「2月中旬の週末」は、その月の週末(今週末ではない)
     if mw:
         return out([mw], False)

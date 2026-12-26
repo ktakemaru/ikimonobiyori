@@ -164,6 +164,14 @@ def spread(points, radii):
     return [tuple(p) for p in pos]
 
 
+LABEL_CUT = (10, 8, 6)               # 長い行事の名前が置けないとき、地図の文字だけをこの字数+「…」に切る(押したときの名前は全部出る。2026-12-27)
+
+
+def short_names(name):
+    """地図の文字に使う名前の候補: 全部 → 短く切ったもの。"""
+    return [name] + [name[:n].rstrip() + "…" for n in LABEL_CUT if len(name) > n + 1]
+
+
 def place_labels(marks, origin_xy=None):
     """marks: [{x, y, r, name(名前を書くマークだけ。ほかは None)}] → [(dx, dy, anchor) か None(どこにも置けない)]。
     右 → 左 → 上 → 下の順に、ほかの名前・マーク・出発地・図の端に当たらない所へ置く。種類で絞り込んでも位置は変えないので、絞り込んだあとも重ならない。"""
@@ -225,16 +233,26 @@ def build(places, origin=None, land=None):
     order = sorted(ok, key=lambda p: p.get("tier") == "this_year")      # 大きいマークを上に描く
     radii = [R_BIG if p.get("tier") == "this_year" else R_SMALL for p in order]
     spots = spread([fr.xy(p["lat"], p["lon"]) for p in order], radii)
-    labels = place_labels([{"x": x, "y": y, "r": r, "name": p["name"] if r == R_BIG else None} for p, (x, y), r in zip(order, spots, radii)],
-                          fr.xy(origin["lat"], origin["lon"]) if origin and origin.get("lat") is not None else None)
-    for p, (x, y), r, at in zip(order, spots, radii, labels):
+    rows = [{"x": x, "y": y, "r": r, "name": p["name"] if r == R_BIG else None} for p, (x, y), r in zip(order, spots, radii)]
+    oxy = fr.xy(origin["lat"], origin["lon"]) if origin and origin.get("lat") is not None else None
+    labels = place_labels(rows, oxy)
+    for i, p in enumerate(order):                                        # 名前の置けなかった行事だけ、短く切って置き直す(ほかの場所の名前は動かさない)
+        if labels[i] or not rows[i]["name"] or p["subject"] != "events":
+            continue
+        for s in short_names(p["name"])[1:]:
+            got = place_labels([*({**m, "name": m["name"] if labels[k] or k == i else None} for k, m in enumerate(rows[:i])), {**rows[i], "name": s},
+                                *({**m, "name": m["name"] if labels[k + i + 1] else None} for k, m in enumerate(rows[i + 1:]))], oxy)
+            if got[i] and all(got[k] == labels[k] for k in range(len(rows)) if k != i):
+                rows[i]["name"], labels = s, got
+                break
+    for p, (x, y), r, at, row in zip(order, spots, radii, labels, rows):
         key = p.get("key") or p.get("place_id")                     # 場所 id(無ければ「name:候補の名前」。2026-12-20 第2部。確かめの C が引く)
         pid = f'data-id="{escape(key, quote=True)}" ' if key else ""
         attrs = (f'class="mk" data-k="{escape(p["subject"], quote=True)}" {pid}data-n="{escape(p["name"], quote=True)}" '
                  f'data-s="{escape(p.get("state") or "", quote=True)}" data-p="{escape(p.get("species") or "", quote=True)}" '
                  f'tabindex="0" role="button" aria-label="{escape(p["name"], quote=True)}"')
         label = (f'<text x="{at[0]:g}" y="{at[1]:g}" text-anchor="{at[2]}" font-size="{LABEL_PX}" fill="#2C2C2A" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">'
-                 f'{escape(p["name"])}</text>') if at else ""
+                 f'{escape(row["name"])}</text>') if at else ""
         svg.append(f'<g {attrs} transform="translate({x:.1f},{y:.1f})"><circle r="{HIT_R}" fill="transparent"/>{_mark(p["subject"], r)}{label}</g>')
     svg.append("</svg>")
     kinds = {p["subject"] for p in ok}                                   # 2026-12-26: マークの無い種類のボタンは hidden(画面にも読み上げにも出ない)。種類が 1 つなら列ごと出さない
@@ -320,6 +338,8 @@ def check(page_html, sources):
         for n in names:
             if n:
                 rest = rest.replace(n, "")
+        if text.endswith("…") and any(text in short_names(n) for n in names if n):
+            continue                                                     # 短く切った行事の名前(2026-12-27)
         if not NUM_RE.search(rest):
             continue                                                     # 数字は名前の中だけ
         if rest in skel:

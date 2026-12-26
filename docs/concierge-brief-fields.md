@@ -319,7 +319,7 @@
 |---|---|
 | `page_tier` | `this_year`(上の段「今年の裏づけがある場所」)・`typical`(下の段「例年の見頃にあたる場所」)・`hidden`(どちらにも出さない) |
 | `page_tier_why` | `hidden` の理由: `closed`(対象の最初の日より前に拝観・営業などが終わる)・`past`(見頃を過ぎた見込み・状態)・`stale`(今年の現況が `stale_days` 日以上前で、例年の時期の外)・`unknown`(見込みが分からない)。ほかの段は null |
-| `closed` | `closed` のときだけ `{until: YYYY-MM-DD, text: 原文の一部(例「年内の拝観は12月19日(土)まで」), fact: 事実の id}` |
+| `closed` | `closed` のときだけ `{until: YYYY-MM-DD(「当面の間休止」は `null`。2026-12-27), text: 原文の一部(例「年内の拝観は12月19日(土)まで」), fact: 事実の id}` |
 
 座標(`lat`・`lon`・`coord_source`・`coord_precision`)・今年の現況(`current_state`・`current_date`)は今までの項目のまま(2.2)。野鳥の場所の座標は今までどおり小数 1 桁。
 

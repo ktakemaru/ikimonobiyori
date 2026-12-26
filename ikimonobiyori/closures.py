@@ -5,6 +5,7 @@
   - 「毎週月曜」「月曜日」(毎週 X曜)
   - 「(祝日の場合は翌日)」「(祝日の場合は翌平日)」: 規則の日が祝日なら、その日は開いていて、翌日(祝日・休日でない最初の日)が休み
   - 「(祝日の場合は開園)」: 規則の日が祝日なら開いている(振替なし)
+  - 「当面の間休止」「当面の間、閉苑」: 終わりの日の無い休み。再開が分かるまで、どの日も休み(2026-12-27)
   - 「12月29日～1月3日」「12/29〜1/3」「12月28日から1月4日」「12月26日～31日」(年をまたいでよい)。「2026年12月28日～2027年1月4日」のように年があれば、その年だけ
 読めない規則(「年末年始」「臨時休園あり」など)は、照らせないものとして原文を添える(推測しない)。
 祝日は内閣府の「国民の祝日」の規則(固定日・ハッピーマンデー・春分/秋分の近似式・振替休日・国民の休日)で計算する。"""
@@ -95,6 +96,8 @@ def parse(text):
                       "year": int(mm.group(1)) if mm.group(1) else None})      # 2026-12-26: 「から」・終わりの月の省略(「12月26日～31日」)・年つき(その年だけ)
     for mm in re.finditer(r"(?<![\d/])(\d{1,2})/(\d{1,2})\s*[~\-]\s*(\d{1,2})/(\d{1,2})(?![\d/])", t):
         rules.append({"kind": "range", "start": (int(mm.group(1)), int(mm.group(2))), "end": (int(mm.group(3)), int(mm.group(4)))})
+    if re.search(r"当面の間[、,]?\s*(?:休止|休園|休苑|休館|休業|閉園|閉苑|閉鎖)", t):
+        rules.append({"kind": "suspended"})
     unread = [w for w in ("年末年始", "臨時", "不定休", "点検", "天候", "祝日の翌日") if w in t]
     return {"facility": facility, "rules": rules, "unread": unread}
 
@@ -151,6 +154,9 @@ def evaluate(text, d):
         res["reason"] = "unread"
         return res
     for r in p["rules"]:
+        if r["kind"] == "suspended":
+            res.update(closed=True, reason="suspended")
+            return res
         if r["kind"] == "range" and _in_range(d, r):
             res.update(closed=True, reason="range")
             return res

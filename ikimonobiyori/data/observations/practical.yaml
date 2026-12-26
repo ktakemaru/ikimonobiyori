@@ -46,3 +46,10 @@ items:
     url: "https://www.sankeien.or.jp/"
     publisher: 三溪園
     taken_on: '2026-11-06'
+  # 2026-12-27(本人の指示書 auto-20261227 1-1): まつりの開園時間と入園料
+  - spots: [hana-0048]
+    text: "第15回寄ロウバイまつり(2027年1月16日〜2月14日): 開園 9:00〜16:00、大人(16歳以上)500円(現金のみ)、子ども無料"
+    url: "https://town.matsuda.kanagawa.jp/site/roubai10/"
+    publisher: 松田町
+    valid_to: '2027-02-14'
+    taken_on: '2026-12-27'
