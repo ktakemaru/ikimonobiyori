@@ -37,12 +37,21 @@ def add(F, question, cond, cands, now, env, c):
     from . import current_status as CS
     from . import guide_brief as GB
     from . import observations as O
+    from . import page_tiers as PT
     from . import year_end_open as YE
     C = cfg(c)
     out = []
     if not C.get("enabled"):
         return out
     ck = YE.of(F, cond, now, env, c)                       # 2026-12-26: 年末年始で休みの場所を、おすすめに入れるように書かない
+    P, doc = PT.policy(c), {"dates": {"periods": cond.get("periods") or [], "today": now.date().isoformat()}}
+    day, last = PT.first_day(doc), PT.last_day(doc)
+
+    def is_closed(name, pref):                             # 2026-12-27(1-4-3): 年末年始の外でも、公式の休園日の決まりで対象の日が全部休みの場所は、名前を出さない
+        if ck is not None and ck.status(name, pref)["status"] == "closed":
+            return True
+        return PT.closed_days({"name": name, "prefecture": pref}, F.rows, day, last, P) is not None
+
     mds = [x[5:10] for ds in cond.get("periods") or [] for x in ds] or [now.strftime("%m-%d")]
     for item in C.get("items") or []:
         if not _applies(item, question, cond, c):
@@ -55,7 +64,7 @@ def add(F, question, cond, cands, now, env, c):
         def push(name, pref, city, fact, **row):
             if fact is None:
                 return
-            closed = ck is not None and ck.status(name, pref)["status"] == "closed"      # 候補には残す(段の側で「注意」に書く)
+            closed = is_closed(name, pref)                 # 候補には残す(段の側で「注意」に書く)
             if not closed:
                 facts.append(fact["id"])
                 if name in places:

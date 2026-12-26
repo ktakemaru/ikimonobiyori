@@ -1028,6 +1028,30 @@ class _Facts:
         return row
 
 
+def _event_key(ev):
+    """同じ行事かを見る鍵: 「第N回」と、終わりの括弧の年を外した名前 + 期間。"""
+    name = unicodedata.normalize("NFKC", str(ev.get("name") or ""))
+    name = re.sub(r"\((?:20\d\d)[^()]*\)$", "", re.sub(r"第\s*\d+\s*回", "", name).strip())
+    return re.sub(r"\s+", "", name), str(ev.get("start") or ""), str(ev.get("end") or "")
+
+
+def _one_per_event(events):
+    """2026-12-27(1-4-4): 名所のカタログと記録から来た、同じ行事の似た名前の行(「第83回熱海梅園梅まつり」と「…(2027)」)を 1 行にまとめる。
+    期間がちょうど同じものだけ。残すのは出典の名前のある方、次に「第N回」のある方、次に先の方。データは変えない。"""
+    out, at = [], {}
+    for ev in events:
+        k = _event_key(ev) if isinstance(ev, dict) and ev.get("name") and ev.get("start") and ev.get("end") else None
+        if k is None or not k[0] or k not in at:
+            if k and k[0]:
+                at[k] = len(out)
+            out.append(ev)
+            continue
+        old = out[at[k]]
+        if (bool(ev.get("publisher")), "第" in ev["name"]) > (bool(old.get("publisher")), "第" in old["name"]):
+            out[at[k]] = ev
+    return out
+
+
 def _candidate_facts(F, c_row, pick=None, subject=None):
     """subject: 候補の対象。今年の現況の事実に書く(ページの段が、同じ場所の別の対象の記録と混ぜないため。2026-12-26)。"""
     name = c_row.get("name")
@@ -1055,7 +1079,7 @@ def _candidate_facts(F, c_row, pick=None, subject=None):
             body = "。".join(x for x in (fe.get("period_line"), fe.get("lightup_line")) if x)
             F.add("event", f"{name}: {fe['name']}" + (f"({body})" if body else ""), place=name, source=fe.get("publisher"),
                   url=fe.get("url"), source_class=fe.get("source_class"))
-    for ev in c_row.get("events") or []:
+    for ev in _one_per_event(c_row.get("events") or []):
         if isinstance(ev, dict):
             txt = "・".join(str(ev[k]) for k in ("name", "period", "text", "start", "end") if ev.get(k))
             F.add("event", f"{name}: {txt}", place=name, source=ev.get("publisher"), url=ev.get("url"), source_class=ev.get("source_class"))
@@ -3368,7 +3392,8 @@ def _loc(r):
 def _cand_md(r):
     """候補の 1 行(資料の Markdown の「候補と順位」と「聞かれた山の名所」で同じ文)。"""
     from . import page_tiers as PT
-    why = "、".join(x for x in [PT.outlook_text(r), r.get("phrase"), *(r.get("reasons") or [])] if x)
+    outlook = PT.outlook_text(r)
+    why = "、".join(x for x in [outlook, r.get("phrase") if outlook == r.get("outlook") else None, *(r.get("reasons") or [])] if x)      # 見込みの文を置き換えた行には、元の見込みの言い回しも書かない
     if r.get("rank") is None and r.get("basis") == "current":   # 第8部の続き: 手元の今年の現況から足した候補(開いた質問)を「例年の目安」と書かない
         st = "・".join(x for x in (r.get("current_state"), _md(r["current_date"]) + "時点" if r.get("current_date") else "") if x)
         return (f"- [{r.get('subject') or ''}・今年の現況あり・{r.get('group') or ''}] {r['name']}({_loc(r)} {_dist(r)})"
@@ -3380,7 +3405,7 @@ def _cand_md(r):
                 + (f"・{r['theme']}" if r.get("theme") else "") + (f"・{r['note']}" if r.get("note") else "")
                 + (cfg()["reserve"]["obs_ref"].format(ids="・".join(r["seasonal_obs_ids"])) if r.get("seasonal_obs_ids") else ""))
     return (f"{r['rank']}. [{r.get('subject') or ''}{'・今年の現況あり' if r.get('basis') == 'current' else '・例年の目安'}] {r['name']}({_loc(r)} {_dist(r)}・点 {r.get('score')}・"
-            f"{'選んだ' if r['chosen'] else '選ばなかった: ' + (r.get('not_chosen_reason') or '点数が下')}) {why}"
+            f"{PT.chosen_text(r) if r['chosen'] else '選ばなかった: ' + (r.get('not_chosen_reason') or '点数が下')}) {why}"
             + (cfg()["reserve"]["obs_ref"].format(ids="・".join(r["seasonal_obs_ids"])) if r.get("seasonal_obs_ids") else ""))
 
 

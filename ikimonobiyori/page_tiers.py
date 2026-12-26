@@ -410,7 +410,21 @@ def plain_reasons(cands, c=None):
 def outlook_text(r, c=None):
     """候補の行に書く見込みの文。今年の裏づけがある段なのに「見頃を過ぎている見込み」のときは、別の花の時期のことだと分かる文にする(資料の値 outlook は変えない)。"""
     P = policy(c)
-    return P["outlook_other_season"] if r.get("page_tier") == "this_year" and r.get("outlook") in P["past_outlooks"] else r.get("outlook")
+    if r.get("page_tier") != "this_year":
+        return r.get("outlook")
+    if r.get("outlook") in P["past_outlooks"]:
+        return P["outlook_other_season"]
+    if r.get("outlook") in P["early_outlooks"] and r.get("current_state") not in P["early_states"]:      # 2026-12-27(1-4-2): 今年の花の記録があるのに「見頃はまだ先」とだけ書かない(記録が「見頃前」なら、そのまま)
+        return P["outlook_early_season"]
+    return r.get("outlook")
+
+
+def chosen_text(r, c=None):
+    """候補の行の「選んだ」。点数で選んでも段が「出さない」なら、出さない場所だと分かる文にする(資料の値 chosen・点数・段は変えない。2026-12-27(1-4-1))。"""
+    P = policy(c)
+    if r.get("page_tier") != "hidden":
+        return P["chosen_label"]
+    return P["chosen_hidden"].format(why=P["hidden_why"].get(r.get("page_tier_why"), P["hidden_why"]["unknown"]))
 
 
 def md_lines(doc):
