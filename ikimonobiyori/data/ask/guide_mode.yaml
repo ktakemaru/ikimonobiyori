@@ -766,6 +766,8 @@ concierge_fields:
   # 名前と都県がちょうど同じ候補にだけ使う(同じ名前の別の寺に当てない)。野鳥の候補には使わない(上の bird_points だけ)。小数 2 桁
   place_points:
     - {name: 野川公園, prefecture: 東京都, city: 三鷹市, lat: 35.68, lon: 139.52, source: "Wikidata Q6983548(CC0)。所在地は東京都公園協会 https://www.tokyo-park.or.jp/park/nogawa/ の「調布市野水一・二丁目、小金井市東町一丁目、三鷹市大沢二・三・六丁目」で、国土地理院の住所検索(三鷹市大沢六丁目4番 35.6798, 139.5258)と約 300 m の差", checked_on: "2026-12-26"}
+    # 高尾山: 山頂(標高 599 m)の点。氷の花の見られる所や登り口の点ではない。観察の名所 obs-kouyou-0088(紅葉)と同じ値(公開された山の座標なので丸めない)
+    - {name: 高尾山, prefecture: 東京都, city: 八王子市, lat: 35.6253, lon: 139.2436, source: "山頂。data/sites.yaml m029(高尾山)の座標を写した", checked_on: "2026-12-26"}
     - {name: 妙本寺, prefecture: 神奈川県, city: 鎌倉市, lat: 35.32, lon: 139.56, source: "Wikidata Q11446912(CC0)。項目の説明「神奈川県鎌倉市にある日蓮宗の本山」で都県・市を確かめた", checked_on: "2026-12-26"}
   merge_conflict_reason: まとめた候補の元の ID が食い違うので、ID・座標を入れていない
   git:
