@@ -112,10 +112,17 @@ def errors(body, brief, c=None):
     return [{"code": "event_pick_missing", "line": 0, "sentence": "", "detail": K["why"], "fix": K["fix"].format(facts="・".join(r["fact"] for r in rows))}]
 
 
-def marks(brief):
-    """レーダーのマーク(radar.build の places の形)。"""
+def in_answer(r, rows, text):
+    """答えの文に、この行事が書いてあるか。同じ名前の行事がほかの施設にもあるときは、施設の名前も同じ行に要る。"""
+    same = any(x is not r and x["title"] == r["title"] for x in rows)
+    return any(r["title"] in line and (not same or r["facility"] in line) for line in (text or "").splitlines())
+
+
+def marks(brief, text=None):
+    """レーダーのマーク(radar.build の places の形)。text(答えの文)を渡すと、答えに書いた行事だけ(2026-12-26)。"""
+    rows = brief.get("event_picks") or []
     return [{"name": r["title"], "subject": "events", "tier": "this_year", "lat": r.get("lat"), "lon": r.get("lon"), "key": key(r),
-             "state": f"{r['facility']} {r['when']}。{r['signup_text']}", "species": ""} for r in brief.get("event_picks") or []]
+             "state": f"{r['facility']} {r['when']}。{r['signup_text']}", "species": ""} for r in rows if text is None or in_answer(r, rows, text)]
 
 
 def key(r):
