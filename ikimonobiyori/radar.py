@@ -3,12 +3,13 @@
 おすすめページの最初の文のすぐ後に置く、ページの中の SVG の地図(iframe を使わない。雲は出さない)。
 - マークの絵と大きさは、コンシェルの週末レーダーの生きもののマークと同じ(biyori-concierge の concierge/map.py の MARKS、
   concierge/map_html.py の R_TIER: すすめた場所 10・生きものの候補 5.5)。大きいマーク = 上の段(今年の裏づけ)、小さいマーク = 下の段(例年の目安)。
-- ボタン: 全部・花・紅葉・野鳥。マークを押すと、名前・今の様子(か「例年の目安」)・種が出る。
+- ボタン: 全部・花・紅葉・野鳥のうち、マークのある種類だけ(種類が 1 つなら出さない)。マークを押すと、名前・今の様子(か「例年の目安」)・種が出る。
 - ページの中のスクリプトだけ(外のファイル・通信なし)。外から来た文字(名前・様子・種)はすべて html.escape して data- 属性に入れ、
   スクリプトは textContent で出す(HTML として読まない)。
 - 陸地の形: data/map/land.json(Natural Earth。パブリックドメイン。出どころは data/map/README.md)。"""
 import json
 import math
+import unicodedata
 from html import escape
 
 from .paths import DATA_FILES_DIR
@@ -69,6 +70,7 @@ CSS = """
 .radar .rb { display: flex; gap: 0.4rem; margin: 0.4rem 0; }
 .radar .rb button { font: inherit; font-size: 0.85rem; padding: 0.15rem 0.7rem; border: 1px solid var(--line); border-radius: 1rem; background: #fff; cursor: pointer; }
 .radar .rb button[aria-pressed="true"] { background: #2F7D4F; color: #fff; border-color: #2F7D4F; }
+.radar .rb button[hidden] { display: none; }
 .radar .ri { min-height: 2.6em; font-size: 0.9rem; margin: 0.2rem 0; }
 .radar .rs { font-size: 0.75rem; color: var(--muted); margin: 0.2rem 0 0; }
 """
@@ -112,6 +114,79 @@ class Frame:
         return (lon - self.lon0) * self.k, (self.lat0 - lat) * self.k * ASPECT
 
 
+# ---- 名前とマークの置き場所(2026-12-26 指示書 biyori-next 第2部 1) ----
+LABEL_PX = 11                        # 名前の文字の大きさ
+LABEL_GAP = 3                        # マークと名前の間
+MARK_GAP = 16                        # 重なったマークは、中心をこれだけ離す(大きいマークの半径 10・当たりの丸 11 で、両方が見えて押せる)
+MAX_SHIFT = 9                        # ずらす幅の上限(図の幅 380 のうち。「位置は目安」の文の範囲)
+ORIGIN_R = 7
+
+
+def text_width(s):
+    """名前の幅の見積もり(全角は文字の大きさ、半角は 0.62 倍)。"""
+    return sum(LABEL_PX * (1.0 if unicodedata.east_asian_width(ch) in "WFA" else 0.62) for ch in s or "")
+
+
+def _hit(a, b):
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def _disc(x, y, r):
+    return (x - r, y - r, x + r, y + r)
+
+
+def spread(points, radii):
+    """ほぼ同じ位置のマークを少しずらす → 新しい位置。どのマークも元の位置から MAX_SHIFT より動かさず、図の外に出さない。"""
+    pos = [list(p) for p in points]
+    for _ in range(60):
+        moved = False
+        for i in range(len(pos)):
+            for j in range(i + 1, len(pos)):
+                need = MARK_GAP * (radii[i] + radii[j]) / (2 * R_BIG)
+                dx, dy = pos[j][0] - pos[i][0], pos[j][1] - pos[i][1]
+                d = math.hypot(dx, dy)
+                if d >= need - 0.05:
+                    continue
+                ux, uy = (dx / d, dy / d) if d > 0.01 else (1.0, 0.0)      # ちょうど同じ位置なら左右に
+                k = (need - d) / 2
+                for n, s in ((i, -1), (j, 1)):
+                    pos[n][0] += s * ux * k
+                    pos[n][1] += s * uy * k
+                moved = True
+        for n, (x0, y0) in enumerate(points):
+            dx, dy = pos[n][0] - x0, pos[n][1] - y0
+            d = math.hypot(dx, dy)
+            if d > MAX_SHIFT:
+                pos[n] = [x0 + dx * MAX_SHIFT / d, y0 + dy * MAX_SHIFT / d]
+            pos[n] = [min(max(pos[n][0], radii[n] + 1), W - radii[n] - 1), min(max(pos[n][1], radii[n] + 1), H - radii[n] - 1)]
+        if not moved:
+            break
+    return [tuple(p) for p in pos]
+
+
+def place_labels(marks, origin_xy=None):
+    """marks: [{x, y, r, name(名前を書くマークだけ。ほかは None)}] → [(dx, dy, anchor) か None(どこにも置けない)]。
+    右 → 左 → 上 → 下の順に、ほかの名前・マーク・出発地・図の端に当たらない所へ置く。種類で絞り込んでも位置は変えないので、絞り込んだあとも重ならない。"""
+    solid = [_disc(m["x"], m["y"], m["r"] + 1) for m in marks] + ([_disc(origin_xy[0], origin_xy[1], ORIGIN_R)] if origin_xy else [])
+    out, used = [None] * len(marks), []
+    for i, m in enumerate(marks):
+        if not m.get("name"):
+            continue
+        w, r = text_width(m["name"]), m["r"] + LABEL_GAP
+        up, down = LABEL_PX * 0.88, LABEL_PX * 0.22                   # 文字の上と下の広がり(基準の線から)
+        for dx, dy, anchor in ((r, 4, "start"), (-r, 4, "end"), (0, -r - down, "middle"), (0, r + up, "middle")):
+            x, y = m["x"] + dx, m["y"] + dy
+            x0 = x if anchor == "start" else x - w if anchor == "end" else x - w / 2
+            box = (x0 - 1, y - up - 1, x0 + w + 1, y + down + 1)
+            if box[0] < 1 or box[1] < 1 or box[2] > W - 1 or box[3] > H - 1 or any(_hit(box, b) for b in used) \
+                    or any(_hit(box, b) for k, b in enumerate(solid) if k != i):
+                continue
+            used.append(box)
+            out[i] = (dx, dy, anchor)
+            break
+    return out
+
+
 def _land_svg(fr, land):
     out = []
     for ring in land.get("rings") or []:
@@ -148,24 +223,26 @@ def build(places, origin=None, land=None):
         x, y = fr.xy(origin["lat"], origin["lon"])
         svg.append(f'<g transform="translate({x:.1f},{y:.1f})">{MARKS["origin"]}</g>')
     order = sorted(ok, key=lambda p: p.get("tier") == "this_year")      # 大きいマークを上に描く
-    for p in order:
-        x, y = fr.xy(p["lat"], p["lon"])
-        big = p.get("tier") == "this_year"
-        r = R_BIG if big else R_SMALL
+    radii = [R_BIG if p.get("tier") == "this_year" else R_SMALL for p in order]
+    spots = spread([fr.xy(p["lat"], p["lon"]) for p in order], radii)
+    labels = place_labels([{"x": x, "y": y, "r": r, "name": p["name"] if r == R_BIG else None} for p, (x, y), r in zip(order, spots, radii)],
+                          fr.xy(origin["lat"], origin["lon"]) if origin and origin.get("lat") is not None else None)
+    for p, (x, y), r, at in zip(order, spots, radii, labels):
         key = p.get("key") or p.get("place_id")                     # 場所 id(無ければ「name:候補の名前」。2026-12-20 第2部。確かめの C が引く)
         pid = f'data-id="{escape(key, quote=True)}" ' if key else ""
         attrs = (f'class="mk" data-k="{escape(p["subject"], quote=True)}" {pid}data-n="{escape(p["name"], quote=True)}" '
                  f'data-s="{escape(p.get("state") or "", quote=True)}" data-p="{escape(p.get("species") or "", quote=True)}" '
                  f'tabindex="0" role="button" aria-label="{escape(p["name"], quote=True)}"')
-        label = (f'<text x="{r + 3}" y="4" font-size="11" fill="#2C2C2A" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">'
-                 f'{escape(p["name"])}</text>') if big else ""
+        label = (f'<text x="{at[0]:g}" y="{at[1]:g}" text-anchor="{at[2]}" font-size="{LABEL_PX}" fill="#2C2C2A" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">'
+                 f'{escape(p["name"])}</text>') if at else ""
         svg.append(f'<g {attrs} transform="translate({x:.1f},{y:.1f})"><circle r="{HIT_R}" fill="transparent"/>{_mark(p["subject"], r)}{label}</g>')
     svg.append("</svg>")
-    buttons = "".join(f'<button type="button" data-f="{k}" aria-pressed="{"true" if k == "all" else "false"}">{escape(t)}</button>'
-                      for k, t in BUTTONS + ((EVENT_BUTTON,) if any(p["subject"] == "events" for p in ok) else ()))
+    kinds = {p["subject"] for p in ok}                                   # 2026-12-26: マークの無い種類のボタンは hidden(画面にも読み上げにも出ない)。種類が 1 つなら列ごと出さない
+    buttons = "".join(f'<button type="button" data-f="{k}" aria-pressed="{"true" if k == "all" else "false"}"{"" if k == "all" or k in kinds else " hidden"}>{escape(t)}</button>'
+                      for k, t in BUTTONS + ((EVENT_BUTTON,) if "events" in kinds else ())) if len(kinds) > 1 else ""
     org = FIXED["origin"].format(origin=escape(origin["name"])) if origin and origin.get("lat") is not None and origin.get("name") else ""
     parts = ['<div class="radar" id="ikimono-radar">', f'<p class="radar-title">{FIXED["title"]}</p>', "".join(svg),
-             f'<div class="rb" role="group" aria-label="表示する種類">{buttons}</div>',
+             *([f'<div class="rb" role="group" aria-label="表示する種類">{buttons}</div>'] if buttons else []),
              f'<p class="ri" aria-live="polite">{FIXED["hint"]}</p>',
              f'<p class="rs">{org}{FIXED["legend"]}</p>']
     if any(p["subject"] == "events" for p in ok):
