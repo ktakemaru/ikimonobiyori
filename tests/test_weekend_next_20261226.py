@@ -181,6 +181,8 @@ class NoticeOnly(unittest.TestCase):
                 {"state": None, "state_norm": "状態不明", "state_date": "2026-12-26", "read_at": "2026-12-26T09:00:00+09:00", "source_class": "official"}]
         self.assertEqual(O.best_record(rows)["state"], "34種")
         self.assertIsNone(O.best_record(rows[1:])["state"])
+        undated = {**rows[0], "state": "紅葉の状態の記載なし", "state_date": None, "read_at": "2026-11-04T08:00:00+09:00"}
+        self.assertEqual(O.best_record([undated, rows[1]])["state_date"], "2026-12-26")          # 日付の無い古い記録に、新しいお知らせを負けさせない(候補の点数を変えない)
 
     def test_a_notice_alone_is_not_evidence_of_this_year(self):
         r = {"name": "試験公園", "subject": "birds", "basis": "current", "current_state": "状態不明", "current_date": "2026-12-26", "outlook": "見頃中の見込み"}
