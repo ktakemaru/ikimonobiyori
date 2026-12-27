@@ -1723,6 +1723,10 @@ def main(argv=None, http_get=None, http_bytes=None):
     pl.add_argument("--place", action="append", required=True, help="「<場所の ID>|<名前>」か名前。何回でも")
     pl.add_argument("--json", action="store_true", help="JSON で出す(いまはこの形だけ)")
     pl.add_argument("--include-candidate-photos", action="store_true", help="見本だけ: まだ承認していない写真も印つきで返す")
+    mn = sub.add_parser("mountain-notices", help="山の、今も有効な公式の通行止め・閉鎖の案内を JSON で返す。ビヨリコンシェルの山だけの質問用(手元の記録を読むだけ。通信しない。2026-12-27)")
+    mn.add_argument("--site", action="append", help="地点ID(mNNN。ヤマビヨリと同じ)。何回でも。省くと全部の山")
+    mn.add_argument("--now", help="基準の時刻(ISO 8601。省くと今)")
+    mn.add_argument("--json", action="store_true", help="JSON で出す(いまはこの形だけ)")
     pp = sub.add_parser("photos-prefetch", help="policy の一覧(photos.prefetch)の種の写真を、80 件以内に分けて事前に取る(段階39。バックグラウンドで実行してよい)")
     pp.add_argument("--theme", default="野鳥", help="野鳥・花・野草")
     pp.add_argument("--all", action="store_true", help="一覧の全部が終わるまで、実行の間に間隔をあけて繰り返す")
@@ -1842,6 +1846,16 @@ def main(argv=None, http_get=None, http_bytes=None):
     if a.cmd == "place-photos":
         from . import place_photos
         return place_photos.cards_cmd(a)
+    if a.cmd == "mountain-notices":
+        from . import guide_brief
+        from .sources import parse_now
+        try:
+            now = parse_now(a.now) if a.now else datetime.now().astimezone()
+        except ValueError as ex:
+            print(str(ex), file=sys.stderr)
+            return 2
+        print(json.dumps(guide_brief.mountain_notices(now, sites=a.site), ensure_ascii=False))
+        return 0
     if a.cmd == "wildflower":
         from . import wildflower
         try:
