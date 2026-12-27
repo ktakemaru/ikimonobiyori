@@ -168,7 +168,8 @@ python -X utf8 ikimonobiyori/main.py --request REQ.json --cache-only --now 2026-
 
 ### 実通信の制限
 
-- **Open-Meteo などの実通信(`--live`)は、このリポジトリ単独では実行できません。** 環境変数 `BIYORI_ALLOW_LIVE=1`、明示的な `--max-requests`、そして通信の記録・上限・許可ホストを強制する**計測フック**(環境変数 `BIYORI_REQ_LOG`。biyori-hub の `hub/measure/`)が要ります。許可ホストは `ikimonobiyori/config.yaml` の `live.allowed_hosts_by_subject` だけです。
+- 質問に答えるのに要る通信は、下の表のものだけです。ほかの準備は要りません。
+- Open-Meteo などの実通信(`main.py` などの `--live`)は開発用で、ふだんは使いません。環境変数 `BIYORI_ALLOW_LIVE=1`、明示的な `--max-requests`、通信の記録・上限・許可ホストを強制する計測フック(環境変数 `BIYORI_REQ_LOG`。このリポジトリには入っていません)がそろわなければ止まります。許可ホストは `ikimonobiyori/config.yaml` の `live.allowed_hosts_by_subject` だけです。提案をオフラインで作る方法は上の「提案を作る」のとおりです。
 - 単体で取りに行くものは、イキモノビヨリ自身の上限(`ikimonobiyori/netbudget.py`)の下で、同じホストへの間隔をあけ、実行ごとの記録を `IKIMONOBIYORI_DATA_DIR` の下の `netlog/requests.jsonl` に残します。
 
 | 取りに行くもの | 1 回の上限 | 間隔 | 値の場所 |
@@ -204,24 +205,18 @@ ChatGPT アプリの Codex で、コマンドを自分で打たずに試せま�
 
 ## ビヨリコンシェルとの関係
 
-[biyori-hub](https://github.com/ktakemaru/biyori-hub) は 2026-11-15 に開発を中止しました。山・星・生き物を合わせて答える役割は、ビヨリコンシェル(biyori-concierge。開発者だけが使い、公開していません)に移りました。
+山・星・生き物を合わせて答える役割は、ビヨリコンシェル(biyori-concierge。開発者だけが使い、公開していません)が受け持ちます(その前の窓口 biyori-hub は 2026-11-15 に開発を中止しました)。
 
-- ビヨリコンシェルは、このリポジトリを取り込まず(固定 commit の取り込み・`vendor.lock` はしません)、手元にある版をそのまま呼びます。入口は `python -X utf8 -m ikimonobiyori.ask brief "<質問>"` と `python -X utf8 -m ikimonobiyori.guide wildflower --site mNNN --month <月> --json` です。コンシェルが読むのは資料で、イキモノビヨリが仕上げた文(`ask verify` の出力)ではありません。
-- 契約 `biyori-proposal/1` と語彙の正本は、開発用のリポジトリ(公開していません)にあります。このリポジトリでは変えません。`tests/contract/biyori-proposal.schema.json` は検査用の写しです(`tests/contract/README.md`)。2026-11-27 に、正本と同じ中身であることを確かめました。
-- イキモノビヨリは単体で動きます(ビヨリコンシェルが無くても答えられます)。`ikimonobiyori/` は自分のフォルダの外を指さず、biyori-hub のモジュールを import しません(`tests/test_self_contained.py` が検査します)。
-- 単体で聞かれてもビヨリコンシェルから呼ばれても、同じコマンド・同じ書き込み先(`IKIMONOBIYORI_DATA_DIR`)を使います。
-- 資料の JSON には、コンシェル向けの項目があります(2026-11-27): 候補の `place_id`(名所の ID)・`lat`・`lon`(緯度・経度)・`coord_source`(座標を写した元)・`coord_precision`(座標の細かさ)・`mountain_site_ref`(山の地点 `yamabiyori:mNNN` との結びつき)と、資料を作った版 `generator`(版・commit・未 commit の変更・作った時刻)です。名所カタログ・観察の名所・山の地点にある値を写すだけで、無ければ `null` です。資料の Markdown と答えの決まりには出しません。項目の一覧は `docs/concierge-brief-fields.md`、形は `ikimonobiyori/schemas/guide-brief.schema.json` です。
+- イキモノビヨリは単体で動きます(ビヨリコンシェルが無くても答えられます)。`ikimonobiyori/` は自分のフォルダの外を指しません(`tests/test_self_contained.py` が検査します)。
+- ビヨリコンシェルは、手元にあるこのリポジトリの版をそのまま呼びます。入口は `python -X utf8 -m ikimonobiyori.ask brief "<質問>"` と `python -X utf8 -m ikimonobiyori.guide wildflower --site mNNN --month <月> --json` です。読むのは資料で、仕上げた文(`ask verify` の出力)ではありません。単体で聞かれたときと、同じコマンド・同じ書き込み先(`IKIMONOBIYORI_DATA_DIR`)を使います。
+- 資料の JSON には、コンシェル向けの項目(名所の ID・座標とその出どころ・山の地点との結びつき・資料を作った版)があります。値を写すだけで、無ければ `null` です。答えには出しません。一覧は [`docs/concierge-brief-fields.md`](docs/concierge-brief-fields.md)、形は `ikimonobiyori/schemas/guide-brief.schema.json` です。
 
-biyori-hub のために作ったもので、今も残しているもの(消していません):
+コンシェルが使わないもので、今も役割のあるもの:
 
-| もの | 扱い |
+| もの | 今の役割 |
 |---|---|
-| `biyori-proposal/1` の提案の出力(`sources proposals` など)と `tests/contract/` | 残している理由: 出力の契約の決まり(`AGENTS.md` の絶対ルール 4)と、ゴールデンを含むテストがこの形を守っているため。ビヨリコンシェルは資料(`ask brief`)を読むので、この出力は使いません |
-| 計測フック(`BIYORI_REQ_LOG`。biyori-hub の `hub/measure/`)の前提 | 残している理由: Open-Meteo などの `--live` の決まりを緩めないため(上の「実通信の制限」) |
-| `ikimonobiyori/livegate.py`(実通信の許可の判定) | 残している理由: 単体の実行でも、実通信の許可をこの判定で決めるため。biyori-hub の `hub/livegate.py` と同じ判定として作りました |
-| `ikimonobiyori/config.yaml` の `live.user_agent` の値(`biyori-hub/ikimonobiyori …`) | 残している理由: 通信の動きに関わる値なので、この作業では変えていません |
-| ハブの manifest への値の写し(`phenology_labels`・`stage_order`・`ttl_s`) | 使っていません(manifest は biyori-hub の側にありました) |
-| 窓口との統合のテスト・iNaturalist の実際の応答の記録 | 使っていません(biyori-hub の側にありました) |
+| `biyori-proposal/1` の提案の出力(`main.py`・`sources proposals`)と `tests/contract/` | 計算による判定(v0)の出力の形。ゴールデンを含むテストがこの形を守ります。形と語彙の正本は開発用のリポジトリ(公開していません)にあり、ここでは変えません。`tests/contract/biyori-proposal.schema.json` は検査用の写しです |
+| `ikimonobiyori/livegate.py` と計測フック(`BIYORI_REQ_LOG`) | 直接のコマンドの実通信(`--live`)を許すかの判定。上の「[実通信の制限](#実通信の制限)」 |
 
 ## テストと CI
 
@@ -244,7 +239,7 @@ python -X utf8 -m ikimonobiyori.regress          # 回帰テスト(実際の質�
   - `profiles/` 対象ごとのプロファイル、`data/` 名所カタログ・台帳・方針の YAML(答えの決まりは `data/ask/`)、`config.yaml` 取得層の運用値、`schemas/` スキーマ、`paths.py` ファイルの場所、`livegate.py` 実通信の許可の判定、`netbudget.py` 単体での通信の上限
 - `.claude/` Claude Code のスキル(`skills/ikimono-weekend/`)と Stop フック(`settings.json`・`hooks/stop_check.py`)
 - `data/jma_phenology/` 気象庁 生物季節観測の累年値の CSV(取得したままのもの)と、並べ替えた `normalized.csv`。紅葉の答え合わせに使う([`data/jma_phenology/README.md`](data/jma_phenology/README.md))
-- `docs/` 設計と調査の記録(段階ごとの指示書・報告書を含む。biyori-hub の中にあったときの記述が残ります)
+- `docs/` 設計と調査の記録(段階ごとの指示書・報告書を含む。前の窓口 biyori-hub の中にあったときの記述が残ります)
   - [`docs/guide-mode.md`](docs/guide-mode.md) ガイドの形の手順(Claude Code・Codex のフック・フックが動かない環境・その場で調べる・写真の指摘)
   - [`docs/guide-voice.md`](docs/guide-voice.md) ガイドの書き方(確かさの 3 段・印・語りの材料)
   - [`docs/design.md`](docs/design.md) 設計(役割の分担・時期の型・対象別の仕様・名所カタログ・検証方針)
