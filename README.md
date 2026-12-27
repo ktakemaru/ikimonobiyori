@@ -210,7 +210,7 @@ ChatGPT アプリの Codex で、コマンドを自分で打たずに試せま�
 山・星・生き物を合わせて答える役割は、ビヨリコンシェル(biyori-concierge。開発者だけが使い、公開していません)が受け持ちます(その前の窓口 biyori-hub は 2026-11-15 に開発を中止しました)。
 
 - イキモノビヨリは単体で動きます(ビヨリコンシェルが無くても答えられます)。`ikimonobiyori/` は自分のフォルダの外を指しません(`tests/test_self_contained.py` が検査します)。
-- ビヨリコンシェルは、手元にあるこのリポジトリの版をそのまま呼びます。入口は `python -X utf8 -m ikimonobiyori.ask brief "<質問>"` と `python -X utf8 -m ikimonobiyori.guide wildflower --site mNNN --month <月> --json` です。読むのは資料で、仕上げた文(`ask verify` の出力)ではありません。単体で聞かれたときと、同じコマンド・同じ書き込み先(`IKIMONOBIYORI_DATA_DIR`)を使います。
+- ビヨリコンシェルは、手元にあるこのリポジトリの版をそのまま呼びます。入口は `python -X utf8 -m ikimonobiyori.ask brief "<質問>"` と `python -X utf8 -m ikimonobiyori.guide wildflower --site mNNN --month <月> --json` と、山の今も有効な公式の通行止め・閉鎖の案内だけを返す `python -X utf8 -m ikimonobiyori.guide mountain-notices --json`(0.8.0 から。手元の記録を読むだけで、通信しません)です。読むのは資料で、仕上げた文(`ask verify` の出力)ではありません。単体で聞かれたときと、同じコマンド・同じ書き込み先(`IKIMONOBIYORI_DATA_DIR`)を使います。
 - 資料の JSON には、コンシェル向けの項目(名所の ID・座標とその出どころ・山の地点との結びつき・資料を作った版)があります。値を写すだけで、無ければ `null` です。答えには出しません。一覧は [`docs/concierge-brief-fields.md`](docs/concierge-brief-fields.md)、形は `ikimonobiyori/schemas/guide-brief.schema.json` です。
 
 コンシェルが使わないもので、今も役割のあるもの:
