@@ -7,6 +7,7 @@
   - 「(祝日の場合は開園)」: 規則の日が祝日なら開いている(振替なし)
   - 「当面の間休止」「当面の間、閉苑」: 終わりの日の無い休み。再開が分かるまで、どの日も休み(2026-12-27)
   - 「12月29日～1月3日」「12/29〜1/3」「12月28日から1月4日」「12月26日～31日」(年をまたいでよい)。「2026年12月28日～2027年1月4日」のように年があれば、その年だけ
+月で変わる曜日の決まりは、原文 text とは別に monthly に書く(evaluate_rule。書いていない月は「分からない」)。
 読めない規則(「年末年始」「臨時休園あり」など)は、照らせないものとして原文を添える(推測しない)。
 祝日は内閣府の「国民の祝日」の規則(固定日・ハッピーマンデー・春分/秋分の近似式・振替休日・国民の休日)で計算する。"""
 import re
@@ -121,8 +122,8 @@ def _next_open_day(d):
     return x
 
 
-def _weekday_rule_days(d, r):
-    """対象の日 d の前後で、規則が休みにする日の集合(祝日の扱いを含む)。"""
+def _weekday_rule_days(d, r, only_months=None):
+    """対象の日 d の前後で、規則が休みにする日の集合(祝日の扱いを含む)。only_months: 決まりのある月(その月の曜日だけを数える。振り替えは次の月にかかってもよい)。"""
     out = set()
     months = {(d.year, d.month)}
     prev = d - timedelta(days=7)
@@ -135,6 +136,8 @@ def _weekday_rule_days(d, r):
             first += timedelta(days=(r["weekday"] - first.weekday()) % 7)
             days = [first + timedelta(weeks=k) for k in range(6) if (first + timedelta(weeks=k)).month == m]
         for x in days:
+            if only_months is not None and x.month not in only_months:
+                continue
             if is_holiday(x) and r["holiday"] == "next_day":
                 out.add(_next_open_day(x))
             elif is_holiday(x) and r["holiday"] == "open":
@@ -168,6 +171,43 @@ def evaluate(text, d):
         return res
     res.update(closed=False, reason="no_rule_applies")
     return res
+
+
+def evaluate_rule(cl, d):
+    """休園日の決まり(名所の一覧の closed:)を対象の日と照らす。→ evaluate と同じ形(text は当てはまった決まりの原文)。
+    monthly(月で変わる曜日の決まり。2026-12-27): [{label: 12〜2月, months: [12, 1, 2], text: "毎週水曜日(祝日の場合は翌日)"}, {label, months, text: 無休}]。
+    monthly が無ければ evaluate(text) のまま。どの決まりにも無い月は、無休とみなさず closed=None(分からない)。"""
+    ev = evaluate(cl.get("text") or "", d)
+    rows = cl.get("monthly") or []
+    if not rows or ev["closed"] is True:
+        return ev
+    for m in rows:
+        for r in parse(m["text"])["rules"]:
+            if r["kind"] in ("nth_weekday", "weekly") and d in _weekday_rule_days(d, r, set(m["months"])):
+                return {**ev, "closed": True, "read": True, "text": monthly_text(m), "reason": "monthly" + ("_shifted" if d.weekday() != r["weekday"] else "")}
+    now = next((m for m in rows if d.month in m["months"]), None)
+    if now is None:
+        return {**ev, "closed": None, "text": describe(cl), "reason": "month_not_written"}
+    if ALWAYS_OPEN not in _n(now["text"]) and not parse(now["text"])["rules"]:
+        return {**ev, "closed": None, "text": describe(cl), "reason": "unread"}
+    return {**ev, "text": describe(cl)}
+
+
+ALWAYS_OPEN = "無休"
+
+
+def monthly_text(m):
+    return f"{m['label']}の{m['text']}"
+
+
+def describe(cl):
+    """休園日の決まりの全部を 1 つの文に(「12〜2月の毎週水曜日(祝日の場合は翌日)、2026年12月28日～2027年1月4日(3〜6月・9〜11月は無休)」)。monthly が無ければ text のまま。"""
+    rows = cl.get("monthly") or []
+    if not rows:
+        return cl.get("text") or ""
+    shut = [monthly_text(m) for m in rows if ALWAYS_OPEN not in m["text"]]
+    free = [f"{m['label']}は{ALWAYS_OPEN}" for m in rows if ALWAYS_OPEN in m["text"]]
+    return "、".join(shut + ([cl["text"]] if cl.get("text") else [])) + (f"({'、'.join(free)})" if free else "")
 
 
 def line(ev, open_note=None):

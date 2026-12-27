@@ -1079,8 +1079,13 @@ def line_cites(doc, env=None):
     from . import guide_verify as GV
     if not doc.get("brief"):
         return {}
+    from . import event_starts as ES
     from . import year_end_open as YE
-    want = {GV.strip_markers([YE.without_notes(ln)]).strip(): ln.strip() for ln in (doc.get("text") or "").splitlines() if ln.strip()}   # 行事の名前の中の空白の有無で外れないように、同じ形にそろえて比べる
+    try:
+        brief = GB.load(doc["brief"], env) or {}
+    except (OSError, ValueError, TypeError):
+        brief = {}
+    want = {GV.strip_markers([ES.without_notes(YE.without_notes(ln), brief)]).strip(): ln.strip() for ln in (doc.get("text") or "").splitlines() if ln.strip()}   # 行事の名前の中の空白の有無で外れないように、同じ形にそろえて比べる
     rx = re.compile(GV.cfg()["draft"]["marker_re"])
     num = lambda p: int(re.search(r"\.draft-(\d+)\.md$", p.name).group(1))
     out = {}
@@ -1091,7 +1096,7 @@ def line_cites(doc, env=None):
             continue
         for row in rows:
             ids = [i for m in rx.finditer(row) for i in re.findall(r"[A-Z]\d+", m.group(0))]
-            key = GV.strip_markers([row]).strip()
+            key = ES.without_notes(GV.strip_markers([row]).strip(), brief)
             if ids and key in want:
                 out.setdefault(want[key], list(dict.fromkeys(ids)))
     return out

@@ -137,7 +137,7 @@ Claude Code は commit までを行う。push・PR・マージは自分で行う
 
 1. 過ぎたものの一覧を出す: `python -X utf8 -m ikimonobiyori.closed_dates`（通信しない。知らせるだけで、直さない）。`--all` で全部、`--today 2027-12-01` でその日の時点。`tools/check_setup.py` にも「注意」で出ます。
 2. 下の公式ページを読む。今年の年末年始と分かる記載（年つきか、日付つきのお知らせで曜日が今年の暦と合うもの）だけを使う。**去年の日付から推測しない。見つからなければ書かない。**
-3. `text`・`url`・`checked_on` を書き直す。書く場所は、観察の名所なら `ikimonobiyori/data/observations/spots.yaml` の `closed:`、名所の一覧に無い場所は `ikimonobiyori/data/ask/guide_mode.yaml` の `page_tiers.closed_days.places`。園の中の施設だけの休みは `facility` を書く（場所は消えない）。
+3. `text`・`url`・`checked_on` を書き直す。書く場所は、観察の名所なら `ikimonobiyori/data/observations/spots.yaml` の `closed:`、名所の一覧に無い場所は `ikimonobiyori/data/ask/guide_mode.yaml` の `page_tiers.closed_days.places`。園の中の施設だけの休みは `facility` を書く（場所は消えない）。月で変わる曜日の休み（花菜ガーデンの「12〜2月は毎週水曜日」など）は `text` と別に `monthly` に書く（`label`・`months`・`text`。無休の月は `text: 無休`。公式に書いていない月は書かない。書いていない月は「分からない」とみます）。
 4. `python -X utf8 -m unittest discover -s tests -p "test_newyear_20261226.py"` と、来週末のおすすめの資料で確かめる。
 
 | 場所 | 公式ページ（2026年12月に読んだ所） | メモ |

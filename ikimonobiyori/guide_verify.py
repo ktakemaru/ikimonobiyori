@@ -789,6 +789,9 @@ def check(draft, brief, c=None, env=None):
     from . import year_end_open as YE
     errs += YE.errors(parsed, sents, brief, c, _err)       # 2026-12-26: 年末年始で休みの場所をおすすめに書かない
     errs += unread_errors(body, brief, c)                  # 2026-12-07 夜 第7部 7-2: 読めなかった情報源の決まった文
+    from . import event_starts as ES
+    body, ev_ids = ES.add_notes(body, brief, c)            # 2026-12-27: 対象の日より後に始まる行事の始まる日を、場所の行に付ける(出典にも入れる)
+    cited_ids += [i for i in ev_ids if i not in cited_ids]
     by = {r["id"]: r for r in (brief.get("facts") or []) + (brief.get("seasonal_obs") or []) + (brief.get("cards") or [])}
     cited = [{**by[i], "_year": str(brief.get("now") or "")[:4]} for i in cited_ids if i in by]
     src = final_sources(cited, c)
@@ -1540,8 +1543,9 @@ def run(draft, bid, *, now, env=None):
     elif r["ok"]:
         status, text = "PASS", r["final_chat"]             # 段階85 第2部: URL つきの形(r["final"])はページと ask source-urls に
     elif rewrites >= c["rewrites"]["max"]:
+        from . import event_starts as ES
         from . import year_end_open as YE
-        status, text = "FALLBACK", with_opening(YE.add_notes((brief.get("fallback") or {}).get("text") or "", brief, c), brief)   # 返事 6: 今までの形の答えにも最初の文
+        status, text = "FALLBACK", with_opening(YE.add_notes(ES.add_notes((brief.get("fallback") or {}).get("text") or "", brief, c)[0], brief, c), brief)   # 返事 6: 今までの形の答えにも最初の文
     else:
         status, text = "FAIL", None
     st["history"].append({"attempt": st["attempts"], "status": status, "errors": [e["code"] for e in failed],

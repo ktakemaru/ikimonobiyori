@@ -103,7 +103,7 @@ class Checker:
         ranges = [x for x in K.parse(text)["rules"] if x["kind"] == "range"]
         if r["kind"] == "open":
             return "open" if self._fresh(r) and all(any(K._in_range(d, x) for x in ranges) for d in self.days) else None
-        got = [K.evaluate(text, d)["closed"] for d in self.days]
+        got = [K.evaluate_rule(r, d)["closed"] for d in self.days]
         if r.get("facility") or r.get("open_note"):              # 園の中の施設だけの休み: 場所は休みにしない
             if not self._fresh(r):
                 return None
