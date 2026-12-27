@@ -2905,7 +2905,7 @@ def _notice_facts(F, cands, now, env, c):
                 and any(w in r["notice"] for w in [*M["words"], *M["lifted_words"]])]
         if not recs:
             continue
-        places = O.all_candidates(subject)
+        places = O.all_candidates(subject) if any(r.get("spot") for r in recs) else []      # 名所の一覧は、場所 id の記録があるときだけ要る
         by_spot = {x["id"]: O._name_keys(x) for x in places}
         latest = {}
         for r in recs:
@@ -2926,6 +2926,30 @@ def _notice_facts(F, cands, now, env, c):
             if F.add("safety", content, place=name, source=r.get("publisher"), url=r.get("url"), source_class="official",
                      observed=day, read_at=r.get("read_at"), extra={"must_attach": True}) is None:
                 continue
+
+
+MOUNTAIN_NOTICES_SCHEMA = "ikimono-mountain-notices/1"
+
+
+def mountain_notices(now, env=None, sites=None):
+    """山(sites.yaml)の、今も有効な通行止め・閉鎖・復旧中の公式の案内だけ(2026-12-27 本人の指示。ビヨリコンシェルの山だけの質問用。guide mountain-notices)。
+    資料と同じ決まり(_notice_facts: いちばん新しい公式の案内・解除と古いものは入れない)で、手元の記録を読むだけ。通信しない・書き込まない。
+    sites: 山の ID(m029 など)の一覧。None なら全部。案内の無い山は出さない(「通行止めが無い」という意味ではない)。
+    → {schema, now, facts: 資料と同じ形の安全の事実, candidates: 案内のある山の名前と mountain_site_ref}。"""
+    c, ix = cfg(), _place_index()
+    prefix = c["concierge_fields"]["mountain_site_ref_prefix"]
+    cands = []
+    for name, ref in ix["mountains"].items():
+        if sites is not None and ref.removeprefix(prefix) not in sites:
+            continue
+        ids = [i for g in _mountain_groups(ref, ix) for i in g]
+        linked = [(ix["catalog"].get(i) or ix["spots"].get(i) or {}).get("name") for i in ids]
+        cands.append({"name": name, "merged_from": [n for n in linked if n], "mountain_site_ref": ref})
+    F = _Facts(c, _pending_urls())
+    _notice_facts(F, cands, now, env, c)
+    have = {r["place"] for r in F.rows}
+    return {"schema": MOUNTAIN_NOTICES_SCHEMA, "now": now.isoformat(), "facts": F.rows,
+            "candidates": [{"name": x["name"], "mountain_site_ref": x["mountain_site_ref"]} for x in cands if x["name"] in have]}
 
 
 def _month_list_facts(F, question, cond, cands, now, env, c):
