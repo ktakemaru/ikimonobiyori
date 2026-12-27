@@ -40,6 +40,14 @@ class MountainNotices(unittest.TestCase):
         self.assertEqual(len(GB.mountain_notices(NOW, sites=["m029"])["facts"]), 1)
         self.assertEqual(GB.mountain_notices(NOW, sites=["m001"])["facts"], [])
 
+    def test_other_names_of_the_same_mountain(self):
+        self.record({"name": "棒ノ折山", "notice": TEXT, "state_date": "2026-12-22"},                         # sites.yaml は「棒ノ折山(棒ノ嶺)」
+                    {"name": "大山寺・大山阿夫利神社下社", "notice": "参道が通行止め", "state_date": "2026-12-22"})        # 山に結びついた名所の名前
+        d = GB.mountain_notices(NOW)
+        refs = GB._place_index()["mountains"]
+        self.assertEqual({x["name"]: x["mountain_site_ref"] for x in d["candidates"]}, {n: refs[n] for n in ("棒ノ折山(棒ノ嶺)", "大山(伊勢原)")})
+        self.assertEqual({f["place"] for f in d["facts"]}, {"棒ノ折山(棒ノ嶺)", "大山(伊勢原)"})
+
     def test_lifted_old_and_other_places_are_left_out(self):
         self.record({"notice": TEXT, "state_date": "2026-12-20"}, {"notice": "2号路の通行止めは解除されました", "state_date": "2026-12-25"})
         self.assertEqual(GB.mountain_notices(NOW)["facts"], [])
@@ -52,7 +60,7 @@ class MountainNotices(unittest.TestCase):
 
     def test_the_command_prints_json_and_writes_nothing(self):
         self.record({"notice": TEXT, "state_date": "2026-12-22"})
-        shot = lambda: {str(p): p.read_bytes() for p in Path(self.dir).rglob("*") if p.is_file() and "log" not in p.name}      # noqa: E731
+        shot = lambda: {str(p): p.read_bytes() for p in Path(self.dir).rglob("*") if p.is_file()}      # noqa: E731
         before, out = shot(), io.StringIO()
         with contextlib.redirect_stdout(out):
             self.assertEqual(guide.main(["mountain-notices", "--now", NOW.isoformat(), "--json"]), 0)
