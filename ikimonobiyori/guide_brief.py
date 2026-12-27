@@ -2646,7 +2646,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
     _mark_stale(F.rows, cond, now, c)
     _drop_older_current(F.rows, cs_block, re.findall(r"F\d{3,}", json.dumps([chances, epicks, solo], ensure_ascii=False, default=str)))   # 新しい公式の記録がある場所の、古い記録を外す(2026-12-26)
     from . import swan_pick as SWP
-    swan = SWP.find(question, {**cond, "route": res.get("route") or cond.get("route")}, F.rows, cands, now, c)      # [仮] 2026-12-26: 近場の冬の白鳥(候補 1 件。強制しない)
+    swan = SWP.find(question, {**cond, "route": res.get("route") or cond.get("route")}, F.rows, cands, now, c)      # 2026-12-26: 近場の冬の白鳥(候補 1 件。強制しない)
     species_note = None
     if asked_places is not None and not off_species and any(r.get("rank") is not None for r in cands):
         n_asked = sum(1 for r in cands if r["name"] not in ranked_names or _place_key(r["name"]) in asked_places)     # あとから足した今年の現況の場所も数える
@@ -3644,7 +3644,7 @@ def render_md(doc):
     L += SW.md_lines(doc)                                  # 2026-12-23: 自分でできる観察
     L += EP.md_lines(doc)                                  # 2026-12-23: 参加できるイベント
     from . import swan_pick as SWP
-    L += SWP.md_lines(doc)                                 # [仮] 2026-12-26: 冬の白鳥(候補。強制しない)
+    L += SWP.md_lines(doc)                                 # 2026-12-26: 冬の白鳥(候補。強制しない)
     L += CH.md_lines(doc)                                  # 2026-12-23: 条件がそろえば見られるもの
     L += CS.md_lines(doc, _fact_md)                        # 指示書 current-status 第 2〜5 部: 聞かれた名所の今年の現況(場所ごと・出どころごと。記録があるときだけ)
     L += CS.open_md_lines(doc, _fact_md)                   # 指示書 open-question-breadth 第 1 部: 開いた質問の手元の今年の現況(新しい順)

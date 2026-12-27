@@ -1297,7 +1297,7 @@ def _state_path(bid, env=None):
     return GB.brief_dir(env) / f"{bid}.verify.json"
 
 
-# ---- [仮] 2026-12-25(指示書 1-2): 書き直しを使い切った軽い誤りは、その行だけ外す ----
+# ---- 2026-12-25(指示書 1-2): 書き直しを使い切った軽い誤りは、その行だけ外す ----
 
 TRIMMED = "PASS_TRIMMED"
 
@@ -1455,7 +1455,7 @@ def remember_final(text, question, bid, now, env=None, full_text=None, sources_f
     p = last_guide_path(env)
     p.parent.mkdir(parents=True, exist_ok=True)
     doc = {"saved_at": now.isoformat(), "brief": bid, "question": question, "text": text}
-    if simple:                                           # [仮] 2026-12-25: 今までの形の答え(ask page が「簡易版」と書くため)
+    if simple:                                           # 2026-12-25: 今までの形の答え(ask page が「簡易版」と書くため)
         doc["simple"] = True
     if full_text:
         doc["full_text"] = full_text
@@ -1536,7 +1536,7 @@ def run(draft, bid, *, now, env=None):
     rewrites = st["attempts"] - 1
     not_yet = not_yet_warnings(draft, bid, c, env)        # 2026-12-11: 咲く前の場所の警告(合格・不合格は変えない)
     failed = r["errors"]
-    trimmed = try_trim(draft, failed, brief, c, env) if not r["ok"] and rewrites >= c["rewrites"]["max"] else None      # [仮] 2026-12-25: 行で直せる誤りだけなら、その行を外す
+    trimmed = try_trim(draft, failed, brief, c, env) if not r["ok"] and rewrites >= c["rewrites"]["max"] else None      # 2026-12-25: 行で直せる誤りだけなら、その行を外す
     if trimmed:
         r = trimmed["check"]
         status, text = TRIMMED, r["final_chat"]
