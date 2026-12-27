@@ -1055,7 +1055,7 @@ page_tiers:                       # 2026-12-19 指示書 biyori-page-unify 2-2�
   typical_card: small             # 下の段のカードの大きさ(small か same。1 か所で切り替え)。small は本人の決定 2026-12-20(返事 1)
   labels:
     this_year: 今年の裏づけがある場所
-    this_year_none: おすすめの場所(今年の様子はまだ未確認)       # [仮] 2026-12-27(指示書 biyori-fixes 1-2): 上の段に今年の裏づけがある場所が 1 つも無いときの見出し
+    this_year_none: おすすめの場所(今年の様子はまだ未確認)       # 本人の決定 2026-12-27(指示書 biyori-fixes 1-2): 上の段に今年の裏づけがある場所が 1 つも無いときの見出し
     typical: 例年の見頃にあたる場所
     typical_badge: 例年の目安・今年の様子は未確認
     this_year_badge: 今年の様子を確認済み
