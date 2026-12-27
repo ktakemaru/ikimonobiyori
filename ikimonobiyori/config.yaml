@@ -34,7 +34,7 @@ live:
       wait_s: [10, 30]                        # 1 回目・2 回目の再試行の前の待ち(秒)。Retry-After があれば min(Retry-After, retry_after_max_s) 秒に置き換える
       retry_after_max_s: 60                   # Retry-After(秒数・HTTP 日付)がこれを超える指定は、再試行せず中止する
       max_total_per_run: 6                    # 1 回の実行全体の再試行の合計の上限(= 計測フックの『全体』の上限)。通常 76 件 + 6 = 82 ≦ --max-requests 90。再試行も 1 リクエストと数える
-  user_agent: "biyori-hub/ikimonobiyori (personal, non-commercial)"
+  user_agent: "ikimonobiyori (personal, non-commercial; https://github.com/ktakemaru/ikimonobiyori)"     # 2026-12-27: 開発を中止した biyori-hub の名前を外した。版の番号は入れない(.format を通さず使う所が多いため)
   timeout_s: 20                               # 野鳥(urllib の default_http_get)のタイムアウト。紅葉は下の request_timeout を使う
   request_timeout:                            # 紅葉(requests.Session)の (connect, read)。段階7c。**仮置き**(根拠のある値ではない)
     connect_s: 10                             # 通常の TLS ハンドシェイクは 0.4 秒前後。5 秒に縮めない: クラウドの実験(3 回)で停止が「約 20 秒の窓」だった場合、短い待ちでは再試行が窓に入り連続失敗するため(未確認)

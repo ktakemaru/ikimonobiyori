@@ -547,6 +547,8 @@ def _build_places(doc, *, photo_for, photo_credit, csp, max_bytes):
                 out.append(f'<p class="place-meta">{say(row["meta"])}</p>')
             if row.get("typical"):
                 out.append(f"<p>{say(row['typical'])}</p>")
+            if row.get("event_note"):                           # 2026-12-27: 対象の日より後に始まる行事
+                out.append(f'<p class="note">{say(row["event_note"])}</p>')
             if row.get("open_note"):                            # 2026-12-26: 年末年始の開園は未確認
                 out.append(f'<p class="note">{say(row["open_note"])}</p>')
             if row.get("scene"):

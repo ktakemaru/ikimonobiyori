@@ -2069,7 +2069,7 @@ def closed_on(c, dates):
         return []
     out = []
     for d in dates:
-        ev = closures.evaluate(cl["text"], d)
+        ev = closures.evaluate_rule(cl, d)
         if not ev.get("facility"):
             ev["facility"] = cl.get("facility") or c.get("name")
         ev["line"] = closures.line(ev, cl.get("open_note"))

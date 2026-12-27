@@ -170,16 +170,24 @@ def closed_days(r, facts, day, last, P):
     if not cl:
         return None
     from . import closures as C
-    fact = next((f.get("id") for f in place_facts(r.get("name"), facts) if cl["text"] in (f.get("content") or "")), None)
+    find = lambda t: next((f.get("id") for f in place_facts(r.get("name"), facts) if t in (f.get("content") or "")), None)
+    fact = find(cl["text"])
     if C.evaluate(cl["text"], day)["reason"] == "suspended":         # 2026-12-27: 「当面の間休止」は終わりの日が無い。期間の長さによらず休みで、前の開いている日も分からない
         return {"until": None, "text": P["closed_days"]["suspended_notice"].format(text=cl["text"]), "fact": fact}
     days = [day + timedelta(days=i) for i in range((last - day).days + 1)]
-    if len(days) > P["closed_days"]["max_days"] or not all(C.evaluate(cl["text"], d)["closed"] is True for d in days):
+    if len(days) > P["closed_days"]["max_days"]:
         return None
+    got = [C.evaluate_rule(cl, d) for d in days]
+    if not all(e["closed"] is True for e in got):
+        return None
+    rule = "、".join(dict.fromkeys(e["text"] for e in got))            # 当てはまった決まり(月で変わる曜日の決まりは、その原文。2026-12-27)
+    if rule != cl["text"]:
+        fact = find(rule)
     prev = day - timedelta(days=1)
-    while C.evaluate(cl["text"], prev)["closed"] is True and (day - prev).days < 60:
+    while C.evaluate_rule(cl, prev)["closed"] is True and (day - prev).days < 60:
         prev -= timedelta(days=1)
-    return {"until": prev.isoformat(), "text": P["closed_days"]["notice"].format(days="・".join(f"{d.month}/{d.day}" for d in days)), "fact": fact}
+    return {"until": prev.isoformat(), "text": P["closed_days"]["notice"].format(days="・".join(f"{d.month}/{d.day}" for d in days)), "fact": fact,
+            **({"rule": rule} if rule != cl["text"] else {})}
 
 
 def suspended_named(question, day, P):
@@ -783,6 +791,13 @@ def _answer_lines(text, names):
     return out
 
 
+def _seen_this_year(name, brief, P):
+    """候補に無い場所(園の一部の記録だけの場所など)に、対象の日から stale_days 日より新しい今年の様子の記録があるか。"""
+    day = first_day(brief)
+    return any(f.get("kind") == "current" and _day(f.get("observed")) and not notice_only(f) and (day - _day(f["observed"])).days < _v(P["stale_days"])
+               for f in place_facts(name, brief.get("facts")))
+
+
 def page_plan(brief, text, text_names, cites=None):
     """ページの段の計画 → {lower: [場所の行], more: [名前], typical_names: [上の段の例年の場所], notices: [注意に足す文], labels, small}。
     上の段 = 答えの文の場所(文は変えない)。下の段 = 資料の typical の場所のうち文に無いもの(上の段と合わせて max_places まで)。
@@ -807,8 +822,8 @@ def page_plan(brief, text, text_names, cites=None):
         r = cand_for(n)
         if r:
             used.add(r["name"])
-            if r.get("page_tier") == "typical":
-                typical_names.append(n)
+        if (r.get("page_tier") == "typical") if r else not _seen_this_year(n, brief, P):       # 候補に無い場所も、今年の記録が無ければ同じ札(2026-12-27)
+            typical_names.append(n)
     upper = []                                                    # レーダーの上の段の場所(答えの文の場所のうち、段のあるもの)
     for n in text_names:
         r = cand_for(n)
@@ -830,6 +845,7 @@ def page_plan(brief, text, text_names, cites=None):
     seen_now = list(dict.fromkeys(n for n in [x["name"] for x in b["shown"] if x["tier"] == "this_year"]
                                   + [r["name"] for r in cands if r.get("page_tier") == "this_year"] if n not in used))
     more = _far_last(list(dict.fromkeys(seen_now + more)), {n: cand_for(n) for n in seen_now + more})      # 今年の裏づけがある場所を先に(2026-12-26)。距離の分からない場所はうしろ(2026-12-27)
+    from . import event_starts as ES
     from . import year_end_open as YE
     dated = {}
     for n in seen_now:
@@ -847,6 +863,7 @@ def page_plan(brief, text, text_names, cites=None):
                      "meta": "・".join(x for x in (where, r.get("distance_text")) if x),
                      "typical": L["typical_line"].format(text=tt[0], source=tt[1] or "") if tt else None,
                      "open_note": YE.note_for(brief, name),
+                     "event_note": ES.note_for(brief, name),
                      "species": sp, "species_source": sp_src})
     note_part = text.split("## 注意", 1)[1] if "## 注意" in (text or "") else ""
     quiet = YE.no_caution(brief)                                   # 2026-12-26(本人の決定): 休みで外したのではない場所の休みは書かない
@@ -857,6 +874,7 @@ def page_plan(brief, text, text_names, cites=None):
     hidden_named = [n for n in text_names if (cand_for(n) or {}).get("page_tier") == "hidden" or (YE.status_in(brief, n) or {}).get("status") == "closed"]   # 答えの文が出さない場所を書いた(ページの確かめでエラー)
     return {"lower": rows, "more": more, "typical_names": typical_names, "notices": notices, "upper": upper, "origin": brief.get("origin"),
             "hidden_named": hidden_named,
-            "this_year_head": L["this_year"], "lower_heading": L["typical"], "badge": L["typical_badge"],
+            "this_year_head": L["this_year_none"] if text_names and set(text_names) <= set(typical_names) else L["this_year"],      # 今年の裏づけがある場所が 1 つも無ければ、そう名乗らない(2026-12-27)
+            "lower_heading": L["typical"], "badge": L["typical_badge"],
             "species_label": L["species"], "more_line": L["more"].format(names="、".join(dated.get(n, n) for n in more)) + YE.more_note(brief, more) if more else None,
             "small": P.get("typical_card", "small") == "small", "before": ["注意"], "css": CSS}

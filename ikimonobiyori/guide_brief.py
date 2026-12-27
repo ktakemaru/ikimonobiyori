@@ -1094,7 +1094,8 @@ def _candidate_facts(F, c_row, pick=None, subject=None):
         v = c_row.get(k)
         if isinstance(v, dict) and (v.get("text") or v.get("line")):
             lead = "休園日は" if k == "closed" and not v.get("facility") and not v.get("line") and "休園" not in v["text"] and "休館" not in v["text"] and "当面の間" not in v["text"] else ""      # 2026-12-26: 日付だけの事実(「12月26日～31日」)でも、休みの日だと分かるように
-            F.add("facility", f"{name}: {lead}{v.get('text') or v.get('line')}", place=name, source=v.get("publisher"), url=v.get("url"))
+            from . import closures as K
+            F.add("facility", f"{name}: {lead}{(K.describe(v) if v.get('monthly') else v.get('text')) or v.get('line')}", place=name, source=v.get("publisher"), url=v.get("url"))
         elif isinstance(v, str) and v:
             F.add("facility", f"{name}: {v}", place=name)
 
@@ -2273,7 +2274,7 @@ def _add_closed_rules(F, cands, cond, now, c, question=None):
             seen.add(r["name"])
             if hit["fact"] is None:
                 cl = PT.closed_rule(r, P)
-                F.add("safety", f"{r['name']}: " + ("" if "当面の間" in cl["text"] else "休園日は") + cl["text"], place=r["name"], source=cl["publisher"], url=cl.get("url"), source_class="official")
+                F.add("safety", f"{r['name']}: " + ("" if "当面の間" in cl["text"] else "休園日は") + (hit.get("rule") or cl["text"]), place=r["name"], source=cl["publisher"], url=cl.get("url"), source_class="official")
         elif r.get("name") not in seen:
             _add_dated_hours(F, r, day, last)
 
@@ -2645,7 +2646,7 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
     _mark_stale(F.rows, cond, now, c)
     _drop_older_current(F.rows, cs_block, re.findall(r"F\d{3,}", json.dumps([chances, epicks, solo], ensure_ascii=False, default=str)))   # 新しい公式の記録がある場所の、古い記録を外す(2026-12-26)
     from . import swan_pick as SWP
-    swan = SWP.find(question, {**cond, "route": res.get("route") or cond.get("route")}, F.rows, cands, now, c)      # [仮] 2026-12-26: 近場の冬の白鳥(候補 1 件。強制しない)
+    swan = SWP.find(question, {**cond, "route": res.get("route") or cond.get("route")}, F.rows, cands, now, c)      # 2026-12-26: 近場の冬の白鳥(候補 1 件。強制しない)
     species_note = None
     if asked_places is not None and not off_species and any(r.get("rank") is not None for r in cands):
         n_asked = sum(1 for r in cands if r["name"] not in ranked_names or _place_key(r["name"]) in asked_places)     # あとから足した今年の現況の場所も数える
@@ -2688,6 +2689,8 @@ def build(question, *, now, env=None, prev=None, clock=None, obs_kw=None, origin
     _notice_facts(F, YE.no_gate_without_notice(F, cands, ck), now, env, c)      # 2026-12-26(本人の指示): 門のない場所は、通行止めなどのお知らせがあれば書く(あとから足した候補の分)
     PT.assign(doc, c)
     YE.add_block(doc, F, ck, c)                          # 2026-12-26: 年末年始の日は、場所ごとの開園の照らしを資料に書く
+    from . import event_starts as ES
+    ES.add_block(doc, F, c)                              # 2026-12-27: 対象の日より後に始まる行事(まつり)の始まる日
     PT.plain_reasons(cands, c)                           # 2026-12-26: 「今年の情報がない」が段(今年の裏づけあり)と食い違う行の文だけ直す
                                                          # 2026-12-19 指示書 page-unify 2-2・2-4: ページの段・閉まる場所・いちばん新しい今年の現況(ページ・レーダー・コンシェルが読む)
     unread = RS.unread_for(question, bid, now, env)      # 2026-12-07 夜 第7部 7-2: 読めなかった情報源の決まった文(照合で確かめる)
@@ -3641,7 +3644,7 @@ def render_md(doc):
     L += SW.md_lines(doc)                                  # 2026-12-23: 自分でできる観察
     L += EP.md_lines(doc)                                  # 2026-12-23: 参加できるイベント
     from . import swan_pick as SWP
-    L += SWP.md_lines(doc)                                 # [仮] 2026-12-26: 冬の白鳥(候補。強制しない)
+    L += SWP.md_lines(doc)                                 # 2026-12-26: 冬の白鳥(候補。強制しない)
     L += CH.md_lines(doc)                                  # 2026-12-23: 条件がそろえば見られるもの
     L += CS.md_lines(doc, _fact_md)                        # 指示書 current-status 第 2〜5 部: 聞かれた名所の今年の現況(場所ごと・出どころごと。記録があるときだけ)
     L += CS.open_md_lines(doc, _fact_md)                   # 指示書 open-question-breadth 第 1 部: 開いた質問の手元の今年の現況(新しい順)
@@ -3657,6 +3660,8 @@ def render_md(doc):
         L += PT.md_lines(doc)
         from . import year_end_open as YE
         L += YE.md_lines(doc)                              # 2026-12-26: 年末年始の開園(対象の日が年末年始のときだけ)
+        from . import event_starts as ES
+        L += ES.md_lines(doc)                              # 2026-12-27: これから始まる行事(あるときだけ)
     L += ["## 確かめた事実", ""]
     for f in doc["facts"]:
         L.append(_fact_md(f))

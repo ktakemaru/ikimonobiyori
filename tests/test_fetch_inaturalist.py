@@ -62,7 +62,7 @@ class Config(unittest.TestCase):
         self.assertEqual(CFG["live"]["allowed_hosts"], ["api.open-meteo.com"])           # 既存(紅葉・他ビヨリ)の許可リストは変えない
         self.assertGreaterEqual(CFG["live"]["min_interval_s"], 2)
         self.assertNotIn("@", CFG["live"]["user_agent"])                                 # メールアドレスを入れない
-        self.assertIn("biyori-hub/ikimonobiyori", CFG["live"]["user_agent"])
+        self.assertEqual(CFG["live"]["user_agent"], "ikimonobiyori (personal, non-commercial; https://github.com/ktakemaru/ikimonobiyori)")
         self.assertEqual(AREA["status"], "approved")
         self.assertEqual((AREA["lat"], AREA["lon"], AREA["radius_km"]), (36.3, 138.6, 10))
 

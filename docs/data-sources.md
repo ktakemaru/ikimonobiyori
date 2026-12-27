@@ -108,11 +108,11 @@
   - 保存・出力するのは集計値(種ごとの件数と分類名)だけで、写真・観察者・正確な座標は保存しない。
   - **学習に使わない**(モデルの学習・微調整のデータにしない)。提案の材料として集計値を窓口に渡すのは、学習ではない利用と扱う(この線引きはユーザーの確認の範囲での理解。規約の原文は Claude Code は読んでいない)。
   - リクエストの間隔: `ikimonobiyori/config.yaml` の `live.min_interval_s: 2`(0.5 リクエスト/秒以下)。1 日の上限: ハブの `host_daily_caps` の `api.inaturalist.org: 1000`(目安の 1/10)。どちらも目安の内側。
-  - **User-Agent(コードは変えていない。調べた結果)**: iNaturalist への取得はすべて User-Agent を付けている。値は `ikimonobiyori/config.yaml:25` の `live.user_agent` = `biyori-hub/ikimonobiyori (personal, non-commercial)`。
+  - **User-Agent**: iNaturalist への取得はすべて User-Agent を付けている。値は `ikimonobiyori/config.yaml` の `live.user_agent` = `ikimonobiyori (personal, non-commercial; https://github.com/ktakemaru/ikimonobiyori)`(2026-12-27 から。前は開発を中止した biyori-hub の名前が入っていた)。
     - 野鳥の取得 `ikimonobiyori/fetch/birds_live.py:116` → `fetch/live.py:31-32` の `default_http_get`(urllib の `Request(url, headers={"User-Agent": user_agent})`)。
     - 野鳥の調査 `ikimonobiyori/survey.py:92` → 同じ `default_http_get`。
     - (参考)紅葉(Open-Meteo)は `fetch/live.py:45-46,58,176` の `SessionGetter`(requests の Session に同じ User-Agent)。
-    - 連絡先(メールアドレスや URL)は User-Agent に入っていない。入れるかは決めていない(個人の連絡先を外部に送ることになるため、入れるならユーザーが決める)。
+    - 連絡先は公開しているリポジトリの URL だけ(本人の指示 2026-12-27)。メールアドレスは入れない。
 - 変えないこと: 実際の応答をリポジトリに置かない(テストは合成データ)、野鳥の実通信を増やさない、用途は個人・非商用の下調べ。
 - **CLAUDE.md・AGENTS.md の規則 6 は段階17 で「ユーザー確認済み(2026-10-21)」に直した**(指示書 段階17 フェーズ3 の 4。実通信の制限は変えていない)。README も段階17 の見直し(2026-10-24、ユーザー承認)で「ユーザー確認済み(2026-10-21、data-sources.md の記録)」に直し、文言を確かめるテスト `test_license_is_mit_and_readme_states_the_terms` も合わせた。
 

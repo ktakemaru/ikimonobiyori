@@ -862,7 +862,7 @@ def place_photo_getter(doc, env=None, candidates=False, net=None):
     return get
 
 
-# ---- [仮] 2026-12-25(指示書 1-3): 今までの形の答えのページ ----
+# ---- 2026-12-25(指示書 1-3): 今までの形の答えのページ ----
 
 def is_simple(doc):
     return bool((doc or {}).get("simple")) and bool((cfg().get("simple") or {}).get("enabled"))
@@ -992,7 +992,7 @@ def make(doc, now, env=None, fetch=True, http_get=None, http_bytes=None, candida
     html_text, _lines, shown = APG.build(page_doc, photo_for=photo_for, photo_credit=credit, csp=None,     # 2-3: CSP の meta を外す(ページの中のスクリプトのため。外のファイル・通信は使わない)
                                          max_bytes=mx["value"] if isinstance(mx, dict) else mx, linkify=True)
     simple_src, simple_notes = None, []
-    if simple and not (tiers or {}).get("radar"):                 # [仮] 2026-12-25: 今までの形の答えにも、答えの文に出ている場所だけのレーダー
+    if simple and not (tiers or {}).get("radar"):                 # 2026-12-25: 今までの形の答えにも、答えの文に出ている場所だけのレーダー
         html_text, simple_src, simple_notes = add_simple_radar(html_text, doc, env)
     label_of_rep = {APG.representative(n)["label"]: APG.representative(n)["name"] for n, _ in sp if APG.representative(n)}
 
@@ -1079,8 +1079,13 @@ def line_cites(doc, env=None):
     from . import guide_verify as GV
     if not doc.get("brief"):
         return {}
+    from . import event_starts as ES
     from . import year_end_open as YE
-    want = {GV.strip_markers([YE.without_notes(ln)]).strip(): ln.strip() for ln in (doc.get("text") or "").splitlines() if ln.strip()}   # 行事の名前の中の空白の有無で外れないように、同じ形にそろえて比べる
+    try:
+        brief = GB.load(doc["brief"], env) or {}
+    except (OSError, ValueError, TypeError):
+        brief = {}
+    want = {GV.strip_markers([ES.without_notes(YE.without_notes(ln), brief)]).strip(): ln.strip() for ln in (doc.get("text") or "").splitlines() if ln.strip()}   # 行事の名前の中の空白の有無で外れないように、同じ形にそろえて比べる
     rx = re.compile(GV.cfg()["draft"]["marker_re"])
     num = lambda p: int(re.search(r"\.draft-(\d+)\.md$", p.name).group(1))
     out = {}
@@ -1091,7 +1096,7 @@ def line_cites(doc, env=None):
             continue
         for row in rows:
             ids = [i for m in rx.finditer(row) for i in re.findall(r"[A-Z]\d+", m.group(0))]
-            key = GV.strip_markers([row]).strip()
+            key = ES.without_notes(GV.strip_markers([row]).strip(), brief)
             if ids and key in want:
                 out.setdefault(want[key], list(dict.fromkeys(ids)))
     return out
@@ -1493,7 +1498,7 @@ def page_reply(url, now, env=None):
         text = r["rebuilt"].format(title=d["title"], changes=change_text((d["prev"] or {}).get("summary"), d.get("summary")), url=url or d["path"])
     else:
         text = r["text"].format(title=d["title"], url=url or d["path"])
-    if d.get("simple") and not (chk and not chk.get("ok")):   # [仮] 2026-12-25: 今までの形の答えのページ(リンクの行の前に 1 文)
+    if d.get("simple") and not (chk and not chk.get("ok")):   # 2026-12-25: 今までの形の答えのページ(リンクの行の前に 1 文)
         head, _nl, last = text.rpartition("\n")
         text = head + cfg()["simple"]["note"] + "\n" + last
     d["reply"] = text
